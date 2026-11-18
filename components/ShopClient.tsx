@@ -1,16 +1,21 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { APP_CATEGORIES, TEMPLATE_CATEGORIES, type Product } from '@/lib/products';
 import HoverMedia from './HoverMedia';
 
 type Filter = 'all' | 'apps' | 'templates';
 
 export default function ShopClient({ products }: { products: Product[] }) {
-  const searchParams = useSearchParams();
   const [filter, setFilter] = useState<Filter>('all');
-  const [query, setQuery] = useState(searchParams.get('q') || '');
+  const [query, setQuery] = useState('');
+
+  // Read ?q= after mount instead of via useSearchParams(): that hook forces the
+  // whole tree to client-side render, so crawlers received an empty /shop page.
+  useEffect(() => {
+    const initial = new URLSearchParams(window.location.search).get('q');
+    if (initial) setQuery(initial);
+  }, []);
 
   const q = query.trim().toLowerCase();
   const matchesQuery = (p: Product) =>

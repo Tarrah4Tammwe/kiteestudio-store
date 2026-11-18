@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getLiveProducts } from '@/lib/db';
 import ShopClient from '@/components/ShopClient';
@@ -18,8 +17,6 @@ export const metadata: Metadata = {
 export default async function ShopPage() {
   const products = await getLiveProducts();
   return (
-    <Suspense fallback={null}>
-      <ShopClient products={products} />
-    </Suspense>
+    <ShopClient products={products} />
   );
 }

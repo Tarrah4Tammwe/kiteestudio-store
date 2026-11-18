@@ -1,0 +1,45 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
+import { verifyDownloadToken } from '@/lib/downloadToken';
+
+const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+
+const BUCKET = 'product-files';
+const MAX_DOWNLOADS = 25; // soft cap per order, guards against a link being shared around
+
+// products.file_url may hold:
+//   storage:<path>   -> private Supabase Storage object (preferred; see scripts/upload-product-files.mjs)
+//   https://...      -> any direct URL (legacy / external host)
+export async function GET(req: NextRequest) {
+  const token = req.nextUrl.searchParams.get('t') || '';
+  const verified = verifyDownloadToken(token);
+  if (!verified) return NextResponse.json({ error: 'This download link is invalid or has expired. Reply to your order email and we will send a fresh one.' }, { status: 403 });
+
+  const { data: order } = await sb.from('orders').select('id, product_id, status, download_count').eq('id', verified.orderId).single();
+  if (!order || order.status !== 'complete') return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+  if ((order.download_count || 0) >= MAX_DOWNLOADS) {
+    return NextResponse.json({ error: 'Download limit reached for this order. Reply to your order email and we will help.' }, { status: 429 });
+  }
+
+  let fileUrl: string | null = null;
+  if (order.product_id) {
+    const { data: product } = await sb.from('products').select('file_url').eq('id', order.product_id).single();
+    fileUrl = product?.file_url || null;
+  }
+  if (!fileUrl) return NextResponse.json({ error: 'Your file is still being prepared. We will email you as soon as it is ready.' }, { status: 404 });
+
+  await sb.from('orders').update({ download_count: (order.download_count || 0) + 1 }).eq('id', order.id);
+
+  if (fileUrl.startsWith('storage:')) {
+    const path = fileUrl.slice('storage:'.length);
+    const filename = path.split('/').pop() || 'download';
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 120, { download: filename });
+    if (error || !data?.signedUrl) {
+      console.error('Signed URL error for', path, error);
+      return NextResponse.json({ error: 'Could not prepare your file. Please reply to your order email.' }, { status: 502 });
+    }
+    return NextResponse.redirect(data.signedUrl, 302);
+  }
+
+  return NextResponse.redirect(fileUrl, 302);
+}

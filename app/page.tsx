@@ -5,7 +5,8 @@ import HeroShowcase from '@/components/HeroShowcase';
 import { PRODUCTS, APP_CATEGORIES, getAppsByCategory } from '@/lib/products';
 
 export const metadata: Metadata = {
-  title: 'KiTee Studio — Downloadable Apps & Website Templates',
+  alternates: { canonical: 'https://kiteestudio.com' },
+  title: { absolute: 'KiTee Studio — Downloadable Apps & Website Templates' },
   description: 'KiTee Studio builds downloadable utility apps and premium website templates. No subscriptions. Buy once, own forever. Built by a neurodivergent brain for every brain.',
   openGraph: {
     title: 'KiTee Studio — Tools Built for Real Life',
@@ -68,9 +69,9 @@ export default function HomePage() {
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(52px,7vw,100px)', fontWeight: 300, lineHeight: 0.95, letterSpacing: '0.01em', color: 'var(--cream)', marginBottom: '8px' }}>
               I find the problem.
             </h1>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(52px,7vw,100px)', fontWeight: 400, lineHeight: 1, color: 'var(--gold-pure)', marginBottom: '40px', textShadow: '0 0 60px rgba(212,175,55,0.2)' }}>
+            <div role="presentation" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(52px,7vw,100px)', fontWeight: 400, lineHeight: 1, color: 'var(--gold-pure)', marginBottom: '40px', textShadow: '0 0 60px rgba(212,175,55,0.2)' }}>
               Then I build the fix.
-            </h1>
+            </div>
             <p style={{ fontSize: '18px', color: 'var(--cream-dim)', lineHeight: 1.8, maxWidth: '520px', marginBottom: '48px' }}>
               KiTee Studio makes downloadable utility apps and website templates.
               No subscriptions. No scatter. Buy once — it&apos;s yours, forever.

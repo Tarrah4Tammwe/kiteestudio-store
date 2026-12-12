@@ -1,0 +1,17 @@
+{
+  "_comment": "slug -> file to deliver, relative to a ./files folder next to this manifest. Matched from Drive folder 'KiTee Studio — Product Downloads'. Download those files into scripts/files/ first (that folder is git-ignored).",
+  "burnout-recovery-blueprint": "files/Burnout-Recovery-Blueprint.html",
+  "post-diagnosis-rebuild-kit": "files/post-diagnosis-rebuild-kit (1).zip",
+  "unmasking-roadmap": "files/unmasking-roadmap-DELIVERABLE.zip",
+  "audhd-relationships-playbook": "files/AuDHD-Relationships-Playbook-v9.zip",
+  "the-executer": "files/KiTeeStudio-TheExecuter.zip",
+  "the-whole-picture": "files/KiTeeStudio-TheWholePicture.zip",
+  "grounding-board": "files/KiTeeStudio-GroundingBoard.zip",
+  "author-launch-kit": "files/KiTeeStudio-AuthorLaunchKit.zip",
+  "cleaning-starter-kit": "files/KiTeeStudio-CleaningStarterKit.zip",
+  "debt-payoff-guide-tracker": "files/KiTeeStudio-DebtPayoffGuideTracker.zip",
+  "mindful-money-manager": "files/Mindful-Money-Manager-Delivery.zip",
+  "heat-fog-survival-kit": "files/Heat-Fog-Survival-Kit-Delivery.zip",
+  "heat-shutdown-shield": "files/Heat-Shutdown-Shield-Delivery.zip",
+  "heat-sleep-reset": "files/Heat-Sleep-Reset-Delivery.zip"
+}

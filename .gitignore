@@ -6,3 +6,5 @@ node_modules/
 *.tsbuildinfo
 package-lock.json
 .vercel
+scripts/files/
+next-env.d.ts

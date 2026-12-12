@@ -16,7 +16,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const image = `https://kiteestudio.com${p.image}`;
 
   return {
-    title,
+    // absolute: seoTitles often already end in "KiTee Studio"; the layout
+    // template would append it a second time.
+    title: { absolute: /KiTee Studio/i.test(title) ? title : `${title} — KiTee Studio` },
     description,
     alternates: { canonical: url },
     // Coming-soon products are reachable via internal links but aren't

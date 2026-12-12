@@ -564,12 +564,38 @@ function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }
 }
 
 // ─── Connect every download file at once ─────────────────────────────────────
-// Pick the "1 Live on store" folder (or any folder holding product folders).
-// Every "<product>/Customer download" folder found inside is matched to a
-// product by name; one file is uploaded as-is, several are zipped together.
-type BulkRow = { folder: string; files: File[]; slug: string };
+// Pick the "1 Live on store" folder. Every "<product>/Customer download"
+// folder inside is matched to a product by name. Only real deliverables are
+// picked: a packaged delivery .zip on its own, otherwise the app/template
+// files and guides. Listing material, build scripts, backups and old copies
+// are never included, and every file is shown (and can be unticked) first.
+type BulkFile = { file: File; rel: string; use: boolean };
+type BulkRow = { folder: string; files: BulkFile[]; slug: string; open: boolean };
 const norm = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
-const junk = (n: string) => n === '.DS_Store' || n.startsWith('._') || /^Icon\r?$/.test(n) || n === 'desktop.ini' || n === 'Thumbs.db';
+const junk = (n: string) => n === '.DS_Store' || n.startsWith('._') || n.startsWith('~$') || /^Icon\r?$/.test(n) || n === 'desktop.ini' || n === 'Thumbs.db';
+const NOT_FOR_CUSTOMERS_DIR = /(^|[\/\s_-])(listings?|alt[-_ ]?text|captures?|screenshots?|mockups?|etsy|backups?|old|old[-_ ]versions?|drafts?|node_modules|\.git|src|source|scripts?|builds?|thumbnails?|promo|marketing|pinterest|social[-_ ]media)([\/\s_.-]|$)/i;
+const NOT_FOR_CUSTOMERS_FILE = /(^|[\s_-])(listing|alt[-_ ]?text|capture|screenshot|mockup|etsy|backup|old|draft|v\d+[-_]backup)([\s_.-]|$)/i;
+const CUSTOMER_TYPES = /\.(zip|html?|pdf|xlsx|xlsm|xls|docx|pptx|csv|epub|numbers|pages|key)$/i;
+const isReadme = (n: string) => /^read[ -_]?me.*\.(txt|pdf)$/i.test(n);
+const relOf = (f: File) => {
+  const parts = ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).split('/');
+  const i = parts.findIndex(x => /^customer downloads?$/i.test(x.trim()));
+  return { folder: i >= 1 ? parts[i - 1] : '', rel: parts.slice(i + 1).join('/') };
+};
+
+function pickDeliverables(files: { file: File; rel: string }[]): BulkFile[] {
+  const ok = (x: { file: File; rel: string }) => {
+    const name = x.rel.split('/').pop() || '';
+    const dir = x.rel.includes('/') ? x.rel.slice(0, x.rel.lastIndexOf('/')) : '';
+    if (dir && NOT_FOR_CUSTOMERS_DIR.test(dir)) return false; // inside a listing/old/scripts folder
+    if (NOT_FOR_CUSTOMERS_FILE.test(name)) return false;
+    return CUSTOMER_TYPES.test(name) || isReadme(name);
+  };
+  const good = files.filter(ok);
+  const zips = good.filter(x => /\.zip$/i.test(x.rel)).sort((p, q) => q.file.lastModified - p.file.lastModified);
+  const chosen = new Set(zips.length ? [zips[0].rel] : good.map(x => x.rel));
+  return files.map(x => ({ ...x, use: chosen.has(x.rel) }));
+}
 
 function guessSlug(folder: string, products: AdminProduct[]) {
   const f = norm(folder);
@@ -587,42 +613,39 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
   const missing = products.filter(p => p.status === 'live' && !p.file).length;
 
   const pick = (list: File[]) => {
-    const groups = new Map<string, File[]>();
+    const groups = new Map<string, { file: File; rel: string }[]>();
     for (const f of list) {
-      const parts = ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).split('/');
-      const i = parts.findIndex(x => /^customer downloads?$/i.test(x.trim()));
-      if (i < 1 || junk(parts[parts.length - 1])) continue;
-      const folder = parts[i - 1];
-      groups.set(folder, [...(groups.get(folder) || []), f]);
+      const { folder, rel } = relOf(f);
+      if (!folder || !rel || junk(rel.split('/').pop() || '')) continue;
+      groups.set(folder, [...(groups.get(folder) || []), { file: f, rel }]);
     }
-    const r = Array.from(groups.entries()).filter(([, fs]) => fs.length).map(([folder, files]) => ({ folder, files, slug: guessSlug(folder, products) }));
-    r.sort((a, b) => a.folder.localeCompare(b.folder));
+    const r = Array.from(groups.entries()).map(([folder, fs]) => ({
+      folder, slug: guessSlug(folder, products), open: false,
+      files: pickDeliverables(fs.sort((x, y) => x.rel.localeCompare(y.rel))),
+    }));
+    r.sort((x, y) => x.folder.localeCompare(y.folder));
     setLog({});
     setRows(r);
     setNote(r.length ? '' : 'No "Customer download" folders with files were found in that folder. Pick the "1 Live on store" folder.');
   };
 
-  const relIn = (f: File) => {
-    const parts = ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).split('/');
-    const i = parts.findIndex(x => /^customer downloads?$/i.test(x.trim()));
-    return parts.slice(i + 1).join('/');
-  };
+  const update = (i: number, f: (r: BulkRow) => BulkRow) => setRows(rs => rs!.map((x, j) => (j === i ? f(x) : x)));
 
   const connect = async () => {
     if (!rows) return;
     setBusy(true);
     let ok = 0;
     for (const r of rows) {
-      if (!r.slug) continue;
+      const use = r.files.filter(f => f.use);
+      if (!r.slug || !use.length) continue;
       try {
         setLog(l => ({ ...l, [r.folder]: 'Preparing…' }));
         let file: File;
-        if (r.files.length === 1) file = r.files[0];
+        if (use.length === 1) file = use[0].file;
         else {
           const entries: Record<string, Uint8Array> = {};
-          for (const f of r.files) entries[relIn(f)] = new Uint8Array(await f.arrayBuffer());
-          const zipped = zipSync(entries, { level: 6 });
-          file = new File([zipped], `${r.slug}.zip`, { type: 'application/zip' });
+          for (const f of use) entries[f.rel] = new Uint8Array(await f.file.arrayBuffer());
+          file = new File([zipSync(entries, { level: 6 })], `${r.slug}.zip`, { type: 'application/zip' });
         }
         const s = await api<{ uploadUrl: string; path: string }>('/api/admin/upload', { method: 'POST', json: { slug: r.slug, kind: 'download', filename: file.name } });
         await uploadWithProgress(s.uploadUrl, file, pct => setLog(l => ({ ...l, [r.folder]: `Uploading ${pct}%` })));
@@ -639,13 +662,14 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
   };
 
   const taken = new Set((rows || []).map(r => r.slug).filter(Boolean));
+  const ready = (rows || []).filter(r => r.slug && r.files.some(f => f.use)).length;
   return (
     <section className="bo-card bo-stack">
       <div>
         <h2 style={{ margin: 0 }}>Connect all download files at once</h2>
         <div className="bo-muted">
           {missing ? `${missing} live product${missing === 1 ? ' has' : 's have'} no download file yet. ` : ''}
-          Choose your <strong>1 Live on store</strong> folder (on your Desktop under KiTee Studio Products, or the same folder in Google Drive). Each product’s <em>Customer download</em> folder is matched up for you. One file is sent as it is; several are zipped together.
+          Choose your <strong>1 Live on store</strong> folder. Each product’s <em>Customer download</em> folder is matched up, and only the real customer files are picked: a ready-made delivery zip on its own, otherwise the app or template and its guide. Listing material, scripts, backups and old copies are always left out. Click a product to see exactly what customers will get.
         </div>
       </div>
       <label className="bo-btn" style={{ alignSelf: 'flex-start', position: 'relative' }}>
@@ -657,25 +681,44 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
       {rows && rows.length > 0 && (
         <>
           <div className="bo-list">
-            {rows.map((r, i) => (
-              <div key={r.folder} className="bo-item" style={{ cursor: 'default' }}>
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ fontWeight: 600 }}>{r.folder}</span><br />
-                  <span className="bo-small">{r.files.length === 1 ? r.files[0].name : `${r.files.length} files, zipped together`}{log[r.folder] ? ` · ${log[r.folder]}` : ''}</span>
-                </span>
-                <select className="bo-input" style={{ maxWidth: 260 }} aria-label={`Product for ${r.folder}`} value={r.slug} disabled={busy}
-                  onChange={e => setRows(rs => rs!.map((x, j) => (j === i ? { ...x, slug: e.target.value } : x)))}>
-                  <option value="">Skip this one</option>
-                  {products.map(p => <option key={p.slug} value={p.slug} disabled={taken.has(p.slug) && p.slug !== r.slug}>{p.name}{p.file ? ' (has a file)' : ''}</option>)}
-                </select>
-              </div>
-            ))}
+            {rows.map((r, i) => {
+              const use = r.files.filter(f => f.use);
+              const summary = !use.length ? 'Nothing suitable found, so this is skipped' : use.length === 1 ? use[0].rel.split('/').pop() : `${use.length} files, zipped together`;
+              return (
+                <div key={r.folder} className="bo-item" style={{ cursor: 'default', flexWrap: 'wrap' }}>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ fontWeight: 600 }}>{r.folder}</span><br />
+                    <button type="button" className="bo-small" style={{ background: 'none', border: 0, padding: 0, color: '#4A2545', textDecoration: 'underline', cursor: 'pointer' }}
+                      onClick={() => update(i, x => ({ ...x, open: !x.open }))}>
+                      {summary}{r.files.length > use.length ? ` (${r.files.length - use.length} other file${r.files.length - use.length === 1 ? '' : 's'} left out)` : ''}
+                    </button>
+                    {log[r.folder] ? <span className="bo-small"> · {log[r.folder]}</span> : null}
+                  </span>
+                  <select className="bo-input" style={{ maxWidth: 260 }} aria-label={`Product for ${r.folder}`} value={r.slug} disabled={busy}
+                    onChange={e => update(i, x => ({ ...x, slug: e.target.value }))}>
+                    <option value="">Skip this one</option>
+                    {products.map(p => <option key={p.slug} value={p.slug} disabled={taken.has(p.slug) && p.slug !== r.slug}>{p.name}{p.file ? ' (has a file)' : ''}</option>)}
+                  </select>
+                  {r.open && (
+                    <div style={{ flexBasis: '100%', marginTop: 8, fontSize: 13, lineHeight: 1.7 }}>
+                      {r.files.map((f, k) => (
+                        <label key={f.rel} style={{ display: 'flex', gap: 8, alignItems: 'center', color: f.use ? '#2A1B26' : '#9A8A92' }}>
+                          <input type="checkbox" checked={f.use} disabled={busy}
+                            onChange={e => update(i, x => ({ ...x, files: x.files.map((y, m) => (m === k ? { ...y, use: e.target.checked } : y)) }))} />
+                          <span>{f.rel}</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
           <div className="bo-row">
-            <button className="bo-btn primary" disabled={busy || !rows.some(r => r.slug)} onClick={connect}>
-              {busy ? 'Connecting…' : `Connect ${rows.filter(r => r.slug).length} products`}
+            <button className="bo-btn primary" disabled={busy || !ready} onClick={connect}>
+              {busy ? 'Connecting…' : `Connect ${ready} products`}
             </button>
-            <span className="bo-small">Check the matches first. Anything set to “Skip” is left alone. Re-connecting replaces that product’s old file.</span>
+            <span className="bo-small">Ticked files are what customers get. Re-connecting replaces that product’s old file.</span>
           </div>
         </>
       )}

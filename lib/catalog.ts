@@ -1,0 +1,171 @@
+// ─── Store structure: departments, categories and collections ───────────────
+// The shop is browsed by department (Apps, Website Templates, Press Kits),
+// then by category inside each department. Collections are hand-picked groups
+// that cut across departments ("Shop by how today feels").
+import { APP_CATEGORIES, TEMPLATE_CATEGORIES, type Product } from './products';
+
+export type DepartmentId = 'apps' | 'templates' | 'press-kits';
+
+export type CategoryDef = { id: string; label: string; description: string };
+
+export type Department = {
+  id: DepartmentId;
+  label: string;
+  short: string;
+  description: string;
+  image: string;
+  categories: CategoryDef[];
+  /** Does this product belong to the department? */
+  has: (p: Product) => boolean;
+  /** Which category inside the department is this product in? */
+  categoryOf: (p: Product) => string;
+};
+
+export const isPressKit = (p: Product) =>
+  p.productType === 'template' && /press-kit|full-kit-bundle/.test(p.slug);
+
+const TEMPLATE_DESCRIPTIONS: Record<string, string> = {
+  coaches: 'Book discovery calls with a site that sounds like you.',
+  authors: 'A home for your books, your newsletter and your readers.',
+  fitness: 'Show your programmes, prices and results in one place.',
+  podcasters: 'Episodes, guests and sponsors, all on your own site.',
+  freelancers: 'A portfolio that wins work while you are busy doing it.',
+  shops: 'A simple storefront for makers and small product brands.',
+  speakers: 'Look booked and ready before the first email.',
+  'virtual-assistants': 'Services, packages and testimonials, done.',
+};
+
+export const DEPARTMENTS: Department[] = [
+  {
+    id: 'apps',
+    label: 'Apps',
+    short: 'Apps',
+    description: 'Offline apps you download once and keep. No accounts, no subscriptions, nothing to log in to.',
+    image: '/images/products/burnout-01.jpg',
+    categories: APP_CATEGORIES.map(c => ({ id: c.id, label: c.label, description: c.description })),
+    has: p => p.productType === 'app',
+    categoryOf: p => p.category,
+  },
+  {
+    id: 'templates',
+    label: 'Website Templates',
+    short: 'Templates',
+    description: 'SiteFill™ websites you fill in and publish. No code, no monthly builder fees.',
+    image: '/images/products/coach-01.jpg',
+    categories: TEMPLATE_CATEGORIES.map(c => ({ id: c.id, label: c.label, description: TEMPLATE_DESCRIPTIONS[c.id] ?? '' })),
+    has: p => p.productType === 'template' && !isPressKit(p),
+    categoryOf: p => p.category,
+  },
+  {
+    id: 'press-kits',
+    label: 'Press Kits',
+    short: 'Press Kits',
+    description: 'Media kits and one-sheets for authors and speakers, in styles that match your brand.',
+    image: '/images/products/author-press-kit-midnight-plum-01.jpg',
+    categories: [
+      { id: 'authors', label: 'Author press kits', description: 'Media kits that get your book in front of hosts, shops and press.' },
+      { id: 'speakers', label: 'Speaker press kits', description: 'One-sheets and media kits that get you booked.' },
+    ],
+    has: isPressKit,
+    categoryOf: p => (p.category === 'speakers' ? 'speakers' : 'authors'),
+  },
+];
+
+export function getDepartment(id: string) {
+  return DEPARTMENTS.find(d => d.id === id);
+}
+
+export function departmentOf(p: Product): Department {
+  return DEPARTMENTS.find(d => d.has(p)) ?? DEPARTMENTS[0];
+}
+
+/** The page a product's category lives on, e.g. /shop/apps/business-tools */
+export function categoryHref(p: Product) {
+  const d = departmentOf(p);
+  return `/shop/${d.id}/${d.categoryOf(p)}`;
+}
+
+// ─── Collections ────────────────────────────────────────────────────────────
+export type Collection = {
+  id: string;
+  label: string;
+  line: string;
+  image: string;
+  slugs: string[];
+};
+
+export const COLLECTIONS: Collection[] = [
+  {
+    id: 'low-spoon-days',
+    label: 'Low Spoon Days',
+    line: 'Gentle tools for when everything feels like a lot.',
+    image: '/images/products/aura-grounding-mixer-01.jpg',
+    slugs: [
+      'burnout-recovery-blueprint', 'grounding-board', 'aura-grounding-mixer', 'social-battery-calculator',
+      'heat-wave-survival-trilogy', 'heat-fog-survival-kit', 'heat-shutdown-shield', 'heat-sleep-reset',
+      'post-diagnosis-rebuild-kit', 'unmasking-roadmap',
+    ],
+  },
+  {
+    id: 'get-it-out-of-my-head',
+    label: 'Get It Out of My Head',
+    line: 'Planners and trackers that hold the thoughts so you don’t have to.',
+    image: '/images/products/audhd-week-reset-01.jpg',
+    slugs: [
+      'the-executer', 'audhd-week-reset-system', 'the-whole-picture', 'decision-spinner', 'timetrue',
+      'body-double-focus-guardian', 'writers-block-focus-timer', 'home-maintenance-tracker',
+      'the-empress-full-life-planner', 'bramble-and-ink-wildwood-almanac',
+    ],
+  },
+  {
+    id: 'gamify-your-life',
+    label: 'Gamify Your Life',
+    line: 'Streaks, quests and progress bars for the boring bits.',
+    image: '/images/products/decision-spinner-01.jpg',
+    slugs: [
+      'plate-quest', 'gym-tracker', 'fuel-log', 'exam-revision-sprint-timer', 'debt-payoff-guide-tracker',
+      'mindful-money-manager', 'budget-compass',
+    ],
+  },
+  {
+    id: 'run-the-business',
+    label: 'Run the Business',
+    line: 'Quotes, clients, cash flow and content, sorted.',
+    image: '/images/products/cleaning-business-starter-kit-01.jpg',
+    slugs: [
+      'cleaning-starter-kit', 'clientflow-tracker', 'clientflow-tandem', 'pricing-calculator', 'simple-bookkeeping',
+      'feast-and-famine-income-tracker', 'business-idea-validator', 'business-launch-checklist',
+      'client-onboarding-kit', 'freelance-business-starter', 'content-calendar-generator', 'postplanned',
+    ],
+  },
+];
+
+export function getCollection(id: string) {
+  return COLLECTIONS.find(c => c.id === id);
+}
+
+// ─── Sorting ────────────────────────────────────────────────────────────────
+export type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'name';
+
+export const SORTS: { id: SortKey; label: string }[] = [
+  { id: 'featured', label: 'Featured' },
+  { id: 'price-asc', label: 'Price: low to high' },
+  { id: 'price-desc', label: 'Price: high to low' },
+  { id: 'name', label: 'Name: A to Z' },
+];
+
+export function sortProducts(list: Product[], sort: SortKey): Product[] {
+  const out = [...list];
+  if (sort === 'price-asc') out.sort((a, b) => a.price - b.price);
+  if (sort === 'price-desc') out.sort((a, b) => b.price - a.price);
+  if (sort === 'name') out.sort((a, b) => a.name.localeCompare(b.name));
+  return out;
+}
+
+/** Live products first (sorted), coming-soon ones after. */
+export function splitByStatus(list: Product[], sort: SortKey = 'featured') {
+  return {
+    live: sortProducts(list.filter(p => p.status === 'live'), sort),
+    soon: list.filter(p => p.status !== 'live').sort((a, b) => a.name.localeCompare(b.name)),
+  };
+}

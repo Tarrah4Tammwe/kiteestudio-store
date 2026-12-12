@@ -3,10 +3,11 @@ import type { Product } from '@/lib/products';
 import HoverMedia from './HoverMedia';
 
 export default function ProductCard({ product: p }: { product: Product }) {
+  const soon = p.status !== 'live';
   return (
-    <Link href={`/products/${p.slug}`} className="product-card">
+    <Link href={`/products/${p.slug}`} className={`product-card${soon ? ' is-soon' : ''}`}>
       <div className="product-card-img">
-        <HoverMedia image={p.image} video={p.video} alt={p.name} sizes="(max-width:768px) 100vw, 33vw" />
+        <HoverMedia image={p.image} video={p.video} alt={p.name} sizes="(max-width:560px) 50vw, (max-width:1000px) 50vw, 25vw" />
         {p.badge && <span className="badge">{p.badge}</span>}
       </div>
       <div className="product-card-body">
@@ -14,10 +15,10 @@ export default function ProductCard({ product: p }: { product: Product }) {
         <div className="product-card-name">{p.name}</div>
         <div className="product-card-tagline">{p.tagline}</div>
         <div className="product-card-footer">
-          <span className="product-card-price">£{p.price}</span>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold)' }}>
-            View →
-          </span>
+          {soon
+            ? <span className="soon-label">Coming soon</span>
+            : <span className="product-card-price">£{p.price}</span>}
+          <span className="product-card-cta">View →</span>
         </div>
       </div>
     </Link>

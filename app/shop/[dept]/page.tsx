@@ -1,0 +1,77 @@
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { getLiveProducts } from '@/lib/db';
+import { COLLECTIONS, getDepartment } from '@/lib/catalog';
+import ShopBrowse, { parseSort } from '@/components/ShopBrowse';
+
+type Props = { params: Promise<{ dept: string }>; searchParams: Promise<{ sort?: string | string[] }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { dept } = await params;
+  if (dept === 'collections') {
+    return { title: 'Collections', description: 'KiTee Studio collections: tools grouped by how today feels.', alternates: { canonical: 'https://kiteestudio.com/shop/collections' } };
+  }
+  const d = getDepartment(dept);
+  if (!d) return {};
+  const url = `https://kiteestudio.com/shop/${d.id}`;
+  return {
+    title: `${d.label} — Shop`,
+    description: `${d.description} Browse ${d.label.toLowerCase()} from KiTee Studio by category.`,
+    alternates: { canonical: url },
+    openGraph: { title: `${d.label} — KiTee Studio`, description: d.description, url, type: 'website' },
+  };
+}
+
+export default async function DepartmentPage({ params, searchParams }: Props) {
+  const { dept } = await params;
+
+  if (dept === 'collections') {
+    return (
+      <>
+        <header className="page-header">
+          <div className="container">
+            <nav aria-label="Breadcrumb" className="crumbs"><Link href="/shop">Shop</Link><span aria-hidden="true">/</span><span aria-current="page">Collections</span></nav>
+            <h1><span className="sparkle" aria-hidden="true">✦</span>Shop by how today feels</h1>
+            <p>Hand-picked groups of tools for the kind of day you’re having.</p>
+          </div>
+        </header>
+        <section className="shop-section">
+          <div className="container collection-grid">
+            {COLLECTIONS.map(c => (
+              <Link key={c.id} href={`/shop/collections/${c.id}`} className="collection-tile">
+                <div className="arch-frame"><div className="arch"><Image src={c.image} alt="" fill sizes="(max-width:1000px) 50vw, 25vw" style={{ objectFit: 'cover' }} /></div></div>
+                <h3>{c.label}</h3>
+                <p>{c.line}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </>
+    );
+  }
+
+  const d = getDepartment(dept);
+  if (!d) notFound();
+  const all = await getLiveProducts();
+  const inDept = all.filter(d.has);
+  const chips = [
+    { href: `/shop/${d.id}`, label: `All ${d.short.toLowerCase()}` },
+    ...d.categories.filter(c => inDept.some(p => d.categoryOf(p) === c.id)).map(c => ({ href: `/shop/${d.id}/${c.id}`, label: c.label })),
+  ];
+
+  return (
+    <ShopBrowse
+      all={all}
+      products={inDept}
+      title={d.label}
+      description={d.description}
+      crumbs={[{ href: '/shop', label: 'Shop' }, { label: d.label }]}
+      activeHref={`/shop/${d.id}`}
+      basePath={`/shop/${d.id}`}
+      sort={parseSort((await searchParams).sort)}
+      chips={chips}
+    />
+  );
+}

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCart } from '@/lib/cartContext';
 import { useState, useEffect } from 'react';
+import ThemeToggle from './ThemeToggle';
 
 export default function Nav() {
   const { count } = useCart();
@@ -20,10 +21,13 @@ export default function Nav() {
 
   const navLinks = [
     { href: '/shop', label: 'Shop' },
-    { href: '/shop#apps', label: 'Apps' },
-    { href: '/shop#templates', label: 'Templates' },
+    { href: '/shop/apps', label: 'Apps' },
+    { href: '/shop/templates', label: 'Website Templates' },
+    { href: '/shop/press-kits', label: 'Press Kits' },
     { href: '/#why', label: 'About' },
   ];
+  const isActive = (href: string) =>
+    href === '/shop' ? pathname === '/shop' : !href.includes('#') && pathname.startsWith(href);
 
   return (
     <>
@@ -32,22 +36,22 @@ export default function Nav() {
         height: 'var(--nav-h)', zIndex: 100,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '0 48px',
-        background: scrolled ? 'rgba(6,3,10,0.97)' : 'rgba(6,3,10,0.82)',
+        background: scrolled ? 'var(--nav-bg-solid)' : 'var(--nav-bg)',
         backdropFilter: 'blur(16px)',
-        borderBottom: '1px solid rgba(210,170,100,0.2)',
+        borderBottom: '1px solid var(--border-mid)',
         transition: 'background 0.3s',
       }}>
         {/* Logo */}
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <Link href="/" aria-label="KiTee Studio home" style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--gold)' }}>
           <svg width="28" height="32" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M1 14C1 6.8 6.8 1 14 1C21.2 1 27 6.8 27 14V31H1V14Z" stroke="#D2AA64" strokeWidth="1.2" fill="none"/>
-            <line x1="14" y1="5" x2="14" y2="9.5" stroke="#D2AA64" strokeWidth="1"/>
-            <line x1="14" y1="5" x2="17.5" y2="8" stroke="#D2AA64" strokeWidth="1"/>
-            <line x1="14" y1="5" x2="10.5" y2="8" stroke="#D2AA64" strokeWidth="1"/>
-            <line x1="14" y1="5" x2="18" y2="5.5" stroke="#D2AA64" strokeWidth="0.8"/>
-            <line x1="14" y1="5" x2="10" y2="5.5" stroke="#D2AA64" strokeWidth="0.8"/>
-            <line x1="14" y1="5" x2="14.5" y2="1.5" stroke="#D2AA64" strokeWidth="0.8"/>
-            <line x1="14" y1="5" x2="13.5" y2="1.5" stroke="#D2AA64" strokeWidth="0.8"/>
+            <path d="M1 14C1 6.8 6.8 1 14 1C21.2 1 27 6.8 27 14V31H1V14Z" stroke="currentColor" strokeWidth="1.2" fill="none"/>
+            <line x1="14" y1="5" x2="14" y2="9.5" stroke="currentColor" strokeWidth="1"/>
+            <line x1="14" y1="5" x2="17.5" y2="8" stroke="currentColor" strokeWidth="1"/>
+            <line x1="14" y1="5" x2="10.5" y2="8" stroke="currentColor" strokeWidth="1"/>
+            <line x1="14" y1="5" x2="18" y2="5.5" stroke="currentColor" strokeWidth="0.8"/>
+            <line x1="14" y1="5" x2="10" y2="5.5" stroke="currentColor" strokeWidth="0.8"/>
+            <line x1="14" y1="5" x2="14.5" y2="1.5" stroke="currentColor" strokeWidth="0.8"/>
+            <line x1="14" y1="5" x2="13.5" y2="1.5" stroke="currentColor" strokeWidth="0.8"/>
           </svg>
           <div>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 600, color: 'var(--gold)', letterSpacing: '0.02em', lineHeight: 1.1 }}>KiTee</div>
@@ -56,12 +60,12 @@ export default function Nav() {
         </Link>
 
         {/* Desktop nav */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }} className="nav-desktop">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '26px' }} className="nav-desktop">
           {navLinks.map(l => (
             <Link key={l.href} href={l.href} style={{
               fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '0.14em',
               textTransform: 'uppercase',
-              color: pathname.startsWith(l.href.split('#')[0]) && l.href !== '/#why' ? 'var(--gold)' : 'var(--cream-dim)',
+              color: isActive(l.href) ? 'var(--gold)' : 'var(--cream-dim)',
               transition: 'color 0.2s',
             }}>
               {l.label}
@@ -76,19 +80,20 @@ export default function Nav() {
           }}>
             Cart
             {count > 0 && (
-              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '17px', height: '17px', borderRadius: '50%', background: 'var(--gold)', color: 'var(--plum-deep)', fontSize: '9px', fontWeight: 700 }}>{count}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '17px', height: '17px', borderRadius: '50%', background: 'var(--gold)', color: 'var(--on-gold)', fontSize: '9px', fontWeight: 700 }}>{count}</span>
             )}
           </Link>
 
-          <Link href="/shop" className="btn-gold" style={{ padding: '10px 22px', fontSize: '10px' }}>Shop Now</Link>
+          <ThemeToggle />
         </div>
 
         {/* Mobile */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }} className="nav-mobile">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }} className="nav-mobile">
+          <ThemeToggle />
           <Link href="/cart" style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--cream-dim)', display: 'flex', alignItems: 'center', gap: '5px' }}>
-            Cart {count > 0 && <span style={{ background: 'var(--gold)', color: 'var(--plum-deep)', width: '15px', height: '15px', borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '8px', fontWeight: 700 }}>{count}</span>}
+            Cart {count > 0 && <span style={{ background: 'var(--gold)', color: 'var(--black)', width: '15px', height: '15px', borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '8px', fontWeight: 700 }}>{count}</span>}
           </Link>
-          <button onClick={() => setOpen(o => !o)} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '5px', padding: '4px' }}>
+          <button onClick={() => setOpen(o => !o)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '5px', padding: '12px 4px' }}>
             {[0,1,2].map(i => <span key={i} style={{ display: 'block', width: '20px', height: '1px', background: 'var(--gold)', transition: 'all 0.2s', transform: open ? (i===0?'rotate(45deg) translateY(6px)':i===1?'scaleX(0)':'rotate(-45deg) translateY(-6px)'):'none' }} />)}
           </button>
         </div>
@@ -108,7 +113,7 @@ export default function Nav() {
       <style>{`
         .nav-desktop { display: flex !important; }
         .nav-mobile  { display: none !important; }
-        @media (max-width: 768px) {
+        @media (max-width: 1080px) {
           .nav-desktop { display: none !important; }
           .nav-mobile  { display: flex !important; }
           nav { padding: 0 20px !important; }

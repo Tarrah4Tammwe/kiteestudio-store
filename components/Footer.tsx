@@ -43,7 +43,7 @@ export default function Footer() {
                 ['/products/burnout-recovery-blueprint', 'Burnout Recovery Blueprint'],
                 ['/products/post-diagnosis-rebuild-kit', 'Post-Diagnosis Rebuild Kit'],
                 ['/products/gym-tracker', 'Gym Tracker'],
-                ['/shop#apps', 'All Apps →'],
+                ['/shop/apps', 'All Apps →'],
               ].map(([href, label]) => (
                 <Link key={href} href={href} className="footer-link">{label}</Link>
               ))}
@@ -59,7 +59,7 @@ export default function Footer() {
                 ['/products/freelancer-website-template', 'Freelancer'],
                 ['/products/author-website-template', 'Author'],
                 ['/products/podcast-website-template', 'Podcast'],
-                ['/shop#templates', 'All Templates →'],
+                ['/shop/templates', 'All Templates →'],
               ].map(([href, label]) => (
                 <Link key={href} href={href} className="footer-link">{label}</Link>
               ))}

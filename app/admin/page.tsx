@@ -14,6 +14,8 @@ type View =
   | { name: 'orders' }
   | { name: 'order'; key: string }
   | { name: 'codes' }
+  | { name: 'support' }
+  | { name: 'thread'; id: string }
   | { name: 'settings' };
 
 type Need = { id: string; tone: 'urgent' | 'warn' | 'info'; title: string; detail: string; action: string; target: string };
@@ -21,7 +23,7 @@ type Today = {
   stats: { today: number; month: number; monthOrders: number; live: number; total: number };
   needs: Need[];
   latest: Order[];
-  health: { payments: boolean; emails: boolean; feedCount: number };
+  health: { payments: boolean; emails: boolean; feedCount: number; openSupport?: number };
 };
 type AdminProduct = {
   slug: string; dbId: string | null; name: string; tagline: string; description: string;
@@ -73,6 +75,7 @@ function viewToHash(v: View) {
     case 'product': return `#/products/${v.slug}`;
     case 'products': return v.filter ? `#/products?show=${v.filter}` : '#/products';
     case 'order': return `#/orders/${encodeURIComponent(v.key)}`;
+    case 'thread': return `#/support/${v.id}`;
     default: return `#/${v.name}`;
   }
 }
@@ -82,7 +85,8 @@ function hashToView(h: string): View {
   if (a === 'products' && b) return { name: 'product', slug: b };
   if (a === 'products') return { name: 'products', filter: new URLSearchParams(query || '').get('show') || undefined };
   if (a === 'orders' && b) return { name: 'order', key: decodeURIComponent(b) };
-  if (a === 'orders' || a === 'codes' || a === 'settings') return { name: a } as View;
+  if (a === 'support' && b) return { name: 'thread', id: b };
+  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support') return { name: a } as View;
   return { name: 'today' };
 }
 
@@ -266,6 +270,7 @@ export default function AdminPage() {
     { label: 'Today', v: { name: 'today' }, match: ['today'] },
     { label: 'Products', v: { name: 'products' }, match: ['products', 'product'] },
     { label: 'Orders', v: { name: 'orders' }, match: ['orders', 'order'] },
+    { label: 'Support', v: { name: 'support' }, match: ['support', 'thread'] },
     { label: 'Discount codes', v: { name: 'codes' }, match: ['codes'] },
     { label: 'Shop settings', v: { name: 'settings' }, match: ['settings'] },
   ];
@@ -286,6 +291,7 @@ export default function AdminPage() {
             <button key={n.label} aria-current={n.match.includes(view.name) ? 'page' : undefined} onClick={() => go(n.v)}>
               {n.label}
               {n.label === 'Today' && needsCount > 0 && <span className="bo-pill">{needsCount}</span>}
+              {n.label === 'Support' && !!health?.openSupport && <span className="bo-pill">{health.openSupport}</span>}
             </button>
           ))}
           <button onClick={() => window.open('/', '_blank')}>View shop ↗</button>
@@ -293,7 +299,7 @@ export default function AdminPage() {
           <div className="bo-health">
             {health && <>
               <div style={{ fontWeight: 600, color: '#F6EEE3', marginBottom: 2 }}>Shop health</div>
-              <div>{health.payments ? '● Payments working' : '○ Payments not set up'}</div>
+              <div>{health.payments ? '● Payments connected' : '○ Stripe webhook needs fixing'}</div>
               <div>{health.emails ? '● Emails sending' : '○ Emails not set up'}</div>
               <div>● Google feed: {health.feedCount} products</div>
             </>}
@@ -306,6 +312,8 @@ export default function AdminPage() {
           {view.name === 'orders' && <OrdersView go={go} run={run} />}
           {view.name === 'order' && <OrderView key={view.key} orderKey={view.key} go={go} run={run} />}
           {view.name === 'codes' && <CodesView run={run} />}
+          {view.name === 'support' && <SupportView go={go} run={run} />}
+          {view.name === 'thread' && <ThreadView key={view.id} id={view.id} go={go} run={run} say={say} />}
           {view.name === 'settings' && <SettingsView run={run} />}
         </main>
       </div>
@@ -385,6 +393,7 @@ function Login({ onIn }: { onIn: () => void }) {
 function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Today) => void }) {
   const [data, setData] = useState<Today | null>(null);
   const [busy, setBusy] = useState(false);
+  const [report, setReport] = useState('');
   const load = useCallback(async () => {
     const t = await run(() => api<Today>('/api/admin/today'));
     if (t) { setData(t); onLoaded(t); }
@@ -397,6 +406,19 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
     else if (kind === 'product') go({ name: 'product', slug: arg });
     else if (kind === 'order') go({ name: 'order', key: n.target.slice(6) });
     else if (kind === 'codes') go({ name: 'codes' });
+    else if (kind === 'support') go({ name: 'support' });
+    else if (kind === 'settings') go({ name: 'settings' });
+    else if (kind === 'send-missed') {
+      setBusy(true);
+      const r = await run(() => api<{ checked: number; orders: number; emailed: number; problems: string[] }>('/api/admin/payments', { method: 'POST' }));
+      setBusy(false);
+      if (r) {
+        setReport(r.problems.length
+          ? `Saved ${r.orders} order${r.orders === 1 ? '' : 's'} and sent ${r.emailed} email${r.emailed === 1 ? '' : 's'}. Problems: ${r.problems.join(' ')}`
+          : `Done. Saved ${r.orders} order${r.orders === 1 ? '' : 's'} and sent ${r.emailed} download email${r.emailed === 1 ? '' : 's'}.`);
+        await load();
+      }
+    }
     else if (kind === 'setup') {
       setBusy(true);
       const r = await run(() => api<{ created: number; failed: number }>('/api/admin/catalog', { method: 'POST' }));
@@ -435,6 +457,7 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
         <section className="bo-card wide" aria-labelledby="needs">
           <h2 id="needs" style={{ marginBottom: 4 }}>Needs you</h2>
           <p className="bo-muted" style={{ margin: '0 0 14px' }}>The shop checks itself each time you open this page and lists anything that could cost you a sale.</p>
+          {report && <div role="status" className="bo-need info" style={{ marginBottom: 10 }}>{report}</div>}
           {!data && <div className="bo-empty">Checking the shop…</div>}
           {data && data.needs.length === 0 && <div className="bo-empty">✦ All clear. Nothing needs you right now.</div>}
           <div className="bo-stack" style={{ gap: 10 }}>
@@ -444,7 +467,7 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
                   <div style={{ fontWeight: 600 }}>{n.title}</div>
                   <div className="bo-muted">{n.detail}</div>
                 </div>
-                <button className={`bo-btn${n.tone === 'urgent' ? ' primary' : ''}`} onClick={() => act(n)} disabled={busy}>{busy && n.target === 'setup' ? 'Setting up…' : n.action}</button>
+                <button className={`bo-btn${n.tone === 'urgent' ? ' primary' : ''}`} onClick={() => act(n)} disabled={busy}>{busy && (n.target === 'setup' || n.target === 'send-missed') ? 'Working…' : n.action}</button>
               </div>
             ))}
           </div>
@@ -973,13 +996,110 @@ function CodesView({ run }: { run: Run }) {
   );
 }
 
+// ─── Support ─────────────────────────────────────────────────────────────────
+type Thread = {
+  id: string; name: string; email: string; subject: string; status: 'open' | 'answered' | 'closed';
+  createdAt: string; updatedAt: string; messages: { from: 'customer' | 'shop'; text: string; at: string }[];
+};
+
+function SupportView({ go, run }: { go: Go; run: Run }) {
+  const [threads, setThreads] = useState<Thread[] | null>(null);
+  const [show, setShow] = useState<'waiting' | 'all'>('waiting');
+  useEffect(() => { run(() => api<{ threads: Thread[] }>('/api/admin/support')).then(r => r && setThreads(r.threads)); }, [run]);
+  const shown = (threads || []).filter(t => show === 'all' || t.status === 'open');
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div><h1>Support</h1><div className="bo-muted">Messages from your Contact page. Customers get your reply by email.</div></div>
+      <div className="bo-tabs" role="group" aria-label="Show">
+        <button aria-pressed={show === 'waiting'} onClick={() => setShow('waiting')}>Waiting for you ({(threads || []).filter(t => t.status === 'open').length})</button>
+        <button aria-pressed={show === 'all'} onClick={() => setShow('all')}>All ({threads?.length || 0})</button>
+      </div>
+      <section className="bo-card" style={{ padding: '8px 18px' }}>
+        {!threads && <div className="bo-empty">Loading…</div>}
+        {threads && shown.length === 0 && <div className="bo-empty">{show === 'waiting' ? '✦ Nobody is waiting on you.' : 'No messages yet.'}</div>}
+        <div className="bo-list">
+          {shown.map(t => {
+            const last = t.messages[t.messages.length - 1];
+            return (
+              <button key={t.id} className="bo-item" onClick={() => go({ name: 'thread', id: t.id })}>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ fontWeight: 600 }}>{t.name}</span> <span className="bo-small">· {t.subject}</span><br />
+                  <span className="bo-small" style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{last?.from === 'shop' ? 'You: ' : ''}{last?.text}</span>
+                </span>
+                <span className="bo-row" style={{ gap: 8 }}>
+                  {t.status === 'open' ? <span className="bo-tag bad">Waiting</span> : t.status === 'answered' ? <span className="bo-tag ok">Answered</span> : <span className="bo-tag grey">Closed</span>}
+                  <span className="bo-small">{ago(t.updatedAt)}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function ThreadView({ id, go, run, say }: { id: string; go: Go; run: Run; say: (m: string, ok?: boolean) => void }) {
+  const [t, setT] = useState<Thread | null>(null);
+  const [reply, setReply] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { run(() => api<{ thread: Thread }>(`/api/admin/support?id=${id}`)).then(r => r && setT(r.thread)); }, [id, run]);
+
+  async function send() {
+    setBusy(true);
+    const r = await run(() => api<{ thread: Thread; warning?: string }>('/api/admin/support', { method: 'POST', json: { id, text: reply } }));
+    setBusy(false);
+    if (r) { setT(r.thread); setReply(''); say(r.warning || `Reply sent to ${r.thread.email}.`, !r.warning); }
+  }
+  async function status(s: Thread['status']) {
+    const r = await run(() => api<{ thread: Thread }>('/api/admin/support', { method: 'PATCH', json: { id, status: s } }), s === 'closed' ? 'Conversation closed.' : 'Marked as waiting.');
+    if (r) setT(r.thread);
+  }
+
+  if (!t) return <div className="bo-empty">Loading…</div>;
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div className="bo-between" style={{ alignItems: 'center' }}>
+        <div>
+          <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px', border: 0, background: 'none' }} onClick={() => go({ name: 'support' })}>← All messages</button>
+          <h1>{t.subject}</h1>
+          <div className="bo-muted">{t.name} · {t.email}</div>
+        </div>
+        <div className="bo-row">
+          <button className="bo-btn" onClick={() => go({ name: 'orders' })}>Find their order</button>
+          {t.status !== 'closed' ? <button className="bo-btn" onClick={() => status('closed')}>Close</button> : <button className="bo-btn" onClick={() => status('open')}>Reopen</button>}
+        </div>
+      </div>
+      <section className="bo-card bo-stack">
+        {t.messages.map((m, i) => (
+          <div key={i} style={{ alignSelf: m.from === 'shop' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: m.from === 'shop' ? '#F1EAF3' : '#FBF7F0', border: '1px solid #EADFD3', borderRadius: 14, padding: '12px 16px' }}>
+            <div className="bo-small" style={{ marginBottom: 4 }}>{m.from === 'shop' ? 'You' : t.name} · {when(m.at)}</div>
+            <div style={{ whiteSpace: 'pre-wrap' }}>{m.text}</div>
+          </div>
+        ))}
+      </section>
+      <section className="bo-card bo-stack">
+        <Field label="Your reply" hint="Sent to them by email, with a button to answer back here. Your own email address stays private.">
+          <textarea rows={6} value={reply} onChange={e => setReply(e.target.value)} />
+        </Field>
+        <div><button className="bo-btn primary" onClick={send} disabled={busy || !reply.trim()}>{busy ? 'Sending…' : 'Send reply'}</button></div>
+      </section>
+    </div>
+  );
+}
+
 // ─── Settings ────────────────────────────────────────────────────────────────
+type PayCheck = { webhook: { ok: boolean; target: string; problem: string | null; found: { url: string; status: string }[]; livemode: boolean }; missed: { id: string; email: string | null }[] };
+
 function SettingsView({ run }: { run: Run }) {
   const [s, setS] = useState<Record<string, string> | null>(null);
+  const [owner, setOwner] = useState('');
+  const [pay, setPay] = useState<PayCheck | null>(null);
+  useEffect(() => { run(() => api<PayCheck>('/api/admin/payments')).then(r => r && setPay(r)); }, [run]);
   const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
   const [busy, setBusy] = useState('');
   useEffect(() => {
-    run(() => api<{ settings: Record<string, string> }>('/api/admin/settings')).then(r => r && setS({
+    run(() => api<{ settings: Record<string, string> }>('/api/admin/settings')).then(r => { if (r) setOwner(r.settings.owner_email || ''); return r; }).then(r => r && setS({
       gtm_id: r.settings.gtm_id || '', meta_pixel_id: r.settings.meta_pixel_id || '', meta_capi_token: r.settings.meta_capi_token || '',
     }));
   }, [run]);
@@ -1004,6 +1124,39 @@ function SettingsView({ run }: { run: Run }) {
   return (
     <div className="bo-stack" style={{ gap: 20 }}>
       <div><h1>Shop settings</h1><div className="bo-muted">Things you set once and rarely touch.</div></div>
+      <form className="bo-card bo-stack" onSubmit={async e => {
+        e.preventDefault();
+        if (owner && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(owner)) return run(async () => { throw new Error('Please check that email address.'); });
+        setBusy('o');
+        await run(() => api('/api/admin/settings', { method: 'PATCH', json: { updates: { owner_email: owner.trim() } } }), 'Saved. Password resets and customer message alerts go there now.');
+        setBusy('');
+      }}>
+        <h2 style={{ margin: 0 }}>Your email</h2>
+        <Field label="Where should the shop email you?" hint="For password reset links and alerts when a customer sends a message. Private: customers never see it.">
+          <input type="email" value={owner} onChange={e => setOwner(e.target.value)} autoComplete="email" />
+        </Field>
+        <div><button className="bo-btn primary" type="submit" disabled={busy === 'o'}>{busy === 'o' ? 'Saving…' : 'Save'}</button></div>
+      </form>
+
+      <section className="bo-card bo-stack">
+        <h2 style={{ margin: 0 }}>Payments connection</h2>
+        {!pay ? <div className="bo-muted">Checking Stripe…</div> : pay.webhook.ok ? (
+          <div className="bo-need info" style={{ background: '#EEF5EC' }}>✓ Stripe tells the shop about every payment, so download emails go out straight away.</div>
+        ) : (
+          <div className="bo-stack" style={{ gap: 8 }}>
+            <div className="bo-need warn"><div><div style={{ fontWeight: 600 }}>{pay.webhook.problem}</div>
+              <div className="bo-muted">Downloads still go out when the buyer reaches the thank-you page, and the Today page catches any that are missed. Fixing this makes it instant and automatic.</div></div></div>
+            <ol style={{ margin: 0, paddingLeft: 20, fontSize: 14, lineHeight: 1.8 }}>
+              <li>In Stripe{pay.webhook.livemode ? '' : ' (test mode)'}, go to <a href="https://dashboard.stripe.com/webhooks" target="_blank" rel="noreferrer">Developers › Webhooks ↗</a> and add an endpoint.</li>
+              <li>Endpoint URL: <code>{pay.webhook.target}</code></li>
+              <li>Event: <code>checkout.session.completed</code></li>
+              <li>Copy its signing secret (starts <code>whsec_</code>) into <strong>STRIPE_WEBHOOK_SECRET</strong> in Vercel, then redeploy.</li>
+            </ol>
+            {pay.webhook.found.length > 0 && <div className="bo-small">Webhooks Stripe has now: {pay.webhook.found.map(w => `${w.url} (${w.status})`).join(', ')}</div>}
+          </div>
+        )}
+      </section>
+
       <form className="bo-card bo-stack" onSubmit={saveTracking}>
         <h2 style={{ margin: 0 }}>Ads &amp; tracking</h2>
         {!s ? <div className="bo-muted">Loading…</div> : <>

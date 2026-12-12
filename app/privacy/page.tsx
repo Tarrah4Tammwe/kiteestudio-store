@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <LegalPage eyebrow="Policies" title="Privacy Policy" updated="12 December 2026">
-      <p>This explains what personal data KiTee Studio collects, why, and what you can do about it. KiTee Studio (run by Tarrah Nhari, UK) is the data controller. Questions: <a href="mailto:hello@kiteestudio.com">hello@kiteestudio.com</a>.</p>
+      <p>This explains what personal data KiTee Studio collects, why, and what you can do about it. KiTee Studio (run by Tarrah Nhari, UK) is the data controller. Questions: use our <a href="/contact">contact page</a>.</p>
 
       <h2>What we collect</h2>
       <ul>

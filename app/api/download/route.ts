@@ -13,12 +13,12 @@ const MAX_DOWNLOADS = 25; // soft cap per order, guards against a link being sha
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get('t') || '';
   const verified = verifyDownloadToken(token);
-  if (!verified) return NextResponse.json({ error: 'This download link is invalid or has expired. Reply to your order email and we will send a fresh one.' }, { status: 403 });
+  if (!verified) return NextResponse.json({ error: 'This download link is invalid or has expired. Message us at kiteestudio.com/contact and we will send a fresh one.' }, { status: 403 });
 
   const { data: order } = await sb.from('orders').select('id, product_id, status, download_count').eq('id', verified.orderId).single();
   if (!order || order.status !== 'complete') return NextResponse.json({ error: 'Order not found' }, { status: 404 });
   if ((order.download_count || 0) >= MAX_DOWNLOADS) {
-    return NextResponse.json({ error: 'Download limit reached for this order. Reply to your order email and we will help.' }, { status: 429 });
+    return NextResponse.json({ error: 'Download limit reached for this order. Message us at kiteestudio.com/contact and we will help.' }, { status: 429 });
   }
 
   let fileUrl: string | null = null;
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
     const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 120, { download: filename });
     if (error || !data?.signedUrl) {
       console.error('Signed URL error for', path, error);
-      return NextResponse.json({ error: 'Could not prepare your file. Please reply to your order email.' }, { status: 502 });
+      return NextResponse.json({ error: 'Could not prepare your file. Please message us at kiteestudio.com/contact.' }, { status: 502 });
     }
     return NextResponse.redirect(data.signedUrl, 302);
   }

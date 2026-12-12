@@ -26,7 +26,7 @@ export function buildDeliveryEmail(opts: { orderId: string; productName: string;
   <div style="font-size:13px;color:#8A7060;margin-bottom:32px;letter-spacing:0.1em;text-transform:uppercase;">${opts.hasFile ? 'Your Download Is Ready' : 'Order Confirmed'}</div>
   <p style="font-size:16px;line-height:1.7;margin-bottom:24px;">Hi ${first},<br><br>${body}</p>
   ${cta}
-  <p style="font-size:13px;color:#8A7060;line-height:1.6;">${footnote}<br><br>Questions? Reply to this email and we'll get back to you within 24 hours.</p>
+  <p style="font-size:13px;color:#8A7060;line-height:1.6;">${footnote}<br><br>Need help? <a href="${(process.env.NEXT_PUBLIC_URL || 'https://kiteestudio.com')}/contact" style="color:#D4AF37;">Message us here</a> and we'll reply within 2 working days. (Replies to this email aren't read.)</p>
   <div style="border-top:1px solid #2A2A2A;margin-top:40px;padding-top:20px;font-size:11px;color:#4A4A4A;font-family:'Courier New',monospace;letter-spacing:0.08em;">KiTee Studio · kiteestudio.com</div>
 </div>`,
   };

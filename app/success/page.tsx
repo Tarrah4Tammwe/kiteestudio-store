@@ -59,7 +59,7 @@ function SuccessContent() {
         </h2>
 
         <p style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.85, marginBottom: '44px' }}>
-          Your template download link has been sent to your email. If you don't see it within a few minutes, check your spam folder.
+          Your download link has been sent to your email. If you don't see it within a few minutes, check your spam or promotions folder.
         </p>
 
         <div style={{ background: 'var(--plum-mid)', border: '1px solid var(--border)', padding: '28px', marginBottom: '36px', textAlign: 'left' }}>
@@ -81,6 +81,10 @@ function SuccessContent() {
           <Link href="/shop" className="btn-gold">Browse More Templates</Link>
           <Link href="/" className="btn-outline">Back to Home</Link>
         </div>
+
+        <p style={{ fontSize: '14px', color: 'var(--cream-dim)', lineHeight: 1.7, marginTop: '36px' }}>
+          Need help with your order or download? <Link href="/contact" style={{ color: 'var(--gold)', textDecoration: 'underline' }}>Send us a message</Link> and a real person will reply by email within 2 working days.
+        </p>
       </div>
     </div>
   );

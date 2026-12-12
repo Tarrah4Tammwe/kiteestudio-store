@@ -1,1003 +1,997 @@
 'use client';
-import React, { useState, useEffect, useCallback, CSSProperties, ReactNode, FormEvent } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 
-type Tab = 'dashboard' | 'products' | 'orders' | 'discounts' | 'settings';
+// ─── KiTee Studio back office ────────────────────────────────────────────────
+// One place to run the shop: Today (what needs you), Products (everything
+// about a product, including the customer's download file), Orders (resend,
+// fresh link, refund), Discount codes and Shop settings.
+// Design: https://claude.ai/artifact/NT8ewpYiCAkkjg9p8ZCv8W
 
-interface Product {
-  id: string; slug: string; name: string; tagline: string; description: string;
-  price_gbp: number; sale_price_gbp?: number; status: string; product_type: string;
-  category_label: string; category_slug: string; stripe_price_id: string;
-  seo_title: string; seo_description: string; file_url: string; image_url: string;
-  drive_folder_url?: string; features: string[];
-}
-interface BulkResult { row: number; slug: string; status: 'created' | 'skipped' | 'error'; message: string; }
-interface BulkSummary { total: number; created: number; skipped: number; errors: number; }
-interface Order {
-  id: string; customer_email: string; customer_name: string; product_name: string;
-  amount_paid: number; amount: number; status: string; created_at: string;
-  stripe_session_id: string; download_count: number;
-}
-interface DiscountCode {
-  id: string; code: string; type: 'percent' | 'fixed'; value: number;
-  max_uses?: number; uses_count: number; expires_at?: string; active: boolean; created_at: string;
-}
-interface Stats { totalRevenue: number; monthRevenue: number; totalOrders: number; liveProducts: number; totalProducts: number; }
-interface Settings { [key: string]: string; }
+type View =
+  | { name: 'today' }
+  | { name: 'products'; filter?: string }
+  | { name: 'product'; slug: string }
+  | { name: 'orders' }
+  | { name: 'order'; key: string }
+  | { name: 'codes' }
+  | { name: 'settings' };
 
-const EMPTY_PRODUCT: Partial<Product> = {
-  slug: '', name: '', tagline: '', description: '', price_gbp: 0, sale_price_gbp: undefined,
-  status: 'draft', product_type: 'app', category_label: '', category_slug: '',
-  stripe_price_id: '', seo_title: '', seo_description: '', file_url: '', image_url: '', drive_folder_url: '', features: [],
+type Need = { id: string; tone: 'urgent' | 'warn' | 'info'; title: string; detail: string; action: string; target: string };
+type Today = {
+  stats: { today: number; month: number; monthOrders: number; live: number; total: number };
+  needs: Need[];
+  latest: Order[];
+  health: { payments: boolean; emails: boolean; feedCount: number };
 };
-type CodeForm = { code: string; type: 'percent' | 'fixed'; value: number; max_uses: number | undefined; expires_at: string; active: boolean };
-const EMPTY_CODE: CodeForm = { code: '', type: 'percent', value: 10, max_uses: undefined, expires_at: '', active: true };
-
-// ── SHARED STYLES ──────────────────────────────────
-const S = {
-  input: { background: 'var(--black-2)', border: '1px solid var(--border)', color: 'var(--cream)', fontFamily: 'var(--font-body)', fontSize: '14px', padding: '10px 14px', width: '100%', outline: 'none', borderRadius: '2px' } as CSSProperties,
-  textarea: { background: 'var(--black-2)', border: '1px solid var(--border)', color: 'var(--cream)', fontFamily: 'var(--font-body)', fontSize: '14px', padding: '10px 14px', width: '100%', outline: 'none', borderRadius: '2px', minHeight: '80px', resize: 'vertical' as const } as CSSProperties,
-  select: { background: 'var(--black-2)', border: '1px solid var(--border)', color: 'var(--cream)', fontFamily: 'var(--font-mono)', fontSize: '11px', padding: '10px 14px', width: '100%', outline: 'none', borderRadius: '2px' } as CSSProperties,
-  label: { fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase' as const, color: 'var(--cream-muted)', display: 'block', marginBottom: '6px' },
-  field: { marginBottom: '20px' } as CSSProperties,
-  grid2: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' } as CSSProperties,
-  grid3: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px' } as CSSProperties,
-  btnGold: { background: 'var(--gold-pure)', color: 'var(--black)', border: 'none', fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.14em', textTransform: 'uppercase' as const, padding: '10px 20px', cursor: 'pointer', whiteSpace: 'nowrap' as const } as CSSProperties,
-  btnOutline: { background: 'none', border: '1px solid var(--border)', color: 'var(--cream-dim)', fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase' as const, padding: '8px 16px', cursor: 'pointer', whiteSpace: 'nowrap' as const } as CSSProperties,
-  btnRed: { background: 'rgba(220,50,50,0.12)', border: '1px solid rgba(220,50,50,0.25)', color: '#e57373', fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase' as const, padding: '8px 16px', cursor: 'pointer', whiteSpace: 'nowrap' as const } as CSSProperties,
-  btnGreen: { background: 'rgba(127,176,131,0.12)', border: '1px solid rgba(127,176,131,0.25)', color: '#7FB083', fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase' as const, padding: '8px 16px', cursor: 'pointer', whiteSpace: 'nowrap' as const } as CSSProperties,
-  th: { fontFamily: 'var(--font-mono)', fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase' as const, color: 'var(--cream-muted)', padding: '10px 14px', textAlign: 'left' as const, borderBottom: '1px solid var(--border)' },
-  td: { padding: '14px', borderBottom: '1px solid var(--border)', fontSize: '13px', color: 'var(--cream-dim)', verticalAlign: 'middle' as const },
-  table: { width: '100%', borderCollapse: 'collapse' as const },
-  sectionLabel: { fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase' as const, color: 'var(--gold)', borderBottom: '1px solid var(--border)', paddingBottom: '10px', marginBottom: '20px', marginTop: '8px' },
+type AdminProduct = {
+  slug: string; dbId: string | null; name: string; tagline: string; description: string;
+  image: string; gallery: string[]; features: string[]; seoTitle: string; seoDescription: string;
+  productType: string; categoryLabel: string; status: 'live' | 'coming-soon';
+  price: number; basePrice: number | null; salePrice: number | null; file: string | null;
+  edited: boolean; missing: string[];
+};
+type Order = {
+  id: string; stripe_session_id: string | null; customer_email: string; customer_name: string | null;
+  product_name: string; product_id: string | null; amount: number | null; amount_paid: number | null;
+  status: string; created_at: string; download_count?: number;
+};
+type Code = {
+  id: string; code: string; type: 'percent' | 'fixed'; value: number; max_uses: number | null;
+  uses_count: number | null; expires_at: string | null; active: boolean;
 };
 
-function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, [string, string]> = {
-    live:          ['rgba(127,176,131,0.15)', '#7FB083'],
-    draft:         ['rgba(100,100,100,0.12)', 'var(--cream-muted)'],
-    'coming-soon': ['rgba(212,175,55,0.1)',   'var(--gold)'],
-    complete:      ['rgba(127,176,131,0.15)', '#7FB083'],
-    completed:     ['rgba(127,176,131,0.15)', '#7FB083'],
-    pending:       ['rgba(212,175,55,0.1)',   'var(--gold)'],
-    refunded:      ['rgba(220,50,50,0.1)',    '#e57373'],
-    failed:        ['rgba(220,50,50,0.1)',    '#e57373'],
-  };
-  const [bg, color] = map[status] || ['rgba(100,100,100,0.1)', 'var(--cream-muted)'];
-  return <span style={{ fontFamily: 'var(--font-mono)', fontSize: '8px', letterSpacing: '0.1em', textTransform: 'uppercase', background: bg, color, border: `1px solid ${color}33`, padding: '3px 9px' }}>{status}</span>;
-}
+// ─── helpers ─────────────────────────────────────────────────────────────────
+const money = (pence: number | null | undefined) => `£${((Number(pence) || 0) / 100).toFixed(2)}`;
+const pounds = (n: number | null | undefined) => (n == null ? '' : `£${Number(n).toFixed(2).replace(/\.00$/, '')}`);
+const ago = (d: string) => {
+  const mins = Math.round((Date.now() - new Date(d).getTime()) / 60000);
+  if (mins < 60) return mins <= 1 ? 'just now' : `${mins} minutes ago`;
+  const h = Math.round(mins / 60);
+  if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
+  const days = Math.round(h / 24);
+  return days === 1 ? 'yesterday' : days < 14 ? `${days} days ago` : new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+const when = (d: string) => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const orderKey = (o: Order) => o.stripe_session_id || o.id;
+const paid = (o: Order) => o.status === 'complete' || o.status === 'completed';
 
-// ── CSV PARSING (simple, handles quoted fields with commas) ──
-function parseCSV(text: string): { headers: string[]; rows: Record<string, string>[] } {
-  const lines = text.replace(/\r\n/g, '\n').split('\n').filter(l => l.trim().length > 0);
-  if (lines.length === 0) return { headers: [], rows: [] };
-
-  function parseLine(line: string): string[] {
-    const out: string[] = [];
-    let cur = '';
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (inQuotes) {
-        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
-        else if (ch === '"') { inQuotes = false; }
-        else { cur += ch; }
-      } else {
-        if (ch === '"') inQuotes = true;
-        else if (ch === ',') { out.push(cur); cur = ''; }
-        else cur += ch;
-      }
-    }
-    out.push(cur);
-    return out;
-  }
-
-  const headers = parseLine(lines[0]).map(h => h.trim());
-  const rows = lines.slice(1).map(line => {
-    const vals = parseLine(line);
-    const row: Record<string, string> = {};
-    headers.forEach((h, i) => { row[h] = (vals[i] ?? '').trim(); });
-    return row;
+class Unauthorized extends Error {}
+async function api<T = any>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
+  const res = await fetch(url, {
+    ...init,
+    headers: init?.json !== undefined ? { 'Content-Type': 'application/json' } : init?.headers,
+    body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body,
   });
-  return { headers, rows };
+  if (res.status === 401) throw new Unauthorized();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) throw new Error(data.error || `Something went wrong (${res.status})`);
+  return data as T;
 }
 
-const CSV_TEMPLATE_HEADERS = [
-  'slug', 'name', 'tagline', 'description', 'price_gbp', 'sale_price_gbp',
-  'status', 'product_type', 'category_label', 'category_slug',
-  'seo_title', 'seo_description', 'file_url', 'drive_folder_url', 'image_url', 'features',
-];
-
-function downloadCSVTemplate() {
-  const example = [
-    'budget-compass', 'Budget Compass', 'AuDHD budgeting, finally simple', 'Internal description here', '57', '',
-    'draft', 'app', 'AuDHD & Neurodivergent', 'audhd', '', '', '', 'https://drive.google.com/drive/folders/...', '', 'Safe to spend dashboard|Debt tracker|Multiple paydays',
-  ];
-  const csv = CSV_TEMPLATE_HEADERS.join(',') + '\n' + example.map(v => `"${v.replace(/"/g, '""')}"`).join(',');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'kiteestudio-products-template.csv';
-  a.click();
-  URL.revokeObjectURL(url);
+function viewToHash(v: View) {
+  switch (v.name) {
+    case 'product': return `#/products/${v.slug}`;
+    case 'products': return v.filter ? `#/products?show=${v.filter}` : '#/products';
+    case 'order': return `#/orders/${encodeURIComponent(v.key)}`;
+    default: return `#/${v.name}`;
+  }
+}
+function hashToView(h: string): View {
+  const [path, query] = h.replace(/^#\/?/, '').split('?');
+  const [a, b] = path.split('/');
+  if (a === 'products' && b) return { name: 'product', slug: b };
+  if (a === 'products') return { name: 'products', filter: new URLSearchParams(query || '').get('show') || undefined };
+  if (a === 'orders' && b) return { name: 'order', key: decodeURIComponent(b) };
+  if (a === 'orders' || a === 'codes' || a === 'settings') return { name: a } as View;
+  return { name: 'today' };
 }
 
-function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+// ─── styles ──────────────────────────────────────────────────────────────────
+const CSS = `
+.bo{position:fixed;inset:0;z-index:1000;overflow:auto;background:#FBF7F0;color:#2B1F2A;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.5}
+.bo *{box-sizing:border-box}
+.bo a{color:#4A2545}
+.bo h1,.bo h2,.bo .serif{font-family:Fraunces,Georgia,'Times New Roman',serif}
+.bo h1{margin:0;font-weight:400;font-size:34px;line-height:1.2}
+.bo h2{margin:0 0 12px;font-weight:600;font-size:20px}
+.bo-shell{display:flex;flex-wrap:wrap;min-height:100%}
+.bo-nav{flex:1 1 220px;max-width:250px;background:#4A2545;color:#F6EEE3;padding:26px 16px;display:flex;flex-direction:column;gap:4px}
+.bo-brand{font-family:Fraunces,Georgia,serif;font-size:22px;padding:0 10px 18px}
+.bo-nav button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:10px;color:#F6EEE3}
+.bo-nav button:hover{background:#5C2F55}
+.bo-nav button[aria-current=page]{background:#6B3A63;color:#fff;font-weight:600}
+.bo-nav button:focus-visible{outline:2px solid #E2B867}
+.bo-pill{background:#E2B867;color:#2B1F2A;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600}
+.bo-health{margin-top:auto;font-size:13px;line-height:1.7;color:#D9C8D5;padding:12px}
+.bo-main{flex:999 1 560px;min-width:0;padding:34px 44px 60px;max-width:1200px}
+.bo-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.bo-between{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end}
+.bo-card{background:#fff;border:1px solid #EADFD3;border-radius:16px;padding:22px}
+.bo-stack{display:flex;flex-direction:column;gap:14px}
+.bo-cols{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.bo-cols>.wide{flex:3 1 440px;min-width:0}
+.bo-cols>.narrow{flex:1 1 280px;min-width:0}
+.bo-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.bo-stat .k{font-size:13px;color:#6E5B6B}.bo-stat .v{font-family:Fraunces,Georgia,serif;font-size:30px;margin-top:4px}
+.bo-muted{color:#6E5B6B;font-size:14px}
+.bo-small{font-size:13px;color:#6E5B6B}
+.bo-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;background:#fff;color:#4A2545;border:1px solid #D9CBBE;white-space:nowrap;text-align:center}
+.bo-btn:hover{background:#F6EFE7}
+.bo-btn:focus-visible{outline:2px solid #4A2545;outline-offset:2px}
+.bo-btn.primary{background:#4A2545;color:#fff;border-color:#4A2545}
+.bo-btn.primary:hover{background:#3A1C36}
+.bo-btn.danger{color:#9A2A2A;border-color:#E3C3BC}
+.bo-btn[disabled]{opacity:.55;cursor:default}
+.bo-need{display:flex;gap:14px;align-items:center;padding:14px;border-radius:12px}
+.bo-need.urgent{background:#FCEFE8}.bo-need.warn{background:#FBF3E2}.bo-need.info{background:#F1EEF6}
+.bo-field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.bo-field input,.bo-field textarea,.bo-field select,.bo-input{font:inherit;font-weight:400;padding:11px 12px;border:1px solid #D9CBBE;border-radius:9px;background:#fff;color:#2B1F2A;width:100%}
+.bo-field textarea{resize:vertical;min-height:110px}
+.bo-field input:focus,.bo-field textarea:focus,.bo-input:focus{outline:2px solid #B8893B;outline-offset:0;border-color:#B8893B}
+.bo-hint{font-weight:400;font-size:13px;color:#6E5B6B}
+.bo-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.bo-list{display:flex;flex-direction:column}
+.bo-list>*{border-bottom:1px solid #F0E7DD}
+.bo-list>*:last-child{border-bottom:0}
+.bo-item{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:14px;align-items:center;padding:12px 4px;width:100%}
+.bo-item:hover{background:#FBF7F0}
+.bo-item:focus-visible{outline:2px solid #4A2545}
+.bo-thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#F3E9DF;flex:none}
+.bo-tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.bo-tag.live{background:#E3F0E0;color:#2F5A2A}.bo-tag.soon{background:#EFE7F4;color:#5A3A6B}
+.bo-tag.bad{background:#FCE4DA;color:#8A3A1A}.bo-tag.ok{background:#E3F0E0;color:#2F5A2A}.bo-tag.grey{background:#F0EBE5;color:#5E5258}
+.bo-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.bo-tabs button{all:unset;cursor:pointer;padding:8px 14px;border-radius:99px;border:1px solid #D9CBBE;font-size:14px;background:#fff}
+.bo-tabs button[aria-pressed=true]{background:#4A2545;color:#fff;border-color:#4A2545}
+.bo-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.bo-photo{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#F3E9DF}
+.bo-photo img,.bo-photo video{width:100%;height:100%;object-fit:cover;display:block}
+.bo-photo .bar{position:absolute;left:6px;right:6px;bottom:6px;display:flex;gap:6px;justify-content:space-between}
+.bo-photo .bar button{all:unset;cursor:pointer;background:rgba(255,255,255,.92);border-radius:7px;padding:3px 8px;font-size:12px;font-weight:600;color:#2B1F2A}
+.bo-drop{border:2px dashed #CDB8A8;border-radius:12px;padding:18px;text-align:center;color:#6E5B6B;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.bo-drop.over{background:#F6EFE7;border-color:#4A2545}
+.bo-file{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px;border-radius:12px}
+.bo-file.ok{background:#EEF5EC}.bo-file.none{background:#FCEFE8}
+.bo-radio{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #D9CBBE;border-radius:10px;cursor:pointer;font-weight:400}
+.bo-radio.on{border:2px solid #4A2545;font-weight:600}
+.bo-check li{list-style:none;padding:3px 0}
+.bo-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:1100;padding:12px 20px;border-radius:12px;font-weight:600;box-shadow:0 8px 30px rgba(43,31,42,.18)}
+.bo-toast.ok{background:#2F5A2A;color:#fff}.bo-toast.err{background:#8A2A2A;color:#fff}
+.bo-dialog{position:fixed;inset:0;z-index:1050;background:rgba(43,31,42,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.bo-dialog>div{background:#fff;border-radius:16px;padding:26px;max-width:460px;width:100%}
+.bo-empty{padding:30px;text-align:center;color:#6E5B6B}
+.bo-progress{height:6px;border-radius:99px;background:#EADFD3;overflow:hidden}.bo-progress>div{height:100%;background:#4A2545;transition:width .2s}
+@media (max-width:700px){.bo-main{padding:22px 16px 50px}.bo-nav{max-width:none;flex-direction:row;flex-wrap:wrap;padding:12px}.bo-brand{width:100%;padding-bottom:6px}.bo-health{display:none}.bo h1{font-size:28px}}
+`;
+
+// ─── small building blocks ───────────────────────────────────────────────────
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return <label className="bo-field">{label}{children}{hint && <span className="bo-hint">{hint}</span>}</label>;
+}
+function StatusTag({ s }: { s: string }) {
+  return s === 'live' ? <span className="bo-tag live">Live</span> : <span className="bo-tag soon">Coming soon</span>;
+}
+function Confirm({ title, body, yes, danger, onYes, onNo, busy }: { title: string; body: ReactNode; yes: string; danger?: boolean; busy?: boolean; onYes: () => void; onNo: () => void }) {
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', zIndex: 1000, padding: '40px 20px', overflowY: 'auto' }} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div style={{ background: 'var(--black-2)', border: '1px solid var(--border)', width: '100%', maxWidth: wide ? '800px' : '680px', padding: '40px', position: 'relative' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 600, color: 'var(--gold)' }}>{title}</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--cream-muted)', fontSize: '20px', cursor: 'pointer' }}>✕</button>
+    <div className="bo-dialog" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="bo-stack">
+        <h2 style={{ margin: 0 }}>{title}</h2>
+        <div className="bo-muted">{body}</div>
+        <div className="bo-row" style={{ justifyContent: 'flex-end' }}>
+          <button className="bo-btn" onClick={onNo} disabled={busy}>Cancel</button>
+          <button className={`bo-btn ${danger ? 'danger' : 'primary'}`} onClick={onYes} disabled={busy}>{busy ? 'Working…' : yes}</button>
         </div>
-        {children}
       </div>
     </div>
   );
 }
 
+// Uploads straight to Supabase Storage with a one-time signed URL.
+function uploadWithProgress(url: string, file: File, onProgress: (pct: number) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const form = new FormData();
+    form.append('cacheControl', '3600');
+    form.append('', file);
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', url);
+    xhr.setRequestHeader('x-upsert', 'true');
+    xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`Upload failed (${xhr.status}). Please try again.`)));
+    xhr.onerror = () => reject(new Error('Upload failed. Check your connection and try again.'));
+    xhr.send(form);
+  });
+}
+
+function DropZone({ label, accept, multiple, onFiles }: { label: string; accept?: string; multiple?: boolean; onFiles: (f: File[]) => void }) {
+  const [over, setOver] = useState(false);
+  return (
+    <label
+      className={`bo-drop${over ? ' over' : ''}`}
+      onDragOver={e => { e.preventDefault(); setOver(true); }}
+      onDragLeave={() => setOver(false)}
+      onDrop={e => { e.preventDefault(); setOver(false); const f = Array.from(e.dataTransfer.files || []); if (f.length) onFiles(f); }}
+    >
+      <span style={{ fontWeight: 600, color: '#4A2545' }}>{label}</span>
+      <span>or click to choose from your computer</span>
+      <input type="file" accept={accept} multiple={multiple} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
+        onChange={e => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) onFiles(f); }} />
+    </label>
+  );
+}
+
+// ─── the page ────────────────────────────────────────────────────────────────
 export default function AdminPage() {
-  const [authed, setAuthed] = useState(false);
-  const [pw, setPw] = useState('');
-  const [authError, setAuthError] = useState('');
-  const [tab, setTab] = useState<Tab>('dashboard');
-  const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState('');
-  const [toastType, setToastType] = useState<'success' | 'error'>('success');
+  const [authed, setAuthed] = useState<boolean | null>(null);
+  const [view, setView] = useState<View>({ name: 'today' });
+  const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
+  const [needsCount, setNeedsCount] = useState(0);
+  const [health, setHealth] = useState<Today['health'] | null>(null);
 
-  // Data
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [recentOrders, setRecentOrders] = useState<Order[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [codes, setCodes] = useState<DiscountCode[]>([]);
-  const [settings, setSettings] = useState<Settings>({});
-
-  // Modals
-  const [productModal, setProductModal] = useState(false);
-  const [editProduct, setEditProduct] = useState<Partial<Product>>(EMPTY_PRODUCT);
-  const [isNewProduct, setIsNewProduct] = useState(false);
-  const [savingProduct, setSavingProduct] = useState(false);
-  const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; name: string } | null>(null);
-  const [codeModal, setCodeModal] = useState(false);
-  const [newCode, setNewCode] = useState({ ...EMPTY_CODE });
-  const [savingCode, setSavingCode] = useState(false);
-  const [shareModal, setShareModal] = useState<Product | null>(null);
-  const [listingModal, setListingModal] = useState<Product | null>(null);
-  const [listingMarkdown, setListingMarkdown] = useState('');
-  const [listingGenerating, setListingGenerating] = useState(false);
-  const [listingError, setListingError] = useState('');
-  const [bulkModal, setBulkModal] = useState(false);
-  const [bulkCsvText, setBulkCsvText] = useState('');
-  const [bulkPreview, setBulkPreview] = useState<Record<string, string>[]>([]);
-  const [bulkParseError, setBulkParseError] = useState('');
-  const [bulkSubmitting, setBulkSubmitting] = useState(false);
-  const [bulkResults, setBulkResults] = useState<{ summary: BulkSummary; results: BulkResult[] } | null>(null);
-
-  // Order filters
-  const [orderSearch, setOrderSearch] = useState('');
-  const [orderStatus, setOrderStatus] = useState('');
-  const [resendingEmail, setResendingEmail] = useState<string | null>(null);
-
-  // Settings save
-  const [savingSettings, setSavingSettings] = useState(false);
-  const [localSettings, setLocalSettings] = useState<Settings>({});
-
-  // Change password
-  const [currentPw, setCurrentPw] = useState('');
-  const [newPw, setNewPw] = useState('');
-  const [confirmPw, setConfirmPw] = useState('');
-  const [changingPw, setChangingPw] = useState(false);
-
-  function showToast(msg: string, type: 'success' | 'error' = 'success') {
-    setToast(msg); setToastType(type);
-    setTimeout(() => setToast(''), 3500);
-  }
-
-  async function login(e: FormEvent) {
-    e.preventDefault();
-    const res = await fetch('/api/admin/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
-    if (res.ok) { sessionStorage.setItem('ks_admin', '1'); setAuthed(true); }
-    else setAuthError('Incorrect password.');
-  }
-
-  useEffect(() => { if (sessionStorage.getItem('ks_admin')) setAuthed(true); }, []);
-
-  const loadDashboard = useCallback(async () => {
-    setLoading(true);
-    const res = await fetch('/api/admin/dashboard');
-    const data = await res.json();
-    setStats(data.stats); setRecentOrders(data.recentOrders || []);
-    setLoading(false);
+  const say = useCallback((msg: string, ok = true) => {
+    setToast({ msg, ok });
+    window.setTimeout(() => setToast(t => (t?.msg === msg ? null : t)), 4000);
   }, []);
 
-  const loadProducts = useCallback(async () => {
-    setLoading(true);
-    const res = await fetch('/api/admin/products');
-    const data = await res.json();
-    setProducts(data.products || []);
-    setLoading(false);
-  }, []);
-
-  const loadOrders = useCallback(async () => {
-    setLoading(true);
-    const params = new URLSearchParams();
-    if (orderSearch) params.set('search', orderSearch);
-    if (orderStatus) params.set('status', orderStatus);
-    const res = await fetch(`/api/admin/orders?${params}`);
-    const data = await res.json();
-    setOrders(data.orders || []);
-    setLoading(false);
-  }, [orderSearch, orderStatus]);
-
-  const loadCodes = useCallback(async () => {
-    setLoading(true);
-    const res = await fetch('/api/admin/discounts');
-    const data = await res.json();
-    setCodes(data.codes || []);
-    setLoading(false);
-  }, []);
-
-  const loadSettings = useCallback(async () => {
-    setLoading(true);
-    const res = await fetch('/api/admin/settings');
-    const data = await res.json();
-    setSettings(data.settings || {}); setLocalSettings(data.settings || {});
-    setLoading(false);
-  }, []);
+  // Wraps API calls: logs out on an expired session, shows errors as toasts.
+  const run = useCallback(async <T,>(fn: () => Promise<T>, okMsg?: string): Promise<T | undefined> => {
+    try {
+      const r = await fn();
+      if (okMsg) say(okMsg);
+      return r;
+    } catch (e) {
+      if (e instanceof Unauthorized) { setAuthed(false); return; }
+      say((e as Error).message, false);
+    }
+  }, [say]);
 
   useEffect(() => {
-    if (!authed) return;
-    if (tab === 'dashboard') loadDashboard();
-    if (tab === 'products') loadProducts();
-    if (tab === 'orders') loadOrders();
-    if (tab === 'discounts') loadCodes();
-    if (tab === 'settings') loadSettings();
-  }, [authed, tab]);
+    // Is the session cookie still valid?
+    fetch('/api/admin/today').then(r => setAuthed(r.ok)).catch(() => setAuthed(false));
+    setView(hashToView(window.location.hash));
+    const onHash = () => setView(hashToView(window.location.hash));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
-  async function saveProduct() {
-    setSavingProduct(true);
-    try {
-      const method = isNewProduct ? 'POST' : 'PATCH';
-      const body = isNewProduct ? editProduct : { productId: editProduct.id, ...editProduct };
-      const res = await fetch('/api/admin/products', { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      showToast(isNewProduct ? 'Product created ✓' : 'Product saved ✓');
-      setProductModal(false); loadProducts();
-    } catch (err: any) { showToast(err.message, 'error'); }
-    setSavingProduct(false);
+  const go = useCallback((v: View) => {
+    const h = viewToHash(v);
+    if (window.location.hash !== h) window.location.hash = h; else setView(v);
+    document.querySelector('.bo')?.scrollTo({ top: 0 });
+  }, []);
+
+  if (authed === null) return <div className="bo"><style>{CSS}</style></div>;
+  if (!authed) return <Login onIn={() => setAuthed(true)} />;
+
+  const nav: { label: string; v: View; match: View['name'][] }[] = [
+    { label: 'Today', v: { name: 'today' }, match: ['today'] },
+    { label: 'Products', v: { name: 'products' }, match: ['products', 'product'] },
+    { label: 'Orders', v: { name: 'orders' }, match: ['orders', 'order'] },
+    { label: 'Discount codes', v: { name: 'codes' }, match: ['codes'] },
+    { label: 'Shop settings', v: { name: 'settings' }, match: ['settings'] },
+  ];
+
+  async function logout() {
+    await fetch('/api/admin/auth', { method: 'DELETE' }).catch(() => {});
+    setAuthed(false);
   }
-
-  async function deleteProduct() {
-    if (!deleteConfirm) return;
-    const res = await fetch(`/api/admin/products?id=${deleteConfirm.id}`, { method: 'DELETE' });
-    const data = await res.json();
-    if (data.error) { showToast(data.error, 'error'); return; }
-    showToast('Product deleted'); setDeleteConfirm(null); loadProducts();
-  }
-
-  function handleBulkFile(file: File) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const text = String(reader.result || '');
-      setBulkCsvText(text);
-      parseBulkPreview(text);
-    };
-    reader.readAsText(file);
-  }
-
-  function parseBulkPreview(text: string) {
-    setBulkResults(null);
-    if (!text.trim()) { setBulkPreview([]); setBulkParseError(''); return; }
-    try {
-      const { headers, rows } = parseCSV(text);
-      if (!headers.includes('slug') || !headers.includes('name')) {
-        setBulkParseError('CSV must include at minimum "slug" and "name" columns.');
-        setBulkPreview([]);
-        return;
-      }
-      if (rows.length === 0) {
-        setBulkParseError('No data rows found below the header.');
-        setBulkPreview([]);
-        return;
-      }
-      setBulkParseError('');
-      setBulkPreview(rows);
-    } catch (err: any) {
-      setBulkParseError(`Could not parse CSV: ${err.message}`);
-      setBulkPreview([]);
-    }
-  }
-
-  async function submitBulkImport() {
-    if (bulkPreview.length === 0) return;
-    setBulkSubmitting(true);
-    setBulkResults(null);
-    try {
-      const res = await fetch('/api/admin/products/bulk', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rows: bulkPreview }),
-      });
-      const data = await res.json();
-      if (data.error) { showToast(data.error, 'error'); setBulkSubmitting(false); return; }
-      setBulkResults(data);
-      showToast(`Batch import done: ${data.summary.created} created, ${data.summary.skipped} skipped, ${data.summary.errors} errors`, data.summary.errors > 0 ? 'error' : 'success');
-      loadProducts();
-    } catch (err: any) {
-      showToast(err.message, 'error');
-    }
-    setBulkSubmitting(false);
-  }
-
-  function closeBulkModal() {
-    setBulkModal(false);
-    setBulkCsvText('');
-    setBulkPreview([]);
-    setBulkParseError('');
-    setBulkResults(null);
-  }
-
-  async function generateListing(p: Product) {
-    setListingModal(p);
-    setListingMarkdown('');
-    setListingError('');
-    setListingGenerating(true);
-    try {
-      const res = await fetch('/api/admin/listings/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: p.name, tagline: p.tagline, description: p.description,
-          price_gbp: p.price_gbp, product_type: p.product_type,
-          category_label: p.category_label, features: p.features,
-        }),
-      });
-      const data = await res.json();
-      if (data.error) { setListingError(data.error); }
-      else { setListingMarkdown(data.markdown); }
-    } catch (err: any) {
-      setListingError(err.message);
-    }
-    setListingGenerating(false);
-  }
-
-  async function updateOrderStatus(orderId: string, status: string) {
-    await fetch('/api/admin/orders', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId, status }) });
-    showToast('Order updated ✓'); loadOrders();
-  }
-
-  async function resendDownload(orderId: string) {
-    setResendingEmail(orderId);
-    const res = await fetch('/api/resend-download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId }) });
-    const data = await res.json();
-    if (data.error) showToast(data.error, 'error');
-    else showToast('Download email resent ✓');
-    setResendingEmail(null);
-  }
-
-  async function saveCode() {
-    setSavingCode(true);
-    const body = { ...newCode, code: newCode.code.toUpperCase(), max_uses: newCode.max_uses || null, expires_at: newCode.expires_at || null };
-    const res = await fetch('/api/admin/discounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const data = await res.json();
-    if (data.error) { showToast(data.error, 'error'); setSavingCode(false); return; }
-    showToast('Discount code created ✓'); setCodeModal(false); setNewCode({ ...EMPTY_CODE }); loadCodes();
-    setSavingCode(false);
-  }
-
-  async function toggleCode(id: string, active: boolean) {
-    await fetch('/api/admin/discounts', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, active }) });
-    showToast(active ? 'Code enabled' : 'Code disabled'); loadCodes();
-  }
-
-  async function deleteCode(id: string) {
-    await fetch(`/api/admin/discounts?id=${id}`, { method: 'DELETE' });
-    showToast('Code deleted'); loadCodes();
-  }
-
-  async function saveSettings() {
-    setSavingSettings(true);
-    const res = await fetch('/api/admin/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ updates: localSettings }) });
-    const data = await res.json();
-    if (data.error) showToast(data.error, 'error');
-    else { showToast('Settings saved ✓'); setSettings({ ...localSettings }); }
-    setSavingSettings(false);
-  }
-
-  async function changePassword() {
-    if (!newPw || newPw.length < 8) { showToast('New password must be at least 8 characters', 'error'); return; }
-    if (newPw !== confirmPw) { showToast('New passwords don\'t match', 'error'); return; }
-    setChangingPw(true);
-    const res = await fetch('/api/admin/change-password', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ currentPassword: currentPw, newPassword: newPw }),
-    });
-    const data = await res.json();
-    if (data.error) showToast(data.error, 'error');
-    else { showToast('Password changed ✓'); setCurrentPw(''); setNewPw(''); setConfirmPw(''); }
-    setChangingPw(false);
-  }
-
-  function fmtMoney(pence: number) { return `£${((pence || 0) / 100).toFixed(2)}`; }
-  function fmtDate(d: string) { return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
-
-  const tabStyle = (active: boolean): CSSProperties => ({
-    background: 'none', border: 'none', cursor: 'pointer',
-    fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.14em',
-    textTransform: 'uppercase', color: active ? 'var(--gold)' : 'var(--cream-dim)',
-    padding: '16px 20px', borderBottom: active ? '2px solid var(--gold-pure)' : '2px solid transparent',
-    transition: 'all 0.2s', whiteSpace: 'nowrap',
-  });
-
-  // ── LOGIN ───────────────────────────────────────
-  if (!authed) return (
-    <div style={{ minHeight: '100vh', background: 'var(--black)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-      <div style={{ width: '100%', maxWidth: '380px' }}>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: '30px', fontWeight: 600, color: 'var(--gold)', textAlign: 'center', marginBottom: '6px' }}>KiTee Studio</div>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--cream-muted)', textAlign: 'center', marginBottom: '40px' }}>Admin</div>
-        <form onSubmit={login} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <input type="password" placeholder="Password" value={pw} onChange={e => setPw(e.target.value)} style={S.input} autoFocus />
-          {authError && <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#e57373', textAlign: 'center' }}>{authError}</p>}
-          <button type="submit" style={{ ...S.btnGold, padding: '14px', fontSize: '10px', width: '100%' }}>Sign In</button>
-        </form>
-      </div>
-    </div>
-  );
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--black)', paddingTop: 'var(--nav-h)' }}>
-      {/* Header */}
-      <div style={{ background: 'var(--black-3)', borderBottom: '1px solid var(--border)', padding: '20px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: 600, color: 'var(--gold)' }}>Admin Panel</div>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--cream-muted)', marginTop: '2px' }}>KiTee Studio</div>
-        </div>
-        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-          <a href="/" target="_blank" style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--cream-muted)' }}>View Site ↗</a>
-          <button onClick={() => { sessionStorage.removeItem('ks_admin'); setAuthed(false); }} style={S.btnOutline}>Sign Out</button>
-        </div>
-      </div>
-
-      {/* Tab Bar */}
-      <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', padding: '0 48px', background: 'var(--black-2)', overflowX: 'auto' }}>
-        {(['dashboard', 'products', 'orders', 'discounts', 'settings'] as Tab[]).map(t => (
-          <button key={t} style={tabStyle(tab === t)} onClick={() => setTab(t)}>
-            {t === 'dashboard' ? '📊 Dashboard' : t === 'products' ? '📦 Products' : t === 'orders' ? '🛒 Orders' : t === 'discounts' ? '🏷️ Discounts' : '⚙️ Settings'}
-          </button>
-        ))}
-      </div>
-
-      {/* Body */}
-      <div style={{ padding: '40px 48px', maxWidth: '1280px' }}>
-        {loading ? (
-          <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--cream-muted)', padding: '48px 0' }}>Loading...</p>
-        ) : (
-          <>
-            {/* ── DASHBOARD ── */}
-            {tab === 'dashboard' && (
-              <div>
-                <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 300, color: 'var(--cream)', marginBottom: '28px' }}>Overview</h2>
-                {stats && (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '40px' }}>
-                    {[
-                      { label: 'Total Revenue', value: fmtMoney(stats.totalRevenue) },
-                      { label: 'This Month', value: fmtMoney(stats.monthRevenue) },
-                      { label: 'Total Orders', value: String(stats.totalOrders) },
-                      { label: 'Live Products', value: `${stats.liveProducts} / ${stats.totalProducts}` },
-                    ].map(s => (
-                      <div key={s.label} style={{ background: 'var(--black-3)', border: '1px solid var(--border)', padding: '24px 28px' }}>
-                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '8px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--cream-muted)', marginBottom: '10px' }}>{s.label}</div>
-                        <div style={{ fontFamily: 'var(--font-display)', fontSize: '30px', fontWeight: 600, color: 'var(--gold)', lineHeight: 1 }}>{s.value}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <h3 style={S.sectionLabel}>Recent Orders</h3>
-                {recentOrders.length === 0 ? <p style={{ color: 'var(--cream-muted)', fontSize: '13px' }}>No orders yet.</p> : (
-                  <table style={S.table}><thead><tr>{['Date', 'Customer', 'Product', 'Amount', 'Status'].map(h => <th key={h} style={S.th}>{h}</th>)}</tr></thead>
-                    <tbody>{recentOrders.map(o => (
-                      <tr key={o.id}>
-                        <td style={S.td}>{fmtDate(o.created_at)}</td>
-                        <td style={S.td}>{o.customer_email || '—'}</td>
-                        <td style={S.td}>{o.product_name || '—'}</td>
-                        <td style={S.td}>{fmtMoney(o.amount_paid || o.amount)}</td>
-                        <td style={S.td}><StatusBadge status={o.status} /></td>
-                      </tr>
-                    ))}</tbody>
-                  </table>
-                )}
-              </div>
-            )}
-
-            {/* ── PRODUCTS ── */}
-            {tab === 'products' && (
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
-                  <div>
-                    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 300, color: 'var(--cream)', marginBottom: '4px' }}>Products</h2>
-                    <p style={{ fontSize: '13px', color: 'var(--cream-muted)' }}>{products.length} product{products.length !== 1 ? 's' : ''}</p>
-                  </div>
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <button style={S.btnOutline} onClick={() => setBulkModal(true)}>⇪ Batch Import</button>
-                    <button style={S.btnGold} onClick={() => { setEditProduct({ ...EMPTY_PRODUCT }); setIsNewProduct(true); setProductModal(true); }}>+ Add Product</button>
-                  </div>
-                </div>
-                <table style={S.table}>
-                  <thead><tr>{['Product', 'Type', 'Price', 'Sale', 'File', 'Status', 'Actions'].map(h => <th key={h} style={S.th}>{h}</th>)}</tr></thead>
-                  <tbody>
-                    {products.map(p => (
-                      <tr key={p.id}>
-                        <td style={S.td}>
-                          <div style={{ fontFamily: 'var(--font-display)', fontSize: '15px', fontWeight: 600, color: 'var(--cream)' }}>{p.name}</div>
-                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--cream-muted)', marginTop: '2px' }}>{p.slug}</div>
-                        </td>
-                        <td style={S.td}><span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{p.product_type}</span></td>
-                        <td style={S.td}>£{p.price_gbp ?? 0}</td>
-                        <td style={S.td}>{p.sale_price_gbp ? <span style={{ color: '#7FB083' }}>£{p.sale_price_gbp}</span> : <span style={{ opacity: 0.3 }}>—</span>}</td>
-                        <td style={S.td}>
-                          {p.file_url
-                            ? <a href={p.file_url} target="_blank" rel="noreferrer" style={{ color: '#7FB083', fontFamily: 'var(--font-mono)', fontSize: '9px' }}>✓ Attached</a>
-                            : <span style={{ color: '#e57373', fontFamily: 'var(--font-mono)', fontSize: '9px' }}>⚠ No file</span>}
-                        </td>
-                        <td style={S.td}><StatusBadge status={p.status} /></td>
-                        <td style={S.td}>
-                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                            <button style={S.btnOutline} onClick={() => { setEditProduct({ ...p }); setIsNewProduct(false); setProductModal(true); }}>Edit</button>
-                            <button style={S.btnOutline} onClick={() => setShareModal(p)}>Share</button>
-                            <button style={S.btnOutline} onClick={() => generateListing(p)}>Listing</button>
-                            <button style={S.btnRed} onClick={() => setDeleteConfirm({ id: p.id, name: p.name })}>Delete</button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {/* ── ORDERS ── */}
-            {tab === 'orders' && (
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
-                  <div>
-                    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 300, color: 'var(--cream)', marginBottom: '4px' }}>Orders</h2>
-                    <p style={{ fontSize: '13px', color: 'var(--cream-muted)' }}>{orders.length} order{orders.length !== 1 ? 's' : ''}</p>
-                  </div>
-                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                    <input placeholder="Search by email..." value={orderSearch} onChange={e => setOrderSearch(e.target.value)} onKeyDown={e => e.key === 'Enter' && loadOrders()} style={{ ...S.input, width: '220px' }} />
-                    <select value={orderStatus} onChange={e => { setOrderStatus(e.target.value); }} style={{ ...S.select, width: '140px' }}>
-                      <option value="">All statuses</option>
-                      <option value="complete">Complete</option>
-                      <option value="pending">Pending</option>
-                      <option value="refunded">Refunded</option>
-                      <option value="failed">Failed</option>
-                    </select>
-                    <button style={S.btnOutline} onClick={loadOrders}>Search</button>
-                  </div>
-                </div>
-                {orders.length === 0 ? <p style={{ color: 'var(--cream-muted)', fontSize: '13px' }}>No orders found.</p> : (
-                  <table style={S.table}>
-                    <thead><tr>{['Date', 'Customer', 'Product', 'Amount', 'Downloads', 'Status', 'Actions'].map(h => <th key={h} style={S.th}>{h}</th>)}</tr></thead>
-                    <tbody>
-                      {orders.map(o => (
-                        <tr key={o.id}>
-                          <td style={S.td}>{fmtDate(o.created_at)}</td>
-                          <td style={S.td}>
-                            <div style={{ fontSize: '13px' }}>{o.customer_email || '—'}</div>
-                            {o.customer_name && <div style={{ fontSize: '11px', color: 'var(--cream-muted)', marginTop: '2px' }}>{o.customer_name}</div>}
-                          </td>
-                          <td style={S.td}>{o.product_name || '—'}</td>
-                          <td style={S.td}>{fmtMoney(o.amount_paid || o.amount)}</td>
-                          <td style={S.td}><span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px' }}>{o.download_count ?? 0}</span></td>
-                          <td style={S.td}><StatusBadge status={o.status} /></td>
-                          <td style={S.td}>
-                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                              <select value={o.status} onChange={e => updateOrderStatus(o.id, e.target.value)} style={{ ...S.select, width: '110px', fontSize: '9px' }}>
-                                <option value="pending">Pending</option>
-                                <option value="complete">Complete</option>
-                                <option value="refunded">Refunded</option>
-                                <option value="failed">Failed</option>
-                              </select>
-                              <button style={{ ...S.btnGreen, opacity: resendingEmail === o.id ? 0.5 : 1 }} onClick={() => resendDownload(o.id)} disabled={resendingEmail === o.id}>
-                                {resendingEmail === o.id ? '...' : '↻ Email'}
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-            )}
-
-            {/* ── DISCOUNTS ── */}
-            {tab === 'discounts' && (
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
-                  <div>
-                    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 300, color: 'var(--cream)', marginBottom: '4px' }}>Discount Codes</h2>
-                    <p style={{ fontSize: '13px', color: 'var(--cream-muted)' }}>Create promo codes for sales and marketing</p>
-                  </div>
-                  <button style={S.btnGold} onClick={() => { setNewCode({ ...EMPTY_CODE }); setCodeModal(true); }}>+ Create Code</button>
-                </div>
-                {codes.length === 0 ? <p style={{ color: 'var(--cream-muted)', fontSize: '13px' }}>No discount codes yet.</p> : (
-                  <table style={S.table}>
-                    <thead><tr>{['Code', 'Discount', 'Uses', 'Expires', 'Status', 'Actions'].map(h => <th key={h} style={S.th}>{h}</th>)}</tr></thead>
-                    <tbody>
-                      {codes.map(c => (
-                        <tr key={c.id}>
-                          <td style={S.td}><span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--gold)', letterSpacing: '0.1em' }}>{c.code}</span></td>
-                          <td style={S.td}><span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px' }}>{c.type === 'percent' ? `${c.value}% off` : `£${c.value} off`}</span></td>
-                          <td style={S.td}><span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}>{c.uses_count}{c.max_uses ? ` / ${c.max_uses}` : ''}</span></td>
-                          <td style={S.td}>{c.expires_at ? fmtDate(c.expires_at) : <span style={{ opacity: 0.4 }}>Never</span>}</td>
-                          <td style={S.td}><StatusBadge status={c.active ? 'live' : 'draft'} /></td>
-                          <td style={S.td}>
-                            <div style={{ display: 'flex', gap: '6px' }}>
-                              <button style={c.active ? S.btnOutline : S.btnGreen} onClick={() => toggleCode(c.id, !c.active)}>{c.active ? 'Disable' : 'Enable'}</button>
-                              <button style={S.btnRed} onClick={() => deleteCode(c.id)}>Delete</button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-            )}
-
-            {/* ── SETTINGS ── */}
-            {tab === 'settings' && (
-              <div style={{ maxWidth: '720px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
-                  <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 300, color: 'var(--cream)' }}>Site Settings</h2>
-                  <button style={{ ...S.btnGold, opacity: savingSettings ? 0.6 : 1 }} onClick={saveSettings} disabled={savingSettings}>{savingSettings ? 'Saving…' : 'Save All Changes'}</button>
-                </div>
-
-                <div style={S.sectionLabel}>Homepage Copy</div>
-                <div style={S.field}>
-                  <label style={S.label}>Hero Headline</label>
-                  <input style={S.input} value={localSettings['hero_headline'] || ''} onChange={e => setLocalSettings(s => ({ ...s, hero_headline: e.target.value }))} />
-                </div>
-                <div style={S.field}>
-                  <label style={S.label}>Hero Sub-line</label>
-                  <textarea style={S.textarea} value={localSettings['hero_subline'] || ''} onChange={e => setLocalSettings(s => ({ ...s, hero_subline: e.target.value }))} />
-                </div>
-                <div style={S.field}>
-                  <label style={S.label}>About / Studio Description</label>
-                  <textarea style={{ ...S.textarea, minHeight: '100px' }} value={localSettings['about_body'] || ''} onChange={e => setLocalSettings(s => ({ ...s, about_body: e.target.value }))} />
-                </div>
-                <div style={S.field}>
-                  <label style={S.label}>Footer Tagline</label>
-                  <input style={S.input} value={localSettings['footer_tagline'] || ''} onChange={e => setLocalSettings(s => ({ ...s, footer_tagline: e.target.value }))} />
-                </div>
-
-                <div style={{ ...S.sectionLabel, marginTop: '32px' }}>Social Links</div>
-                {[
-                  { key: 'social_instagram', label: 'Instagram URL', placeholder: 'https://instagram.com/kiteestudio' },
-                  { key: 'social_tiktok', label: 'TikTok URL', placeholder: 'https://tiktok.com/@kiteestudio' },
-                  { key: 'social_linkedin', label: 'LinkedIn URL', placeholder: 'https://linkedin.com/in/...' },
-                  { key: 'social_substack', label: 'Substack URL', placeholder: 'https://yourname.substack.com' },
-                  { key: 'social_youtube', label: 'YouTube URL', placeholder: 'https://youtube.com/@kiteestudio' },
-                ].map(({ key, label, placeholder }) => (
-                  <div key={key} style={S.field}>
-                    <label style={S.label}>{label}</label>
-                    <input style={S.input} value={localSettings[key] || ''} onChange={e => setLocalSettings(s => ({ ...s, [key]: e.target.value }))} placeholder={placeholder} />
-                  </div>
-                ))}
-
-                <div style={{ ...S.sectionLabel, marginTop: '32px' }}>Google Drive</div>
-                <div style={S.field}>
-                  <label style={S.label}>Product Downloads Folder ID</label>
-                  <input style={S.input} value={localSettings['gdrive_folder_id'] || ''} onChange={e => setLocalSettings(s => ({ ...s, gdrive_folder_id: e.target.value }))} />
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--cream-muted)', marginTop: '6px' }}>
-                    Current folder: <a href={`https://drive.google.com/drive/folders/${localSettings['gdrive_folder_id']}`} target="_blank" rel="noreferrer" style={{ color: 'var(--gold)' }}>KiTee Studio — Product Downloads ↗</a>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '32px' }}>
-                  <div style={S.sectionLabel}>Ads & Tracking</div>
-                  <span style={{
-                    fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.1em', textTransform: 'uppercase',
-                    padding: '3px 8px', borderRadius: '3px',
-                    color: localSettings['gtm_id'] ? '#6FBF73' : 'var(--cream-muted)',
-                    background: localSettings['gtm_id'] ? 'rgba(111,191,115,0.12)' : 'rgba(255,255,255,0.05)',
-                  }}>
-                    {localSettings['gtm_id'] ? '● Live' : '○ Not configured'}
-                  </span>
-                </div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--cream-muted)', marginBottom: '16px', lineHeight: 1.6 }}>
-                  Controls ad pixel tracking storewide (Meta, Google Ads, Pinterest, TikTok). Changes here go live within a minute — no redeploy needed.
-                </div>
-                <div style={S.field}>
-                  <label style={S.label}>Google Tag Manager Container ID</label>
-                  <input style={S.input} value={localSettings['gtm_id'] || ''} onChange={e => setLocalSettings(s => ({ ...s, gtm_id: e.target.value }))} placeholder="GTM-XXXXXXX" />
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--cream-muted)', marginTop: '6px' }}>
-                    Get this from <a href="https://tagmanager.google.com" target="_blank" rel="noreferrer" style={{ color: 'var(--gold)' }}>tagmanager.google.com ↗</a>. Once set, add and manage individual ad pixels (Meta, Google Ads, Pinterest, TikTok) entirely inside the GTM dashboard — no code changes needed.
-                  </div>
-                </div>
-                <div style={S.field}>
-                  <label style={S.label}>Meta Pixel ID</label>
-                  <input style={S.input} value={localSettings['meta_pixel_id'] || ''} onChange={e => setLocalSettings(s => ({ ...s, meta_pixel_id: e.target.value }))} placeholder="e.g. 123456789012345" />
-                </div>
-                <div style={S.field}>
-                  <label style={S.label}>Meta Conversions API Access Token</label>
-                  <input type="password" style={S.input} value={localSettings['meta_capi_token'] || ''} onChange={e => setLocalSettings(s => ({ ...s, meta_capi_token: e.target.value }))} placeholder="EAAG..." />
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--cream-muted)', marginTop: '6px' }}>
-                    Optional but recommended — from Meta Events Manager → Settings → Conversions API. Sends a backup server-side Purchase event on every order so tracking survives ad blockers and iOS privacy restrictions.
-                  </div>
-                </div>
-
-                <div style={{ ...S.sectionLabel, marginTop: '32px' }}>Account Security</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--cream-muted)', marginBottom: '16px', lineHeight: 1.6 }}>
-                  Set a day-to-day admin password here — takes effect immediately, no redeploy needed. Your original Vercel-set password keeps working too, as a permanent recovery key if you ever forget this one.
-                </div>
-                <div style={S.field}>
-                  <label style={S.label}>Current Password</label>
-                  <input type="password" style={S.input} value={currentPw} onChange={e => setCurrentPw(e.target.value)} autoComplete="current-password" />
-                </div>
-                <div style={S.field}>
-                  <label style={S.label}>New Password</label>
-                  <input type="password" style={S.input} value={newPw} onChange={e => setNewPw(e.target.value)} autoComplete="new-password" placeholder="At least 8 characters" />
-                </div>
-                <div style={S.field}>
-                  <label style={S.label}>Confirm New Password</label>
-                  <input type="password" style={S.input} value={confirmPw} onChange={e => setConfirmPw(e.target.value)} autoComplete="new-password" />
-                </div>
-                <button style={{ ...S.btnGold, opacity: changingPw ? 0.6 : 1 }} onClick={changePassword} disabled={changingPw}>
-                  {changingPw ? 'Changing…' : 'Change Password'}
-                </button>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-
-      {/* ── PRODUCT MODAL ── */}
-      {productModal && (
-        <Modal title={isNewProduct ? 'Add Product' : 'Edit Product'} onClose={() => setProductModal(false)} wide>
-          <div style={S.grid2}>
-            <div style={S.field}><label style={S.label}>Product Name *</label><input style={S.input} value={editProduct.name || ''} onChange={e => setEditProduct(p => ({ ...p, name: e.target.value }))} /></div>
-            <div style={S.field}><label style={S.label}>Slug *</label><input style={S.input} value={editProduct.slug || ''} onChange={e => setEditProduct(p => ({ ...p, slug: e.target.value }))} placeholder="e.g. burnout-recovery-blueprint" /></div>
-          </div>
-          <div style={S.field}><label style={S.label}>Tagline</label><input style={S.input} value={editProduct.tagline || ''} onChange={e => setEditProduct(p => ({ ...p, tagline: e.target.value }))} placeholder="One-line description for the product card" /></div>
-          <div style={S.field}><label style={S.label}>Description</label><textarea style={S.textarea} value={editProduct.description || ''} onChange={e => setEditProduct(p => ({ ...p, description: e.target.value }))} /></div>
-
-          <div style={S.grid3}>
-            <div style={S.field}><label style={S.label}>Type</label>
-              <select style={S.select} value={editProduct.product_type || 'app'} onChange={e => setEditProduct(p => ({ ...p, product_type: e.target.value }))}>
-                <option value="app">App</option><option value="template">Template</option>
-              </select>
-            </div>
-            <div style={S.field}><label style={S.label}>Status</label>
-              <select style={S.select} value={editProduct.status || 'draft'} onChange={e => setEditProduct(p => ({ ...p, status: e.target.value }))}>
-                <option value="live">Live</option><option value="draft">Draft</option><option value="coming-soon">Coming Soon</option>
-              </select>
-            </div>
-            <div style={S.field}><label style={S.label}>Category</label><input style={S.input} value={editProduct.category_label || ''} onChange={e => setEditProduct(p => ({ ...p, category_label: e.target.value }))} placeholder="e.g. AuDHD & Neurodivergent" /></div>
-          </div>
-
-          <div style={S.grid3}>
-            <div style={S.field}><label style={S.label}>Price GBP £</label><input style={S.input} type="number" min="0" step="1" value={editProduct.price_gbp ?? 0} onChange={e => setEditProduct(p => ({ ...p, price_gbp: parseFloat(e.target.value) }))} /></div>
-            <div style={S.field}><label style={S.label}>Sale Price £ (optional)</label><input style={S.input} type="number" min="0" step="1" value={editProduct.sale_price_gbp ?? ''} onChange={e => setEditProduct(p => ({ ...p, sale_price_gbp: e.target.value ? parseFloat(e.target.value) : undefined }))} placeholder="Leave blank = no sale" /></div>
-            <div style={S.field}><label style={S.label}>Stripe Price ID</label><input style={S.input} value={editProduct.stripe_price_id || ''} onChange={e => setEditProduct(p => ({ ...p, stripe_price_id: e.target.value }))} placeholder="price_..." /></div>
-          </div>
-
-          <div style={{ borderTop: '1px solid var(--border)', paddingTop: '20px', marginTop: '4px' }}>
-            <div style={S.sectionLabel}>Delivery</div>
-            <div style={S.field}>
-              <label style={S.label}>Download File URL (Google Drive share link)</label>
-              <input style={S.input} value={editProduct.file_url || ''} onChange={e => setEditProduct(p => ({ ...p, file_url: e.target.value }))} placeholder="https://drive.google.com/file/d/..." />
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--cream-muted)', marginTop: '6px', lineHeight: 1.6 }}>
-                Upload your ZIP to <a href="https://drive.google.com/drive/folders/1jxxnuHgl8wcru_EHgmG_RvZ7duJ7bzGe" target="_blank" rel="noreferrer" style={{ color: 'var(--gold)' }}>KiTee Studio — Product Downloads ↗</a>, right-click → Share → Anyone with link → Copy link, paste here.
-              </div>
-            </div>
-            <div style={S.field}>
-              <label style={S.label}>Drive Folder URL (for this product's subfolder — listings, images, source files)</label>
-              <input style={S.input} value={editProduct.drive_folder_url || ''} onChange={e => setEditProduct(p => ({ ...p, drive_folder_url: e.target.value }))} placeholder="https://drive.google.com/drive/folders/..." />
-            </div>
-            <div style={S.field}><label style={S.label}>Product Image URL</label><input style={S.input} value={editProduct.image_url || ''} onChange={e => setEditProduct(p => ({ ...p, image_url: e.target.value }))} placeholder="https://..." /></div>
-          </div>
-
-          <div style={{ borderTop: '1px solid var(--border)', paddingTop: '20px', marginTop: '4px' }}>
-            <div style={S.sectionLabel}>SEO</div>
-            <div style={S.field}><label style={S.label}>SEO Title</label><input style={S.input} value={editProduct.seo_title || ''} onChange={e => setEditProduct(p => ({ ...p, seo_title: e.target.value }))} /></div>
-            <div style={S.field}><label style={S.label}>SEO Description</label><textarea style={{ ...S.textarea, minHeight: '60px' }} value={editProduct.seo_description || ''} onChange={e => setEditProduct(p => ({ ...p, seo_description: e.target.value }))} placeholder="Max 160 chars" /></div>
-          </div>
-
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', paddingTop: '8px' }}>
-            <button style={S.btnOutline} onClick={() => setProductModal(false)}>Cancel</button>
-            <button style={{ ...S.btnGold, opacity: savingProduct ? 0.6 : 1 }} onClick={saveProduct} disabled={savingProduct}>{savingProduct ? 'Saving…' : isNewProduct ? 'Create Product' : 'Save Changes'}</button>
-          </div>
-        </Modal>
-      )}
-
-      {/* ── DELETE CONFIRM ── */}
-      {deleteConfirm && (
-        <Modal title="Delete product?" onClose={() => setDeleteConfirm(null)}>
-          <p style={{ fontSize: '14px', color: 'var(--cream-muted)', marginBottom: '28px' }}>You're about to permanently delete <strong style={{ color: 'var(--cream)' }}>{deleteConfirm.name}</strong>. This cannot be undone.</p>
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-            <button style={S.btnOutline} onClick={() => setDeleteConfirm(null)}>Cancel</button>
-            <button style={S.btnRed} onClick={deleteProduct}>Delete Forever</button>
-          </div>
-        </Modal>
-      )}
-
-      {/* ── DISCOUNT CODE MODAL ── */}
-      {codeModal && (
-        <Modal title="Create Discount Code" onClose={() => setCodeModal(false)}>
-          <div style={S.grid2}>
-            <div style={S.field}><label style={S.label}>Code *</label><input style={{ ...S.input, textTransform: 'uppercase', fontFamily: 'var(--font-mono)', letterSpacing: '0.1em' }} value={newCode.code} onChange={e => setNewCode(c => ({ ...c, code: e.target.value.toUpperCase() }))} placeholder="e.g. LAUNCH20" /></div>
-            <div style={S.field}><label style={S.label}>Type</label>
-              <select style={S.select} value={newCode.type} onChange={e => { const t = e.target.value as 'percent' | 'fixed'; setNewCode(c => ({ ...c, type: t })); }}>
-                <option value="percent">Percentage off</option><option value="fixed">Fixed amount off (£)</option>
-              </select>
-            </div>
-          </div>
-          <div style={S.grid3}>
-            <div style={S.field}><label style={S.label}>{newCode.type === 'percent' ? 'Percentage off' : 'Amount off (£)'}</label><input style={S.input} type="number" min="1" value={newCode.value} onChange={e => setNewCode(c => ({ ...c, value: parseFloat(e.target.value) }))} /></div>
-            <div style={S.field}><label style={S.label}>Max uses (blank = unlimited)</label><input style={S.input} type="number" min="1" value={newCode.max_uses ?? ''} onChange={e => setNewCode(c => ({ ...c, max_uses: e.target.value ? parseInt(e.target.value) : undefined }))} /></div>
-            <div style={S.field}><label style={S.label}>Expiry date (blank = never)</label><input style={S.input} type="date" value={newCode.expires_at} onChange={e => setNewCode(c => ({ ...c, expires_at: e.target.value }))} /></div>
-          </div>
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-            <button style={S.btnOutline} onClick={() => setCodeModal(false)}>Cancel</button>
-            <button style={{ ...S.btnGold, opacity: savingCode ? 0.6 : 1 }} onClick={saveCode} disabled={savingCode}>{savingCode ? 'Creating…' : 'Create Code'}</button>
-          </div>
-        </Modal>
-      )}
-
-      {/* ── BATCH IMPORT MODAL ── */}
-      {bulkModal && (
-        <Modal title="Batch Import Products" onClose={closeBulkModal} wide>
-          {!bulkResults ? (
-            <>
-              <p style={{ fontSize: '13px', color: 'var(--cream-muted)', marginBottom: '20px', lineHeight: 1.6 }}>
-                Paste a CSV below, or upload a file. Required columns: <strong style={{ color: 'var(--cream)' }}>slug, name, price_gbp</strong>. Optional: tagline, description, sale_price_gbp, status, product_type, category_label, category_slug, seo_title, seo_description, file_url, drive_folder_url, image_url, features (pipe-separated, e.g. <code>Feature one|Feature two</code>).
-              </p>
-              <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-                <button style={S.btnOutline} onClick={downloadCSVTemplate}>⇩ Download CSV Template</button>
-                <label style={{ ...S.btnOutline, display: 'inline-block' }}>
-                  ⇪ Upload CSV File
-                  <input type="file" accept=".csv,text/csv" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.[0]; if (f) handleBulkFile(f); }} />
-                </label>
-              </div>
-              <div style={S.field}>
-                <label style={S.label}>Or paste CSV directly</label>
-                <textarea
-                  style={{ ...S.textarea, minHeight: '160px', fontFamily: 'var(--font-mono)', fontSize: '11px' }}
-                  value={bulkCsvText}
-                  onChange={e => { setBulkCsvText(e.target.value); parseBulkPreview(e.target.value); }}
-                  placeholder="slug,name,tagline,description,price_gbp,..."
-                />
-              </div>
-              {bulkParseError && <p style={{ fontSize: '12px', color: '#e57373', marginBottom: '16px' }}>{bulkParseError}</p>}
-              {bulkPreview.length > 0 && !bulkParseError && (
-                <div style={{ marginBottom: '24px' }}>
-                  <div style={S.sectionLabel}>Preview — {bulkPreview.length} row{bulkPreview.length !== 1 ? 's' : ''} detected</div>
-                  <div style={{ overflowX: 'auto', maxHeight: '260px', overflowY: 'auto', border: '1px solid var(--border)' }}>
-                    <table style={S.table}>
-                      <thead><tr>{['slug', 'name', 'price_gbp', 'status', 'product_type'].map(h => <th key={h} style={S.th}>{h}</th>)}</tr></thead>
-                      <tbody>
-                        {bulkPreview.map((row, i) => (
-                          <tr key={i}>
-                            <td style={S.td}>{row.slug || <span style={{ color: '#e57373' }}>missing</span>}</td>
-                            <td style={S.td}>{row.name || <span style={{ color: '#e57373' }}>missing</span>}</td>
-                            <td style={S.td}>{row.price_gbp || <span style={{ color: '#e57373' }}>missing</span>}</td>
-                            <td style={S.td}>{row.status || 'draft'}</td>
-                            <td style={S.td}>{row.product_type || 'app'}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-                <button style={S.btnOutline} onClick={closeBulkModal}>Cancel</button>
-                <button
-                  style={{ ...S.btnGold, opacity: (bulkSubmitting || bulkPreview.length === 0 || !!bulkParseError) ? 0.5 : 1 }}
-                  onClick={submitBulkImport}
-                  disabled={bulkSubmitting || bulkPreview.length === 0 || !!bulkParseError}
-                >
-                  {bulkSubmitting ? 'Importing…' : `Import ${bulkPreview.length || ''} Product${bulkPreview.length !== 1 ? 's' : ''}`}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
-                {[
-                  { label: 'Total Rows', value: bulkResults.summary.total },
-                  { label: 'Created', value: bulkResults.summary.created, color: '#7FB083' },
-                  { label: 'Skipped', value: bulkResults.summary.skipped, color: 'var(--gold)' },
-                  { label: 'Errors', value: bulkResults.summary.errors, color: '#e57373' },
-                ].map(s => (
-                  <div key={s.label} style={{ background: 'var(--black-3)', border: '1px solid var(--border)', padding: '16px' }}>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '8px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--cream-muted)', marginBottom: '6px' }}>{s.label}</div>
-                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 600, color: s.color || 'var(--cream)' }}>{s.value}</div>
-                  </div>
-                ))}
-              </div>
-              <div style={{ overflowX: 'auto', maxHeight: '320px', overflowY: 'auto', border: '1px solid var(--border)', marginBottom: '24px' }}>
-                <table style={S.table}>
-                  <thead><tr>{['Row', 'Slug', 'Result', 'Message'].map(h => <th key={h} style={S.th}>{h}</th>)}</tr></thead>
-                  <tbody>
-                    {bulkResults.results.map(r => (
-                      <tr key={r.row}>
-                        <td style={S.td}>{r.row}</td>
-                        <td style={S.td}><span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px' }}>{r.slug}</span></td>
-                        <td style={S.td}><StatusBadge status={r.status === 'created' ? 'live' : r.status === 'skipped' ? 'pending' : 'failed'} /></td>
-                        <td style={S.td}>{r.message}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-                <button style={S.btnOutline} onClick={closeBulkModal}>Close</button>
-              </div>
-            </>
-          )}
-        </Modal>
-      )}
-
-      {/* ── LISTING GENERATOR MODAL ── */}
-      {listingModal && (
-        <Modal title="Generate Listing Copy" onClose={() => setListingModal(null)} wide>
-          <p style={{ fontSize: '13px', color: 'var(--cream-muted)', marginBottom: '20px' }}>
-            Etsy + Gumroad listing copy for <strong style={{ color: 'var(--cream)' }}>{listingModal.name}</strong>, drafted from the KiTee Studio listing standard. This is copy-paste ready — there's no Etsy or Gumroad API to publish automatically, so review it here and paste it in when you list.
-          </p>
-          {listingGenerating ? (
-            <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--cream-muted)', padding: '24px 0' }}>Generating…</p>
-          ) : listingError ? (
-            <>
-              <p style={{ fontSize: '13px', color: '#e57373', marginBottom: '20px' }}>{listingError}</p>
-              <button style={S.btnOutline} onClick={() => generateListing(listingModal)}>Retry</button>
-            </>
-          ) : (
-            <>
-              <div style={{ background: 'var(--black-3)', border: '1px solid var(--border)', padding: '20px', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--cream-dim)', lineHeight: 1.7, whiteSpace: 'pre-wrap', maxHeight: '420px', overflowY: 'auto', marginBottom: '16px' }}>
-                {listingMarkdown}
-              </div>
-              <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-                <button style={S.btnOutline} onClick={() => setListingModal(null)}>Close</button>
-                <button style={S.btnOutline} onClick={() => generateListing(listingModal)}>Regenerate</button>
-                <button style={S.btnGold} onClick={() => { navigator.clipboard.writeText(listingMarkdown); showToast('Listing copy copied ✓'); }}>Copy Markdown</button>
-              </div>
-              {listingModal.drive_folder_url && (
-                <p style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--cream-muted)', marginTop: '14px' }}>
-                  Save this into <a href={listingModal.drive_folder_url} target="_blank" rel="noreferrer" style={{ color: 'var(--gold)' }}>this product's Drive folder ↗</a> as listing-etsy-gumroad.md so it's there next to the files.
-                </p>
-              )}
-            </>
-          )}
-        </Modal>
-      )}
-
-      {/* ── SOCIAL SHARE MODAL ── */}
-      {shareModal && (
-        <Modal title="Share Product" onClose={() => setShareModal(null)}>
-          <p style={{ fontSize: '14px', color: 'var(--cream-muted)', marginBottom: '24px' }}>Ready-to-post copy for <strong style={{ color: 'var(--cream)' }}>{shareModal.name}</strong>.</p>
-          {[
-            { platform: 'Instagram / TikTok Caption', text: `✦ ${shareModal.name}\n\n${shareModal.tagline}\n\nNo subscription. No monthly fee. Download once, own it forever.\n\n🔗 kiteestudio.com\n\n#kiteestudio #digitalproducts #${shareModal.product_type === 'app' ? 'audhd #neurodivergent #digitaltools' : 'websitetemplate #smallbusiness #nocode'}` },
-            { platform: 'Twitter / X', text: `Just dropped: ${shareModal.name} ✦\n\n${shareModal.tagline}\n\nBuy once. Own forever. No subscription.\n\n→ kiteestudio.com` },
-            { platform: 'LinkedIn', text: `New from KiTee Studio: ${shareModal.name}\n\n${shareModal.tagline}\n\nBuilt for people who are done paying monthly fees for tools they should just own.\n\nDownload once → use forever.\n\nkiteestudio.com` },
-          ].map(({ platform, text }) => (
-            <div key={platform} style={{ marginBottom: '24px' }}>
-              <div style={S.sectionLabel}>{platform}</div>
-              <div style={{ background: 'var(--black-3)', border: '1px solid var(--border)', padding: '16px', fontFamily: 'var(--font-body)', fontSize: '13px', color: 'var(--cream-dim)', lineHeight: 1.7, whiteSpace: 'pre-wrap', marginBottom: '8px' }}>{text}</div>
-              <button style={S.btnOutline} onClick={() => { navigator.clipboard.writeText(text); showToast(`${platform} copy copied ✓`); }}>Copy</button>
-            </div>
+    <div className="bo">
+      <style>{CSS}</style>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" />
+      <div className="bo-shell">
+        <nav className="bo-nav" aria-label="Back office">
+          <div className="bo-brand">KiTee Studio <span style={{ color: '#E2B867' }}>✦</span></div>
+          {nav.map(n => (
+            <button key={n.label} aria-current={n.match.includes(view.name) ? 'page' : undefined} onClick={() => go(n.v)}>
+              {n.label}
+              {n.label === 'Today' && needsCount > 0 && <span className="bo-pill">{needsCount}</span>}
+            </button>
           ))}
-        </Modal>
-      )}
+          <button onClick={() => window.open('/', '_blank')}>View shop ↗</button>
+          <button onClick={logout}>Sign out</button>
+          <div className="bo-health">
+            {health && <>
+              <div style={{ fontWeight: 600, color: '#F6EEE3', marginBottom: 2 }}>Shop health</div>
+              <div>{health.payments ? '● Payments working' : '○ Payments not set up'}</div>
+              <div>{health.emails ? '● Emails sending' : '○ Emails not set up'}</div>
+              <div>● Google feed: {health.feedCount} products</div>
+            </>}
+          </div>
+        </nav>
+        <main className="bo-main">
+          {view.name === 'today' && <TodayView go={go} run={run} onLoaded={t => { setNeedsCount(t.needs.length); setHealth(t.health); }} />}
+          {view.name === 'products' && <ProductsView go={go} run={run} filter={view.filter} />}
+          {view.name === 'product' && <ProductView key={view.slug} slug={view.slug} go={go} run={run} say={say} />}
+          {view.name === 'orders' && <OrdersView go={go} run={run} />}
+          {view.name === 'order' && <OrderView key={view.key} orderKey={view.key} go={go} run={run} />}
+          {view.name === 'codes' && <CodesView run={run} />}
+          {view.name === 'settings' && <SettingsView run={run} />}
+        </main>
+      </div>
+      {toast && <div className={`bo-toast ${toast.ok ? 'ok' : 'err'}`} role="status">{toast.msg}</div>}
+    </div>
+  );
+}
 
-      {/* ── TOAST ── */}
-      <div style={{ position: 'fixed', bottom: '32px', right: '32px', background: toastType === 'error' ? 'rgba(180,30,30,0.97)' : 'var(--black-3)', border: `1px solid ${toastType === 'error' ? 'rgba(220,80,80,0.4)' : 'var(--border-mid)'}`, color: 'var(--cream)', fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '0.06em', padding: '14px 22px', zIndex: 9999, opacity: toast ? 1 : 0, transform: toast ? 'translateY(0)' : 'translateY(12px)', transition: 'all 0.25s', pointerEvents: 'none' }}>
-        {toast}
+type Run = <T>(fn: () => Promise<T>, okMsg?: string) => Promise<T | undefined>;
+type Go = (v: View) => void;
+
+// ─── Login ───────────────────────────────────────────────────────────────────
+function Login({ onIn }: { onIn: () => void }) {
+  const [pw, setPw] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true); setErr('');
+    const res = await fetch('/api/admin/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+    setBusy(false);
+    if (res.ok) onIn();
+    else setErr(res.status === 429 ? 'Too many tries. Please wait 15 minutes and try again.' : 'That password didn’t work. Please try again.');
+  }
+  return (
+    <div className="bo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <style>{CSS}</style>
+      <form onSubmit={submit} className="bo-card bo-stack" style={{ width: '100%', maxWidth: 400 }}>
+        <div className="bo-brand serif" style={{ padding: 0, color: '#4A2545' }}>KiTee Studio <span style={{ color: '#B8893B' }}>✦</span></div>
+        <h1 style={{ fontSize: 28 }}>Back office</h1>
+        <Field label="Password"><input type="password" autoFocus autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} /></Field>
+        {err && <div role="alert" style={{ color: '#8A2A2A', fontSize: 14 }}>{err}</div>}
+        <button className="bo-btn primary" type="submit" disabled={busy || !pw}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      </form>
+    </div>
+  );
+}
+
+// ─── Today ───────────────────────────────────────────────────────────────────
+function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Today) => void }) {
+  const [data, setData] = useState<Today | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const t = await run(() => api<Today>('/api/admin/today'));
+    if (t) { setData(t); onLoaded(t); }
+  }, [run, onLoaded]);
+  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function act(n: Need) {
+    const [kind, arg] = n.target.split(':');
+    if (kind === 'products') go({ name: 'products', filter: arg });
+    else if (kind === 'product') go({ name: 'product', slug: arg });
+    else if (kind === 'order') go({ name: 'order', key: n.target.slice(6) });
+    else if (kind === 'codes') go({ name: 'codes' });
+    else if (kind === 'setup') {
+      setBusy(true);
+      const r = await run(() => api<{ created: number; failed: number }>('/api/admin/catalog', { method: 'POST' }));
+      setBusy(false);
+      if (r) { await load(); }
+    }
+  }
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+
+  return (
+    <div className="bo-stack" style={{ gap: 26 }}>
+      <div className="bo-between">
+        <div>
+          <div className="bo-muted">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+          <h1 style={{ fontSize: 40 }}>{greeting}, Tarrah</h1>
+        </div>
+        <div className="bo-row">
+          <button className="bo-btn primary" onClick={() => go({ name: 'products' })}>Products</button>
+          <button className="bo-btn" onClick={() => go({ name: 'codes' })}>+ Discount code</button>
+          <a className="bo-btn" href="/" target="_blank" rel="noreferrer">View shop ↗</a>
+        </div>
+      </div>
+
+      <section aria-label="Sales" className="bo-stats">
+        {[
+          ['Sales today', data ? money(data.stats.today) : '…'],
+          ['This month', data ? money(data.stats.month) : '…'],
+          ['Orders this month', data ? String(data.stats.monthOrders) : '…'],
+          ['Live in the shop', data ? `${data.stats.live} of ${data.stats.total}` : '…'],
+        ].map(([k, v]) => <div key={k} className="bo-card bo-stat"><div className="k">{k}</div><div className="v">{v}</div></div>)}
+      </section>
+
+      <div className="bo-cols">
+        <section className="bo-card wide" aria-labelledby="needs">
+          <h2 id="needs" style={{ marginBottom: 4 }}>Needs you</h2>
+          <p className="bo-muted" style={{ margin: '0 0 14px' }}>The shop checks itself each time you open this page and lists anything that could cost you a sale.</p>
+          {!data && <div className="bo-empty">Checking the shop…</div>}
+          {data && data.needs.length === 0 && <div className="bo-empty">✦ All clear. Nothing needs you right now.</div>}
+          <div className="bo-stack" style={{ gap: 10 }}>
+            {data?.needs.map(n => (
+              <div key={n.id} className={`bo-need ${n.tone}`}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 600 }}>{n.title}</div>
+                  <div className="bo-muted">{n.detail}</div>
+                </div>
+                <button className={`bo-btn${n.tone === 'urgent' ? ' primary' : ''}`} onClick={() => act(n)} disabled={busy}>{busy && n.target === 'setup' ? 'Setting up…' : n.action}</button>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="bo-card narrow" aria-labelledby="latest">
+          <h2 id="latest">Latest orders</h2>
+          {data && data.latest.length === 0 && <div className="bo-muted">No orders yet.</div>}
+          <div className="bo-list">
+            {data?.latest.map(o => (
+              <button key={o.id} className="bo-item" onClick={() => go({ name: 'order', key: orderKey(o) })}>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ fontWeight: 600 }}>{o.customer_name || o.customer_email}</span><br />
+                  <span className="bo-small">{o.product_name} · {ago(o.created_at)}</span>
+                </span>
+                <span style={{ fontWeight: 600 }}>{o.status === 'refunded' ? <span className="bo-tag grey">Refunded</span> : money(o.amount_paid ?? o.amount)}</span>
+              </button>
+            ))}
+          </div>
+          <button className="bo-btn" style={{ marginTop: 12 }} onClick={() => go({ name: 'orders' })}>All orders →</button>
+          <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid #F0E7DD', fontSize: 14, lineHeight: 1.9 }}>
+            <div style={{ fontWeight: 600 }}>Quick links</div>
+            <a href="https://dashboard.stripe.com/payouts" target="_blank" rel="noreferrer">Payouts in Stripe ↗</a><br />
+            <a href="https://merchants.google.com/" target="_blank" rel="noreferrer">Google Shopping (Merchant Center) ↗</a><br />
+            <a href="https://search.google.com/search-console" target="_blank" rel="noreferrer">Google Search Console ↗</a>
+          </div>
+        </section>
       </div>
     </div>
   );
 }
 
+// ─── Products list ───────────────────────────────────────────────────────────
+function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }) {
+  const [items, setItems] = useState<AdminProduct[] | null>(null);
+  const [show, setShow] = useState(filter || 'all');
+  const [q, setQ] = useState('');
+  useEffect(() => { run(() => api<{ products: AdminProduct[] }>('/api/admin/catalog')).then(r => r && setItems(r.products)); }, [run]);
+
+  const shown = useMemo(() => (items || []).filter(p => {
+    if (q && !`${p.name} ${p.categoryLabel}`.toLowerCase().includes(q.toLowerCase())) return false;
+    if (show === 'live') return p.status === 'live';
+    if (show === 'soon') return p.status === 'coming-soon';
+    if (show === 'missing-file') return p.status === 'live' && !p.file;
+    if (show === 'needs') return p.missing.length > 0;
+    return true;
+  }), [items, show, q]);
+
+  const counts = useMemo(() => ({
+    all: items?.length || 0,
+    live: items?.filter(p => p.status === 'live').length || 0,
+    soon: items?.filter(p => p.status === 'coming-soon').length || 0,
+    'missing-file': items?.filter(p => p.status === 'live' && !p.file).length || 0,
+  }), [items]);
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div className="bo-between">
+        <div><h1>Products</h1><div className="bo-muted">Click a product to change anything about it.</div></div>
+        <input className="bo-input" style={{ maxWidth: 280 }} placeholder="Search products" aria-label="Search products" value={q} onChange={e => setQ(e.target.value)} />
+      </div>
+      <div className="bo-tabs" role="group" aria-label="Show">
+        {([['all', 'All'], ['live', 'Live'], ['soon', 'Coming soon'], ['missing-file', 'Live, no download file']] as const).map(([k, l]) => (
+          <button key={k} aria-pressed={show === k} onClick={() => setShow(k)}>{l} ({counts[k]})</button>
+        ))}
+      </div>
+      <section className="bo-card" style={{ padding: '8px 18px' }}>
+        {!items && <div className="bo-empty">Loading products…</div>}
+        {items && shown.length === 0 && <div className="bo-empty">Nothing here.</div>}
+        <div className="bo-list">
+          {shown.map(p => (
+            <button key={p.slug} className="bo-item" onClick={() => go({ name: 'product', slug: p.slug })}>
+              {p.image ? <img className="bo-thumb" src={p.image} alt="" /> : <span className="bo-thumb" />}
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ fontWeight: 600 }}>{p.name}</span><br />
+                <span className="bo-small">{p.categoryLabel}{p.missing.length ? ` · Missing: ${p.missing.join(', ')}` : ''}</span>
+              </span>
+              <span className="bo-row" style={{ gap: 8, justifyContent: 'flex-end' }}>
+                {p.status === 'live' && !p.file && <span className="bo-tag bad">No file</span>}
+                <StatusTag s={p.status} />
+                <span style={{ fontWeight: 600, minWidth: 64, textAlign: 'right' }}>
+                  {p.salePrice ? <><s className="bo-small">{pounds(p.basePrice)}</s> {pounds(p.salePrice)}</> : pounds(p.price)}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <p className="bo-small">Adding brand-new products from here is coming next. For now, new products are added to the shop catalogue for you, then everything else is managed here.</p>
+    </div>
+  );
+}
+
+// ─── One product ─────────────────────────────────────────────────────────────
+type Draft = {
+  name: string; tagline: string; description: string; features: string; seoTitle: string; seoDescription: string;
+  image: string; gallery: string[]; price: string; salePrice: string; status: 'live' | 'coming-soon';
+};
+const toDraft = (p: AdminProduct): Draft => ({
+  name: p.name, tagline: p.tagline, description: p.description, features: p.features.join('\n'),
+  seoTitle: p.seoTitle, seoDescription: p.seoDescription, image: p.image, gallery: p.gallery,
+  price: p.basePrice != null ? String(p.basePrice) : '', salePrice: p.salePrice != null ? String(p.salePrice) : '', status: p.status,
+});
+
+function ProductView({ slug, go, run, say }: { slug: string; go: Go; run: Run; say: (m: string, ok?: boolean) => void }) {
+  const [p, setP] = useState<AdminProduct | null>(null);
+  const [d, setD] = useState<Draft | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [upload, setUpload] = useState<{ what: string; pct: number } | null>(null);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    run(() => api<{ product: AdminProduct }>(`/api/admin/catalog/${slug}`)).then(r => {
+      if (r) { setP(r.product); setD(toDraft(r.product)); } else setNotFound(true);
+    });
+  }, [slug, run]);
+
+  const dirty = useMemo(() => !!p && !!d && JSON.stringify(toDraft(p)) !== JSON.stringify(d), [p, d]);
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD(x => (x ? { ...x, [k]: v } : x));
+
+  async function save() {
+    if (!d) return;
+    setSaving(true);
+    const r = await run(() => api<{ product: AdminProduct }>(`/api/admin/catalog/${slug}`, {
+      method: 'PATCH',
+      json: {
+        content: {
+          name: d.name, tagline: d.tagline, description: d.description,
+          features: d.features.split('\n').map(s => s.trim()).filter(Boolean),
+          seoTitle: d.seoTitle, seoDescription: d.seoDescription, image: d.image, gallery: d.gallery,
+        },
+        price: d.price, salePrice: d.salePrice || null, status: d.status,
+      },
+    }), 'Saved. The shop updates within a minute.');
+    setSaving(false);
+    if (r) { setP(r.product); setD(toDraft(r.product)); }
+  }
+
+  async function uploadDownload(files: File[]) {
+    const file = files[0];
+    if (!file) return;
+    setUpload({ what: file.name, pct: 0 });
+    const ok = await run(async () => {
+      const s = await api<{ uploadUrl: string; path: string }>('/api/admin/upload', { method: 'POST', json: { slug, kind: 'download', filename: file.name } });
+      await uploadWithProgress(s.uploadUrl, file, pct => setUpload({ what: file.name, pct }));
+      await api(`/api/admin/catalog/${slug}/file`, { method: 'POST', json: { path: s.path } });
+      return true;
+    }, 'Download file added. Every buyer now gets this file.');
+    setUpload(null);
+    if (ok) {
+      const r = await run(() => api<{ product: AdminProduct }>(`/api/admin/catalog/${slug}`));
+      if (r) setP(prev => (prev ? { ...prev, file: r.product.file, missing: r.product.missing, dbId: r.product.dbId } : r.product));
+    }
+  }
+
+  async function uploadPhotos(files: File[]) {
+    const urls: string[] = [];
+    for (const file of files) {
+      setUpload({ what: file.name, pct: 0 });
+      const url = await run(async () => {
+        const s = await api<{ uploadUrl: string; publicUrl: string }>('/api/admin/upload', { method: 'POST', json: { slug, kind: 'image', filename: file.name } });
+        await uploadWithProgress(s.uploadUrl, file, pct => setUpload({ what: file.name, pct }));
+        return s.publicUrl;
+      });
+      if (url) urls.push(url);
+    }
+    setUpload(null);
+    if (!urls.length || !d) return;
+    // Videos go in the video slot only via the catalogue for now; photos fill main + gallery.
+    const all = [d.image, ...d.gallery].filter(src => src && !/coming-soon/i.test(src)).concat(urls);
+    setD({ ...d, image: all[0], gallery: all.slice(1) });
+    say(`${urls.length} photo${urls.length === 1 ? '' : 's'} added. Press Save to put ${urls.length === 1 ? 'it' : 'them'} on the shop.`);
+  }
+
+  function movePhoto(i: number, dir: -1 | 1 | 'remove') {
+    if (!d) return;
+    const all = [d.image, ...d.gallery].filter(Boolean);
+    if (dir === 'remove') all.splice(i, 1);
+    else { const j = i + dir; if (j < 0 || j >= all.length) return; [all[i], all[j]] = [all[j], all[i]]; }
+    setD({ ...d, image: all[0] || '', gallery: all.slice(1) });
+  }
+
+  if (notFound) return <div className="bo-stack"><button className="bo-btn" onClick={() => go({ name: 'products' })}>← All products</button><div className="bo-empty">Product not found.</div></div>;
+  if (!p || !d) return <div className="bo-empty">Loading…</div>;
+
+  const photos = [d.image, ...d.gallery].filter(Boolean);
+  const price = Number(d.price) || 0;
+  const checklist: [boolean, string][] = [
+    [!!d.name.trim() && !!d.description.trim(), 'Name and description'],
+    [price > 0, 'Price'],
+    [!!p.file, 'Download file'],
+    [!!d.image && !/coming-soon/i.test(d.image), 'Main photo'],
+  ];
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div className="bo-between" style={{ alignItems: 'center' }}>
+        <div>
+          <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px', border: 0, background: 'none' }} onClick={() => go({ name: 'products' })}>← All products</button>
+          <h1>{p.name}</h1>
+        </div>
+        <div className="bo-row">
+          <a className="bo-btn" href={`/products/${p.slug}`} target="_blank" rel="noreferrer">See it in the shop ↗</a>
+          <button className="bo-btn primary" onClick={save} disabled={!dirty || saving}>{saving ? 'Saving…' : dirty ? 'Save changes' : 'Saved'}</button>
+        </div>
+      </div>
+
+      <div className="bo-cols">
+        <div className="wide bo-stack" style={{ gap: 20 }}>
+          <section className="bo-card bo-stack">
+            <h2 style={{ margin: 0 }}>The basics</h2>
+            <Field label="Name"><input value={d.name} onChange={e => set('name', e.target.value)} /></Field>
+            <Field label="One-line summary" hint="Shows on the product card in the shop."><input value={d.tagline} onChange={e => set('tagline', e.target.value)} /></Field>
+            <Field label="Description"><textarea rows={6} value={d.description} onChange={e => set('description', e.target.value)} /></Field>
+            <Field label="What’s included" hint="One per line. These show as the bullet list on the product page."><textarea rows={5} value={d.features} onChange={e => set('features', e.target.value)} /></Field>
+            <div className="bo-small">Collection: <strong>{p.categoryLabel}</strong> · Type: <strong>{p.productType === 'template' ? 'Website template' : 'Mini app'}</strong></div>
+          </section>
+
+          <section className="bo-card bo-stack">
+            <h2 style={{ margin: 0 }}>Photos</h2>
+            {photos.length > 0 && (
+              <div className="bo-photos">
+                {photos.map((src, i) => (
+                  <div key={src + i} className="bo-photo">
+                    {/\.(mp4|webm)$/i.test(src) ? <video src={src} muted /> : <img src={src} alt={i === 0 ? 'Main photo' : `Photo ${i + 1}`} />}
+                    {i === 0 && <span className="bo-tag" style={{ position: 'absolute', top: 6, left: 6, background: '#fff' }}>Main</span>}
+                    <div className="bar">
+                      <span style={{ display: 'flex', gap: 4 }}>
+                        {i > 0 && <button aria-label="Move earlier" onClick={() => movePhoto(i, -1)}>←</button>}
+                        {i < photos.length - 1 && <button aria-label="Move later" onClick={() => movePhoto(i, 1)}>→</button>}
+                      </span>
+                      <button onClick={() => movePhoto(i, 'remove')}>Remove</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <DropZone label="Drop photos here" accept="image/*" multiple onFiles={uploadPhotos} />
+            <p className="bo-small" style={{ margin: 0 }}>The first photo is the one on the shop card and Google Shopping. Use the arrows to reorder. Press Save when you’re happy.</p>
+          </section>
+
+          <section className="bo-card bo-stack">
+            <h2 style={{ margin: 0 }}>What the customer downloads</h2>
+            {p.file ? (
+              <div className="bo-file ok">
+                <div style={{ flex: 1, minWidth: 200 }}>
+                  <div style={{ fontWeight: 600 }}>{p.file}</div>
+                  <div className="bo-small">Stored privately. Buyers get a personal link that works for a year.</div>
+                </div>
+                <a className="bo-btn" href={`/api/admin/catalog/${p.slug}/file`} target="_blank" rel="noreferrer">Download to check</a>
+              </div>
+            ) : (
+              <div className="bo-file none">
+                <div style={{ fontWeight: 600 }}>No file yet</div>
+                <div className="bo-small" style={{ width: '100%' }}>{p.status === 'live' ? 'Buyers are told their file is “on its way”. Add it below, then resend from their order.' : 'Add the file before you set this product live.'}</div>
+              </div>
+            )}
+            <DropZone label={p.file ? 'Drop a new version here to replace it' : 'Drop the customer file here'} onFiles={uploadDownload} />
+            <p className="bo-small" style={{ margin: 0 }}>Use the file from this product’s “Customer download” folder (Google Drive: KiTee Studio Products › 1 Live on store). Bundle several files into one .zip first. People who already bought get the newest version from their link.</p>
+          </section>
+
+          <details className="bo-card">
+            <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 18 }} className="serif">Google &amp; search (optional)</summary>
+            <div className="bo-stack" style={{ marginTop: 14 }}>
+              <p className="bo-muted" style={{ margin: 0 }}>Leave these empty and the shop writes them from the name and summary.</p>
+              <Field label="Search title"><input value={d.seoTitle} onChange={e => set('seoTitle', e.target.value)} maxLength={70} /></Field>
+              <Field label="Search description" hint={`${d.seoDescription.length}/160 characters`}><textarea rows={3} value={d.seoDescription} onChange={e => set('seoDescription', e.target.value)} maxLength={200} /></Field>
+            </div>
+          </details>
+        </div>
+
+        <aside className="narrow bo-stack" style={{ gap: 20 }}>
+          <section className="bo-card bo-stack" style={{ gap: 10 }}>
+            <h2 style={{ margin: 0 }}>In the shop</h2>
+            <div role="radiogroup" aria-label="Who can see it" className="bo-stack" style={{ gap: 8 }}>
+              {([['live', 'Live: people can buy it'], ['coming-soon', 'Coming soon: shown, can’t buy']] as const).map(([v, l]) => (
+                <label key={v} className={`bo-radio${d.status === v ? ' on' : ''}`}>
+                  <input type="radio" name="status" checked={d.status === v} onChange={() => set('status', v)} /> {l}
+                </label>
+              ))}
+            </div>
+            {d.status === 'live' && !p.file && <div className="bo-small" style={{ color: '#8A3A1A' }}>Heads up: this is live but has no download file yet.</div>}
+          </section>
+
+          <section className="bo-card bo-stack">
+            <h2 style={{ margin: 0 }}>Price</h2>
+            <Field label="Price (£)"><input inputMode="decimal" value={d.price} onChange={e => set('price', e.target.value.replace(/[^\d.]/g, ''))} /></Field>
+            <Field label="Sale price (£), optional" hint="Leave empty for no sale."><input inputMode="decimal" value={d.salePrice} onChange={e => set('salePrice', e.target.value.replace(/[^\d.]/g, ''))} /></Field>
+            <p className="bo-small" style={{ margin: 0 }}>Checkout and Google Shopping use this price automatically. Nothing to set up in Stripe.</p>
+          </section>
+
+          <section className="bo-card">
+            <h2>Ready to sell?</h2>
+            <ul className="bo-check" style={{ margin: 0, padding: 0 }}>
+              {checklist.map(([ok, label]) => <li key={label} style={{ color: ok ? '#2F5A2A' : '#8A3A1A' }}>{ok ? '✓' : '○'} {label}{ok ? '' : ' missing'}</li>)}
+            </ul>
+          </section>
+        </aside>
+      </div>
+
+      {upload && (
+        <div className="bo-toast ok" role="status" style={{ minWidth: 280 }}>
+          Uploading {upload.what}… {upload.pct}%
+          <div className="bo-progress" style={{ marginTop: 8, background: 'rgba(255,255,255,.3)' }}><div style={{ width: `${upload.pct}%`, background: '#fff' }} /></div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Orders ──────────────────────────────────────────────────────────────────
+type OrderGroup = { key: string; items: Order[]; email: string; name: string | null; created: string; total: number; refunded: boolean };
+function groupOrders(orders: Order[]): OrderGroup[] {
+  const map = new Map<string, OrderGroup>();
+  for (const o of orders) {
+    const k = orderKey(o);
+    const g = map.get(k) || { key: k, items: [], email: o.customer_email, name: o.customer_name, created: o.created_at, total: 0, refunded: true };
+    g.items.push(o);
+    if (paid(o)) g.total += Number(o.amount_paid ?? o.amount ?? 0);
+    if (o.status !== 'refunded') g.refunded = false;
+    map.set(k, g);
+  }
+  return [...map.values()];
+}
+
+function OrdersView({ go, run }: { go: Go; run: Run }) {
+  const [orders, setOrders] = useState<Order[] | null>(null);
+  const [q, setQ] = useState('');
+  const load = useCallback((search = '') => {
+    run(() => api<{ orders: Order[] }>(`/api/admin/orders?search=${encodeURIComponent(search)}`)).then(r => r && setOrders(r.orders));
+  }, [run]);
+  useEffect(() => { load(); }, [load]);
+  const groups = useMemo(() => groupOrders(orders || []), [orders]);
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div className="bo-between">
+        <div><h1>Orders</h1><div className="bo-muted">Click an order to resend the download or refund it.</div></div>
+        <form className="bo-row" onSubmit={e => { e.preventDefault(); load(q); }}>
+          <input className="bo-input" style={{ maxWidth: 260 }} placeholder="Customer email" aria-label="Search by customer email" value={q} onChange={e => setQ(e.target.value)} />
+          <button className="bo-btn" type="submit">Search</button>
+        </form>
+      </div>
+      <section className="bo-card" style={{ padding: '8px 18px' }}>
+        {!orders && <div className="bo-empty">Loading orders…</div>}
+        {orders && groups.length === 0 && <div className="bo-empty">No orders found.</div>}
+        <div className="bo-list">
+          {groups.map(g => (
+            <button key={g.key} className="bo-item" onClick={() => go({ name: 'order', key: g.key })}>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ fontWeight: 600 }}>{g.name || g.email}</span><br />
+                <span className="bo-small">{g.items.map(i => i.product_name).join(', ')} · {ago(g.created)}</span>
+              </span>
+              {g.refunded ? <span className="bo-tag grey">Refunded</span> : <span style={{ fontWeight: 600 }}>{money(g.total)}</span>}
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function OrderView({ orderKey: key, go, run }: { orderKey: string; go: Go; run: Run }) {
+  const [items, setItems] = useState<Order[] | null>(null);
+  const [others, setOthers] = useState<number>(0);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [refund, setRefund] = useState<Order | null>(null);
+
+  const load = useCallback(async () => {
+    const r = await run(() => api<{ orders: Order[] }>(`/api/admin/orders?session=${encodeURIComponent(key)}`));
+    if (!r) return;
+    setItems(r.orders);
+    const email = r.orders[0]?.customer_email;
+    if (email) {
+      const all = await run(() => api<{ orders: Order[] }>(`/api/admin/orders?email=${encodeURIComponent(email)}`));
+      if (all) setOthers(groupOrders(all.orders).length);
+    }
+  }, [key, run]);
+  useEffect(() => { load(); }, [load]);
+
+  async function resend(o: Order, reset = false) {
+    setBusy(o.id + (reset ? 'r' : ''));
+    await run(() => api('/api/resend-download', { method: 'POST', json: { orderId: o.id, reset } }),
+      reset ? 'Fresh link sent. Their download count is reset.' : 'Download email sent again.');
+    setBusy(null);
+  }
+  async function doRefund() {
+    if (!refund) return;
+    setBusy('refund');
+    const ok = await run(() => api('/api/admin/orders/refund', { method: 'POST', json: { orderId: refund.id } }), 'Refunded. The money goes back to their card in 5 to 10 days.');
+    setBusy(null); setRefund(null);
+    if (ok) load();
+  }
+
+  if (!items) return <div className="bo-empty">Loading…</div>;
+  if (!items.length) return <div className="bo-stack"><button className="bo-btn" onClick={() => go({ name: 'orders' })}>← All orders</button><div className="bo-empty">Order not found.</div></div>;
+  const first = items[0];
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div>
+        <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px', border: 0, background: 'none' }} onClick={() => go({ name: 'orders' })}>← All orders</button>
+        <h1>Order from {first.customer_name || first.customer_email}</h1>
+        <div className="bo-muted">{first.customer_email} · Paid {when(first.created_at)}</div>
+      </div>
+      <div className="bo-cols">
+        <section className="bo-card wide bo-stack">
+          <h2 style={{ margin: 0 }}>What they bought</h2>
+          {items.map(o => (
+            <div key={o.id} className="bo-file" style={{ border: '1px solid #EADFD3', background: o.status === 'refunded' ? '#F6F3F0' : '#fff' }}>
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <div style={{ fontWeight: 600 }}>{o.product_name}</div>
+                <div className="bo-small">
+                  {o.status === 'refunded' ? 'Refunded. Download link switched off.' : `Downloaded ${o.download_count || 0} time${o.download_count === 1 ? '' : 's'}`}
+                </div>
+              </div>
+              <span style={{ fontWeight: 600 }}>{money(o.amount_paid ?? o.amount)}</span>
+              {o.status !== 'refunded' && (
+                <div className="bo-row" style={{ width: '100%', gap: 8 }}>
+                  <button className="bo-btn primary" onClick={() => resend(o)} disabled={!!busy}>{busy === o.id ? 'Sending…' : 'Resend download email'}</button>
+                  <button className="bo-btn" onClick={() => resend(o, true)} disabled={!!busy}>{busy === o.id + 'r' ? 'Sending…' : 'Send a fresh link'}</button>
+                  <button className="bo-btn danger" onClick={() => setRefund(o)} disabled={!!busy}>Refund…</button>
+                </div>
+              )}
+            </div>
+          ))}
+          <p className="bo-small" style={{ margin: 0 }}>“Send a fresh link” resets their download count, for when someone hits the 25-download limit.</p>
+        </section>
+        <aside className="bo-card narrow" style={{ fontSize: 14, lineHeight: 1.9 }}>
+          <h2>Customer</h2>
+          <div>{others} order{others === 1 ? '' : 's'} in total</div>
+          <a href={`mailto:${first.customer_email}`}>Email them ↗</a><br />
+          {first.stripe_session_id && <a href={`https://dashboard.stripe.com/search?query=${encodeURIComponent(first.customer_email)}`} target="_blank" rel="noreferrer">See payment in Stripe ↗</a>}
+        </aside>
+      </div>
+      {refund && (
+        <Confirm
+          title="Refund this item?"
+          body={<>This sends <strong>{money(refund.amount_paid ?? refund.amount)}</strong> back to {first.customer_name || first.customer_email} for <strong>{refund.product_name}</strong> and switches off their download link. It can’t be undone.</>}
+          yes="Yes, refund" danger busy={busy === 'refund'} onYes={doRefund} onNo={() => setRefund(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+// ─── Discount codes ──────────────────────────────────────────────────────────
+function CodesView({ run }: { run: Run }) {
+  const [codes, setCodes] = useState<Code[] | null>(null);
+  const [form, setForm] = useState({ code: '', type: 'percent' as 'percent' | 'fixed', value: '20', max_uses: '', expires_at: '' });
+  const [busy, setBusy] = useState(false);
+  const [del, setDel] = useState<Code | null>(null);
+  const load = useCallback(() => { run(() => api<{ codes: Code[] }>('/api/admin/discounts')).then(r => r && setCodes(r.codes)); }, [run]);
+  useEffect(() => { load(); }, [load]);
+
+  async function create(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const ok = await run(() => api('/api/admin/discounts', {
+      method: 'POST',
+      json: {
+        code: form.code.trim().toUpperCase(), type: form.type, value: Number(form.value), active: true,
+        max_uses: form.max_uses ? Number(form.max_uses) : null, expires_at: form.expires_at || null,
+      },
+    }), `Code ${form.code.toUpperCase()} is ready to use.`);
+    setBusy(false);
+    if (ok) { setForm(f => ({ ...f, code: '', max_uses: '', expires_at: '' })); load(); }
+  }
+  async function patch(c: Code, updates: Partial<Code>, msg: string) {
+    if (await run(() => api('/api/admin/discounts', { method: 'PATCH', json: { id: c.id, ...updates } }), msg)) load();
+  }
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div><h1>Discount codes</h1><div className="bo-muted">Customers type these in their cart.</div></div>
+      <form className="bo-card bo-stack" onSubmit={create}>
+        <h2 style={{ margin: 0 }}>New code</h2>
+        <div className="bo-grid2">
+          <Field label="Code"><input required value={form.code} onChange={e => setForm(f => ({ ...f, code: e.target.value.toUpperCase().replace(/\s/g, '') }))} placeholder="e.g. WELCOME15" /></Field>
+          <Field label="Discount">
+            <span className="bo-row" style={{ gap: 8, flexWrap: 'nowrap' }}>
+              <input required inputMode="decimal" value={form.value} onChange={e => setForm(f => ({ ...f, value: e.target.value.replace(/[^\d.]/g, '') }))} style={{ maxWidth: 110 }} />
+              <select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value as 'percent' | 'fixed' }))}>
+                <option value="percent">% off</option><option value="fixed">£ off</option>
+              </select>
+            </span>
+          </Field>
+          <Field label="Ends on (optional)"><input type="date" value={form.expires_at} onChange={e => setForm(f => ({ ...f, expires_at: e.target.value }))} /></Field>
+          <Field label="Most uses (optional)"><input inputMode="numeric" value={form.max_uses} onChange={e => setForm(f => ({ ...f, max_uses: e.target.value.replace(/\D/g, '') }))} placeholder="No limit" /></Field>
+        </div>
+        <div><button className="bo-btn primary" type="submit" disabled={busy || !form.code || !(Number(form.value) > 0)}>{busy ? 'Creating…' : 'Create code'}</button></div>
+      </form>
+      <section className="bo-card" style={{ padding: '8px 18px' }}>
+        {!codes && <div className="bo-empty">Loading…</div>}
+        {codes && codes.length === 0 && <div className="bo-empty">No codes yet.</div>}
+        <div className="bo-list">
+          {codes?.map(c => {
+            const expired = !!c.expires_at && new Date(c.expires_at) < new Date();
+            const usedUp = !!c.max_uses && (c.uses_count || 0) >= c.max_uses;
+            return (
+              <div key={c.id} className="bo-item" style={{ cursor: 'default', flexWrap: 'wrap' }}>
+                <span style={{ flex: 1, minWidth: 180 }}>
+                  <span style={{ fontWeight: 600, fontFamily: 'ui-monospace,monospace', letterSpacing: '.05em' }}>{c.code}</span>{' '}
+                  {!c.active ? <span className="bo-tag grey">Off</span> : expired ? <span className="bo-tag grey">Ended</span> : usedUp ? <span className="bo-tag grey">Used up</span> : <span className="bo-tag ok">On</span>}<br />
+                  <span className="bo-small">
+                    {c.type === 'percent' ? `${c.value}% off` : `£${c.value} off`} · used {c.uses_count || 0}{c.max_uses ? ` of ${c.max_uses}` : ''} times
+                    {c.expires_at ? ` · ${expired ? 'ended' : 'ends'} ${new Date(c.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}
+                  </span>
+                </span>
+                <span className="bo-row" style={{ gap: 8 }}>
+                  {c.expires_at && <button className="bo-btn" onClick={() => {
+                    const base = Math.max(Date.now(), new Date(c.expires_at!).getTime());
+                    patch(c, { expires_at: new Date(base + 7 * 86400_000).toISOString().slice(0, 10) }, `${c.code} now runs a week longer.`);
+                  }}>+1 week</button>}
+                  <button className="bo-btn" onClick={() => patch(c, { active: !c.active }, c.active ? `${c.code} switched off.` : `${c.code} switched on.`)}>{c.active ? 'Switch off' : 'Switch on'}</button>
+                  <button className="bo-btn danger" onClick={() => setDel(c)}>Delete</button>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      {del && <Confirm title={`Delete ${del.code}?`} body="Customers won’t be able to use it any more. Switching it off does the same but keeps it for later." yes="Delete" danger
+        onNo={() => setDel(null)} onYes={async () => { const c = del; setDel(null); if (await run(() => api(`/api/admin/discounts?id=${c.id}`, { method: 'DELETE' }), `${c.code} deleted.`)) load(); }} />}
+    </div>
+  );
+}
+
+// ─── Settings ────────────────────────────────────────────────────────────────
+function SettingsView({ run }: { run: Run }) {
+  const [s, setS] = useState<Record<string, string> | null>(null);
+  const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
+  const [busy, setBusy] = useState('');
+  useEffect(() => {
+    run(() => api<{ settings: Record<string, string> }>('/api/admin/settings')).then(r => r && setS({
+      gtm_id: r.settings.gtm_id || '', meta_pixel_id: r.settings.meta_pixel_id || '', meta_capi_token: r.settings.meta_capi_token || '',
+    }));
+  }, [run]);
+
+  async function saveTracking(e: FormEvent) {
+    e.preventDefault();
+    if (!s) return;
+    setBusy('t');
+    await run(() => api('/api/admin/settings', { method: 'PATCH', json: { updates: s } }), 'Saved. Live on the shop within a minute.');
+    setBusy('');
+  }
+  async function changePw(e: FormEvent) {
+    e.preventDefault();
+    if (pw.next.length < 8) return run(async () => { throw new Error('Your new password needs at least 8 characters.'); });
+    if (pw.next !== pw.confirm) return run(async () => { throw new Error('The two new passwords don’t match.'); });
+    setBusy('p');
+    const ok = await run(() => api('/api/admin/change-password', { method: 'POST', json: { currentPassword: pw.current, newPassword: pw.next } }), 'Password changed.');
+    setBusy('');
+    if (ok) setPw({ current: '', next: '', confirm: '' });
+  }
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div><h1>Shop settings</h1><div className="bo-muted">Things you set once and rarely touch.</div></div>
+      <form className="bo-card bo-stack" onSubmit={saveTracking}>
+        <h2 style={{ margin: 0 }}>Ads &amp; tracking</h2>
+        {!s ? <div className="bo-muted">Loading…</div> : <>
+          <Field label="Google Tag Manager ID" hint="From tagmanager.google.com. Add Google Ads, Pinterest or TikTok pixels inside Tag Manager."><input value={s.gtm_id} onChange={e => setS({ ...s, gtm_id: e.target.value.trim() })} placeholder="GTM-XXXXXXX" /></Field>
+          <Field label="Meta Pixel ID"><input value={s.meta_pixel_id} onChange={e => setS({ ...s, meta_pixel_id: e.target.value.trim() })} /></Field>
+          <Field label="Meta Conversions API token (optional)" hint="Counts sales even when someone uses an ad blocker."><input type="password" value={s.meta_capi_token} onChange={e => setS({ ...s, meta_capi_token: e.target.value.trim() })} /></Field>
+          <div><button className="bo-btn primary" type="submit" disabled={busy === 't'}>{busy === 't' ? 'Saving…' : 'Save'}</button></div>
+        </>}
+      </form>
+      <form className="bo-card bo-stack" onSubmit={changePw}>
+        <h2 style={{ margin: 0 }}>Your password</h2>
+        <div className="bo-grid2">
+          <Field label="Current password"><input type="password" autoComplete="current-password" value={pw.current} onChange={e => setPw({ ...pw, current: e.target.value })} /></Field>
+          <Field label="New password"><input type="password" autoComplete="new-password" value={pw.next} onChange={e => setPw({ ...pw, next: e.target.value })} /></Field>
+          <Field label="New password again"><input type="password" autoComplete="new-password" value={pw.confirm} onChange={e => setPw({ ...pw, confirm: e.target.value })} /></Field>
+        </div>
+        <div><button className="bo-btn primary" type="submit" disabled={busy === 'p' || !pw.current || !pw.next}>{busy === 'p' ? 'Changing…' : 'Change password'}</button></div>
+      </form>
+      <section className="bo-card" style={{ fontSize: 14, lineHeight: 1.9 }}>
+        <h2>Other places (you rarely need these)</h2>
+        <a href="https://dashboard.stripe.com/payouts" target="_blank" rel="noreferrer">Stripe: payouts and tax ↗</a><br />
+        <a href="https://merchants.google.com/" target="_blank" rel="noreferrer">Google Merchant Center ↗</a><br />
+        <a href="https://search.google.com/search-console" target="_blank" rel="noreferrer">Google Search Console ↗</a><br />
+        <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noreferrer">Google Drive: KiTee Studio Products ↗</a>
+      </section>
+    </div>
+  );
+}

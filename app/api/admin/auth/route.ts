@@ -47,3 +47,10 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 }
+
+// Sign out: clears the session cookie.
+export async function DELETE() {
+  const res = NextResponse.json({ ok: true });
+  res.cookies.set(ADMIN_COOKIE, '', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 0 });
+  return res;
+}

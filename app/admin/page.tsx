@@ -320,8 +320,13 @@ type Go = (v: View) => void;
 // ─── Login ───────────────────────────────────────────────────────────────────
 function Login({ onIn }: { onIn: () => void }) {
   const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
   const [err, setErr] = useState('');
+  const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [resetToken, setResetToken] = useState<string | null>(null);
+  useEffect(() => { setResetToken(new URLSearchParams(window.location.search).get('reset')); }, []);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true); setErr('');
@@ -330,16 +335,48 @@ function Login({ onIn }: { onIn: () => void }) {
     if (res.ok) onIn();
     else setErr(res.status === 429 ? 'Too many tries. Please wait 15 minutes and try again.' : 'That password didn’t work. Please try again.');
   }
+  async function forgot() {
+    setBusy(true); setErr('');
+    await fetch('/api/admin/forgot', { method: 'POST' }).catch(() => {});
+    setBusy(false);
+    setNote('We’ve emailed a reset link to the shop owner’s email address. It works once, for 30 minutes. Check your spam folder if it doesn’t arrive.');
+  }
+  async function reset(e: FormEvent) {
+    e.preventDefault();
+    if (pw.length < 8) return setErr('Your new password needs at least 8 characters.');
+    if (pw !== pw2) return setErr('The two passwords don’t match.');
+    setBusy(true); setErr('');
+    const res = await fetch('/api/admin/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: resetToken, newPassword: pw }) });
+    const data = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (res.ok) { window.history.replaceState(null, '', '/admin'); onIn(); }
+    else setErr(data.error || 'Something went wrong. Please try again.');
+  }
+
   return (
     <div className="bo" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <style>{CSS}</style>
-      <form onSubmit={submit} className="bo-card bo-stack" style={{ width: '100%', maxWidth: 400 }}>
-        <div className="bo-brand serif" style={{ padding: 0, color: '#4A2545' }}>KiTee Studio <span style={{ color: '#B8893B' }}>✦</span></div>
-        <h1 style={{ fontSize: 28 }}>Back office</h1>
-        <Field label="Password"><input type="password" autoFocus autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} /></Field>
-        {err && <div role="alert" style={{ color: '#8A2A2A', fontSize: 14 }}>{err}</div>}
-        <button className="bo-btn primary" type="submit" disabled={busy || !pw}>{busy ? 'Signing in…' : 'Sign in'}</button>
-      </form>
+      {resetToken ? (
+        <form onSubmit={reset} className="bo-card bo-stack" style={{ width: '100%', maxWidth: 400 }}>
+          <div className="bo-brand serif" style={{ padding: 0, color: '#4A2545' }}>KiTee Studio <span style={{ color: '#B8893B' }}>✦</span></div>
+          <h1 style={{ fontSize: 28 }}>Choose a new password</h1>
+          <Field label="New password" hint="At least 8 characters."><input type="password" autoFocus autoComplete="new-password" value={pw} onChange={e => setPw(e.target.value)} /></Field>
+          <Field label="New password again"><input type="password" autoComplete="new-password" value={pw2} onChange={e => setPw2(e.target.value)} /></Field>
+          {err && <div role="alert" style={{ color: '#8A2A2A', fontSize: 14 }}>{err}</div>}
+          <button className="bo-btn primary" type="submit" disabled={busy || !pw || !pw2}>{busy ? 'Saving…' : 'Save and sign in'}</button>
+          <button type="button" className="bo-btn" onClick={() => { window.history.replaceState(null, '', '/admin'); setResetToken(null); setErr(''); setPw(''); }}>Back to sign in</button>
+        </form>
+      ) : (
+        <form onSubmit={submit} className="bo-card bo-stack" style={{ width: '100%', maxWidth: 400 }}>
+          <div className="bo-brand serif" style={{ padding: 0, color: '#4A2545' }}>KiTee Studio <span style={{ color: '#B8893B' }}>✦</span></div>
+          <h1 style={{ fontSize: 28 }}>Back office</h1>
+          <Field label="Password"><input type="password" autoFocus autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} /></Field>
+          {err && <div role="alert" style={{ color: '#8A2A2A', fontSize: 14 }}>{err}</div>}
+          <button className="bo-btn primary" type="submit" disabled={busy || !pw}>{busy ? 'Signing in…' : 'Sign in'}</button>
+          {note ? <div role="status" className="bo-muted">{note}</div>
+            : <button type="button" className="bo-btn" style={{ border: 0, background: 'none', textDecoration: 'underline' }} onClick={forgot} disabled={busy}>Forgot your password?</button>}
+        </form>
+      )}
     </div>
   );
 }

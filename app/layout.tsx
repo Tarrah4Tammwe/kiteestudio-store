@@ -25,13 +25,13 @@ export const metadata: Metadata = {
     url: 'https://kiteestudio.com',
     siteName: 'KiTee Studio',
     type: 'website',
-    images: [{ url: 'https://kiteestudio.com/images/products/burnout-01.jpg', width: 900, height: 900, alt: 'KiTee Studio — downloadable apps and website templates' }],
+    images: [{ url: 'https://kiteestudio.com/images/brand/kitee-cover.jpg', width: 1200, height: 1200, alt: 'KiTee Studio logo' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    images: ['https://kiteestudio.com/images/products/burnout-01.jpg'],
+    images: ['https://kiteestudio.com/images/brand/kitee-cover.jpg'],
   },
   other: {
     'p:domain_verify': 'aa93db1fd27e9dcb353c7a77ebcfb8c8',
@@ -43,7 +43,7 @@ const orgJsonLd = {
   '@type': 'Organization',
   name: 'KiTee Studio',
   url: 'https://kiteestudio.com',
-  logo: 'https://kiteestudio.com/images/products/burnout-01.jpg',
+  logo: 'https://kiteestudio.com/images/brand/kitee-cover.jpg',
   sameAs: [
     'https://linkedin.com/in/tarrah-nhari',
     'https://kiteestudio.substack.com',

@@ -9,7 +9,12 @@ export default function Footer() {
 
           {/* Brand */}
           <div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '26px', fontWeight: 600, color: 'var(--gold)', marginBottom: '12px' }}>KiTee Studio</div>
+            <div style={{ marginBottom: '16px' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/brand/kitee-header-gold.png" alt="KiTee Studio" width={96} height={56} className="logo-on-dark" style={{ height: '56px', width: 'auto' }} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/brand/kitee-header-plum.png" alt="" aria-hidden="true" width={96} height={56} className="logo-on-light" style={{ height: '56px', width: 'auto' }} />
+            </div>
             <p style={{ fontSize: '13px', color: 'var(--cream-dim)', lineHeight: 1.85, maxWidth: '280px', marginBottom: '20px' }}>
               Downloadable utility apps and premium website templates. No subscriptions. Buy once — yours forever.
             </p>

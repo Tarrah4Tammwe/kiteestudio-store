@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Product } from '@/lib/products';
 import { COLLECTIONS, DEPARTMENTS, SORTS, splitByStatus, type SortKey } from '@/lib/catalog';
 import ProductCard from './ProductCard';
+import Star from '@/components/Star';
 
 type Crumb = { href?: string; label: string };
 
@@ -44,7 +45,7 @@ export default function ShopBrowse({
               </span>
             ))}
           </nav>
-          <h1><span className="sparkle" aria-hidden="true">✦</span>{title}</h1>
+          <h1><Star className="sparkle" />{title}</h1>
           {description && <p>{description}</p>}
         </div>
       </header>

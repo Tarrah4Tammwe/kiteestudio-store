@@ -30,7 +30,7 @@ export default function RefundsPage() {
       </ul>
 
       <h2>How to ask</h2>
-      <p>Email <a href="mailto:hello@kiteestudio.com">hello@kiteestudio.com</a> with your order email address and what went wrong. We reply within 2 working days. Refunds go back to the card you paid with and usually show within 5 to 10 working days.</p>
+      <p>Send us a message on our <a href="/contact">contact page</a> with your order email address and what went wrong. We reply within 2 working days. Refunds go back to the card you paid with and usually show within 5 to 10 working days.</p>
 
       <p>See also our <Link href="/terms">Terms of Sale</Link>.</p>
     </LegalPage>

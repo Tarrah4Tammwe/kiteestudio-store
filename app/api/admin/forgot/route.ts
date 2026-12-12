@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { createResetToken, ownerEmail } from '@/lib/adminReset';
+import { createResetToken } from '@/lib/adminReset';
+import { EMAIL_FROM, ownerEmail } from '@/lib/mail';
 
 const resend = new Resend(process.env.RESEND_API_KEY!);
 
@@ -15,12 +16,14 @@ export async function POST(req: NextRequest) {
   if (now - lastSent > 2 * 60 * 1000) {
     lastSent = now;
     try {
+      const to = await ownerEmail();
+      if (!to) throw new Error('No owner email set (Admin › Shop settings, or ADMIN_EMAIL in Vercel)');
       const token = await createResetToken();
       const base = process.env.NEXT_PUBLIC_URL || req.nextUrl.origin;
       const link = `${base}/admin?reset=${encodeURIComponent(token)}`;
       await resend.emails.send({
-        from: 'KiTee Studio <hello@kiteestudio.com>',
-        to: ownerEmail(),
+        from: EMAIL_FROM,
+        to,
         subject: 'Reset your KiTee Studio back office password',
         html: `<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:32px 20px;color:#2B1F2A">
   <div style="font-size:22px;color:#4A2545;margin-bottom:20px">KiTee Studio ✦</div>

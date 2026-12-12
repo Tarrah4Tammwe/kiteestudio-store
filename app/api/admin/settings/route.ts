@@ -10,7 +10,10 @@ export async function GET(req: NextRequest) {
   const { data, error } = await sb.from('site_settings').select('*');
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const settings: Record<string, string> = {};
-  (data || []).forEach((row: any) => { settings[row.key] = row.value; });
+  // Only the simple settings: not stored records (support messages, product
+  // edits, order locks) or secrets.
+  const hidden = /^(support:|support_open:|fulfilled:|product_content:|ratelimit:|admin_password_hash$|admin_reset_nonce$)/;
+  (data || []).forEach((row: any) => { if (!hidden.test(row.key)) settings[row.key] = row.value; });
   return NextResponse.json({ settings });
 }
 
@@ -19,6 +22,8 @@ export async function PATCH(req: NextRequest) {
   if (unauthorized) return unauthorized;
 
   const { updates } = await req.json(); // { key: value, ... }
+  const allowed = new Set(['gtm_id', 'meta_pixel_id', 'meta_capi_token', 'owner_email']);
+  for (const k of Object.keys(updates || {})) if (!allowed.has(k)) delete updates[k];
   const upserts = Object.entries(updates).map(([key, value]) => ({ key, value, updated_at: new Date().toISOString() }));
   const { error } = await sb.from('site_settings').upsert(upserts, { onConflict: 'key' });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

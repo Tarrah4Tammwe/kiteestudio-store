@@ -16,10 +16,6 @@ function secret() {
 const sign = (payload: string) => crypto.createHmac('sha256', secret()).update(`admin-reset:${payload}`).digest('base64url');
 const hash = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
 
-export function ownerEmail() {
-  return process.env.ADMIN_EMAIL || 'hello@kiteestudio.com';
-}
-
 export async function createResetToken(): Promise<string> {
   const nonce = crypto.randomBytes(24).toString('base64url');
   const payload = `${Date.now() + TTL_MS}.${nonce}`;

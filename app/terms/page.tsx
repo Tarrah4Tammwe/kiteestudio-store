@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <LegalPage eyebrow="Policies" title="Terms of Sale" updated="12 December 2026">
-      <p>These terms apply when you buy from kiteestudio.com. KiTee Studio is run by Tarrah Nhari in the United Kingdom. You can reach us at <a href="mailto:hello@kiteestudio.com">hello@kiteestudio.com</a>.</p>
+      <p>These terms apply when you buy from kiteestudio.com. KiTee Studio is run by Tarrah Nhari in the United Kingdom. You can reach us through our <a href="/contact">contact page</a>.</p>
 
       <h2>What you are buying</h2>
       <p>Every product is a digital download: a file you open in your web browser. There is nothing posted to you, no account and no subscription. Each product page describes what is included.</p>

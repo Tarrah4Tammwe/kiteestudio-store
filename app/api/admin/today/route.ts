@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/adminAuth';
 import { loadAdminProducts, sbAdmin } from '@/lib/adminData';
+import { missedSessions, webhookCheck } from '@/lib/payments';
+import { ownerEmail } from '@/lib/mail';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,11 +21,15 @@ export async function GET(req: NextRequest) {
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
-  const [products, { data: monthOrders }, { data: latest }, { data: codes }] = await Promise.all([
+  const [products, { data: monthOrders }, { data: latest }, { data: codes }, webhook, missed, owner, { count: openSupport }] = await Promise.all([
     loadAdminProducts(),
     sbAdmin.from('orders').select('id, amount, amount_paid, status, created_at').gte('created_at', startOfMonth),
     sbAdmin.from('orders').select('id, stripe_session_id, customer_name, customer_email, product_name, product_id, amount, amount_paid, status, created_at').order('created_at', { ascending: false }).limit(40),
     sbAdmin.from('discount_codes').select('id, code, active, expires_at, uses_count'),
+    webhookCheck(),
+    missedSessions().catch(() => []),
+    ownerEmail(),
+    sbAdmin.from('site_settings').select('key', { count: 'exact', head: true }).like('key', 'support_open:%'),
   ]);
 
   const month = (monthOrders || []).filter(paid);
@@ -31,6 +37,34 @@ export async function GET(req: NextRequest) {
 
   const live = products.filter(p => p.status === 'live');
   const needs: Need[] = [];
+
+  if (missed.length) needs.push({
+    id: 'missed', tone: 'urgent',
+    title: `${missed.length} paid order${missed.length === 1 ? '' : 's'} never got a download email`,
+    detail: `${missed.slice(0, 3).map(m => m.email).join(', ')}${missed.length > 3 ? '…' : ''}. One click saves the order${missed.length === 1 ? '' : 's'} and sends the download${missed.length === 1 ? '' : 's'}.`,
+    action: 'Send them now', target: 'send-missed',
+  });
+
+  if (openSupport) needs.push({
+    id: 'support', tone: 'urgent',
+    title: `${openSupport} customer message${openSupport === 1 ? '' : 's'} waiting for a reply`,
+    detail: 'Reply from the Support page. They get your answer by email.',
+    action: 'Open support', target: 'support',
+  });
+
+  if (!webhook.ok) needs.push({
+    id: 'webhook', tone: 'warn',
+    title: 'Stripe isn’t telling the shop about payments',
+    detail: `${webhook.problem} Downloads still go out from the thank-you page, but buyers who close it early can miss theirs. Ask Claude to walk you through the fix.`,
+    action: 'Show details', target: 'settings',
+  });
+
+  if (!owner) needs.push({
+    id: 'owner', tone: 'warn',
+    title: 'Add your email address',
+    detail: 'So you can reset your password and hear about new customer messages. It’s private and never shown to customers.',
+    action: 'Add it', target: 'settings',
+  });
 
   const noFile = live.filter(p => !p.file);
   if (noFile.length) needs.push({
@@ -89,8 +123,9 @@ export async function GET(req: NextRequest) {
     needs,
     latest: (latest || []).slice(0, 6),
     health: {
-      payments: !!process.env.STRIPE_SECRET_KEY && !!process.env.STRIPE_WEBHOOK_SECRET,
+      payments: webhook.ok,
       emails: !!process.env.RESEND_API_KEY,
+      openSupport: openSupport || 0,
       feedCount: live.filter(p => p.price > 0).length,
     },
   });

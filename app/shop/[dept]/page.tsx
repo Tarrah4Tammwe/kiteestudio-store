@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getLiveProducts } from '@/lib/db';
 import { COLLECTIONS, getDepartment } from '@/lib/catalog';
 import ShopBrowse, { parseSort } from '@/components/ShopBrowse';
+import Star from '@/components/Star';
 
 type Props = { params: Promise<{ dept: string }>; searchParams: Promise<{ sort?: string | string[] }> };
 
@@ -33,7 +34,7 @@ export default async function DepartmentPage({ params, searchParams }: Props) {
         <header className="page-header">
           <div className="container">
             <nav aria-label="Breadcrumb" className="crumbs"><Link href="/shop">Shop</Link><span aria-hidden="true">/</span><span aria-current="page">Collections</span></nav>
-            <h1><span className="sparkle" aria-hidden="true">✦</span>Shop by how today feels</h1>
+            <h1><Star className="sparkle" />Shop by how today feels</h1>
             <p>Hand-picked groups of tools for the kind of day you’re having.</p>
           </div>
         </header>

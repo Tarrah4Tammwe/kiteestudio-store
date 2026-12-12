@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Product } from '@/lib/products';
 import { COLLECTIONS, DEPARTMENTS, splitByStatus } from '@/lib/catalog';
 import ProductCard from './ProductCard';
+import Star from '@/components/Star';
 
 export default function ShopHome({ products }: { products: Product[] }) {
   const { live } = splitByStatus(products);
@@ -37,8 +38,8 @@ export default function ShopHome({ products }: { products: Product[] }) {
               <div className="arch">
                 <Image src={heroImage} alt="" fill sizes="340px" style={{ objectFit: 'cover' }} priority />
               </div>
-              <span className="spark" style={{ top: 64, left: -18, fontSize: 26 }}>✦</span>
-              <span className="spark" style={{ bottom: 40, right: -12, fontSize: 16 }}>✦</span>
+              <Star className="spark" size={26} style={{ top: 64, left: -18 }} />
+              <Star className="spark" size={16} style={{ bottom: 40, right: -12 }} />
             </div>
           </div>
         </div>
@@ -59,7 +60,7 @@ export default function ShopHome({ products }: { products: Product[] }) {
         <div className="container">
           <div className="section-head">
             <div>
-              <h2 id="depts"><span className="sparkle" aria-hidden="true">✦</span>Browse the shop</h2>
+              <h2 id="depts"><Star className="sparkle" />Browse the shop</h2>
               <p>Three departments. Pick one, then narrow it down by category.</p>
             </div>
           </div>
@@ -108,7 +109,7 @@ export default function ShopHome({ products }: { products: Product[] }) {
           <div className="container">
             <div className="section-head">
               <div>
-                <h2 id="ready"><span className="sparkle" aria-hidden="true">✦</span>Ready to download now</h2>
+                <h2 id="ready"><Star className="sparkle" />Ready to download now</h2>
                 <p>Everything here can be yours in the next two minutes.</p>
               </div>
               <Link href="/shop/apps" className="more">See all apps →</Link>
@@ -122,10 +123,10 @@ export default function ShopHome({ products }: { products: Product[] }) {
 
       <section className="founder-band">
         <div className="container">
-          <svg width="40" height="46" viewBox="0 0 28 32" fill="none" aria-hidden="true" style={{ color: 'var(--gold)', margin: '0 auto' }}>
-            <path d="M1 14C1 6.8 6.8 1 14 1C21.2 1 27 6.8 27 14V31H1V14Z" stroke="currentColor" strokeWidth="1.2" />
-            <path d="M14 5v4.5M14 5l3.5 3M14 5l-3.5 3M14 5l4 .5M14 5l-4 .5" stroke="currentColor" strokeWidth="0.9" />
-          </svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/brand/kitee-logo-gold.png" alt="" aria-hidden="true" width={96} height={121} className="logo-on-dark" style={{ margin: '0 auto', display: 'block' }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/brand/kitee-logo-plum.png" alt="" aria-hidden="true" width={96} height={121} className="logo-on-light" style={{ margin: '0 auto', display: 'block' }} />
           <blockquote>“I find the problem. Then I build the fix. Built by a neurodivergent brain, for every brain.”</blockquote>
           <cite>Tarrah · Founder, KiTee Studio</cite>
         </div>

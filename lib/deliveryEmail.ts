@@ -22,8 +22,8 @@ export function buildDeliveryEmail(opts: { orderId: string; productName: string;
   return {
     subject: opts.hasFile ? `Your download: ${opts.productName}` : `Order confirmed: ${opts.productName}`,
     html: `
-<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:40px 20px;background:#0F1117;color:#F0E8D8;">
-  <div style="font-size:22px;color:#D4AF37;margin-bottom:8px;">KiTee Studio</div>
+<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:40px 20px;background:#330B26;color:#F0E8D8;">
+  <img src="https://kiteestudio.com/images/brand/kitee-header-gold.png" alt="KiTee Studio" width="96" height="56" style="display:block;height:56px;width:auto;margin-bottom:14px;border:0;">
   <div style="font-size:13px;color:#8A7060;margin-bottom:32px;letter-spacing:0.1em;text-transform:uppercase;">${opts.hasFile ? 'Your Download Is Ready' : 'Order Confirmed'}</div>
   <p style="font-size:16px;line-height:1.7;margin-bottom:24px;">Hi ${first},<br><br>${body}</p>
   ${cta}

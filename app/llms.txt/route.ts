@@ -1,0 +1,74 @@
+import { getLiveProducts } from '@/lib/db';
+import { COLLECTIONS, DEPARTMENTS, categoryHref } from '@/lib/catalog';
+
+// llms.txt (https://llmstxt.org): a plain-text guide to the studio for AI
+// assistants and answer engines. Built from the live catalogue so it never
+// falls behind the shop — new products, prices and statuses appear within
+// an hour, with no hand-editing.
+export const revalidate = 3600;
+
+const BASE = 'https://kiteestudio.com';
+const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+const INTRO = `# KiTee Studio
+
+> KiTee Studio is a UK digital products studio that builds downloadable
+> utility apps and website templates. Every product is a single
+> self-contained file: buy once, download, and own it forever. No
+> subscriptions, no accounts, no hosting required. Built by a neurodivergent
+> brain, for every brain: tools designed for AuDHD and neurodivergent adults
+> sit alongside trackers, planners and business kits for coaches,
+> freelancers, authors, podcasters, personal trainers and makers.
+
+## About
+
+- Founder: Tarrah, an AuDHD founder and builder based in the UK.
+- Positioning: practical, low-overwhelm tools that solve one real problem
+  well, not bloated all-in-one platforms.
+- Utility apps are offline HTML files: open them in any browser, on any
+  device, with no internet connection and no login. Your data stays on
+  your device.
+- Website templates ship with SiteFill™, a built-in visual editor: fill in
+  your own words and images in the browser and download a finished,
+  ready-to-publish site. No code and no page-builder account.
+`;
+
+const FACTS = `## Key facts
+
+- One-time purchases. No subscriptions, ever.
+- Prices are in GBP. Sold to the UK, US, Canada, Australia and New Zealand.
+- Instant digital download after purchase. Nothing is shipped.
+- Refund policy: ${BASE}/refunds
+- Contact and support: ${BASE}/contact
+- Full catalogue: ${BASE}/shop and ${BASE}/sitemap.xml
+`;
+
+export async function GET() {
+  const live = (await getLiveProducts()).filter(p => p.status === 'live');
+
+  const sections = DEPARTMENTS.map(d => {
+    const items = live.filter(d.has);
+    if (items.length === 0) return '';
+    const lines = items.map(p => {
+      const price = p.price > 0 ? ` (£${p.price.toFixed(2)})` : '';
+      return `- [${p.name}](${BASE}/products/${p.slug})${price}: ${oneLine(p.seoDescription || p.tagline)} Category: ${p.categoryLabel} (${BASE}${categoryHref(p)}).`;
+    });
+    return `## ${d.label}\n\n${oneLine(d.description)}\n\n${lines.join('\n')}\n`;
+  }).filter(Boolean);
+
+  const liveSlugs = new Set(live.map(p => p.slug));
+  const collections = COLLECTIONS
+    .filter(c => c.slugs.some(s => liveSlugs.has(s)))
+    .map(c => `- [${c.label}](${BASE}/shop/collections/${c.id}): ${c.line}`);
+
+  const body = [
+    INTRO,
+    ...sections,
+    collections.length ? `## Collections (shop by how today feels)\n\n${collections.join('\n')}\n` : '',
+    FACTS,
+  ].filter(Boolean).join('\n');
+
+  return new Response(body, {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+  });
+}

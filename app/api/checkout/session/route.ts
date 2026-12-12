@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
+import { fulfilSession } from '@/lib/fulfil';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-06-20' });
 
@@ -15,6 +16,12 @@ export async function GET(req: NextRequest) {
     const session = await stripe.checkout.sessions.retrieve(sessionId, {
       expand: ['line_items.data.price.product'],
     });
+
+    // Safety net: if the Stripe webhook hasn't delivered this order (missing,
+    // misconfigured or slow), deliver it now. Does nothing if already done.
+    if (session.status === 'complete') {
+      try { await fulfilSession(session.id); } catch (e) { console.error('Thank-you page fulfil failed:', e); }
+    }
 
     const items = (session.line_items?.data || []).map((item) => {
       const price = item.price as Stripe.Price | null;

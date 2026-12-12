@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import { requireAdmin } from '@/lib/adminAuth';
 import { buildDeliveryEmail } from '@/lib/deliveryEmail';
+import { EMAIL_FROM } from '@/lib/mail';
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 const resend = new Resend(process.env.RESEND_API_KEY!);
 
@@ -28,7 +29,8 @@ export async function POST(req: NextRequest) {
   if (reset) await sb.from('orders').update({ download_count: 0 }).eq('id', order.id);
 
   const mail = buildDeliveryEmail({ orderId: order.id, productName: order.product_name || 'your product', customerName: order.customer_name, hasFile: true });
-  await resend.emails.send({ from: 'KiTee Studio <hello@kiteestudio.com>', to: order.customer_email, ...mail });
+  const { error: mailErr } = await resend.emails.send({ from: EMAIL_FROM, to: order.customer_email, ...mail });
+  if (mailErr) return NextResponse.json({ error: `The email didn't send: ${mailErr.message}` }, { status: 502 });
 
   return NextResponse.json({ ok: true });
 }

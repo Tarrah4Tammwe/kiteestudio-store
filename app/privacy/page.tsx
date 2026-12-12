@@ -1,0 +1,48 @@
+import type { Metadata } from 'next';
+import LegalPage from '@/components/LegalPage';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy',
+  description: 'What personal data KiTee Studio collects when you shop, why, who we share it with and your rights.',
+  alternates: { canonical: 'https://kiteestudio.com/privacy' },
+};
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage eyebrow="Policies" title="Privacy Policy" updated="12 December 2026">
+      <p>This explains what personal data KiTee Studio collects, why, and what you can do about it. KiTee Studio (run by Tarrah Nhari, UK) is the data controller. Questions: <a href="mailto:hello@kiteestudio.com">hello@kiteestudio.com</a>.</p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li><strong>When you buy:</strong> your name, email address and what you bought. Stripe collects your card and billing details on our behalf; we never see your full card number.</li>
+        <li><strong>When you email us:</strong> your email address and whatever you choose to tell us.</li>
+        <li><strong>When you browse:</strong> if analytics or advertising tags are switched on, cookies and similar technology record things like pages viewed, your device type and whether a visit led to a purchase.</li>
+      </ul>
+      <p>The apps themselves run in your browser and store what you type on your own device. We cannot see it.</p>
+
+      <h2>Why we use it</h2>
+      <ul>
+        <li>To take payment, deliver your download and help if something goes wrong (to carry out our contract with you).</li>
+        <li>To keep order records for tax and accounting (a legal obligation).</li>
+        <li>To understand which pages and ads work, so we can improve the shop (with your consent where the law requires it).</li>
+      </ul>
+      <p>We don&apos;t sell your data, and we only send marketing emails if you have signed up for them.</p>
+
+      <h2>Who we share it with</h2>
+      <ul>
+        <li><strong>Stripe</strong> — payment processing.</li>
+        <li><strong>Supabase</strong> — secure storage of order records and download files.</li>
+        <li><strong>Resend</strong> — sending your download email.</li>
+        <li><strong>Vercel</strong> — hosting this website.</li>
+        <li><strong>Google and Meta</strong> — analytics and ad measurement, only if those tags are active.</li>
+      </ul>
+      <p>Some of these companies process data outside the UK. Where they do, they use legal safeguards such as the UK International Data Transfer Addendum.</p>
+
+      <h2>How long we keep it</h2>
+      <p>Order records are kept for 6 years to meet UK tax rules. Emails with us are kept for as long as needed to help you, and then deleted.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask to see, correct or delete your data, object to how we use it, or withdraw consent at any time. Email us and we&apos;ll respond within one month. If you&apos;re unhappy with how we handle your data, you can complain to the Information Commissioner&apos;s Office at <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer">ico.org.uk</a>.</p>
+    </LegalPage>
+  );
+}

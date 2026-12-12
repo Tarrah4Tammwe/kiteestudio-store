@@ -76,16 +76,27 @@ export async function POST(req: NextRequest) {
       expand: ['line_items.data.price.product'],
     });
 
+    let createdOrders = 0;
     for (const item of expanded.line_items?.data || []) {
       const price = item.price as Stripe.Price;
       const stripeProduct = price.product as Stripe.Product;
 
-      // Look up our product by stripe_price_id to get file_url
-      const { data: ourProduct } = await supabase
+      // Look up our product by stripe_price_id to get file_url. Sale-priced
+      // items are charged with an inline price instead, and carry the
+      // product slug in metadata — fall back to that.
+      let { data: ourProduct } = await supabase
         .from('products')
         .select('id, name, file_url')
         .eq('stripe_price_id', price.id)
-        .single();
+        .maybeSingle();
+      const slug = stripeProduct?.metadata?.slug;
+      if (!ourProduct && slug) {
+        ({ data: ourProduct } = await supabase
+          .from('products')
+          .select('id, name, file_url')
+          .eq('slug', slug)
+          .maybeSingle());
+      }
 
       // Stripe retries webhooks; don't create a second order / email for the same line item.
       const { data: existing } = await supabase
@@ -106,6 +117,7 @@ export async function POST(req: NextRequest) {
         status: 'complete',
         download_count: 0,
       }).select().single();
+      if (order) createdOrders++;
 
       // Send delivery email immediately. Uses a signed /api/download link, and
       // still emails the customer (with an "on its way" note) if no file is
@@ -120,6 +132,16 @@ export async function POST(req: NextRequest) {
           hasFile,
         });
         await resend.emails.send({ from: 'KiTee Studio <hello@kiteestudio.com>', to: session.customer_details.email, ...mail });
+      }
+    }
+
+    // Count a use of the Admin discount code, once per session.
+    const discountId = expanded.metadata?.discount_code_id;
+    if (discountId) {
+      // Stripe retries webhooks: only count when this delivery created the orders.
+      if (createdOrders > 0) {
+        const { data: dc } = await supabase.from('discount_codes').select('uses_count').eq('id', discountId).maybeSingle();
+        if (dc) await supabase.from('discount_codes').update({ uses_count: (dc.uses_count || 0) + 1 }).eq('id', discountId);
       }
     }
 

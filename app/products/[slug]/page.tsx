@@ -44,20 +44,42 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const allProducts = await getLiveProducts();
   const related = allProducts.filter(r => r.category === p.category && r.slug !== p.slug).slice(0, 3);
 
+  const url = `https://kiteestudio.com/products/${p.slug}`;
+  const images = [p.image, ...(p.gallery || []).filter(g => g !== p.image)].map(i => `https://kiteestudio.com${i}`);
+  // Google only treats a page as a product listing when the Offer has a real
+  // price. £0 / unpriced products get no Offer rather than a misleading one.
   const productJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: p.name,
     description: p.seoDescription || p.description,
-    image: `https://kiteestudio.com${p.image}`,
+    image: images,
+    sku: p.slug,
+    url,
+    category: p.categoryLabel,
     brand: { '@type': 'Brand', name: 'KiTee Studio' },
-    offers: {
-      '@type': 'Offer',
-      url: `https://kiteestudio.com/products/${p.slug}`,
-      priceCurrency: 'GBP',
-      price: p.price,
-      availability: p.status === 'live' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
-    },
+    ...(p.price > 0 && {
+      offers: {
+        '@type': 'Offer',
+        url,
+        priceCurrency: 'GBP',
+        price: p.price.toFixed(2),
+        itemCondition: 'https://schema.org/NewCondition',
+        availability: p.status === 'live' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
+        seller: { '@type': 'Organization', name: 'KiTee Studio' },
+        // Instant digital download — no physical shipping cost.
+        shippingDetails: {
+          '@type': 'OfferShippingDetails',
+          shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'GBP' },
+          shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'GB' },
+          deliveryTime: {
+            '@type': 'ShippingDeliveryTime',
+            handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+            transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+          },
+        },
+      },
+    }),
   };
 
   const breadcrumbJsonLd = {

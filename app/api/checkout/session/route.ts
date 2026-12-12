@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { fulfilSession } from '@/lib/fulfil';
+import { getWelcome, type Welcome } from '@/lib/welcome';
+import { sbAdmin } from '@/lib/adminData';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-06-20' });
 
@@ -33,7 +35,24 @@ export async function GET(req: NextRequest) {
       };
     });
 
+    // Per-product "start here" messages for the thank-you page (paid only).
+    const welcomes: { name: string; welcome: Welcome }[] = [];
+    if (session.status === 'complete') {
+      for (const item of session.line_items?.data || []) {
+        const product = (item.price as Stripe.Price | null)?.product as Stripe.Product | undefined;
+        let slug = product?.metadata?.slug;
+        if (!slug && item.price?.id) {
+          const { data } = await sbAdmin.from('products').select('slug').eq('stripe_price_id', item.price.id).maybeSingle();
+          slug = data?.slug;
+        }
+        if (!slug) continue;
+        const { welcome } = await getWelcome(slug).catch(() => ({ welcome: null }));
+        if (welcome) welcomes.push({ name: product?.name || 'Your product', welcome });
+      }
+    }
+
     return NextResponse.json({
+      welcomes,
       session_id: session.id,
       value: (session.amount_total || 0) / 100,
       currency: session.currency,

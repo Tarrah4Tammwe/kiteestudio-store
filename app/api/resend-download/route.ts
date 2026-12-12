@@ -4,6 +4,7 @@ import { Resend } from 'resend';
 import { requireAdmin } from '@/lib/adminAuth';
 import { buildDeliveryEmail } from '@/lib/deliveryEmail';
 import { EMAIL_FROM } from '@/lib/mail';
+import { getWelcome } from '@/lib/welcome';
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 const resend = new Resend(process.env.RESEND_API_KEY!);
 
@@ -18,9 +19,11 @@ export async function POST(req: NextRequest) {
 
   // Get product file_url
   let fileUrl = order.file_url;
-  if (!fileUrl && order.product_id) {
-    const { data: product } = await sb.from('products').select('file_url, name').eq('id', order.product_id).single();
-    fileUrl = product?.file_url;
+  let slug: string | null = null;
+  if (order.product_id) {
+    const { data: product } = await sb.from('products').select('file_url, name, slug').eq('id', order.product_id).single();
+    if (!fileUrl) fileUrl = product?.file_url;
+    slug = product?.slug || null;
   }
 
   if (!fileUrl) return NextResponse.json({ error: 'No download file attached to this product yet' }, { status: 400 });
@@ -28,7 +31,7 @@ export async function POST(req: NextRequest) {
   // "Give a fresh link": lets the customer download again if they hit the limit.
   if (reset) await sb.from('orders').update({ download_count: 0 }).eq('id', order.id);
 
-  const mail = buildDeliveryEmail({ orderId: order.id, productName: order.product_name || 'your product', customerName: order.customer_name, hasFile: true });
+  const mail = buildDeliveryEmail({ orderId: order.id, productName: order.product_name || 'your product', customerName: order.customer_name, hasFile: true, welcome: slug ? (await getWelcome(slug).catch(() => ({ welcome: null }))).welcome : null });
   const { error: mailErr } = await resend.emails.send({ from: EMAIL_FROM, to: order.customer_email, ...mail });
   if (mailErr) return NextResponse.json({ error: `The email didn't send: ${mailErr.message}` }, { status: 502 });
 

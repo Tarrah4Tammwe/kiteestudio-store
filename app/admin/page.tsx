@@ -1,4 +1,5 @@
 'use client';
+import { zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 
 // ─── KiTee Studio back office ────────────────────────────────────────────────
@@ -534,6 +535,7 @@ function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }
           <button key={k} aria-pressed={show === k} onClick={() => setShow(k)}>{l} ({counts[k]})</button>
         ))}
       </div>
+      {items && <BulkFiles products={items} onDone={() => run(() => api<{ products: AdminProduct[] }>('/api/admin/catalog')).then(r => r && setItems(r.products))} />}
       <section className="bo-card" style={{ padding: '8px 18px' }}>
         {!items && <div className="bo-empty">Loading products…</div>}
         {items && shown.length === 0 && <div className="bo-empty">Nothing here.</div>}
@@ -558,6 +560,127 @@ function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }
       </section>
       <p className="bo-small">Adding brand-new products from here is coming next. For now, new products are added to the shop catalogue for you, then everything else is managed here.</p>
     </div>
+  );
+}
+
+// ─── Connect every download file at once ─────────────────────────────────────
+// Pick the "1 Live on store" folder (or any folder holding product folders).
+// Every "<product>/Customer download" folder found inside is matched to a
+// product by name; one file is uploaded as-is, several are zipped together.
+type BulkRow = { folder: string; files: File[]; slug: string };
+const norm = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+const junk = (n: string) => n === '.DS_Store' || n.startsWith('._') || /^Icon\r?$/.test(n) || n === 'desktop.ini' || n === 'Thumbs.db';
+
+function guessSlug(folder: string, products: AdminProduct[]) {
+  const f = norm(folder);
+  const exact = products.find(p => norm(p.name) === f || norm(p.slug) === f);
+  if (exact) return exact.slug;
+  const part = products.filter(p => f.includes(norm(p.name)) || norm(p.name).includes(f));
+  return part.length === 1 ? part[0].slug : '';
+}
+
+function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () => void }) {
+  const [rows, setRows] = useState<BulkRow[] | null>(null);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [log, setLog] = useState<Record<string, string>>({});
+  const missing = products.filter(p => p.status === 'live' && !p.file).length;
+
+  const pick = (list: File[]) => {
+    const groups = new Map<string, File[]>();
+    for (const f of list) {
+      const parts = ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).split('/');
+      const i = parts.findIndex(x => /^customer downloads?$/i.test(x.trim()));
+      if (i < 1 || junk(parts[parts.length - 1])) continue;
+      const folder = parts[i - 1];
+      groups.set(folder, [...(groups.get(folder) || []), f]);
+    }
+    const r = Array.from(groups.entries()).filter(([, fs]) => fs.length).map(([folder, files]) => ({ folder, files, slug: guessSlug(folder, products) }));
+    r.sort((a, b) => a.folder.localeCompare(b.folder));
+    setLog({});
+    setRows(r);
+    setNote(r.length ? '' : 'No "Customer download" folders with files were found in that folder. Pick the "1 Live on store" folder.');
+  };
+
+  const relIn = (f: File) => {
+    const parts = ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).split('/');
+    const i = parts.findIndex(x => /^customer downloads?$/i.test(x.trim()));
+    return parts.slice(i + 1).join('/');
+  };
+
+  const connect = async () => {
+    if (!rows) return;
+    setBusy(true);
+    let ok = 0;
+    for (const r of rows) {
+      if (!r.slug) continue;
+      try {
+        setLog(l => ({ ...l, [r.folder]: 'Preparing…' }));
+        let file: File;
+        if (r.files.length === 1) file = r.files[0];
+        else {
+          const entries: Record<string, Uint8Array> = {};
+          for (const f of r.files) entries[relIn(f)] = new Uint8Array(await f.arrayBuffer());
+          const zipped = zipSync(entries, { level: 6 });
+          file = new File([zipped], `${r.slug}.zip`, { type: 'application/zip' });
+        }
+        const s = await api<{ uploadUrl: string; path: string }>('/api/admin/upload', { method: 'POST', json: { slug: r.slug, kind: 'download', filename: file.name } });
+        await uploadWithProgress(s.uploadUrl, file, pct => setLog(l => ({ ...l, [r.folder]: `Uploading ${pct}%` })));
+        await api(`/api/admin/catalog/${r.slug}/file`, { method: 'POST', json: { path: s.path } });
+        setLog(l => ({ ...l, [r.folder]: `✓ Connected (${file.name})` }));
+        ok++;
+      } catch (e) {
+        setLog(l => ({ ...l, [r.folder]: `✗ ${(e as Error).message}` }));
+      }
+    }
+    setBusy(false);
+    setNote(`${ok} product${ok === 1 ? '' : 's'} connected.`);
+    onDone();
+  };
+
+  const taken = new Set((rows || []).map(r => r.slug).filter(Boolean));
+  return (
+    <section className="bo-card bo-stack">
+      <div>
+        <h2 style={{ margin: 0 }}>Connect all download files at once</h2>
+        <div className="bo-muted">
+          {missing ? `${missing} live product${missing === 1 ? ' has' : 's have'} no download file yet. ` : ''}
+          Choose your <strong>1 Live on store</strong> folder (on your Desktop under KiTee Studio Products, or the same folder in Google Drive). Each product’s <em>Customer download</em> folder is matched up for you. One file is sent as it is; several are zipped together.
+        </div>
+      </div>
+      <label className="bo-btn" style={{ alignSelf: 'flex-start', position: 'relative' }}>
+        Choose folder…
+        <input type="file" multiple style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
+          ref={el => { if (el) { el.setAttribute('webkitdirectory', ''); el.setAttribute('directory', ''); } }}
+          onChange={e => { const f = Array.from(e.target.files || []); e.target.value = ''; pick(f); }} />
+      </label>
+      {rows && rows.length > 0 && (
+        <>
+          <div className="bo-list">
+            {rows.map((r, i) => (
+              <div key={r.folder} className="bo-item" style={{ cursor: 'default' }}>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ fontWeight: 600 }}>{r.folder}</span><br />
+                  <span className="bo-small">{r.files.length === 1 ? r.files[0].name : `${r.files.length} files, zipped together`}{log[r.folder] ? ` · ${log[r.folder]}` : ''}</span>
+                </span>
+                <select className="bo-input" style={{ maxWidth: 260 }} aria-label={`Product for ${r.folder}`} value={r.slug} disabled={busy}
+                  onChange={e => setRows(rs => rs!.map((x, j) => (j === i ? { ...x, slug: e.target.value } : x)))}>
+                  <option value="">Skip this one</option>
+                  {products.map(p => <option key={p.slug} value={p.slug} disabled={taken.has(p.slug) && p.slug !== r.slug}>{p.name}{p.file ? ' (has a file)' : ''}</option>)}
+                </select>
+              </div>
+            ))}
+          </div>
+          <div className="bo-row">
+            <button className="bo-btn primary" disabled={busy || !rows.some(r => r.slug)} onClick={connect}>
+              {busy ? 'Connecting…' : `Connect ${rows.filter(r => r.slug).length} products`}
+            </button>
+            <span className="bo-small">Check the matches first. Anything set to “Skip” is left alone. Re-connecting replaces that product’s old file.</span>
+          </div>
+        </>
+      )}
+      {note && <div className="bo-small">{note}</div>}
+    </section>
   );
 }
 
@@ -894,7 +1017,7 @@ function OrderView({ orderKey: key, go, run }: { orderKey: string; go: Go; run: 
               )}
             </div>
           ))}
-          <p className="bo-small" style={{ margin: 0 }}>“Send a fresh link” resets their download count, for when someone hits the 25-download limit.</p>
+          <p className="bo-small" style={{ margin: 0 }}>“Send a fresh link” resets their download count, for when someone hits the 10-download limit.</p>
         </section>
         <aside className="bo-card narrow" style={{ fontSize: 14, lineHeight: 1.9 }}>
           <h2>Customer</h2>
@@ -1096,6 +1219,12 @@ function SettingsView({ run }: { run: Run }) {
   const [owner, setOwner] = useState('');
   const [pay, setPay] = useState<PayCheck | null>(null);
   useEffect(() => { run(() => api<PayCheck>('/api/admin/payments')).then(r => r && setPay(r)); }, [run]);
+  async function connectPay() {
+    setBusy('w');
+    const r = await run(() => api<{ webhook: PayCheck['webhook'] }>('/api/admin/payments', { method: 'PUT' }));
+    setBusy('');
+    if (r && pay) setPay({ ...pay, webhook: r.webhook });
+  }
   const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
   const [busy, setBusy] = useState('');
   useEffect(() => {
@@ -1146,12 +1275,8 @@ function SettingsView({ run }: { run: Run }) {
           <div className="bo-stack" style={{ gap: 8 }}>
             <div className="bo-need warn"><div><div style={{ fontWeight: 600 }}>{pay.webhook.problem}</div>
               <div className="bo-muted">Downloads still go out when the buyer reaches the thank-you page, and the Today page catches any that are missed. Fixing this makes it instant and automatic.</div></div></div>
-            <ol style={{ margin: 0, paddingLeft: 20, fontSize: 14, lineHeight: 1.8 }}>
-              <li>In Stripe{pay.webhook.livemode ? '' : ' (test mode)'}, go to <a href="https://dashboard.stripe.com/webhooks" target="_blank" rel="noreferrer">Developers › Webhooks ↗</a> and add an endpoint.</li>
-              <li>Endpoint URL: <code>{pay.webhook.target}</code></li>
-              <li>Event: <code>checkout.session.completed</code></li>
-              <li>Copy its signing secret (starts <code>whsec_</code>) into <strong>STRIPE_WEBHOOK_SECRET</strong> in Vercel, then redeploy.</li>
-            </ol>
+            <div><button className="bo-btn primary" disabled={busy === 'w'} onClick={connectPay}>{busy === 'w' ? 'Connecting…' : 'Connect payments'}</button></div>
+            <div className="bo-small">This sets up Stripe to tell the shop about every payment ({pay.webhook.target}). Nothing to copy or paste.</div>
             {pay.webhook.found.length > 0 && <div className="bo-small">Webhooks Stripe has now: {pay.webhook.found.map(w => `${w.url} (${w.status})`).join(', ')}</div>}
           </div>
         )}

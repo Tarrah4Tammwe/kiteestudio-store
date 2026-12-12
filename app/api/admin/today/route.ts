@@ -55,8 +55,8 @@ export async function GET(req: NextRequest) {
   if (!webhook.ok) needs.push({
     id: 'webhook', tone: 'warn',
     title: 'Stripe isn’t telling the shop about payments',
-    detail: `${webhook.problem} Downloads still go out from the thank-you page, but buyers who close it early can miss theirs. Ask Claude to walk you through the fix.`,
-    action: 'Show details', target: 'settings',
+    detail: `${webhook.problem} Downloads still go out from the thank-you page, but buyers who close it early can miss theirs. One click fixes it in Shop settings.`,
+    action: 'Fix it', target: 'settings',
   });
 
   if (!owner) needs.push({

@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import crypto from 'crypto';
 import { getAdSettings } from '@/lib/adSettings';
 import { fulfilSession } from '@/lib/fulfil';
+import { webhookSecrets } from '@/lib/payments';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-06-20' });
 
@@ -59,12 +60,15 @@ export async function POST(req: NextRequest) {
   const body = await req.text();
   const sig = req.headers.get('stripe-signature')!;
 
-  let event: Stripe.Event;
-  try {
-    event = stripe.webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET!);
-  } catch (err: any) {
-    console.error('STRIPE WEBHOOK REJECTED (check STRIPE_WEBHOOK_SECRET matches the endpoint in Stripe):', err.message);
-    return NextResponse.json({ error: `Webhook error: ${err.message}` }, { status: 400 });
+  let event: Stripe.Event | null = null;
+  let lastErr = 'No webhook secret set';
+  for (const secret of await webhookSecrets()) {
+    try { event = stripe.webhooks.constructEvent(body, sig, secret); break; }
+    catch (err: any) { lastErr = err.message; }
+  }
+  if (!event) {
+    console.error('STRIPE WEBHOOK REJECTED (press "Connect payments" in Admin › Shop settings to repair):', lastErr);
+    return NextResponse.json({ error: `Webhook error: ${lastErr}` }, { status: 400 });
   }
 
   if (event.type === 'checkout.session.completed') {

@@ -727,6 +727,67 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
   );
 }
 
+// ─── "Start here" welcome message for one product ───────────────────────────
+type WelcomeMsg = { greeting: string; steps: string[]; tip: string };
+function WelcomeEditor({ slug, run }: { slug: string; run: Run }) {
+  const [w, setW] = useState<WelcomeMsg | null>(null);
+  const [on, setOn] = useState(true);
+  const [edited, setEdited] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const blank: WelcomeMsg = { greeting: '', steps: ['', '', ''], tip: '' };
+  const fill = (x: WelcomeMsg | null) => (x ? { ...x, steps: [...x.steps, '', '', ''].slice(0, Math.max(3, x.steps.length)) } : blank);
+
+  useEffect(() => {
+    run(() => api<{ welcome: WelcomeMsg | null; edited: boolean }>(`/api/admin/welcome?slug=${slug}`)).then(r => {
+      if (!r) return;
+      setW(fill(r.welcome)); setOn(!!r.welcome || !r.edited); setEdited(r.edited); setLoaded(true);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug, run]);
+
+  async function save() {
+    if (!w) return;
+    setBusy(true);
+    const r = await run(() => api<{ welcome: WelcomeMsg | null }>('/api/admin/welcome', { method: 'PUT', json: { slug, welcome: { ...w, steps: w.steps.filter(x => x.trim()) }, off: !on } }), on ? 'Welcome message saved.' : 'Welcome message switched off.');
+    setBusy(false);
+    if (r) { setEdited(true); if (r.welcome) setW(fill(r.welcome)); }
+  }
+  async function reset() {
+    setBusy(true);
+    const r = await run(() => api<{ welcome: WelcomeMsg | null }>(`/api/admin/welcome?slug=${slug}`, { method: 'DELETE' }), 'Back to the original draft.');
+    setBusy(false);
+    if (r) { setW(fill(r.welcome)); setOn(true); setEdited(false); }
+  }
+
+  if (!loaded || !w) return <section className="bo-card"><div className="bo-muted">Loading welcome message…</div></section>;
+  return (
+    <section className="bo-card bo-stack">
+      <div className="bo-between">
+        <div>
+          <h2 style={{ margin: 0 }}>Welcome message</h2>
+          <div className="bo-muted">A short “start here” that leads buyers into the product. It appears in their download email and on the thank-you page.</div>
+        </div>
+        <label className="bo-row" style={{ gap: 8, fontWeight: 600 }}>
+          <input type="checkbox" checked={on} onChange={e => setOn(e.target.checked)} /> Show it
+        </label>
+      </div>
+      {on && <>
+        <Field label="Greeting"><textarea rows={2} maxLength={400} value={w.greeting} onChange={e => setW({ ...w, greeting: e.target.value })} /></Field>
+        {w.steps.map((st, i) => (
+          <Field key={i} label={`Step ${i + 1}`}><input maxLength={400} value={st} onChange={e => setW({ ...w, steps: w.steps.map((x, j) => (j === i ? e.target.value : x)) })} /></Field>
+        ))}
+        <Field label="Tip (optional)"><input maxLength={400} value={w.tip} onChange={e => setW({ ...w, tip: e.target.value })} /></Field>
+      </>}
+      <div className="bo-row">
+        <button className="bo-btn primary" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save welcome message'}</button>
+        {edited && <button className="bo-btn" disabled={busy} onClick={reset}>Go back to the original draft</button>}
+        <span className="bo-small">{edited ? 'Your version.' : 'This is a first draft written for you. Change anything you like.'}</span>
+      </div>
+    </section>
+  );
+}
+
 // ─── One product ─────────────────────────────────────────────────────────────
 type Draft = {
   name: string; tagline: string; description: string; features: string; seoTitle: string; seoDescription: string;
@@ -894,6 +955,8 @@ function ProductView({ slug, go, run, say }: { slug: string; go: Go; run: Run; s
             <DropZone label={p.file ? 'Drop a new version here to replace it' : 'Drop the customer file here'} onFiles={uploadDownload} />
             <p className="bo-small" style={{ margin: 0 }}>Use the file from this product’s “Customer download” folder (Google Drive: KiTee Studio Products › 1 Live on store). Bundle several files into one .zip first. People who already bought get the newest version from their link.</p>
           </section>
+
+          <WelcomeEditor slug={p.slug} run={run} />
 
           <details className="bo-card">
             <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 18 }} className="serif">Google &amp; search (optional)</summary>

@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import { buildDeliveryEmail } from './deliveryEmail';
+import { getWelcome } from './welcome';
 import { EMAIL_FROM } from './mail';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-06-20' });
@@ -41,10 +42,10 @@ export async function fulfilSession(sessionId: string): Promise<FulfilResult & {
 
     // Find our product: by its Stripe price, else by the slug carried on
     // inline-priced items.
-    let { data: ourProduct } = await supabase.from('products').select('id, name, file_url').eq('stripe_price_id', price.id).maybeSingle();
+    let { data: ourProduct } = await supabase.from('products').select('id, name, file_url, slug').eq('stripe_price_id', price.id).maybeSingle();
     const slug = stripeProduct?.metadata?.slug;
     if (!ourProduct && slug) {
-      ({ data: ourProduct } = await supabase.from('products').select('id, name, file_url').eq('slug', slug).maybeSingle());
+      ({ data: ourProduct } = await supabase.from('products').select('id, name, file_url, slug').eq('slug', slug).maybeSingle());
     }
     if (!ourProduct) problems.push(`No product found for "${stripeProduct?.name}" (slug ${slug || 'none'}). Press "Set them up" on Today.`);
 
@@ -71,7 +72,8 @@ export async function fulfilSession(sessionId: string): Promise<FulfilResult & {
     if (session.customer_details?.email) {
       const hasFile = !!ourProduct?.file_url;
       if (!hasFile) console.error(`ORDER ${order.id}: product "${order.product_name}" has no file_url — customer told file is being prepared`);
-      const mail = buildDeliveryEmail({ orderId: order.id, productName: order.product_name, customerName: session.customer_details.name, hasFile });
+      const welcome = ourProduct?.slug ? (await getWelcome(ourProduct.slug).catch(() => ({ welcome: null }))).welcome : null;
+      const mail = buildDeliveryEmail({ orderId: order.id, productName: order.product_name, customerName: session.customer_details.name, hasFile, welcome });
       const { error: mailErr } = await resend.emails.send({ from: EMAIL_FROM, to: session.customer_details.email, ...mail });
       if (mailErr) {
         console.error(`EMAIL FAILED for order ${order.id}:`, mailErr.message);

@@ -6,6 +6,7 @@ import ProductCard from '@/components/ProductCard';
 import { categoryHref, departmentOf } from '@/lib/catalog';
 import ProductGallery from '@/components/ProductGallery';
 import AddToCartSection from '@/components/AddToCartSection';
+import Star from '@/components/Star';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -148,7 +149,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </div>
                 {p.features.map((f, i) => (
                   <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', marginBottom: i < p.features.length - 1 ? '12px' : 0 }}>
-                    <span style={{ color: 'var(--gold)', marginTop: '3px', fontSize: '12px', flexShrink: 0 }}>✦</span>
+                    <span style={{ color: 'var(--gold)', marginTop: '3px', fontSize: '12px', flexShrink: 0 }}><Star size={12} /></span>
                     <span style={{ fontSize: '14px', color: 'var(--cream-dim)', lineHeight: 1.65 }}>{f}</span>
                   </div>
                 ))}

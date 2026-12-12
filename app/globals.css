@@ -407,7 +407,7 @@ html:not([data-theme="light"]) .product-card-price { color: var(--gold-pure); }
 .section-head h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; color: var(--cream); }
 .section-head p { color: var(--cream-dim); font-size: 15px; max-width: 520px; margin-top: 6px; }
 .section-head .more { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
-.sparkle { color: var(--gold-pure); font-size: .7em; vertical-align: .25em; margin-right: .35em; }
+.sparkle { color: var(--gold-pure); width: .6em !important; height: .6em !important; vertical-align: .12em; margin-right: .4em; display: inline-block; }
 [data-theme="light"] .sparkle { color: var(--gold); }
 
 /* Hero */
@@ -557,3 +557,7 @@ html:not([data-theme="light"]) .product-card-price { color: var(--gold-pure); }
 .gallery-thumb[aria-current="true"] { opacity: 1; border: 2px solid var(--gold-pure); }
 @media (hover: none) { .gallery-nav { opacity: 1; } }
 @media (max-width: 560px) { .gallery-thumb { flex-basis: 60px; } }
+/* Logo: gold on dark, plum on light */
+.logo-on-light { display: none !important; }
+[data-theme="light"] .logo-on-dark { display: none !important; }
+[data-theme="light"] .logo-on-light { display: block !important; }

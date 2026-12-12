@@ -7,6 +7,11 @@
 // own hydration script — but still restricts which *origins* can load
 // script/frame/connect content, which is the part that actually stops a
 // third-party-script XSS payload from doing anything useful.
+// Admin uploads files straight to Supabase Storage from the browser.
+const supabaseOrigin = (() => {
+  try { return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || '').origin; } catch { return ''; }
+})();
+
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://js.stripe.com",
@@ -14,7 +19,7 @@ const csp = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: https:",
   "media-src 'self'",
-  "connect-src 'self' https://api.stripe.com https://www.googletagmanager.com https://www.google-analytics.com https://graph.facebook.com",
+  `connect-src 'self' ${supabaseOrigin} https://api.stripe.com https://www.googletagmanager.com https://www.google-analytics.com https://graph.facebook.com`,
   "frame-src https://js.stripe.com https://checkout.stripe.com https://www.googletagmanager.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -32,7 +37,8 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
-  images: { domains: [] },
+  // Product photos uploaded from Admin are served from Supabase Storage.
+  images: { remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' }] },
   async headers() {
     return [
       {

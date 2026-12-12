@@ -10,9 +10,10 @@ export async function POST(req: NextRequest) {
   const unauthorized = requireAdmin(req);
   if (unauthorized) return unauthorized;
 
-  const { orderId } = await req.json();
+  const { orderId, reset } = await req.json();
   const { data: order, error } = await sb.from('orders').select('*').eq('id', orderId).single();
   if (error || !order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+  if (order.status === 'refunded') return NextResponse.json({ error: 'This item was refunded, so its download is switched off.' }, { status: 400 });
 
   // Get product file_url
   let fileUrl = order.file_url;
@@ -22,6 +23,9 @@ export async function POST(req: NextRequest) {
   }
 
   if (!fileUrl) return NextResponse.json({ error: 'No download file attached to this product yet' }, { status: 400 });
+
+  // "Give a fresh link": lets the customer download again if they hit the limit.
+  if (reset) await sb.from('orders').update({ download_count: 0 }).eq('id', order.id);
 
   const mail = buildDeliveryEmail({ orderId: order.id, productName: order.product_name || 'your product', customerName: order.customer_name, hasFile: true });
   await resend.emails.send({ from: 'KiTee Studio <hello@kiteestudio.com>', to: order.customer_email, ...mail });

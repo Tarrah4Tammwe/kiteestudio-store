@@ -14,6 +14,8 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const search = searchParams.get('search') || '';
   const status = searchParams.get('status') || '';
+  const session = searchParams.get('session') || '';   // one checkout (all its items)
+  const email = searchParams.get('email') || '';       // every order from one customer
 
   let query = supabase
     .from('orders')
@@ -21,7 +23,9 @@ export async function GET(req: NextRequest) {
     .order('created_at', { ascending: false })
     .limit(200);
 
-  if (search) query = query.ilike('customer_email', `%${search}%`);
+  if (session) query = session.startsWith('cs_') ? query.eq('stripe_session_id', session) : query.eq('id', session);
+  if (email) query = query.eq('customer_email', email);
+  if (search) query = query.ilike('customer_email', `%${search.replace(/[%_]/g, '')}%`);
   if (status) query = query.eq('status', status);
 
   const { data, error } = await query;

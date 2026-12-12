@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { PRODUCTS, type Product } from './products';
+import { loadAllContent } from './productContent';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -16,21 +17,25 @@ type DbProductRow = {
 
 // Price, sale price, Stripe price ID and live/draft status are managed from
 // Admin -> Products and live in Supabase. Everything else (name, images,
-// features, copy) still comes from the curated catalogue in products.ts.
+// features, copy) comes from the curated catalogue in products.ts, with any
+// edits made in Admin -> Products laid over it (see lib/productContent.ts).
 // This overlays the admin-managed fields onto that catalogue by slug, so
 // changing a price in the admin panel takes effect on the storefront
 // immediately with no redeploy. Falls back to the static catalogue
 // untouched if Supabase is unreachable or a product has no matching row yet.
 export async function getLiveProducts(): Promise<Product[]> {
   try {
-    const { data, error } = await supabase
-      .from('products')
-      .select('slug, price_gbp, sale_price_gbp, stripe_price_id, status');
+    const [{ data, error }, content] = await Promise.all([
+      supabase.from('products').select('slug, price_gbp, sale_price_gbp, stripe_price_id, status'),
+      loadAllContent(supabase),
+    ]);
     if (error || !data) return PRODUCTS;
 
     const bySlug = new Map<string, DbProductRow>(data.map((row: DbProductRow) => [row.slug, row]));
 
-    return PRODUCTS.map(p => {
+    return PRODUCTS.map(base => {
+      // Words and pictures edited in Admin (only the fields actually edited).
+      const p = { ...base, ...(content.get(base.slug) || {}) };
       const row = bySlug.get(p.slug);
       if (!row) return p;
       return {

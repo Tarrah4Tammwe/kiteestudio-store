@@ -1,0 +1,126 @@
+'use client';
+import { useRef, useState, type FormEvent } from 'react';
+
+const KINDS = ['Website', 'Online shop', 'Business app', 'Personal app', 'Something else'];
+const BUDGETS = ['Under £500', '£500–£1,000', '£1,000–£2,500', '£2,500–£5,000', '£5,000+', 'Not sure yet'];
+const TIMELINES = ['No rush', 'Within a month', 'Within 2–3 months', 'I have a fixed date'];
+const MAX_FILES = 3;
+const MAX_TOTAL = 4 * 1024 * 1024;
+
+// The Custom work enquiry form. Enquiries land in Admin › Custom orders, and
+// the client gets an email with a private link to their project page.
+export default function CustomEnquiryForm() {
+  const [kind, setKind] = useState('Website');
+  const [budget, setBudget] = useState('Not sure yet');
+  const [timeline, setTimeline] = useState('No rush');
+  const [f, setF] = useState({ name: '', email: '', link: '', description: '', website: '' });
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [done, setDone] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  function addFiles(list: FileList | null) {
+    if (!list) return;
+    const next = [...files, ...Array.from(list)].slice(0, MAX_FILES);
+    if (next.reduce((n, x) => n + x.size, 0) > MAX_TOTAL) return setErr('Those files are too big together. Please keep them under 4 MB, or add a link instead.');
+    setErr(''); setFiles(next);
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true); setErr('');
+    const fd = new FormData();
+    fd.set('kind', kind); fd.set('budget', budget); fd.set('timeline', timeline);
+    Object.entries(f).forEach(([k, v]) => fd.set(k, v));
+    files.forEach(x => fd.append('files', x));
+    const r = await fetch('/api/custom', { method: 'POST', body: fd }).catch(() => null);
+    const data = r ? await r.json().catch(() => ({})) : {};
+    setBusy(false);
+    if (!r || !r.ok) return setErr(data.error || 'Something went wrong. Please try again.');
+    setDone(data.t || '');
+  }
+
+  if (done !== null) return (
+    <div role="status" className="cef-done">
+      <strong>Thank you, your idea is in ✦</strong>
+      <p>I’ll reply within 2 working days. You’ll get an email with a private link to your project page, where you’ll see my replies and your quote. Check your spam folder if it doesn’t arrive.</p>
+      {done && <a className="btn-outline" href={`/custom/project?t=${encodeURIComponent(done)}`}>Open your project page</a>}
+      <style>{css}</style>
+    </div>
+  );
+
+  return (
+    <form onSubmit={submit} className="cef">
+      <fieldset>
+        <legend>What would you like made?</legend>
+        <div className="cef-chips">
+          {KINDS.map(k => <button type="button" key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Rough budget</legend>
+        <div className="cef-chips">
+          {BUDGETS.map(b => <button type="button" key={b} aria-pressed={budget === b} onClick={() => setBudget(b)}>{b}</button>)}
+        </div>
+      </fieldset>
+      <div className="cef-row">
+        <label>When do you need it?
+          <select value={timeline} onChange={e => setTimeline(e.target.value)}>{TIMELINES.map(t => <option key={t}>{t}</option>)}</select>
+        </label>
+        <label>Anything to look at? <span className="cef-opt">(optional)</span>
+          <input value={f.link} onChange={e => setF({ ...f, link: e.target.value })} placeholder="Your current site, or one you love" />
+        </label>
+      </div>
+      <label>Describe your idea
+        <textarea required minLength={10} rows={6} value={f.description} onChange={e => setF({ ...f, description: e.target.value })} placeholder="What should it do? Who is it for? What’s frustrating you about how it works now?" />
+      </label>
+      <div>
+        <button type="button" className="cef-drop" onClick={() => fileInput.current?.click()}
+          onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles(e.dataTransfer.files); }}>
+          Add up to 3 pictures or PDFs (sketches, screenshots, notes) · optional
+        </button>
+        <input ref={fileInput} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" hidden onChange={e => { addFiles(e.target.files); e.target.value = ''; }} />
+        {files.length > 0 && <ul className="cef-files">{files.map((x, i) => (
+          <li key={i}>{x.name} <button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))} aria-label={`Remove ${x.name}`}>Remove</button></li>
+        ))}</ul>}
+      </div>
+      <div className="cef-row">
+        <label>Your name<input required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} autoComplete="name" /></label>
+        <label>Your email<input required type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} autoComplete="email" /></label>
+      </div>
+      <input tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={f.website} onChange={e => setF({ ...f, website: e.target.value })} style={{ position: 'absolute', left: -9999, width: 1, height: 1 }} />
+      {err && <div role="alert" className="cef-err">{err}</div>}
+      <button type="submit" className="btn-gold cef-submit" disabled={busy}>{busy ? 'Sending…' : 'Send my enquiry ✦'}</button>
+      <p className="cef-note">Your details are only used to reply to you. See the <a href="/privacy">privacy policy</a>.</p>
+      <style>{css}</style>
+    </form>
+  );
+}
+
+const css = `
+.cef { display: flex; flex-direction: column; gap: 20px; position: relative; }
+.cef fieldset { border: 0; padding: 0; margin: 0; }
+.cef legend, .cef label { font-weight: 600; font-size: 15px; color: var(--cream); }
+.cef legend { margin-bottom: 10px; }
+.cef label { display: flex; flex-direction: column; gap: 7px; flex: 1 1 240px; min-width: 0; }
+.cef-opt { font-weight: 400; color: var(--cream-muted); }
+.cef input, .cef select, .cef textarea { font: inherit; font-weight: 400; padding: 13px 14px; border-radius: 10px; border: 1px solid var(--border-mid); background: transparent; color: var(--cream); width: 100%; box-sizing: border-box; }
+.cef select option { color: #2B1F2A; }
+.cef textarea { resize: vertical; min-height: 140px; }
+.cef input:focus, .cef select:focus, .cef textarea:focus { outline: 2px solid var(--gold); outline-offset: 0; }
+.cef-row { display: flex; flex-wrap: wrap; gap: 16px; }
+.cef-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.cef-chips button { font: inherit; font-size: 15px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border-mid); background: transparent; color: var(--cream); cursor: pointer; }
+.cef-chips button[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-text); border-color: transparent; font-weight: 600; }
+.cef-chips button:focus-visible, .cef-drop:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cef-drop { width: 100%; font: inherit; border: 1.5px dashed var(--border-mid); border-radius: 12px; padding: 18px; text-align: center; color: var(--cream-dim); background: transparent; cursor: pointer; }
+.cef-files { margin: 10px 0 0; padding: 0; list-style: none; color: var(--cream-dim); font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.cef-files button { font: inherit; font-size: 13px; background: none; border: 0; color: var(--gold); cursor: pointer; text-decoration: underline; margin-left: 8px; }
+.cef-err { color: #d9534f; }
+.cef-submit { width: 100%; justify-content: center; }
+.cef-note { font-size: 13px; color: var(--cream-muted); text-align: center; }
+.cef-note a { color: var(--gold); }
+.cef-done { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; color: var(--cream-dim); line-height: 1.6; }
+.cef-done strong { color: var(--cream); font-size: 20px; }
+`;

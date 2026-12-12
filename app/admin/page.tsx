@@ -17,6 +17,8 @@ type View =
   | { name: 'codes' }
   | { name: 'support' }
   | { name: 'thread'; id: string }
+  | { name: 'custom' }
+  | { name: 'project'; id: string }
   | { name: 'settings' };
 
 type Need = { id: string; tone: 'urgent' | 'warn' | 'info'; title: string; detail: string; action: string; target: string };
@@ -24,7 +26,7 @@ type Today = {
   stats: { today: number; month: number; monthOrders: number; live: number; total: number };
   needs: Need[];
   latest: Order[];
-  health: { payments: boolean; emails: boolean; feedCount: number; openSupport?: number };
+  health: { payments: boolean; emails: boolean; feedCount: number; openSupport?: number; openCustom?: number };
 };
 type AdminProduct = {
   slug: string; dbId: string | null; name: string; tagline: string; description: string;
@@ -77,6 +79,7 @@ function viewToHash(v: View) {
     case 'products': return v.filter ? `#/products?show=${v.filter}` : '#/products';
     case 'order': return `#/orders/${encodeURIComponent(v.key)}`;
     case 'thread': return `#/support/${v.id}`;
+    case 'project': return `#/custom/${v.id}`;
     default: return `#/${v.name}`;
   }
 }
@@ -87,7 +90,8 @@ function hashToView(h: string): View {
   if (a === 'products') return { name: 'products', filter: new URLSearchParams(query || '').get('show') || undefined };
   if (a === 'orders' && b) return { name: 'order', key: decodeURIComponent(b) };
   if (a === 'support' && b) return { name: 'thread', id: b };
-  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support') return { name: a } as View;
+  if (a === 'custom' && b) return { name: 'project', id: b };
+  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support' || a === 'custom') return { name: a } as View;
   return { name: 'today' };
 }
 
@@ -272,6 +276,7 @@ export default function AdminPage() {
     { label: 'Products', v: { name: 'products' }, match: ['products', 'product'] },
     { label: 'Orders', v: { name: 'orders' }, match: ['orders', 'order'] },
     { label: 'Support', v: { name: 'support' }, match: ['support', 'thread'] },
+    { label: 'Custom orders', v: { name: 'custom' }, match: ['custom', 'project'] },
     { label: 'Discount codes', v: { name: 'codes' }, match: ['codes'] },
     { label: 'Shop settings', v: { name: 'settings' }, match: ['settings'] },
   ];
@@ -293,6 +298,7 @@ export default function AdminPage() {
               {n.label}
               {n.label === 'Today' && needsCount > 0 && <span className="bo-pill">{needsCount}</span>}
               {n.label === 'Support' && !!health?.openSupport && <span className="bo-pill">{health.openSupport}</span>}
+              {n.label === 'Custom orders' && !!health?.openCustom && <span className="bo-pill">{health.openCustom}</span>}
             </button>
           ))}
           <button onClick={() => window.open('/', '_blank')}>View shop ↗</button>
@@ -315,6 +321,8 @@ export default function AdminPage() {
           {view.name === 'codes' && <CodesView run={run} />}
           {view.name === 'support' && <SupportView go={go} run={run} />}
           {view.name === 'thread' && <ThreadView key={view.id} id={view.id} go={go} run={run} say={say} />}
+          {view.name === 'custom' && <CustomOrdersView go={go} run={run} />}
+          {view.name === 'project' && <CustomOrderView key={view.id} id={view.id} go={go} run={run} say={say} />}
           {view.name === 'settings' && <SettingsView run={run} />}
         </main>
       </div>
@@ -408,6 +416,7 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
     else if (kind === 'order') go({ name: 'order', key: n.target.slice(6) });
     else if (kind === 'codes') go({ name: 'codes' });
     else if (kind === 'support') go({ name: 'support' });
+    else if (kind === 'custom') go({ name: 'custom' });
     else if (kind === 'settings') go({ name: 'settings' });
     else if (kind === 'send-missed') {
       setBusy(true);
@@ -1250,6 +1259,254 @@ function ThreadView({ id, go, run, say }: { id: string; go: Go; run: Run; say: (
         </Field>
         <div><button className="bo-btn primary" onClick={send} disabled={busy || !reply.trim()}>{busy ? 'Sending…' : 'Send reply'}</button></div>
       </section>
+    </div>
+  );
+}
+
+// ─── Custom orders ───────────────────────────────────────────────────────────
+// Enquiries from the public Custom work page (/custom): chat, quote, deposit
+// and final payment through Stripe, all in one place.
+type CStage = 'new' | 'quoted' | 'deposit' | 'progress' | 'delivered' | 'closed';
+const CSTAGES: { id: CStage; label: string }[] = [
+  { id: 'new', label: 'New' }, { id: 'quoted', label: 'Quoted' }, { id: 'deposit', label: 'Deposit paid' },
+  { id: 'progress', label: 'In progress' }, { id: 'delivered', label: 'Delivered' }, { id: 'closed', label: 'Closed' },
+];
+type CPayment = { amount: number; sessionId: string | null; requestedAt: string; paidAt: string | null };
+type CustomOrder = {
+  id: string; name: string; email: string; kind: string; budget: string; timeline: string; link: string; description: string;
+  files: { name: string; path: string; size: number; url?: string | null }[];
+  stage: CStage; createdAt: string; updatedAt: string; waiting?: boolean;
+  messages: { from: 'client' | 'shop'; text: string; at: string }[];
+  quote: { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string } | null;
+  deposit: CPayment | null; balance: CPayment | null; note: string;
+};
+type CustomSettings = {
+  open: boolean; capacity: string; depositPct: number;
+  tiers: { id: string; name: string; from: number; blurb: string }[];
+  care: { id: string; name: string; price: number; blurb: string }[];
+};
+
+function CustomOrdersView({ go, run }: { go: Go; run: Run }) {
+  const [orders, setOrders] = useState<CustomOrder[] | null>(null);
+  const [showClosed, setShowClosed] = useState(false);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => { run(() => api<{ orders: CustomOrder[] }>('/api/admin/custom')).then(r => r && setOrders(r.orders)); }, [run]);
+  const cols = CSTAGES.filter(s => s.id !== 'closed' || showClosed);
+  const closedCount = (orders || []).filter(o => o.stage === 'closed').length;
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div className="bo-between">
+        <div><h1>Custom orders</h1><div className="bo-muted">Enquiries from your Custom work page. Click one to reply, send a quote or move it along.</div></div>
+        <div className="bo-row">
+          <button className="bo-btn" onClick={() => window.open('/custom', '_blank')}>View your page ↗</button>
+          <button className="bo-btn" aria-expanded={editing} onClick={() => setEditing(e => !e)}>{editing ? 'Close prices' : 'Prices on your page'}</button>
+        </div>
+      </div>
+      {editing && <CustomSettingsCard run={run} />}
+      {!orders ? <div className="bo-empty">Loading…</div> : orders.length === 0 ? (
+        <section className="bo-card bo-empty">✦ No enquiries yet. They’ll appear here, and you’ll get an email for each one.</section>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12, alignItems: 'start' }}>
+          {cols.map(c => {
+            const inCol = orders.filter(o => o.stage === c.id);
+            return (
+              <section key={c.id} aria-label={c.label} style={{ background: '#F3EADF', borderRadius: 14, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, minHeight: 120 }}>
+                <div className="bo-small" style={{ fontWeight: 600, display: 'flex', justifyContent: 'space-between', color: '#5E4630' }}>{c.label}<span>{inCol.length}</span></div>
+                {inCol.map(o => (
+                  <button key={o.id} className="bo-item" onClick={() => go({ name: 'project', id: o.id })}
+                    style={{ background: '#fff', border: o.waiting ? '2px solid #B8893B' : '1px solid #EADFD3', borderRadius: 10, padding: '10px 12px', display: 'block', lineHeight: 1.35 }}>
+                    <span style={{ fontWeight: 600, display: 'block' }}>{o.name}</span>
+                    <span className="bo-small" style={{ display: 'block' }}>{o.kind} · {o.budget}</span>
+                    <span className="bo-small" style={{ display: 'block', marginTop: 4 }}>
+                      {o.waiting ? <span className="bo-tag bad">Waiting for you</span> : o.quote ? `Quote £${(o.quote.total / 100).toLocaleString('en-GB')}` : ago(o.createdAt)}
+                    </span>
+                  </button>
+                ))}
+              </section>
+            );
+          })}
+        </div>
+      )}
+      {closedCount > 0 && <div><button className="bo-btn" onClick={() => setShowClosed(s => !s)}>{showClosed ? 'Hide closed' : `Show closed (${closedCount})`}</button></div>}
+    </div>
+  );
+}
+
+function CustomSettingsCard({ run }: { run: Run }) {
+  const [s, setS] = useState<CustomSettings | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { run(() => api<{ settings: CustomSettings }>('/api/admin/custom?settings=1')).then(r => r && setS(r.settings)); }, [run]);
+  if (!s) return <section className="bo-card bo-empty">Loading…</section>;
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const r = await run(() => api<{ settings: CustomSettings }>('/api/admin/custom', { method: 'PUT', json: { settings: s } }), 'Saved. Your Custom work page updates within a minute.');
+    setBusy(false);
+    if (r) setS(r.settings);
+  }
+  return (
+    <form className="bo-card bo-stack" onSubmit={save}>
+      <h2 style={{ margin: 0 }}>Prices on your Custom work page</h2>
+      <label className="bo-radio" style={{ alignSelf: 'flex-start' }}>
+        <input type="checkbox" checked={s.open} onChange={e => setS({ ...s, open: e.target.checked })} />
+        Taking new projects (untick when you’re fully booked)
+      </label>
+      <div className="bo-grid2">
+        <Field label="How many projects you take on" hint="Shown as “I take on …”"><input value={s.capacity} onChange={e => setS({ ...s, capacity: e.target.value })} /></Field>
+        <Field label="Usual deposit (%)" hint="Filled in for you on each new quote."><input type="number" min={10} max={100} value={s.depositPct} onChange={e => setS({ ...s, depositPct: Number(e.target.value) })} /></Field>
+      </div>
+      <div className="bo-small" style={{ fontWeight: 600 }}>Starting prices (£)</div>
+      <div className="bo-grid2">
+        {s.tiers.map((t, i) => (
+          <Field key={t.id} label={t.name}><input type="number" min={0} value={t.from} onChange={e => setS({ ...s, tiers: s.tiers.map((x, j) => (j === i ? { ...x, from: Number(e.target.value) } : x)) })} /></Field>
+        ))}
+      </div>
+      <div className="bo-small" style={{ fontWeight: 600 }}>Care plans (£ a month)</div>
+      <div className="bo-grid2">
+        {s.care.map((c, i) => (
+          <Field key={c.id} label={c.name}><input type="number" min={0} value={c.price} onChange={e => setS({ ...s, care: s.care.map((x, j) => (j === i ? { ...x, price: Number(e.target.value) } : x)) })} /></Field>
+        ))}
+      </div>
+      <div><button className="bo-btn primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save prices'}</button></div>
+    </form>
+  );
+}
+
+function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; say: (m: string, ok?: boolean) => void }) {
+  const [o, setO] = useState<CustomOrder | null>(null);
+  const [link, setLink] = useState('');
+  const [reply, setReply] = useState('');
+  const [note, setNote] = useState('');
+  const [q, setQ] = useState({ items: '', total: '', depositPct: '50', readyBy: '', carePlan: '' });
+  const [busy, setBusy] = useState('');
+  const [confirmNo, setConfirmNo] = useState(false);
+
+  useEffect(() => {
+    run(() => api<{ order: CustomOrder; link: string }>(`/api/admin/custom?id=${id}`)).then(r => {
+      if (!r) return;
+      setO(r.order); setLink(r.link); setNote(r.order.note || '');
+      if (r.order.quote) setQ({ items: r.order.quote.items, total: String(r.order.quote.total / 100), depositPct: String(r.order.quote.depositPct), readyBy: r.order.quote.readyBy, carePlan: r.order.quote.carePlan });
+      else api<{ settings: CustomSettings }>('/api/admin/custom?settings=1').then(x => setQ(v => ({ ...v, depositPct: String(x.settings.depositPct) }))).catch(() => {});
+    });
+  }, [id, run]);
+
+  async function act(action: string, extra: Record<string, unknown>, okMsg: string, key = action) {
+    setBusy(key);
+    const r = await run(() => api<{ order: CustomOrder; warning?: string }>('/api/admin/custom', { method: 'POST', json: { id, action, ...extra } }));
+    setBusy('');
+    if (!r) return false;
+    setO(prev => ({ ...r.order, files: prev?.files || r.order.files }));
+    say(r.warning || okMsg, !r.warning);
+    return true;
+  }
+
+  if (!o) return <div className="bo-empty">Loading…</div>;
+  const gbp = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+  const total = Number(String(q.total).replace(/[£,\s]/g, '')) || 0;
+  const dep = Math.round(total * (Number(q.depositPct) || 0)) / 100;
+  const stageLabel = CSTAGES.find(s => s.id === o.stage)?.label || o.stage;
+  const first = o.name.split(' ')[0];
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div className="bo-between" style={{ alignItems: 'center' }}>
+        <div>
+          <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px', border: 0, background: 'none' }} onClick={() => go({ name: 'custom' })}>← All custom orders</button>
+          <h1>{o.name} · {o.kind}</h1>
+          <div className="bo-muted">{o.email} · {o.budget} · {o.timeline} · sent {ago(o.createdAt)}</div>
+        </div>
+        <div className="bo-row">
+          <span className="bo-tag grey" style={{ fontSize: 14, padding: '6px 12px' }}>{stageLabel}</span>
+          <label className="bo-small">Move to{' '}
+            <select className="bo-input" style={{ width: 'auto', display: 'inline-block', padding: '8px 10px' }} value={o.stage}
+              onChange={e => act('stage', { stage: e.target.value }, `Moved to ${CSTAGES.find(s => s.id === e.target.value)?.label}.`)}>
+              {CSTAGES.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div className="bo-cols">
+        <div className="wide bo-stack">
+          <section className="bo-card bo-stack">
+            <h2 style={{ margin: 0 }}>Conversation</h2>
+            {o.link && <div className="bo-small">Their link: <a href={/^https?:\/\//.test(o.link) ? o.link : `https://${o.link}`} target="_blank" rel="noreferrer noopener">{o.link}</a></div>}
+            {o.files.length > 0 && <div className="bo-row" style={{ gap: 8 }}>
+              {o.files.map((f, i) => f.url ? <a key={i} className="bo-btn" href={f.url} target="_blank" rel="noreferrer">📎 {f.name}</a> : <span key={i} className="bo-small">{f.name}</span>)}
+            </div>}
+            {o.messages.map((m, i) => (
+              <div key={i} style={{ alignSelf: m.from === 'shop' ? 'flex-end' : 'flex-start', maxWidth: '85%', background: m.from === 'shop' ? '#F1EAF3' : '#FBF7F0', border: '1px solid #EADFD3', borderRadius: 14, padding: '12px 16px' }}>
+                <div className="bo-small" style={{ marginBottom: 4 }}>{m.from === 'shop' ? 'You' : o.name} · {when(m.at)}</div>
+                <div style={{ whiteSpace: 'pre-wrap' }}>{m.text}</div>
+              </div>
+            ))}
+            {o.stage !== 'closed' && <>
+              <Field label={`Reply to ${first}`} hint="Sent by email, with a button back to their private project page. Your own email stays private.">
+                <textarea rows={5} value={reply} onChange={e => setReply(e.target.value)} />
+              </Field>
+              <div className="bo-row">
+                <button className="bo-btn primary" disabled={!!busy || !reply.trim()} onClick={async () => { if (await act('reply', { text: reply }, `Reply sent to ${first}.`)) setReply(''); }}>{busy === 'reply' ? 'Sending…' : 'Send reply'}</button>
+                {o.waiting && <button className="bo-btn" disabled={!!busy} onClick={() => act('done-waiting', {}, 'Marked as done. It won’t show as waiting.')}>Nothing to reply</button>}
+                {['new', 'quoted'].includes(o.stage) && <button className="bo-btn danger" disabled={!!busy} onClick={() => setConfirmNo(true)}>Not a fit: send a kind no</button>}
+              </div>
+            </>}
+          </section>
+        </div>
+
+        <div className="narrow bo-stack">
+          <section className="bo-card bo-stack" style={{ border: '1.5px solid #B8893B' }}>
+            <h2 style={{ margin: 0 }}>{o.quote ? 'Quote' : 'Send a quote'}</h2>
+            {o.deposit?.paidAt ? (
+              <div className="bo-stack" style={{ gap: 6 }}>
+                <div style={{ whiteSpace: 'pre-wrap' }}>{o.quote?.items}</div>
+                <div><strong>Total {gbp(o.quote!.total)}</strong>{o.quote?.readyBy ? ` · ready by ${o.quote.readyBy}` : ''}</div>
+              </div>
+            ) : <>
+              <Field label="What’s included"><textarea rows={5} value={q.items} onChange={e => setQ({ ...q, items: e.target.value })} placeholder="e.g. 5-page website, booking form, setup guide, 2 rounds of changes" /></Field>
+              <div className="bo-grid2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))' }}>
+                <Field label="Total (£)"><input inputMode="decimal" value={q.total} onChange={e => setQ({ ...q, total: e.target.value })} /></Field>
+                <Field label="Deposit %"><input type="number" min={10} max={100} value={q.depositPct} onChange={e => setQ({ ...q, depositPct: e.target.value })} /></Field>
+              </div>
+              <Field label="Ready by" hint="A date or “3 weeks after the deposit”."><input value={q.readyBy} onChange={e => setQ({ ...q, readyBy: e.target.value })} /></Field>
+              <Field label="Care plan (optional)" hint="e.g. Growth, £95 a month after handover."><input value={q.carePlan} onChange={e => setQ({ ...q, carePlan: e.target.value })} /></Field>
+              {total > 0 && <div className="bo-need info">{first} gets a quote page with an <strong>&nbsp;Accept and pay £{dep.toLocaleString('en-GB')}&nbsp;</strong> button. When they pay, this moves to Deposit paid by itself.</div>}
+              <div><button className="bo-btn primary" disabled={!!busy || !q.items.trim() || total <= 0} onClick={() => act('quote', q, `Quote sent to ${first}.`)}>{busy === 'quote' ? 'Sending…' : o.quote ? 'Send updated quote' : `Send quote to ${first}`}</button></div>
+            </>}
+          </section>
+
+          <section className="bo-card bo-stack">
+            <h2 style={{ margin: 0 }}>Payments</h2>
+            {!o.quote ? <div className="bo-muted">Nothing yet. Payments appear here once you send a quote.</div> : <>
+              <div>Deposit: {o.deposit ? <>{gbp(o.deposit.amount)} · {o.deposit.paidAt ? <span className="bo-tag ok">Paid {when(o.deposit.paidAt)}</span> : <span className="bo-tag grey">Waiting</span>}</> : '—'}</div>
+              {o.deposit && !o.deposit.paidAt && <button className="bo-btn" style={{ alignSelf: 'flex-start' }} disabled={!!busy} onClick={() => act('paid', { part: 'deposit' }, 'Deposit marked as paid.', 'paid-d')}>They paid another way</button>}
+              {o.quote.depositPct < 100 && <>
+                <div>Final payment: {o.balance ? <>{gbp(o.balance.amount)} · {o.balance.paidAt ? <span className="bo-tag ok">Paid {when(o.balance.paidAt)}</span> : <span className="bo-tag grey">Requested</span>}</> : <span className="bo-muted">not requested yet</span>}</div>
+                {o.deposit?.paidAt && !o.balance?.paidAt && <button className="bo-btn primary" style={{ alignSelf: 'flex-start' }} disabled={!!busy} onClick={() => act('balance', {}, `Final payment request sent to ${first}.`)}>{o.balance ? 'Send the payment request again' : 'It’s ready: request final payment'}</button>}
+                {o.balance && !o.balance.paidAt && <button className="bo-btn" style={{ alignSelf: 'flex-start' }} disabled={!!busy} onClick={() => act('paid', { part: 'balance' }, 'Final payment marked as paid.', 'paid-b')}>They paid another way</button>}
+              </>}
+            </>}
+            <div className="bo-small">Their private project page: <button className="bo-btn" style={{ minHeight: 0, padding: '2px 8px' }} onClick={() => { navigator.clipboard?.writeText(link); say('Link copied.'); }}>Copy link</button></div>
+          </section>
+
+          <section className="bo-card bo-stack">
+            <Field label="Private notes" hint="Only you see these."><textarea rows={4} value={note} onChange={e => setNote(e.target.value)} /></Field>
+            <div><button className="bo-btn" disabled={!!busy || note === (o.note || '')} onClick={() => act('note', { text: note }, 'Notes saved.')}>Save notes</button></div>
+          </section>
+        </div>
+      </div>
+
+      {confirmNo && (
+        <div className="bo-dialog" role="dialog" aria-modal="true" aria-label="Send a kind no">
+          <div className="bo-stack">
+            <h2 style={{ margin: 0 }}>Send {first} a kind no?</h2>
+            <div className="bo-muted">They’ll get a short, friendly email saying it isn’t the right fit, and this moves to Closed. To write your own words, type them in the reply box first.</div>
+            <div className="bo-row">
+              <button className="bo-btn primary" onClick={async () => { setConfirmNo(false); if (await act('decline', { text: reply }, `Sent a kind no to ${first}.`)) setReply(''); }}>Send it</button>
+              <button className="bo-btn" onClick={() => setConfirmNo(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

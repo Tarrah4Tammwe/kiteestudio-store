@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Product } from '@/lib/products';
 import { COLLECTIONS, DEPARTMENTS, splitByStatus } from '@/lib/catalog';
 import ProductCard from './ProductCard';
+import CustomWorkBand from './CustomWorkBand';
 
 export default function ShopHome({ products }: { products: Product[] }) {
   const { live } = splitByStatus(products);
@@ -119,6 +120,8 @@ export default function ShopHome({ products }: { products: Product[] }) {
           </div>
         </section>
       )}
+
+      <CustomWorkBand />
 
       <section className="founder-band">
         <div className="container">

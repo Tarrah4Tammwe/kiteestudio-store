@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { getAdSettings } from '@/lib/adSettings';
 import { fulfilSession } from '@/lib/fulfil';
 import { webhookSecrets } from '@/lib/payments';
+import { notifyCustomPayment } from '@/lib/customPaid';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-06-20' });
 
@@ -73,6 +74,11 @@ export async function POST(req: NextRequest) {
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object as Stripe.Checkout.Session;
+    // Custom work deposits and final payments (Admin › Custom orders).
+    if (session.metadata?.source === 'kiteestudio-custom') {
+      await notifyCustomPayment(session);
+      return NextResponse.json({ received: true });
+    }
     // Orders + download emails (shared with the thank-you page safety net
     // and Admin's "Send missed orders"; only one of them ever fulfils).
     const result = await fulfilSession(session.id);

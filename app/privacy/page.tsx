@@ -15,6 +15,7 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li><strong>When you buy:</strong> your name, email address and what you bought. Stripe collects your card and billing details on our behalf; we never see your full card number.</li>
+        <li><strong>When you ask about custom work:</strong> your name, email address, the details of your project and any files you choose to upload. We use these to reply, quote and do the work.</li>
         <li><strong>When you email us:</strong> your email address and whatever you choose to tell us.</li>
         <li><strong>When you browse:</strong> if analytics or advertising tags are switched on, cookies and similar technology record things like pages viewed, your device type and whether a visit led to a purchase.</li>
       </ul>

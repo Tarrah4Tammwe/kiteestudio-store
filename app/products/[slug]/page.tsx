@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getLiveProductBySlug, getLiveProducts } from '@/lib/db';
 import ProductCard from '@/components/ProductCard';
+import { categoryHref, departmentOf } from '@/lib/catalog';
 import ProductGallery from '@/components/ProductGallery';
 import AddToCartSection from '@/components/AddToCartSection';
 
@@ -83,8 +84,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://kiteestudio.com' },
-      { '@type': 'ListItem', position: 2, name: p.productType === 'template' ? 'Templates' : 'Apps', item: `https://kiteestudio.com/shop#${p.productType === 'template' ? 'templates' : 'apps'}` },
-      { '@type': 'ListItem', position: 3, name: p.name, item: `https://kiteestudio.com/products/${p.slug}` },
+      { '@type': 'ListItem', position: 2, name: 'Shop', item: 'https://kiteestudio.com/shop' },
+      { '@type': 'ListItem', position: 3, name: departmentOf(p).label, item: `https://kiteestudio.com/shop/${departmentOf(p).id}` },
+      { '@type': 'ListItem', position: 4, name: p.categoryLabel, item: `https://kiteestudio.com${categoryHref(p)}` },
+      { '@type': 'ListItem', position: 5, name: p.name, item: `https://kiteestudio.com/products/${p.slug}` },
     ],
   };
 
@@ -107,8 +110,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div style={{ paddingTop: 'var(--nav-h)', background: 'var(--purple-deep)', borderBottom: '1px solid var(--border)' }}>
         <div className="container" style={{ padding: '14px 48px' }}>
           <nav style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--cream-muted)', display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <Link href="/">Home</Link><span>›</span>
-            <Link href="/shop">{p.productType === 'template' ? 'Templates' : 'Apps'}</Link><span>›</span>
+            <Link href="/shop">Shop</Link><span>›</span>
+            <Link href={`/shop/${departmentOf(p).id}`}>{departmentOf(p).label}</Link><span>›</span>
+            <Link href={categoryHref(p)}>{p.categoryLabel}</Link><span>›</span>
             <span style={{ color: 'var(--cream-dim)' }}>{p.name}</span>
           </nav>
         </div>

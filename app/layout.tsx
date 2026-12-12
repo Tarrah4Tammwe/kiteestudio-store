@@ -65,7 +65,11 @@ const websiteJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        {/* Applies the visitor's saved light/dark choice before the page paints. Dark is the default. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('kt-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}" }} />
+      </head>
       <body>
         <script
           type="application/ld+json"

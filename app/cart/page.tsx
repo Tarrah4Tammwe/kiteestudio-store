@@ -78,7 +78,7 @@ export default function CartPage() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '3px' }}>{item.product.categoryLabel}</div>
                       <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 600, color: 'var(--cream)', marginBottom: '2px' }}>{item.product.name}</div>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: unavailable.includes(item.product.slug) ? '#e06060' : 'var(--cream-muted)', letterSpacing: '0.06em' }}>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: unavailable.includes(item.product.slug) ? 'var(--error)' : 'var(--cream-muted)', letterSpacing: '0.06em' }}>
                         {unavailable.includes(item.product.slug) ? 'Not available yet — please remove' : 'Digital product — instant download'}
                       </div>
                     </div>
@@ -125,7 +125,7 @@ export default function CartPage() {
                       <button onClick={applyCode} className="btn-outline" style={{ padding: '10px 14px' }}>Apply</button>
                     </div>
                   )}
-                  {codeMsg && <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#e06060', marginTop: '8px' }}>{codeMsg}</p>}
+                  {codeMsg && <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--error)', marginTop: '8px' }}>{codeMsg}</p>}
                 </div>
 
                 {discount && (
@@ -148,7 +148,7 @@ export default function CartPage() {
                   </span>
                 </label>
 
-                {error && <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#e06060', marginBottom: '14px' }}>{error}</p>}
+                {error && <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--error)', marginBottom: '14px' }}>{error}</p>}
 
                 <button onClick={checkout} disabled={loading || !consent} className="btn-gold" style={{ width: '100%', padding: '16px', fontSize: '11px' }}>
                   {loading ? 'Redirecting...' : 'Checkout →'}

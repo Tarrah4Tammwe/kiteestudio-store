@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getLiveProducts } from '@/lib/db';
+import { COLLECTIONS, DEPARTMENTS } from '@/lib/catalog';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = 'https://kiteestudio.com';
@@ -15,6 +16,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
+  // Department, category and collection pages (only those with something in them)
+  const shopRoutes: MetadataRoute.Sitemap = [
+    ...DEPARTMENTS.flatMap(d => {
+      const inDept = products.filter(d.has);
+      if (inDept.length === 0) return [];
+      return [
+        { url: `${base}/shop/${d.id}`, changeFrequency: 'weekly' as const, priority: 0.85 },
+        ...d.categories
+          .filter(c => inDept.some(p => d.categoryOf(p) === c.id))
+          .map(c => ({ url: `${base}/shop/${d.id}/${c.id}`, changeFrequency: 'weekly' as const, priority: 0.75 })),
+      ];
+    }),
+    { url: `${base}/shop/collections`, changeFrequency: 'monthly' as const, priority: 0.6 },
+    ...COLLECTIONS.map(c => ({ url: `${base}/shop/collections/${c.id}`, changeFrequency: 'monthly' as const, priority: 0.6 })),
+  ];
+
   const productRoutes: MetadataRoute.Sitemap = products
     .filter(p => p.status === 'live')
     .map(p => ({
@@ -24,5 +41,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-  return [...staticRoutes, ...productRoutes];
+  return [...staticRoutes, ...shopRoutes, ...productRoutes];
 }

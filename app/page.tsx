@@ -210,7 +210,7 @@ export default function HomePage() {
               { n: '02', title: 'Offline, always.', body: 'Every utility app works completely offline. Great signal or underground on the Tube — it just works. No Wi-Fi dependency, ever.' },
               { n: '03', title: 'Built by this brain.', body: 'AuDHD-built means nothing is fluff. Every tap target, every feature exists because it solves a real friction. If it annoyed me, it got fixed.' },
             ].map(({ n, title, body }) => (
-              <div key={n} style={{ background: 'rgba(14,19,36,0.7)', border: '1px solid var(--border-cold)', padding: '48px 36px' }}>
+              <div key={n} style={{ background: 'var(--cold)', border: '1px solid var(--border-cold)', padding: '48px 36px' }}>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.2em', color: 'var(--gold)', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
                   {n}<span style={{ flex: 1, height: '1px', background: 'var(--border-cold)', maxWidth: '36px', display: 'block' }} />
                 </div>
@@ -235,7 +235,7 @@ export default function HomePage() {
                 Single-file HTML apps. Download, open in any browser, use forever. Phone and tablet first.
               </p>
             </div>
-            <Link href="/shop#apps" className="btn-outline">All Apps →</Link>
+            <Link href="/shop/apps" className="btn-outline">All Apps →</Link>
           </div>
 
           {/* App category previews */}
@@ -247,7 +247,7 @@ export default function HomePage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border)' }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--gold)' }}>{cat.label}</span>
                   <span style={{ flex: 1, height: '1px', background: 'var(--border)' }} />
-                  <Link href={`/shop#${cat.id}`} style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--cream-muted)' }}>
+                  <Link href={`/shop/apps/${cat.id}`} style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--cream-muted)' }}>
                     View all →
                   </Link>
                 </div>
@@ -294,7 +294,7 @@ export default function HomePage() {
                 One-page sites for coaches, creators, and freelancers. Open the file, fill in your details, download your finished site.
               </p>
             </div>
-            <Link href="/shop#templates" className="btn-outline">All Templates →</Link>
+            <Link href="/shop/templates" className="btn-outline">All Templates →</Link>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '18px' }} className="grid-4">
             {liveTemplates.slice(0, 4).map(p => (

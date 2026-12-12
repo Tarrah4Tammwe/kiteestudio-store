@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <LegalPage eyebrow="Policies" title="Terms of Sale" updated="12 December 2026">
-      <p>These terms apply when you buy from kiteestudio.com. KiTee Studio is run by Tarrah Nhari in the United Kingdom. You can reach us through our <a href="/contact">contact page</a>.</p>
+      <p>These terms apply when you buy from kiteestudio.com. KiTee Studio is run by Tarrah Nhari in the United Kingdom. You can reach us through our <Link href="/contact">contact page</Link>.</p>
 
       <h2>What you are buying</h2>
       <p>Every product is a digital download: a file you open in your web browser. There is nothing posted to you, no account and no subscription. Each product page describes what is included.</p>
@@ -20,7 +20,7 @@ export default function TermsPage() {
       <p>Prices are shown in pounds sterling (GBP) and are what you pay. Payment is handled securely by Stripe; we never see or store your card details. Your contract with us starts when payment goes through.</p>
 
       <h2>Delivery</h2>
-      <p>Straight after payment, we email a personal download link to the address you gave at checkout. The link works for 12 months and up to 25 downloads, so keep the email somewhere safe. If it does not arrive within an hour, check your spam folder, then email us.</p>
+      <p>Straight after payment, we email a personal download link to the address you gave at checkout. The link works for 12 months and up to 10 downloads, so keep the email somewhere safe. If it does not arrive within an hour, check your spam folder, then message us through the <Link href="/contact">contact page</Link>.</p>
 
       <h2>Cancellations and refunds</h2>
       <p>At checkout you agree to get your download straight away, which ends your 14-day right to cancel once the link is sent. Your rights if a product is faulty or not as described are not affected. Full details are in our <Link href="/refunds">Refund Policy</Link>.</p>

@@ -19,12 +19,48 @@ export async function missedSessions() {
   }));
 }
 
+// The webhook signing secret: the Vercel env var, and/or the one saved when
+// Admin's "Connect payments" button created the Stripe endpoint.
+const SECRET_KEY = 'stripe_webhook_secret';
+export async function webhookSecrets(): Promise<string[]> {
+  const out: string[] = [];
+  const { data } = await sbAdmin.from('site_settings').select('value').eq('key', SECRET_KEY).maybeSingle();
+  if (data?.value) out.push(String(data.value));
+  if (process.env.STRIPE_WEBHOOK_SECRET && !out.includes(process.env.STRIPE_WEBHOOK_SECRET)) out.push(process.env.STRIPE_WEBHOOK_SECRET);
+  return out;
+}
+
+const sameUrl = (a: string, b: string) => {
+  const n = (u: string) => u.replace('://www.', '://').replace(/\/$/, '');
+  return n(a) === n(b);
+};
+
+// "Connect payments": creates (or repairs) the Stripe webhook for this shop
+// and keeps its signing secret server-side, so nothing has to be copied by hand.
+export async function connectWebhook() {
+  const target = `${SITE_URL.replace(/\/$/, '')}/api/webhook`;
+  const list = await stripe.webhookEndpoints.list({ limit: 100 });
+  const old = list.data.filter(w => sameUrl(w.url, target));
+  const ep = await stripe.webhookEndpoints.create({
+    url: target,
+    enabled_events: ['checkout.session.completed'],
+    description: 'KiTee Studio shop: saves orders and sends download emails',
+  });
+  if (!ep.secret) throw new Error('Stripe did not return a signing secret.');
+  const { error } = await sbAdmin.from('site_settings').upsert({ key: SECRET_KEY, value: ep.secret, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if (error) { await stripe.webhookEndpoints.del(ep.id).catch(() => {}); throw new Error(`Couldn’t save the connection: ${error.message}`); }
+  // Old endpoints for the same address have a secret we can't read; remove
+  // them so Stripe doesn't send every payment twice.
+  for (const w of old) await stripe.webhookEndpoints.del(w.id).catch(() => {});
+  return webhookCheck();
+}
+
 // Is Stripe set up to tell the shop about payments?
 export async function webhookCheck() {
   try {
     const target = `${SITE_URL.replace(/\/$/, '')}/api/webhook`;
     const list = await stripe.webhookEndpoints.list({ limit: 100 });
-    const match = list.data.find(w => w.url.replace(/\/$/, '') === target || w.url.replace('://www.', '://').replace(/\/$/, '') === target.replace('://www.', '://'));
+    const match = list.data.find(w => sameUrl(w.url, target));
     const listens = !!match && (match.enabled_events.includes('*') || match.enabled_events.includes('checkout.session.completed'));
     return {
       ok: !!match && match.status === 'enabled' && listens,

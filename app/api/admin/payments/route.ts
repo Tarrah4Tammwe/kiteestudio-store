@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/adminAuth';
+import { sbAdmin } from '@/lib/adminData';
 import { fulfilSession } from '@/lib/fulfil';
-import { missedSessions, webhookCheck } from '@/lib/payments';
+import { connectWebhook, missedSessions, webhookCheck } from '@/lib/payments';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,4 +28,18 @@ export async function POST(req: NextRequest) {
     } catch (e: any) { problems.push(`${s.email}: ${e?.message}`); }
   }
   return NextResponse.json({ checked: missed.length, orders, emailed, problems });
+}
+
+// "Connect payments": sets up the Stripe webhook automatically.
+export async function PUT(req: NextRequest) {
+  const unauthorized = requireAdmin(req);
+  if (unauthorized) return unauthorized;
+  try {
+    const current = await webhookCheck();
+    const { data: saved } = await sbAdmin.from('site_settings').select('key').eq('key', 'stripe_webhook_secret').maybeSingle();
+    if (current.ok && saved) return NextResponse.json({ webhook: current });
+    return NextResponse.json({ webhook: await connectWebhook() });
+  } catch (e: any) {
+    return NextResponse.json({ error: `Couldn’t connect Stripe: ${e?.message}` }, { status: 500 });
+  }
 }

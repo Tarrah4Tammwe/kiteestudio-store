@@ -17,7 +17,9 @@ export default function HoverMedia({
       onMouseLeave={() => setHovering(false)}
       onTouchStart={() => setHovering(true)}
     >
-      <Image src={image} alt={alt} fill style={{ objectFit: 'cover' }} sizes={sizes} />
+      {/* Blurred copy fills the frame so non-square listing images show whole, never cropped */}
+      <Image src={image} alt="" aria-hidden="true" fill className="media-backdrop" sizes={sizes} />
+      <Image src={image} alt={alt} fill style={{ objectFit: 'contain' }} sizes={sizes} />
       {video && hovering && (
         <video
           src={video}
@@ -27,7 +29,7 @@ export default function HoverMedia({
           playsInline
           preload="auto"
           aria-hidden="true"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', background: 'rgba(0,0,0,0.25)' }}
         />
       )}
     </div>

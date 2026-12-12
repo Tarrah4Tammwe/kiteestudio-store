@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getLiveProductBySlug, getLiveProducts } from '@/lib/db';
 import ProductCard from '@/components/ProductCard';
@@ -8,7 +9,7 @@ import AddToCartSection from '@/components/AddToCartSection';
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = await getLiveProductBySlug(slug);
-  if (!p) return { title: 'Template not found' };
+  if (!p) return { title: 'Product not found', robots: { index: false } };
 
   const title = p.seoTitle || `${p.name} — SiteFill™ by KiTee Studio`;
   const description = p.seoDescription || p.tagline;
@@ -34,12 +35,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const p = await getLiveProductBySlug(slug);
 
-  if (!p) return (
-    <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '20px' }}>
-      <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '40px', color: 'var(--cream)' }}>Template not found</h1>
-      <Link href="/shop" className="btn-gold">Back to Shop</Link>
-    </div>
-  );
+  if (!p) notFound();
 
   const allProducts = await getLiveProducts();
   const related = allProducts.filter(r => r.category === p.category && r.slug !== p.slug).slice(0, 3);
@@ -145,7 +141,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <AddToCartSection product={p} />
 
               <p style={{ marginTop: '14px', fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.08em', color: 'var(--cream-muted)' }}>
-                Digital product — instant download after purchase. All sales final.
+                {p.status === 'live'
+                  ? <>Digital product — instant download after purchase. <Link href="/refunds" style={{ textDecoration: 'underline' }}>Refund policy</Link></>
+                  : 'Not available to buy yet — check back soon.'}
               </p>
             </div>
           </div>

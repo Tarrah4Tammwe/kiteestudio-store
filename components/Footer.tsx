@@ -74,6 +74,10 @@ export default function Footer() {
                 ['/', 'Studio'],
                 ['/shop', 'Shop All'],
                 ['/#why', 'About KiTee Studio'],
+                ['/contact', 'Contact'],
+                ['/refunds', 'Refund Policy'],
+                ['/terms', 'Terms of Sale'],
+                ['/privacy', 'Privacy Policy'],
               ].map(([href, label]) => (
                 <Link key={href} href={href} className="footer-link">{label}</Link>
               ))}
@@ -86,7 +90,7 @@ export default function Footer() {
             © {new Date().getFullYear()} KiTee Studio. All rights reserved.
           </span>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--cream-muted)', letterSpacing: '0.08em' }}>
-            Digital products only. All sales final.
+            Digital downloads, delivered by email.
           </span>
         </div>
       </div>

@@ -125,7 +125,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '72px', alignItems: 'start' }} className="product-grid">
 
             {/* Image */}
-            <div style={{ position: 'sticky', top: 'calc(var(--nav-h) + 24px)' }}>
+            <div style={{ position: 'sticky', top: 'calc(var(--nav-h) + 24px)', minWidth: 0 }}>
               <ProductGallery product={p} />
             </div>
 

@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useCart } from '@/lib/cartContext';
 import { trackPurchase } from '@/lib/analytics';
@@ -8,6 +8,7 @@ import { trackPurchase } from '@/lib/analytics';
 function SuccessContent() {
   const { clearCart } = useCart();
   const searchParams = useSearchParams();
+  const [welcomes, setWelcomes] = useState<{ name: string; welcome: { greeting: string; steps: string[]; tip: string } }[]>([]);
 
   useEffect(() => {
     clearCart();
@@ -17,12 +18,13 @@ function SuccessContent() {
 
     // Guard against double-firing the conversion if the page is refreshed.
     const firedKey = `kt_purchase_fired_${sessionId}`;
-    if (sessionStorage.getItem(firedKey)) return;
 
     fetch(`/api/checkout/session?session_id=${sessionId}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.error) return;
+        if (Array.isArray(data.welcomes)) setWelcomes(data.welcomes);
+        if (sessionStorage.getItem(firedKey)) return;
         trackPurchase({
           event_id: data.session_id,
           value: data.value,
@@ -62,23 +64,26 @@ function SuccessContent() {
           Your download link has been sent to your email. If you don't see it within a few minutes, check your spam or promotions folder.
         </p>
 
-        <div style={{ background: 'var(--plum-mid)', border: '1px solid var(--border)', padding: '28px', marginBottom: '36px', textAlign: 'left' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '18px' }}>Next steps</div>
-          {[
-            'Open the download link in your email',
-            'Save the HTML file to your computer',
-            'Open it in your browser — the SiteFill™ editor loads automatically',
-            'Fill in your details, add your photos, download your finished site',
-          ].map((s, i) => (
-            <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', marginBottom: i < 3 ? '12px' : 0 }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--gold)', flexShrink: 0, marginTop: '2px', letterSpacing: '0.08em' }}>0{i + 1}</span>
-              <span style={{ fontSize: '14px', color: 'var(--cream-dim)', lineHeight: 1.65 }}>{s}</span>
-            </div>
-          ))}
-        </div>
+        {(welcomes.length ? welcomes.map(w => ({ title: welcomes.length > 1 ? w.name : 'Start here', greeting: w.welcome.greeting, steps: w.welcome.steps, tip: w.welcome.tip })) : [{
+          title: 'Next steps', greeting: '', tip: '',
+          steps: ['Open the download link in your email', 'Unzip the download if it’s a .zip file', 'Open the guide first, then open your product in your browser'],
+        }]).map((box, b) => (
+          <div key={b} style={{ background: 'var(--plum-mid)', border: '1px solid var(--border)', padding: '28px', marginBottom: '24px', textAlign: 'left' }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '18px' }}>{box.title}</div>
+            {box.greeting && <p style={{ fontSize: '15px', color: 'var(--cream)', lineHeight: 1.7, margin: '0 0 16px' }}>{box.greeting}</p>}
+            {box.steps.map((s, i) => (
+              <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', marginBottom: i < box.steps.length - 1 ? '12px' : 0 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--gold)', flexShrink: 0, marginTop: '2px', letterSpacing: '0.08em' }}>0{i + 1}</span>
+                <span style={{ fontSize: '14px', color: 'var(--cream-dim)', lineHeight: 1.65 }}>{s}</span>
+              </div>
+            ))}
+            {box.tip && <p style={{ fontSize: '13px', color: 'var(--cream-dim)', lineHeight: 1.6, margin: '16px 0 0' }}>✦ {box.tip}</p>}
+          </div>
+        ))}
+        <div style={{ marginBottom: '12px' }} />
 
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link href="/shop" className="btn-gold">Browse More Templates</Link>
+          <Link href="/shop" className="btn-gold">Browse the shop</Link>
           <Link href="/" className="btn-outline">Back to Home</Link>
         </div>
 

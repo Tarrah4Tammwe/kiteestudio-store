@@ -25,6 +25,7 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'self'",
+  "upgrade-insecure-requests",
 ].join('; ');
 
 const securityHeaders = [
@@ -38,12 +39,27 @@ const securityHeaders = [
 
 const nextConfig = {
   // Product photos uploaded from Admin are served from Supabase Storage.
+  poweredByHeader: false,
   images: { remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' }] },
   async headers() {
     return [
       {
         source: '/:path*',
         headers: securityHeaders,
+      },
+      // The back office and the API should never be cached by a browser or
+      // proxy, or appear in search results.
+      {
+        source: '/admin/:path*',
+        headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/admin',
+        headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/api/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
     ];
   },

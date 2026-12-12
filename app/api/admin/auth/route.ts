@@ -1,56 +1,53 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ADMIN_COOKIE, SESSION_MAX_AGE, createSessionToken, verifyAdminPassword } from '@/lib/adminAuth';
+import { clear, clientIp, hit, isLimited } from '@/lib/rateLimit';
 
-// In-memory lockout: 5 attempts per IP per 15 minutes. This resets on a
-// cold start / redeploy so it isn't a substitute for a real distributed
-// limiter (Vercel Firewall / Upstash) under sustained attack, but it closes
-// the gap that existed before — unlimited, instant password guesses with
-// zero backoff — for the common case of an opportunistic scanner or bot.
+// Login lockout, shared across all server instances (see lib/rateLimit.ts):
+//  - 5 wrong passwords per IP address per 15 minutes
+//  - 30 wrong passwords in total per 15 minutes, from anywhere, which stops
+//    someone spreading guesses across many addresses. If that ever locks the
+//    owner out, the "Forgot your password?" link still works.
 const WINDOW_MS = 15 * 60 * 1000;
-const MAX_ATTEMPTS = 5;
-const attempts = new Map<string, { count: number; resetAt: number }>();
-
-function getClientIp(req: NextRequest): string {
-  return req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown';
-}
+const PER_IP = 5;
+const GLOBAL = 30;
 
 export async function POST(req: NextRequest) {
-  const ip = getClientIp(req);
-  const now = Date.now();
-  const entry = attempts.get(ip);
+  const ip = clientIp(req);
 
-  if (entry && entry.resetAt > now && entry.count >= MAX_ATTEMPTS) {
-    const retryAfterSec = Math.ceil((entry.resetAt - now) / 1000);
+  const [mine, all] = await Promise.all([
+    isLimited('login-ip', ip, PER_IP),
+    isLimited('login-all', 'all', GLOBAL),
+  ]);
+  if (mine.limited || all.limited) {
+    const retryAfterSec = Math.max(mine.retryAfterSec, all.retryAfterSec, 60);
     return NextResponse.json(
-      { error: 'Too many attempts. Try again later.' },
+      { error: 'Too many attempts. Try again in a few minutes, or use "Forgot your password?".' },
       { status: 429, headers: { 'Retry-After': String(retryAfterSec) } }
     );
   }
 
-  const { password } = await req.json();
+  const { password } = await req.json().catch(() => ({ password: '' }));
 
-  if (await verifyAdminPassword(password)) {
-    attempts.delete(ip);
+  if (typeof password === 'string' && await verifyAdminPassword(password)) {
+    await clear('login-ip', ip);
     const res = NextResponse.json({ ok: true });
     res.cookies.set(ADMIN_COOKIE, createSessionToken(), {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      sameSite: 'strict',
       path: '/',
       maxAge: SESSION_MAX_AGE,
     });
     return res;
   }
 
-  const next = entry && entry.resetAt > now ? { count: entry.count + 1, resetAt: entry.resetAt } : { count: 1, resetAt: now + WINDOW_MS };
-  attempts.set(ip, next);
-
+  await Promise.all([hit('login-ip', ip, WINDOW_MS), hit('login-all', 'all', WINDOW_MS)]);
   return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 }
 
 // Sign out: clears the session cookie.
 export async function DELETE() {
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(ADMIN_COOKIE, '', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 0 });
+  res.cookies.set(ADMIN_COOKIE, '', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/', maxAge: 0 });
   return res;
 }

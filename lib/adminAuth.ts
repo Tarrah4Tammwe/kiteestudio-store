@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 
 export const ADMIN_COOKIE = 'ks_admin_session';
-const MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
+const MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // stay signed in for a week on your own device
 const PASSWORD_HASH_KEY = 'admin_password_hash';
 
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
@@ -39,7 +39,8 @@ export async function setOverridePassword(newPassword: string): Promise<void> {
 // redeploy. Either one logs you in.
 export async function verifyAdminPassword(candidate: string): Promise<boolean> {
   if (!candidate) return false;
-  if (candidate === process.env.ADMIN_PASSWORD) return true;
+  const envPassword = process.env.ADMIN_PASSWORD || '';
+  if (envPassword && safeEqual(candidate, envPassword)) return true;
 
   const { data } = await sb.from('site_settings').select('value').eq('key', PASSWORD_HASH_KEY).single();
   if (data?.value) return verifyHash(candidate, data.value);
@@ -53,8 +54,26 @@ export async function verifyAdminPassword(candidate: string): Promise<boolean> {
 // screenshot, would have handed over the real credential, not a revocable
 // token). The signature also carries its own expiry, checked server-side,
 // instead of relying solely on the cookie's own maxAge.
+//
+// The signing key is ADMIN_SESSION_SECRET if set, otherwise ADMIN_PASSWORD.
+// If neither is set (or it's too short to be safe) every session is refused,
+// rather than signing with an empty key that anyone could reproduce.
+function sessionSecret(): string | null {
+  const s = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
+  return s.length >= 8 ? s : null;
+}
+
 function sign(payload: string): string {
-  return crypto.createHmac('sha256', process.env.ADMIN_PASSWORD || '').update(payload).digest('hex');
+  const key = sessionSecret();
+  if (!key) throw new Error('ADMIN_PASSWORD (or ADMIN_SESSION_SECRET) must be set to at least 8 characters');
+  return crypto.createHmac('sha256', key).update(`admin-session:${payload}`).digest('hex');
+}
+
+// Compares two strings without leaking, through timing, how much of a guess was right.
+function safeEqual(a: string, b: string): boolean {
+  const ha = crypto.createHash('sha256').update(a).digest();
+  const hb = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(ha, hb) && a.length === b.length;
 }
 
 export function createSessionToken(): string {
@@ -74,7 +93,7 @@ export function requireAdmin(req: NextRequest): NextResponse | null {
   if (!session) return unauthorized();
 
   const [payload, sig] = session.split('.');
-  if (!payload || !sig) return unauthorized();
+  if (!payload || !sig || !sessionSecret()) return unauthorized();
 
   const expected = sign(payload);
   const sigBuf = Buffer.from(sig);

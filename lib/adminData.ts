@@ -66,6 +66,9 @@ export async function loadAdminProducts(): Promise<AdminProduct[]> {
     const base = baseBySlug.get(p.slug);
     const missing: string[] = [];
     if (!row?.file_url) missing.push('download file');
+    // A plain web link (e.g. Google Drive) hands buyers a permanent address
+    // they can share. Files uploaded in Admin are stored privately instead.
+    else if (!row.file_url.startsWith('storage:')) missing.push('re-upload file (old link is not protected)');
     if (isPlaceholderImage(p.image)) missing.push('main photo');
     if (!(p.price > 0)) missing.push('price');
     if (!p.description?.trim()) missing.push('description');

@@ -579,7 +579,11 @@ function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }
 // files and guides. Listing material, build scripts, backups and old copies
 // are never included, and every file is shown (and can be unticked) first.
 type BulkFile = { file: File; rel: string; use: boolean };
-type BulkRow = { folder: string; files: BulkFile[]; slug: string; open: boolean };
+type BulkRow = { folder: string; files: BulkFile[]; slug: string; open: boolean; replace: boolean };
+// Same clean-up the server does (lib/adminData safeFileName), so we can tell
+// whether a product already has exactly this file connected.
+const storedName = (name: string) => (name.normalize('NFKD').replace(/[^\w.\- ]+/g, '').trim().replace(/\s+/g, '-') || 'file').slice(0, 120);
+const uploadName = (r: BulkRow) => { const use = r.files.filter(f => f.use); return use.length === 1 ? storedName(use[0].rel.split('/').pop() || '') : `${r.slug}.zip`; };
 const norm = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
 const junk = (n: string) => n === '.DS_Store' || n.startsWith('._') || n.startsWith('~$') || /^Icon\r?$/.test(n) || n === 'desktop.ini' || n === 'Thumbs.db';
 const NOT_FOR_CUSTOMERS_DIR = /(^|[\/\s_-])(listings?|alt[-_ ]?text|captures?|screenshots?|mockups?|etsy|backups?|old|old[-_ ]versions?|drafts?|node_modules|\.git|src|source|scripts?|builds?|thumbnails?|promo|marketing|pinterest|social[-_ ]media)([\/\s_.-]|$)/i;
@@ -618,8 +622,14 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
   const [rows, setRows] = useState<BulkRow[] | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const [log, setLog] = useState<Record<string, string>>({});
+  const [log, setLog] = useState<Record<string, { ok: boolean | null; text: string }>>({});
+  const [result, setResult] = useState<{ ok: number; failed: number; skipped: number } | null>(null);
   const missing = products.filter(p => p.status === 'live' && !p.file).length;
+  const withFile = products.filter(p => p.file).length;
+  const fileOf = (slug: string) => products.find(p => p.slug === slug)?.file || null;
+  const already = (r: BulkRow) => !!r.slug && fileOf(r.slug) === uploadName(r);
+  const willSend = (r: BulkRow) => !!r.slug && r.files.some(f => f.use) && (!already(r) || r.replace);
+  const say = (folder: string, ok: boolean | null, text: string) => setLog(l => ({ ...l, [folder]: { ok, text } }));
 
   const pick = (list: File[]) => {
     const groups = new Map<string, { file: File; rel: string }[]>();
@@ -629,11 +639,12 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
       groups.set(folder, [...(groups.get(folder) || []), { file: f, rel }]);
     }
     const r = Array.from(groups.entries()).map(([folder, fs]) => ({
-      folder, slug: guessSlug(folder, products), open: false,
+      folder, slug: guessSlug(folder, products), open: false, replace: false,
       files: pickDeliverables(fs.sort((x, y) => x.rel.localeCompare(y.rel))),
     }));
     r.sort((x, y) => x.folder.localeCompare(y.folder));
     setLog({});
+    setResult(null);
     setRows(r);
     setNote(r.length ? '' : 'No "Customer download" folders with files were found in that folder. Pick the "1 Live on store" folder.');
   };
@@ -643,12 +654,13 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
   const connect = async () => {
     if (!rows) return;
     setBusy(true);
-    let ok = 0;
+    setResult(null);
+    let ok = 0, failed = 0, skipped = 0;
     for (const r of rows) {
       const use = r.files.filter(f => f.use);
-      if (!r.slug || !use.length) continue;
+      if (!willSend(r)) { skipped++; continue; }
       try {
-        setLog(l => ({ ...l, [r.folder]: 'Preparing…' }));
+        say(r.folder, null, 'Preparing…');
         let file: File;
         if (use.length === 1) file = use[0].file;
         else {
@@ -657,29 +669,33 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
           file = new File([zipSync(entries, { level: 6 })], `${r.slug}.zip`, { type: 'application/zip' });
         }
         const s = await api<{ uploadUrl: string; path: string }>('/api/admin/upload', { method: 'POST', json: { slug: r.slug, kind: 'download', filename: file.name } });
-        await uploadWithProgress(s.uploadUrl, file, pct => setLog(l => ({ ...l, [r.folder]: `Uploading ${pct}%` })));
+        await uploadWithProgress(s.uploadUrl, file, pct => say(r.folder, null, `Uploading ${pct}%`));
         await api(`/api/admin/catalog/${r.slug}/file`, { method: 'POST', json: { path: s.path } });
-        setLog(l => ({ ...l, [r.folder]: `✓ Connected (${file.name})` }));
+        say(r.folder, true, `Saved. Customers now get ${file.name}`);
         ok++;
       } catch (e) {
-        setLog(l => ({ ...l, [r.folder]: `✗ ${(e as Error).message}` }));
+        say(r.folder, false, `Not saved: ${(e as Error).message}`);
+        failed++;
       }
     }
     setBusy(false);
-    setNote(`${ok} product${ok === 1 ? '' : 's'} connected.`);
+    setResult({ ok, failed, skipped });
     onDone();
   };
 
   const taken = new Set((rows || []).map(r => r.slug).filter(Boolean));
-  const ready = (rows || []).filter(r => r.slug && r.files.some(f => f.use)).length;
+  const ready = (rows || []).filter(willSend).length;
+  const done = (rows || []).filter(r => already(r) && !r.replace).length;
   return (
     <section className="bo-card bo-stack">
       <div>
         <h2 style={{ margin: 0 }}>Connect all download files at once</h2>
         <div className="bo-muted">
-          {missing ? `${missing} live product${missing === 1 ? ' has' : 's have'} no download file yet. ` : ''}
+          <strong>{withFile} of {products.length} products have a download file saved.</strong>{' '}
+          {missing ? `${missing} live product${missing === 1 ? ' has' : 's have'} none yet. ` : ''}
           Choose your <strong>1 Live on store</strong> folder. Each product’s <em>Customer download</em> folder is matched up, and only the real customer files are picked: a ready-made delivery zip on its own, otherwise the app or template and its guide. Listing material, scripts, backups and old copies are always left out. Click a product to see exactly what customers will get.
         </div>
+        <div className="bo-small" style={{ marginTop: 6 }}>Your browser will ask whether to “upload” the folder. That only lets this page look inside it. Nothing is sent until you press the Connect button, and products that already have the same file are skipped.</div>
       </div>
       <label className="bo-btn" style={{ alignSelf: 'flex-start', position: 'relative' }}>
         Choose folder…
@@ -701,7 +717,19 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
                       onClick={() => update(i, x => ({ ...x, open: !x.open }))}>
                       {summary}{r.files.length > use.length ? ` (${r.files.length - use.length} other file${r.files.length - use.length === 1 ? '' : 's'} left out)` : ''}
                     </button>
-                    {log[r.folder] ? <span className="bo-small"> · {log[r.folder]}</span> : null}
+                    {log[r.folder]
+                      ? <span className={`bo-tag ${log[r.folder].ok === true ? 'ok' : log[r.folder].ok === false ? 'bad' : 'grey'}`} style={{ marginLeft: 8 }}>{log[r.folder].text}</span>
+                      : already(r)
+                        ? <span className="bo-tag ok" style={{ marginLeft: 8 }}>✓ Already saved</span>
+                        : r.slug && r.files.some(f => f.use)
+                          ? <span className="bo-tag soon" style={{ marginLeft: 8 }}>{fileOf(r.slug) ? 'New version: will replace the old file' : 'New: will be saved'}</span>
+                          : null}
+                    {already(r) && !log[r.folder] && (
+                      <label className="bo-small" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', marginLeft: 10 }}>
+                        <input type="checkbox" checked={r.replace} disabled={busy} onChange={e => update(i, x => ({ ...x, replace: e.target.checked }))} />
+                        Upload again anyway
+                      </label>
+                    )}
                   </span>
                   <select className="bo-input" style={{ maxWidth: 260 }} aria-label={`Product for ${r.folder}`} value={r.slug} disabled={busy}
                     onChange={e => update(i, x => ({ ...x, slug: e.target.value }))}>
@@ -725,10 +753,19 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
           </div>
           <div className="bo-row">
             <button className="bo-btn primary" disabled={busy || !ready} onClick={connect}>
-              {busy ? 'Connecting…' : `Connect ${ready} products`}
+              {busy ? 'Saving… keep this page open' : ready ? `Save ${ready} product${ready === 1 ? '' : 's'}` : 'Nothing new to save'}
             </button>
-            <span className="bo-small">Ticked files are what customers get. Re-connecting replaces that product’s old file.</span>
+            <span className="bo-small">{done ? `${done} already saved and skipped. ` : ''}Ticked files are what customers get.</span>
           </div>
+          {result && (
+            <div className={`bo-need ${result.failed ? 'urgent' : 'info'}`} role="status">
+              <span>
+                <strong>{result.failed ? 'Finished, but some were not saved.' : 'All done. Everything is saved.'}</strong>{' '}
+                {result.ok} saved{result.failed ? `, ${result.failed} not saved (marked in red above)` : ''}{result.skipped ? `, ${result.skipped} skipped because they were already saved or had no file` : ''}.
+                {result.failed ? ' Try again later or tell Claude what the red message says.' : ' You don’t need to upload these again.'}
+              </span>
+            </div>
+          )}
         </>
       )}
       {note && <div className="bo-small">{note}</div>}

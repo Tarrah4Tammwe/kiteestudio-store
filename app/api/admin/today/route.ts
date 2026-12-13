@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 import { loadAdminProducts, sbAdmin } from '@/lib/adminData';
 import { missedSessions, webhookCheck } from '@/lib/payments';
 import { ownerEmail } from '@/lib/mail';
+import { countWaiting } from '@/lib/customOrders';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
-  const [products, { data: monthOrders }, { data: latest }, { data: codes }, webhook, missed, owner, { count: openSupport }] = await Promise.all([
+  const [products, { data: monthOrders }, { data: latest }, { data: codes }, webhook, missed, owner, { count: openSupport }, openCustom] = await Promise.all([
     loadAdminProducts(),
     sbAdmin.from('orders').select('id, amount, amount_paid, status, created_at').gte('created_at', startOfMonth),
     sbAdmin.from('orders').select('id, stripe_session_id, customer_name, customer_email, product_name, product_id, amount, amount_paid, status, created_at').order('created_at', { ascending: false }).limit(40),
@@ -30,6 +31,7 @@ export async function GET(req: NextRequest) {
     missedSessions().catch(() => []),
     ownerEmail(),
     sbAdmin.from('site_settings').select('key', { count: 'exact', head: true }).like('key', 'support_open:%'),
+    countWaiting().catch(() => 0),
   ]);
 
   const month = (monthOrders || []).filter(paid);
@@ -50,6 +52,13 @@ export async function GET(req: NextRequest) {
     title: `${openSupport} customer message${openSupport === 1 ? '' : 's'} waiting for a reply`,
     detail: 'Reply from the Support page. They get your answer by email.',
     action: 'Open support', target: 'support',
+  });
+
+  if (openCustom) needs.push({
+    id: 'custom', tone: 'urgent',
+    title: `${openCustom} custom work enquir${openCustom === 1 ? 'y' : 'ies'} waiting for you`,
+    detail: 'New project ideas or replies from clients. Reply, send a quote, or send a kind no.',
+    action: 'Open custom orders', target: 'custom',
   });
 
   if (!webhook.ok) needs.push({
@@ -126,6 +135,7 @@ export async function GET(req: NextRequest) {
       payments: webhook.ok,
       emails: !!process.env.RESEND_API_KEY,
       openSupport: openSupport || 0,
+      openCustom: openCustom || 0,
       feedCount: live.filter(p => p.price > 0).length,
     },
   });

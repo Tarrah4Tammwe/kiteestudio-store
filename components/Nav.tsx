@@ -24,6 +24,7 @@ export default function Nav() {
     { href: '/shop/apps', label: 'Apps' },
     { href: '/shop/templates', label: 'Website Templates' },
     { href: '/shop/press-kits', label: 'Press Kits' },
+    { href: '/custom', label: '✦ Custom work' },
     { href: '/#why', label: 'About' },
   ];
   const isActive = (href: string) =>

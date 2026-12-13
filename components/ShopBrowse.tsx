@@ -3,6 +3,8 @@ import type { Product } from '@/lib/products';
 import { COLLECTIONS, DEPARTMENTS, SORTS, splitByStatus, type SortKey } from '@/lib/catalog';
 import ProductCard from './ProductCard';
 import Star from '@/components/Star';
+import SpoonMeter from './SpoonMeter';
+import { spoonsFor, type Spoons } from '@/lib/spoons';
 
 type Crumb = { href?: string; label: string };
 
@@ -11,7 +13,7 @@ type Crumb = { href?: string; label: string };
 // then the products. Ready-to-buy products come first; coming-soon ones sit
 // in their own section underneath so they never crowd out what can be bought.
 export default function ShopBrowse({
-  all, products, title, description, crumbs, activeHref, basePath, sort, query, chips,
+  all, products: allHere, title, description, crumbs, activeHref, basePath, sort, query, chips, spoons,
 }: {
   all: Product[];
   products: Product[];
@@ -23,15 +25,27 @@ export default function ShopBrowse({
   sort: SortKey;
   query?: string;
   chips?: { href: string; label: string }[];
+  spoons?: Spoons;
 }) {
+  // Energy filter: only show products that take at most this many spoons.
+  const products = spoons ? allHere.filter(p => spoonsFor(p) <= spoons) : allHere;
   const { live, soon } = splitByStatus(products, sort);
-  const sortHref = (id: SortKey) => {
+  const href = (next: { sort?: SortKey; spoons?: Spoons | 0 }) => {
     const params = new URLSearchParams();
     if (query) params.set('q', query);
-    if (id !== 'featured') params.set('sort', id);
+    const s = next.sort ?? sort;
+    if (s !== 'featured') params.set('sort', s);
+    const sp = next.spoons === undefined ? spoons : next.spoons;
+    if (sp) params.set('spoons', String(sp));
     const qs = params.toString();
     return qs ? `${basePath}?${qs}` : basePath;
   };
+  const sortHref = (id: SortKey) => href({ sort: id });
+  const energy: { v: Spoons | 0; label: string; meter?: Spoons }[] = [
+    { v: 0, label: 'Any' },
+    { v: 1, label: 'Open and go', meter: 1 },
+    { v: 2, label: 'Up to 2', meter: 2 },
+  ];
 
   return (
     <>
@@ -99,6 +113,20 @@ export default function ShopBrowse({
               </nav>
             )}
 
+            <nav className="energy-filter" aria-label="Filter by energy needed">
+              <span className="energy-q">How much energy have you got?</span>
+              {energy.map(e => {
+                const on = (spoons || 0) === e.v;
+                return (
+                  <Link key={e.v} href={href({ spoons: e.v })} className={`spoon-filter${on ? ' on' : ''}`} aria-current={on ? 'true' : undefined} scroll={false}>
+                    {e.meter && <SpoonMeter spoons={e.meter} />}
+                    <span>{e.label}</span>
+                  </Link>
+                );
+              })}
+              <Link href="/spoons" className="energy-help">What are spoons?</Link>
+            </nav>
+
             <div className="toolbar">
               <div className="found">
                 {live.length} ready to download{soon.length > 0 && `, ${soon.length} coming soon`}
@@ -123,7 +151,7 @@ export default function ShopBrowse({
                 <h3>{products.length === 0 ? 'Nothing here yet' : 'New tools are on the way'}</h3>
                 <p>
                   {products.length === 0
-                    ? (query ? `Nothing matched “${query}”. Try a shorter word, or browse the shop.` : 'Browse another category, or start from the shop home.')
+                    ? (spoons ? 'Nothing this gentle here yet. Try “Up to 2” or “Any”.' : query ? `Nothing matched “${query}”. Try a shorter word, or browse the shop.` : 'Browse another category, or start from the shop home.')
                     : 'Everything in this section is still being finished. Have a look at what’s coming below.'}
                 </p>
                 {products.length === 0 && <p style={{ marginTop: 18 }}><Link href="/shop" className="btn-outline">Back to the shop</Link></p>}

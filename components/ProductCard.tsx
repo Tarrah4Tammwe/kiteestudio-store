@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import type { Product } from '@/lib/products';
 import HoverMedia from './HoverMedia';
+import SpoonMeter from './SpoonMeter';
+import { spoonsFor } from '@/lib/spoons';
 
 export default function ProductCard({ product: p }: { product: Product }) {
   const soon = p.status !== 'live';
@@ -14,6 +16,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
         <div className="product-card-cat">{p.categoryLabel}</div>
         <div className="product-card-name">{p.name}</div>
         <div className="product-card-tagline">{p.tagline}</div>
+        <div className="product-card-spoons"><SpoonMeter spoons={spoonsFor(p)} showLabel /></div>
         <div className="product-card-footer">
           {soon
             ? <span className="soon-label">Coming soon</span>

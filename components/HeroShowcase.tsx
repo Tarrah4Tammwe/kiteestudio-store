@@ -21,7 +21,8 @@ export default function HeroShowcase() {
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
+    // Low Spoon Mode: hold still on the first picture.
+    if (paused || document.documentElement.dataset.calm === 'on') return;
     const id = setInterval(() => setIndex(i => (i + 1) % ROTATION.length), 4500);
     return () => clearInterval(id);
   }, [paused]);

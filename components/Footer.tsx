@@ -89,6 +89,7 @@ export default function Footer() {
                 ['/custom', 'Custom websites & apps'],
                 ['/#why', 'About KiTee Studio'],
                 ['/free', 'Free downloads'],
+                ['/spoons', 'Spoon ratings & Low Spoon Mode'],
                 ['/contact', 'Contact'],
                 ['/refunds', 'Refund Policy'],
                 ['/terms', 'Terms of Sale'],

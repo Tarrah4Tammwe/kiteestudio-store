@@ -23,7 +23,8 @@ export default function SignupPopup() {
       if (last && Date.now() - last < QUIET_DAYS * 86400_000) return;
     } catch { return; }
     const show = () => {
-      if (shown.current) return;
+      // Low Spoon Mode: never interrupt with a pop-up.
+      if (shown.current || document.documentElement.dataset.calm === 'on') return;
       shown.current = true; setOpen(true);
       try { localStorage.setItem(KEY, String(Date.now())); } catch { /* private mode */ }
     };

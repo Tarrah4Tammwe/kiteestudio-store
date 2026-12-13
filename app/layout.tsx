@@ -75,8 +75,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
-        {/* Applies the visitor's saved light/dark choice before the page paints. Dark is the default. */}
-        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('kt-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}" }} />
+        {/* Applies the visitor's saved light/dark choice before the page paints. With no saved choice it follows the visitor's system setting, falling back to light. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('kt-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}if(t==='light')document.documentElement.dataset.theme='light'}catch(e){document.documentElement.dataset.theme='light'}" }} />
       </head>
       <body>
         <script

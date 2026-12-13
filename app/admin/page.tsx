@@ -548,6 +548,7 @@ function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }
         ))}
       </div>
       {items && <BulkFiles products={items} onDone={() => run(() => api<{ products: AdminProduct[] }>('/api/admin/catalog')).then(r => r && setItems(r.products))} />}
+      {items && <PriceList onDone={() => run(() => api<{ products: AdminProduct[] }>('/api/admin/catalog')).then(r => r && setItems(r.products))} />}
       {items && <GoLive products={items} onDone={() => run(() => api<{ products: AdminProduct[] }>('/api/admin/catalog')).then(r => r && setItems(r.products))} />}
       <section className="bo-card" style={{ padding: '8px 18px' }}>
         {!items && <div className="bo-empty">Loading products…</div>}
@@ -573,6 +574,68 @@ function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }
       </section>
       <p className="bo-small">Adding brand-new products from here is coming next. For now, new products are added to the shop catalogue for you, then everything else is managed here.</p>
     </div>
+  );
+}
+
+// ─── Apply an approved price list in one go ──────────────────────────────────
+type PriceChange = { slug: string; name: string; from: number | null; to: number; sale: number | null; clearsSale: boolean };
+function PriceList({ onDone }: { onDone: () => void }) {
+  const [data, setData] = useState<{ name: string; changes: PriceChange[] } | null>(null);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ ok: number; failed: { slug: string; error?: string }[] } | null>(null);
+  const load = useCallback(() => { api<{ name: string; changes: PriceChange[] }>('/api/admin/prices').then(setData).catch(() => setData(null)); }, []);
+  useEffect(() => { load(); }, [load]);
+  if (!data || (!data.changes.length && !result)) return null;
+
+  const apply = async () => {
+    setBusy(true); setResult(null);
+    try {
+      const r = await api<{ results: { slug: string; ok: boolean; error?: string }[] }>('/api/admin/prices', { method: 'POST' });
+      setResult({ ok: r.results.filter(x => x.ok).length, failed: r.results.filter(x => !x.ok) });
+    } catch (e) {
+      setResult({ ok: 0, failed: [{ slug: '', error: (e as Error).message }] });
+    }
+    setBusy(false);
+    load(); onDone();
+  };
+
+  return (
+    <section className="bo-card bo-stack">
+      <div className="bo-between">
+        <div>
+          <h2 style={{ margin: 0 }}>New prices ready: {data.changes.length} product{data.changes.length === 1 ? '' : 's'}</h2>
+          <div className="bo-muted">The {data.name} you approved. Nothing changes until you press Apply. People who already bought keep what they paid.</div>
+        </div>
+        {data.changes.length > 0 && <button className="bo-btn" onClick={() => setOpen(o => !o)}>{open ? 'Hide changes' : 'See changes'}</button>}
+      </div>
+      {open && data.changes.length > 0 && (
+        <>
+          <div className="bo-list">
+            {data.changes.map(c => (
+              <div key={c.slug} className="bo-item" style={{ cursor: 'default' }}>
+                <span style={{ flex: 1, minWidth: 0, fontWeight: 600 }}>{c.name}</span>
+                <span className="bo-small">{c.clearsSale ? `sale price ${pounds(c.sale)} removed · ` : ''}</span>
+                <span style={{ minWidth: 130, textAlign: 'right' }}>
+                  {c.from === null ? <span className="bo-small">not set</span> : <s className="bo-small">{pounds(c.from)}</s>} → <strong>{pounds(c.to)}</strong>
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="bo-row">
+            <button className="bo-btn primary" disabled={busy} onClick={apply}>{busy ? 'Applying…' : `Apply ${data.changes.length} new price${data.changes.length === 1 ? '' : 's'}`}</button>
+          </div>
+        </>
+      )}
+      {result && (
+        <div className={`bo-need ${result.failed.length ? 'urgent' : 'info'}`} role="status">
+          <span>
+            <strong>{result.failed.length ? 'Finished, but some prices did not change.' : 'Done. The new prices are live.'}</strong> {result.ok} updated
+            {result.failed.length ? `, ${result.failed.length} not changed: ${result.failed.map(f => `${f.slug || 'error'} (${f.error})`).join('; ')}` : ''}.
+          </span>
+        </div>
+      )}
+    </section>
   );
 }
 

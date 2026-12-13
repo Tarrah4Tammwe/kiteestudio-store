@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/api/', '/cart', '/success'],
+        disallow: ['/admin', '/api/', '/cart', '/success', '/subscribe/', '/unsubscribe'],
       },
     ],
     sitemap: 'https://kiteestudio.com/sitemap.xml',

@@ -16,6 +16,7 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>When you buy:</strong> your name, email address and what you bought. Stripe collects your card and billing details on our behalf; we never see your full card number.</li>
         <li><strong>When you ask about custom work:</strong> your name, email address, the details of your project and any files you choose to upload. We use these to reply, quote and do the work.</li>
+        <li><strong>When you sign up for a freebie or our monthly email:</strong> your email address, your first name if you give it, which freebie or form you used, the date, the words you agreed to, and the one-off welcome code we gave you. You only join the list after you click the confirm link we email you.</li>
         <li><strong>When you email us:</strong> your email address and whatever you choose to tell us.</li>
         <li><strong>When you browse:</strong> if analytics or advertising tags are switched on, cookies and similar technology record things like pages viewed, your device type and whether a visit led to a purchase.</li>
       </ul>
@@ -25,6 +26,7 @@ export default function PrivacyPage() {
       <ul>
         <li>To take payment, deliver your download and help if something goes wrong (to carry out our contract with you).</li>
         <li>To keep order records for tax and accounting (a legal obligation).</li>
+        <li>To send you the freebie you asked for and, if you agreed, our monthly email (with your consent). Every email has a one-click unsubscribe link, and you can unsubscribe any time.</li>
         <li>To understand which pages and ads work, so we can improve the shop (with your consent where the law requires it).</li>
       </ul>
       <p>We don&apos;t sell your data, and we only send marketing emails if you have signed up for them.</p>
@@ -33,14 +35,14 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Stripe</strong> — payment processing.</li>
         <li><strong>Supabase</strong> — secure storage of order records and download files.</li>
-        <li><strong>Resend</strong> — sending your download email.</li>
+        <li><strong>Resend</strong> — sending your download email, freebies and our monthly email.</li>
         <li><strong>Vercel</strong> — hosting this website.</li>
         <li><strong>Google and Meta</strong> — analytics and ad measurement, only if those tags are active.</li>
       </ul>
       <p>Some of these companies process data outside the UK. Where they do, they use legal safeguards such as the UK International Data Transfer Addendum.</p>
 
       <h2>How long we keep it</h2>
-      <p>Order records are kept for 6 years to meet UK tax rules. Emails with us are kept for as long as needed to help you, and then deleted.</p>
+      <p>Order records are kept for 6 years to meet UK tax rules. Emails with us are kept for as long as needed to help you, and then deleted. If you unsubscribe from our emails, we keep a short note that you unsubscribed so we never email you again by mistake; ask us and we&apos;ll delete it completely.</p>
 
       <h2>Your rights</h2>
       <p>You can ask to see, correct or delete your data, object to how we use it, or withdraw consent at any time. Email us and we&apos;ll respond within one month. If you&apos;re unhappy with how we handle your data, you can complain to the Information Commissioner&apos;s Office at <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer">ico.org.uk</a>.</p>

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import SignupForm from './SignupForm';
 
 export default function Footer() {
   return (
@@ -38,6 +39,12 @@ export default function Footer() {
                   {s.label}
                 </a>
               ))}
+            </div>
+            {/* Email sign-up */}
+            <div style={{ marginTop: '28px' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '8px' }}>One kind email a month</div>
+              <p style={{ fontSize: '13px', color: 'var(--cream-dim)', lineHeight: 1.7, maxWidth: '300px', marginBottom: '12px' }}>New tools, new guides and 10% off your first order.</p>
+              <SignupForm source="footer" button="Sign me up" compact />
             </div>
           </div>
 
@@ -81,6 +88,7 @@ export default function Footer() {
                 ['/shop', 'Shop All'],
                 ['/custom', 'Custom websites & apps'],
                 ['/#why', 'About KiTee Studio'],
+                ['/free', 'Free downloads'],
                 ['/contact', 'Contact'],
                 ['/refunds', 'Refund Policy'],
                 ['/terms', 'Terms of Sale'],

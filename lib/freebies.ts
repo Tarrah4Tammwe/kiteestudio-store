@@ -1,0 +1,41 @@
+// Free downloads that bring people in. Each one lives at /free/<id>, is sent
+// by email after the person confirms, and points to one paid product or
+// collection. Freebies are made separately: never a cut-down copy of a paid
+// app, so the paid product stays the full tool.
+
+export type Freebie = {
+  id: string;
+  title: string;
+  short: string;            // one line for cards and emails
+  description: string[];    // paragraphs on the landing page
+  includes: string[];
+  file: string;             // public path to the download
+  cover: string;            // public path to a preview image
+  next: { label: string; href: string; line: string };
+  seoTitle: string;
+  seoDescription: string;
+};
+
+export const FREEBIES: Freebie[] = [
+  {
+    id: 'low-spoon-day-kit',
+    title: 'Low Spoon Day Kit',
+    short: 'A free printable for the days when everything feels like a lot.',
+    description: [
+      'Some days you wake up with fewer spoons than the day needs. This kit is for those days.',
+      'Three gentle printable pages: check how much energy you actually have, come back to your body when it all gets loud, and plan a bare minimum day that still counts. Print it, or open it on your phone or tablet.',
+    ],
+    includes: [
+      'Spoon check: a quick way to see what you have to spend today',
+      'Grounding card: five small steps for when it gets too loud',
+      'Bare minimum day plan: what truly matters, and what can wait',
+    ],
+    file: '/freebies/low-spoon-day-kit.pdf',
+    cover: '/freebies/low-spoon-day-kit-cover.jpg',
+    next: { label: 'Explore Low Spoon Days', href: '/shop/collections/low-spoon-days', line: 'Gentle tools for when everything feels like a lot.' },
+    seoTitle: 'Free Low Spoon Day Kit: Printable Spoon Check and Grounding Card',
+    seoDescription: 'A free printable for low spoon days: a spoon check, a grounding card and a bare minimum day plan. Made by a neurodivergent founder for autistic and ADHD brains.',
+  },
+];
+
+export const getFreebie = (id: string) => FREEBIES.find(f => f.id === id);

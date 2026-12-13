@@ -373,6 +373,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/debt-payoff-guide-tracker/01.jpg',
     gallery: ['/images/products/debt-payoff-guide-tracker/02.jpg', '/images/products/debt-payoff-guide-tracker/03.jpg', '/images/products/debt-payoff-guide-tracker/04.jpg', '/images/products/debt-payoff-guide-tracker/05.jpg', '/images/products/debt-payoff-guide-tracker/06.jpg', '/images/products/debt-payoff-guide-tracker/07.jpg'],
+    video: '/videos/debt-payoff-guide-tracker-demo.mp4',
     features: [
       'Multi-debt tracker grid',
       'Progress tracking toward payoff',
@@ -480,6 +481,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/writers-block-focus-timer-01.jpg',
     gallery: ['/images/products/writers-block-focus-timer-03.jpg', '/images/products/writers-block-focus-timer-04.jpg'],
+    video: '/videos/writers-block-focus-timer-demo.mp4',
     features: [
       'Focused writing timer sessions',
       'Built for the blank-page moment',
@@ -640,7 +642,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/clientflow-tandem-01.jpg',
     gallery: ['/images/products/clientflow-tandem-02.jpg', '/images/products/clientflow-tandem-03.jpg', '/images/products/clientflow-tandem-04.jpg'],
-    video: '/videos/clientflow-tandem-loop.mp4',
+    video: '/videos/clientflow-tandem-demo.mp4',
     badge: 'Premium',
     features: [
       'Everything in Clientflow Tracker',
@@ -800,6 +802,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/exam-revision-timer-01.jpg',
     gallery: ['/images/products/exam-revision-sprint-timer-03.jpg', '/images/products/exam-revision-sprint-timer-04.jpg'],
+    video: '/videos/exam-revision-sprint-timer-demo.mp4',
     features: [
       'Sprint-based revision timer',
       'Structured break cycles',
@@ -825,6 +828,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/decision-spinner-01.jpg',
     gallery: ['/images/products/decision-spinner-03.jpg', '/images/products/decision-spinner-04.jpg'],
+    video: '/videos/decision-spinner-demo.mp4',
     features: [
       'Custom option lists',
       'Quick-spin decision tool',
@@ -878,6 +882,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/business-idea-validator/01.jpg',
     gallery: ['/images/products/business-idea-validator/02.jpg', '/images/products/business-idea-validator/03.jpg', '/images/products/business-idea-validator/04.jpg', '/images/products/business-idea-validator/05.jpg', '/images/products/business-idea-validator/06.jpg'],
+    video: '/videos/business-idea-validator-demo.mp4',
     features: [
       'Structured idea validation framework',
       'Market and demand prompts',
@@ -1117,6 +1122,7 @@ export const PRODUCTS: Product[] = [
     categorySlug: 'freelancers',
     status: 'live',
     image: '/images/products/freelancer-01.jpg',
+    video: '/videos/freelancer-website-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1143,6 +1149,7 @@ export const PRODUCTS: Product[] = [
     categorySlug: 'authors',
     status: 'live',
     image: '/images/products/novelist-01.jpg',
+    video: '/videos/author-website-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1169,6 +1176,7 @@ export const PRODUCTS: Product[] = [
     categorySlug: 'podcasters',
     status: 'live',
     image: '/images/products/podcast-01.jpg',
+    video: '/videos/podcast-website-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1250,6 +1258,7 @@ export const PRODUCTS: Product[] = [
     categorySlug: 'fitness',
     status: 'live',
     image: '/images/products/pt-premium-01.jpg',
+    video: '/videos/personal-trainer-premium-template-demo.mp4',
     mockupCount: 7,
     badge: 'Premium',
     features: [
@@ -1306,7 +1315,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/speaker-website-template/01.jpg',
     gallery: ['/images/products/speaker-website-template/02.jpg', '/images/products/speaker-website-template/03.jpg', '/images/products/speaker-website-template/04.jpg', '/images/products/speaker-website-template/05.jpg', '/images/products/speaker-website-template/06.jpg', '/images/products/speaker-website-template/07.jpg', '/images/products/speaker-website-template/08.jpg', '/images/products/speaker-website-template/09.jpg', '/images/products/speaker-website-template/10.jpg'],
-    video: '/videos/speaker-loop.mp4',
+    video: '/videos/speaker-website-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1389,6 +1398,7 @@ export const PRODUCTS: Product[] = [
     categorySlug: 'virtual-assistants',
     status: 'coming-soon',
     image: '/images/products/va-template-01.jpg',
+    video: '/videos/virtual-assistant-website-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1416,7 +1426,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/speaker-press-kit-01.jpg',
     gallery: ['/images/products/speaker-press-kit-02.jpg', '/images/products/speaker-press-kit-03.jpg', '/images/products/speaker-press-kit-04.jpg'],
-    video: '/videos/speaker-press-kit-loop.mp4',
+    video: '/videos/speaker-press-kit-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1442,6 +1452,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/author-press-kit-noir-blush-01.jpg',
     gallery: ['/images/products/author-press-kit-noir-blush-02.jpg', '/images/products/author-press-kit-noir-blush-03.jpg'],
+    video: '/videos/author-press-kit-noir-blush-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1467,6 +1478,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/author-press-kit-forest-ink-01.jpg',
     gallery: ['/images/products/author-press-kit-forest-ink-02.jpg', '/images/products/author-press-kit-forest-ink-03.jpg'],
+    video: '/videos/author-press-kit-forest-ink-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1492,6 +1504,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/author-press-kit-midnight-plum-01.jpg',
     gallery: ['/images/products/author-press-kit-midnight-plum-02.jpg', '/images/products/author-press-kit-midnight-plum-03.jpg'],
+    video: '/videos/author-press-kit-midnight-plum-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1517,6 +1530,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/speaker-press-kit-obsidian-coral-01.jpg',
     gallery: ['/images/products/speaker-press-kit-obsidian-coral-02.jpg', '/images/products/speaker-press-kit-obsidian-coral-03.jpg'],
+    video: '/videos/speaker-press-kit-obsidian-coral-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1542,6 +1556,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/speaker-press-kit-forest-amber-01.jpg',
     gallery: ['/images/products/speaker-press-kit-forest-amber-02.jpg', '/images/products/speaker-press-kit-forest-amber-03.jpg'],
+    video: '/videos/speaker-press-kit-forest-amber-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1567,6 +1582,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/speaker-press-kit-dusk-violet-01.jpg',
     gallery: ['/images/products/speaker-press-kit-dusk-violet-02.jpg', '/images/products/speaker-press-kit-dusk-violet-03.jpg'],
+    video: '/videos/speaker-press-kit-dusk-violet-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1592,6 +1608,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/author-press-kit-editorial-noir-01.jpg',
     gallery: ['/images/products/author-press-kit-editorial-noir-02.jpg', '/images/products/author-press-kit-editorial-noir-03.jpg'],
+    video: '/videos/author-press-kit-editorial-noir-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1617,6 +1634,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/author-press-kit-warm-paper-01.jpg',
     gallery: ['/images/products/author-press-kit-warm-paper-02.jpg', '/images/products/author-press-kit-warm-paper-03.jpg'],
+    video: '/videos/author-press-kit-warm-paper-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1642,6 +1660,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/author-press-kit-modern-minimal-01.jpg',
     gallery: ['/images/products/author-press-kit-modern-minimal-02.jpg', '/images/products/author-press-kit-modern-minimal-03.jpg'],
+    video: '/videos/author-press-kit-modern-minimal-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1667,6 +1686,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/author-press-kit-fullbleed-editorial-01.jpg',
     gallery: ['/images/products/author-press-kit-fullbleed-editorial-02.jpg', '/images/products/author-press-kit-fullbleed-editorial-03.jpg'],
+    video: '/videos/author-press-kit-fullbleed-editorial-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1692,6 +1712,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/author-press-kit-zine-collage-01.jpg',
     gallery: ['/images/products/author-press-kit-zine-collage-02.jpg', '/images/products/author-press-kit-zine-collage-03.jpg'],
+    video: '/videos/author-press-kit-zine-collage-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1717,6 +1738,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/speaker-press-kit-bold-authority-01.jpg',
     gallery: ['/images/products/speaker-press-kit-bold-authority-02.jpg', '/images/products/speaker-press-kit-bold-authority-03.jpg'],
+    video: '/videos/speaker-press-kit-bold-authority-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1742,6 +1764,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/speaker-press-kit-warm-grounded-01.jpg',
     gallery: ['/images/products/speaker-press-kit-warm-grounded-02.jpg', '/images/products/speaker-press-kit-warm-grounded-03.jpg'],
+    video: '/videos/speaker-press-kit-warm-grounded-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1767,6 +1790,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/speaker-press-kit-clean-corporate-01.jpg',
     gallery: ['/images/products/speaker-press-kit-clean-corporate-02.jpg', '/images/products/speaker-press-kit-clean-corporate-03.jpg'],
+    video: '/videos/speaker-press-kit-clean-corporate-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1792,6 +1816,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/speaker-press-kit-split-portrait-01.jpg',
     gallery: ['/images/products/speaker-press-kit-split-portrait-02.jpg', '/images/products/speaker-press-kit-split-portrait-03.jpg'],
+    video: '/videos/speaker-press-kit-split-portrait-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1817,6 +1842,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/speaker-press-kit-brutalist-poster-01.jpg',
     gallery: ['/images/products/speaker-press-kit-brutalist-poster-02.jpg', '/images/products/speaker-press-kit-brutalist-poster-03.jpg'],
+    video: '/videos/speaker-press-kit-brutalist-poster-template-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2347,6 +2373,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/holiday-planner-pdf/01.jpg',
     gallery: ['/images/products/holiday-planner-pdf/02.jpg', '/images/products/holiday-planner-pdf/03.jpg', '/images/products/holiday-planner-pdf/04.jpg', '/images/products/holiday-planner-pdf/05.jpg', '/images/products/holiday-planner-pdf/06.jpg', '/images/products/holiday-planner-pdf/07.jpg', '/images/products/holiday-planner-pdf/08.jpg'],
+    video: '/videos/holiday-planner-pdf-demo.mp4',
     features: [
       '14 hyperlinked, undated pages',
       'Budget overview with 11 categories',

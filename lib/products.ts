@@ -1343,7 +1343,7 @@ export const PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/author-press-kit-velvetheat-01.jpg',
     gallery: ['/images/products/author-press-kit-velvetheat-02.jpg', '/images/products/author-press-kit-velvetheat-03.jpg', '/images/products/author-press-kit-velvetheat-04.jpg'],
-    video: '/videos/author-press-kit-velvetheat-loop.mp4',
+    video: '/videos/author-press-kit-velvetheat-demo.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',

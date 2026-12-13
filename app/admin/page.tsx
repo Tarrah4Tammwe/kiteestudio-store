@@ -19,6 +19,7 @@ type View =
   | { name: 'thread'; id: string }
   | { name: 'custom' }
   | { name: 'project'; id: string }
+  | { name: 'subscribers' }
   | { name: 'settings' };
 
 type Need = { id: string; tone: 'urgent' | 'warn' | 'info'; title: string; detail: string; action: string; target: string };
@@ -91,7 +92,7 @@ function hashToView(h: string): View {
   if (a === 'orders' && b) return { name: 'order', key: decodeURIComponent(b) };
   if (a === 'support' && b) return { name: 'thread', id: b };
   if (a === 'custom' && b) return { name: 'project', id: b };
-  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support' || a === 'custom') return { name: a } as View;
+  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support' || a === 'custom' || a === 'subscribers') return { name: a } as View;
   return { name: 'today' };
 }
 
@@ -277,6 +278,7 @@ export default function AdminPage() {
     { label: 'Orders', v: { name: 'orders' }, match: ['orders', 'order'] },
     { label: 'Support', v: { name: 'support' }, match: ['support', 'thread'] },
     { label: 'Custom orders', v: { name: 'custom' }, match: ['custom', 'project'] },
+    { label: 'Subscribers', v: { name: 'subscribers' }, match: ['subscribers'] },
     { label: 'Discount codes', v: { name: 'codes' }, match: ['codes'] },
     { label: 'Shop settings', v: { name: 'settings' }, match: ['settings'] },
   ];
@@ -323,6 +325,7 @@ export default function AdminPage() {
           {view.name === 'thread' && <ThreadView key={view.id} id={view.id} go={go} run={run} say={say} />}
           {view.name === 'custom' && <CustomOrdersView go={go} run={run} />}
           {view.name === 'project' && <CustomOrderView key={view.id} id={view.id} go={go} run={run} say={say} />}
+          {view.name === 'subscribers' && <SubscribersView run={run} say={say} />}
           {view.name === 'settings' && <SettingsView run={run} />}
         </main>
       </div>
@@ -1267,6 +1270,105 @@ function CodesView({ run }: { run: Run }) {
       </section>
       {del && <Confirm title={`Delete ${del.code}?`} body="Customers won’t be able to use it any more. Switching it off does the same but keeps it for later." yes="Delete" danger
         onNo={() => setDel(null)} onYes={async () => { const c = del; setDel(null); if (await run(() => api(`/api/admin/discounts?id=${c.id}`, { method: 'DELETE' }), `${c.code} deleted.`)) load(); }} />}
+    </div>
+  );
+}
+
+// ─── Subscribers ─────────────────────────────────────────────────────────────
+// People who signed up for a freebie or the monthly email. Only "confirmed"
+// people (they clicked the link in their email) get the monthly email.
+type Sub = {
+  id: string; email: string; firstName?: string; source: string; status: 'pending' | 'confirmed' | 'unsubscribed';
+  createdAt: string; confirmedAt?: string; code?: string; codeUsed?: boolean; freebies: string[];
+};
+
+function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean) => void }) {
+  const [subs, setSubs] = useState<Sub[] | null>(null);
+  const [last, setLast] = useState<{ subject: string; at: string; sent: number; failed: number } | null>(null);
+  const [show, setShow] = useState<'confirmed' | 'all'>('confirmed');
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState<'send' | { remove: Sub } | null>(null);
+
+  const load = useCallback(() => {
+    run(() => api<{ subscribers: Sub[]; lastSend: typeof last }>('/api/admin/subscribers')).then(r => { if (r) { setSubs(r.subscribers); setLast(r.lastSend); } });
+  }, [run]);
+  useEffect(() => { load(); }, [load]);
+
+  const confirmed = (subs || []).filter(s => s.status === 'confirmed');
+  const bought = confirmed.filter(s => s.codeUsed).length;
+  const shown = (subs || []).filter(s => show === 'all' || s.status === 'confirmed');
+
+  async function test() {
+    setBusy(true);
+    const r = await run(() => api<{ sentTo: string }>('/api/admin/subscribers', { method: 'POST', json: { action: 'test', subject, body } }));
+    setBusy(false);
+    if (r) say(`Test sent to ${r.sentTo}. Check how it looks.`);
+  }
+  async function sendAll() {
+    setBusy(true);
+    const r = await run(() => api<{ sent: number; failed: number }>('/api/admin/subscribers', { method: 'POST', json: { action: 'send', subject, body } }));
+    setBusy(false); setAsking(null);
+    if (r) { say(r.failed ? `Sent to ${r.sent}. ${r.failed} didn’t go through.` : `Sent to ${r.sent} subscriber${r.sent === 1 ? '' : 's'}.`, !r.failed); setSubject(''); setBody(''); load(); }
+  }
+  async function remove(sub: Sub) {
+    setBusy(true);
+    const ok = await run(() => api(`/api/admin/subscribers?id=${sub.id}`, { method: 'DELETE' }), `${sub.email} removed.`);
+    setBusy(false); setAsking(null);
+    if (ok) load();
+  }
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div className="bo-between" style={{ alignItems: 'center' }}>
+        <div><h1>Subscribers</h1><div className="bo-muted">People who signed up for a freebie or your monthly email.</div></div>
+        <a className="bo-btn" href="/api/admin/subscribers?format=csv">Download list (CSV)</a>
+      </div>
+      <div className="bo-row" style={{ gap: 12, flexWrap: 'wrap' }}>
+        <section className="bo-card" style={{ flex: '1 1 160px' }}><div className="bo-small">Confirmed</div><div style={{ fontSize: 28, fontWeight: 600 }}>{confirmed.length}</div></section>
+        <section className="bo-card" style={{ flex: '1 1 160px' }}><div className="bo-small">Waiting to confirm</div><div style={{ fontSize: 28, fontWeight: 600 }}>{(subs || []).filter(s => s.status === 'pending').length}</div></section>
+        <section className="bo-card" style={{ flex: '1 1 160px' }}><div className="bo-small">Used their welcome code</div><div style={{ fontSize: 28, fontWeight: 600 }}>{bought}</div></section>
+      </div>
+
+      <section className="bo-card bo-stack">
+        <h2 style={{ margin: 0 }}>Write this month’s email</h2>
+        <div className="bo-muted">Goes to everyone confirmed. Leave a blank line between paragraphs. Links starting https:// become clickable. Every email ends with your name and a one-click unsubscribe link.{last && <> Last sent: “{last.subject}” on {new Date(last.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} to {last.sent} people.</>}</div>
+        <Field label="Subject"><input value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g. A gentle December, and a new guide" /></Field>
+        <Field label="Message"><textarea rows={10} value={body} onChange={e => setBody(e.target.value)} placeholder={'Hi! Here’s what’s new this month…\n\nNew guide: https://kiteestudio.com/guides/…'} /></Field>
+        <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <button className="bo-btn" onClick={test} disabled={busy || !subject || body.length < 10}>Send me a test</button>
+          <button className="bo-btn primary" onClick={() => setAsking('send')} disabled={busy || !subject || body.length < 10 || !confirmed.length}>Send to {confirmed.length} subscriber{confirmed.length === 1 ? '' : 's'}</button>
+        </div>
+      </section>
+
+      <div className="bo-tabs" role="group" aria-label="Show">
+        <button aria-pressed={show === 'confirmed'} onClick={() => setShow('confirmed')}>Confirmed ({confirmed.length})</button>
+        <button aria-pressed={show === 'all'} onClick={() => setShow('all')}>Everyone ({subs?.length || 0})</button>
+      </div>
+      <section className="bo-card" style={{ padding: '8px 18px' }}>
+        {!subs && <div className="bo-empty">Loading…</div>}
+        {subs && shown.length === 0 && <div className="bo-empty">{show === 'confirmed' ? '✦ No confirmed subscribers yet. They’ll appear here once someone signs up and confirms.' : 'Nobody has signed up yet.'}</div>}
+        <div className="bo-list">
+          {shown.map(s => (
+            <div key={s.id} className="bo-item" style={{ cursor: 'default' }}>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ fontWeight: 600 }}>{s.firstName ? `${s.firstName} · ` : ''}{s.email}</span><br />
+                <span className="bo-small">From {s.source.replace(/-/g, ' ')} · signed up {ago(s.createdAt)}{s.code ? ` · code ${s.code}${s.codeUsed ? ' (used)' : ''}` : ''}</span>
+              </span>
+              <span className="bo-row" style={{ gap: 8 }}>
+                {s.status === 'confirmed' ? <span className="bo-tag ok">Confirmed</span> : s.status === 'pending' ? <span className="bo-tag soon">Not confirmed yet</span> : <span className="bo-tag grey">Unsubscribed</span>}
+                <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px' }} onClick={() => setAsking({ remove: s })}>Remove</button>
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {asking === 'send' && <Confirm title="Send this email?" yes={`Send to ${confirmed.length}`} busy={busy} onNo={() => setAsking(null)} onYes={sendAll}
+        body={<>“{subject}” goes to {confirmed.length} confirmed subscriber{confirmed.length === 1 ? '' : 's'} now. Emails can’t be unsent.</>} />}
+      {asking && asking !== 'send' && <Confirm title="Remove this subscriber?" yes="Remove" danger busy={busy} onNo={() => setAsking(null)} onYes={() => remove(asking.remove)}
+        body={<>{asking.remove.email} is deleted from your list completely. Use this if someone asks you to delete their details.</>} />}
     </div>
   );
 }

@@ -1,0 +1,85 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/adminAuth';
+import { sbAdmin } from '@/lib/adminData';
+import { ownerEmail } from '@/lib/mail';
+import { clean } from '@/lib/support';
+import { listSubscribers, removeSubscriber, type Subscriber } from '@/lib/subscribers';
+import { NEWS_FROM, monthlyHtml, resend, unsubscribeHeaders } from '@/lib/subscriberEmails';
+
+export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
+const LAST_SEND = 'newsletter_last';
+
+const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+export async function GET(req: NextRequest) {
+  const unauthorized = requireAdmin(req);
+  if (unauthorized) return unauthorized;
+  const subs = await listSubscribers();
+
+  if (req.nextUrl.searchParams.get('format') === 'csv') {
+    const head = ['email', 'first_name', 'status', 'signed_up_from', 'freebies', 'signed_up', 'confirmed', 'unsubscribed', 'welcome_code', 'consent'];
+    const rows = subs.map(s => [s.email, s.firstName, s.status, s.source, s.freebies.join(' '), s.createdAt, s.confirmedAt, s.unsubscribedAt, s.code, s.consent].map(csvCell).join(','));
+    return new NextResponse([head.join(','), ...rows].join('\n'), {
+      headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="kitee-subscribers-${new Date().toISOString().slice(0, 10)}.csv"` },
+    });
+  }
+
+  // Which welcome codes have been used (a sign they bought).
+  const codes = subs.map(s => s.code).filter(Boolean) as string[];
+  const used = new Set<string>();
+  for (let i = 0; i < codes.length; i += 200) {
+    const { data } = await sbAdmin.from('discount_codes').select('code, uses_count').in('code', codes.slice(i, i + 200));
+    (data || []).forEach((c: any) => { if ((c.uses_count || 0) > 0) used.add(c.code); });
+  }
+  const { data: last } = await sbAdmin.from('site_settings').select('value').eq('key', LAST_SEND).maybeSingle();
+  return NextResponse.json({
+    subscribers: subs.map(s => ({ ...s, codeUsed: !!s.code && used.has(s.code) })),
+    lastSend: last?.value ? JSON.parse(last.value) : null,
+  });
+}
+
+export async function DELETE(req: NextRequest) {
+  const unauthorized = requireAdmin(req);
+  if (unauthorized) return unauthorized;
+  const id = req.nextUrl.searchParams.get('id') || '';
+  if (!/^[a-f0-9]{24}$/.test(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  await removeSubscriber(id);
+  return NextResponse.json({ ok: true });
+}
+
+// The monthly email: send a test to yourself, or send to everyone confirmed.
+export async function POST(req: NextRequest) {
+  const unauthorized = requireAdmin(req);
+  if (unauthorized) return unauthorized;
+  const body = await req.json().catch(() => ({}));
+  const subject = clean(body.subject, 150);
+  const text = clean(body.body, 20000);
+  if (!subject || text.length < 10) return NextResponse.json({ error: 'Add a subject and a message first.' }, { status: 400 });
+
+  if (body.action === 'test') {
+    const owner = await ownerEmail();
+    if (!owner) return NextResponse.json({ error: 'Add your own email in Shop settings first, so the test has somewhere to go.' }, { status: 400 });
+    const me: Subscriber = { id: '0'.repeat(24), email: owner, firstName: 'Tarrah', source: 'test', status: 'confirmed', consent: '', createdAt: '', freebies: [] };
+    const { error } = await resend.emails.send({ from: NEWS_FROM, to: owner, subject: `[Test] ${subject}`, html: monthlyHtml(me, text) });
+    if (error) return NextResponse.json({ error: `The test didn’t send: ${error.message}` }, { status: 502 });
+    return NextResponse.json({ ok: true, sentTo: owner });
+  }
+
+  if (body.action !== 'send') return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
+  const to = (await listSubscribers()).filter(s => s.status === 'confirmed');
+  if (!to.length) return NextResponse.json({ error: 'Nobody has confirmed yet, so there’s no one to send to.' }, { status: 400 });
+
+  let sent = 0;
+  const failed: string[] = [];
+  for (let i = 0; i < to.length; i += 100) {
+    const chunk = to.slice(i, i + 100);
+    const { error } = await resend.batch.send(chunk.map(s => ({
+      from: NEWS_FROM, to: s.email, subject, html: monthlyHtml(s, text), headers: unsubscribeHeaders(s),
+    })));
+    if (error) failed.push(...chunk.map(s => s.email)); else sent += chunk.length;
+  }
+  const now = new Date().toISOString();
+  await sbAdmin.from('site_settings').upsert({ key: LAST_SEND, value: JSON.stringify({ subject, at: now, sent, failed: failed.length }), updated_at: now }, { onConflict: 'key' });
+  return NextResponse.json({ ok: failed.length === 0, sent, failed: failed.length });
+}

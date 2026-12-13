@@ -1,0 +1,59 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { confirm, getSubscriber, idFromSubToken } from '@/lib/subscribers';
+import { sendWelcomeEmail } from '@/lib/subscriberEmails';
+import { getFreebie } from '@/lib/freebies';
+
+export const metadata: Metadata = { title: 'Email confirmed', robots: { index: false, follow: false } };
+export const dynamic = 'force-dynamic';
+
+export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ t?: string; f?: string }> }) {
+  const { t, f } = await searchParams;
+  const id = idFromSubToken(t || '');
+  const freebie = f ? getFreebie(f) : undefined;
+
+  let code: string | undefined;
+  let ok = false;
+  if (id) {
+    const before = await getSubscriber(id);
+    if (before) {
+      const s = await confirm(id);
+      ok = !!s;
+      code = s?.code;
+      // Send the freebie and code once, the first time they confirm.
+      if (s && before.status !== 'confirmed') await sendWelcomeEmail(s, freebie?.id).catch(() => {});
+    }
+  }
+
+  return (
+    <section style={{ minHeight: '70vh', paddingTop: 'calc(var(--nav-h) + 72px)', paddingBottom: 80 }}>
+      <div className="container" style={{ maxWidth: 620, textAlign: 'center' }}>
+        {ok ? (
+          <>
+            <div className="eyebrow" style={{ justifyContent: 'center' }}>You’re in ✦</div>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: 'clamp(34px,5vw,54px)', color: 'var(--cream)', margin: '12px 0 16px' }}>Thank you for confirming</h1>
+            <p style={{ color: 'var(--cream-dim)', marginBottom: 28 }}>We’ve emailed you a copy of everything below, so you can find it later.</p>
+            {freebie && (
+              <p style={{ marginBottom: 32 }}>
+                <a className="btn-gold" href={freebie.file} download>Download the {freebie.title}</a>
+              </p>
+            )}
+            {code && (
+              <div style={{ border: '1px dashed var(--gold)', padding: '22px 20px', marginBottom: 32 }}>
+                <div style={{ color: 'var(--cream-dim)', marginBottom: 8 }}>Your welcome gift: 10% off anything in the shop for 30 days</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 26, letterSpacing: '0.12em', color: 'var(--gold)' }}>{code}</div>
+                <div style={{ color: 'var(--cream-muted)', fontSize: 13, marginTop: 8 }}>Add it in your cart at checkout. One use.</div>
+              </div>
+            )}
+            <Link className="btn-outline" href={freebie ? freebie.next.href : '/shop'}>{freebie ? freebie.next.label : 'Browse the shop'}</Link>
+          </>
+        ) : (
+          <>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: 'clamp(34px,5vw,54px)', color: 'var(--cream)', margin: '12px 0 16px' }}>That link didn’t work</h1>
+            <p style={{ color: 'var(--cream-dim)' }}>Please use the newest confirm email we sent you, or <Link href="/free" style={{ color: 'var(--gold)' }}>sign up again</Link>.</p>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,134 @@
+import crypto from 'crypto';
+import { sbAdmin } from './adminData';
+
+// Email subscribers (freebies + the monthly email), kept in the site_settings
+// key/value table like Support and Custom orders (no migration needed):
+//   sub:<hash of email>   JSON record below
+// Double opt-in: a sign-up is "pending" until the person clicks the link in
+// their confirmation email. Only "confirmed" people ever get the monthly email.
+
+export type SubStatus = 'pending' | 'confirmed' | 'unsubscribed';
+export type Subscriber = {
+  id: string;            // hash of the email, also the key suffix
+  email: string;
+  firstName?: string;
+  source: string;        // which freebie or form they signed up from
+  status: SubStatus;
+  consent: string;       // the exact words they agreed to
+  createdAt: string;
+  confirmedAt?: string;
+  unsubscribedAt?: string;
+  code?: string;         // their one-off welcome discount code
+  freebies: string[];    // every freebie they've asked for
+};
+
+export const SUB_PREFIX = 'sub:';
+// The exact words next to the tick box (kept in step with components/SignupForm.tsx).
+export const CONSENT_TEXT = "Send me the freebie and KiTee Studio's monthly email. I can unsubscribe any time.";
+export const CONSENT_TEXT_NO_FREEBIE = "Send me KiTee Studio's monthly email. I can unsubscribe any time.";
+export const WELCOME_PERCENT = 10;
+export const WELCOME_DAYS = 30;
+export const WELCOME_PREFIX = 'WELCOME-';
+
+const key = (id: string) => `${SUB_PREFIX}${id}`;
+export const subId = (email: string) =>
+  crypto.createHash('sha256').update(email.trim().toLowerCase()).digest('hex').slice(0, 24);
+
+function secret() {
+  return process.env.ADMIN_RESET_SECRET || process.env.DOWNLOAD_TOKEN_SECRET || process.env.STRIPE_WEBHOOK_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+}
+// One private token per subscriber, used in their confirm and unsubscribe links.
+export function subToken(id: string) {
+  return `${id}.${crypto.createHmac('sha256', secret()).update(`sub:${id}`).digest('base64url').slice(0, 32)}`;
+}
+export function idFromSubToken(token: string): string | null {
+  const [id] = String(token || '').split('.');
+  if (!id || !/^[a-f0-9]{24}$/.test(id)) return null;
+  const a = Buffer.from(String(token)), b = Buffer.from(subToken(id));
+  return a.length === b.length && crypto.timingSafeEqual(a, b) ? id : null;
+}
+
+export async function getSubscriber(id: string): Promise<Subscriber | null> {
+  const { data } = await sbAdmin.from('site_settings').select('value').eq('key', key(id)).maybeSingle();
+  try { return data?.value ? JSON.parse(data.value) : null; } catch { return null; }
+}
+
+async function save(s: Subscriber) {
+  const { error } = await sbAdmin.from('site_settings')
+    .upsert({ key: key(s.id), value: JSON.stringify(s), updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if (error) throw new Error(error.message);
+}
+
+// A new sign-up, or someone already on the list asking for another freebie.
+// Someone who unsubscribed and signs up again goes back to "pending" and must
+// confirm again.
+export async function upsertSignup(input: { email: string; firstName?: string; source: string; freebie?: string }) {
+  const email = input.email.trim().toLowerCase();
+  const id = subId(email);
+  const now = new Date().toISOString();
+  const existing = await getSubscriber(id);
+  const consent = input.freebie ? CONSENT_TEXT : CONSENT_TEXT_NO_FREEBIE;
+  const s: Subscriber = existing || {
+    id, email, source: input.source, status: 'pending', consent, createdAt: now, freebies: [],
+  };
+  if (input.firstName && !s.firstName) s.firstName = input.firstName;
+  if (input.freebie && !s.freebies.includes(input.freebie)) s.freebies.push(input.freebie);
+  if (s.status === 'unsubscribed') { s.status = 'pending'; s.consent = consent; s.createdAt = now; }
+  await save(s);
+  return s;
+}
+
+// The confirm link was clicked. Creates their welcome code the first time.
+export async function confirm(id: string): Promise<Subscriber | null> {
+  const s = await getSubscriber(id);
+  if (!s) return null;
+  if (s.status !== 'confirmed') {
+    s.status = 'confirmed';
+    s.confirmedAt = new Date().toISOString();
+  }
+  if (!s.code) s.code = await createWelcomeCode();
+  await save(s);
+  return s;
+}
+
+export async function unsubscribe(id: string): Promise<Subscriber | null> {
+  const s = await getSubscriber(id);
+  if (!s) return null;
+  if (s.status !== 'unsubscribed') {
+    s.status = 'unsubscribed';
+    s.unsubscribedAt = new Date().toISOString();
+    await save(s);
+  }
+  return s;
+}
+
+export async function removeSubscriber(id: string) {
+  await sbAdmin.from('site_settings').delete().eq('key', key(id));
+}
+
+export async function listSubscribers(): Promise<Subscriber[]> {
+  const out: Subscriber[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data } = await sbAdmin.from('site_settings').select('value')
+      .like('key', `${SUB_PREFIX}%`).order('updated_at', { ascending: false }).range(from, from + 999);
+    for (const r of data || []) { try { out.push(JSON.parse((r as any).value)); } catch { /* skip */ } }
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
+// A one-off code: 10% off, one use, ends after 30 days. Uses the shop's
+// normal discount codes, so checkout and Stripe handle it like any other.
+async function createWelcomeCode(): Promise<string> {
+  const expires = new Date(Date.now() + WELCOME_DAYS * 86400_000).toISOString();
+  for (let i = 0; i < 5; i++) {
+    const code = WELCOME_PREFIX + crypto.randomBytes(4).toString('hex').toUpperCase().slice(0, 6);
+    const { error } = await sbAdmin.from('discount_codes').insert({
+      code, type: 'percent', value: WELCOME_PERCENT, active: true, max_uses: 1, expires_at: expires,
+    });
+    if (!error) return code;
+  }
+  throw new Error('Could not create a welcome code');
+}
+
+export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) && s.length <= 200;

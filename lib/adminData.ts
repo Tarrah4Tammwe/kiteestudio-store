@@ -117,6 +117,16 @@ export async function ensureProductRow(slug: string): Promise<string | null> {
     product_type: p.productType === 'template' ? 'website' : 'app',
     category_label: p.categoryLabel,
     category_slug: p.categorySlug,
+    // The table has older NOT NULL columns too; fill them the same way the
+    // bulk import does so a brand-new product row can always be created.
+    category: p.categorySlug || '',
+    stripe_price_id: '',
+    seo_title: '',
+    seo_description: '',
+    file_url: '',
+    image_url: '',
+    drive_folder_url: '',
+    features: p.features || [],
     niche,
   }).select('id').single();
   if (error) { console.error('ensureProductRow', slug, error.message); return null; }

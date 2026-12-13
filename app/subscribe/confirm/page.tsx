@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { confirm, getSubscriber, idFromSubToken, welcomePercent } from '@/lib/subscribers';
 import { sendWelcomeEmail } from '@/lib/subscriberEmails';
 import { getFreebie } from '@/lib/freebies';
+import ConfirmInterests from '@/components/ConfirmInterests';
 
 export const metadata: Metadata = { title: 'Email confirmed', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   let code: string | undefined;
   let percent = 10;
   let ok = false;
+  let askInterests = false;
   if (id) {
     const before = await getSubscriber(id);
     if (before) {
@@ -22,6 +24,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
       ok = !!s;
       code = s?.code;
       if (s) percent = welcomePercent(s);
+      askInterests = !!s && !s.interests?.length;
       // Send the freebie and code once, the first time they confirm.
       if (s && before.status !== 'confirmed') await sendWelcomeEmail(s, freebie?.id).catch(() => {});
     }
@@ -47,6 +50,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
                 <div style={{ color: 'var(--cream-muted)', fontSize: 13, marginTop: 8 }}>Add it in your cart at checkout. One use.</div>
               </div>
             )}
+            {askInterests && t && <ConfirmInterests token={t} />}
             <Link className="btn-outline" href={freebie ? freebie.next.href : '/shop'}>{freebie ? freebie.next.label : 'Browse the shop'}</Link>
           </>
         ) : (

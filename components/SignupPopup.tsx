@@ -52,8 +52,12 @@ export default function SignupPopup() {
           style={{ position: 'absolute', top: 10, right: 12, background: 'none', border: 'none', color: 'var(--cream-dim)', fontSize: 24, cursor: 'pointer', lineHeight: 1 }}>×</button>
         <div className="eyebrow">A little welcome ✦</div>
         <h2 id="kt-pop-title" style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: 36, color: 'var(--cream)', lineHeight: 1.1, margin: '10px 0 10px' }}>10% off your first order</h2>
-        <p style={{ color: 'var(--cream-dim)', fontSize: 15, lineHeight: 1.65, marginBottom: 18 }}>Join the list for one kind email a month: new tools, new guides, and your welcome code.</p>
-        <SignupForm source="popup" button="Send me my 10% code" compact />
+        <p style={{ color: 'var(--cream-dim)', fontSize: 15, lineHeight: 1.65, marginBottom: 8 }}>Plus a few things only subscribers get:</p>
+        <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 16px', display: 'grid', gap: 6, color: 'var(--cream)', fontSize: 15 }}>
+          {['A subscriber-only code every month', 'A free guide every month, picked for you', 'First look at new tools'].map(p =>
+            <li key={p} style={{ display: 'flex', gap: 10 }}><span style={{ color: 'var(--gold)' }}>✦</span>{p}</li>)}
+        </ul>
+        <SignupForm source="popup" button="Send me my 10% code" compact ask />
       </div>
     </div>
   );

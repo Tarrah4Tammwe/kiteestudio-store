@@ -103,7 +103,7 @@ export async function GET(req: NextRequest) {
 
   const soon = Date.now() + 3 * 86400_000;
   for (const c of codes || []) {
-    if (!c.active || !c.expires_at || String(c.code).startsWith('WELCOME-')) continue;
+    if (!c.active || !c.expires_at || /^(WELCOME|SUBS)-/.test(String(c.code))) continue;
     const t = new Date(c.expires_at).getTime();
     if (t > Date.now() && t < soon) needs.push({
       id: `code-${c.id}`, tone: 'info',

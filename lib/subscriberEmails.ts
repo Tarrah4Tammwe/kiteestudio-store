@@ -2,7 +2,7 @@ import { Resend } from 'resend';
 import { EMAIL_FROM, SITE_URL } from './mail';
 import { esc } from './support';
 import { getFreebie } from './freebies';
-import { WELCOME_DAYS, welcomePercent, subToken, type Subscriber } from './subscribers';
+import { MONTHLY_PERCENT, WELCOME_DAYS, welcomePercent, subToken, type Subscriber } from './subscribers';
 
 const resend = new Resend(process.env.RESEND_API_KEY!);
 
@@ -67,10 +67,12 @@ export async function sendWelcomeEmail(s: Subscriber, freebieId?: string) {
 }
 
 // The monthly email (written in Admin › Subscribers). Plain paragraphs only.
-export function monthlyHtml(s: Subscriber, body: string) {
+export function monthlyHtml(s: Subscriber, body: string, code?: { code: string; ends: string }) {
   const paras = body.trim().split(/\n{2,}/).map(p =>
     `<p style="font-size:16px;line-height:1.7;white-space:pre-wrap">${esc(p).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" style="color:#4A2545">$1</a>')}</p>`).join('');
-  return wrap(`<p style="font-size:16px;line-height:1.6">${hi(s)}</p>${paras}<p style="font-size:16px;line-height:1.6">Tarrah ✦</p>`, s);
+  const codeBox = code ? `<p style="font-size:16px;line-height:1.6">Your subscriber code this month: <strong>${MONTHLY_PERCENT}% off</strong> anything in the shop, until ${esc(code.ends)}. It's just for you and works once.</p>
+      <p style="font-size:22px;letter-spacing:2px;font-family:Courier,monospace;background:#F6EEE3;border:1px dashed #B8893B;padding:12px 16px;display:inline-block;border-radius:8px">${esc(code.code)}</p>` : '';
+  return wrap(`<p style="font-size:16px;line-height:1.6">${hi(s)}</p>${paras}${codeBox}<p style="font-size:16px;line-height:1.6">Tarrah ✦</p>`, s);
 }
 
 export { resend };

@@ -1417,8 +1417,12 @@ function CodesView({ run }: { run: Run }) {
 // people (they clicked the link in their email) get the monthly email.
 type Sub = {
   id: string; email: string; firstName?: string; source: string; status: 'pending' | 'confirmed' | 'unsubscribed';
-  createdAt: string; confirmedAt?: string; code?: string; codeUsed?: boolean; freebies: string[];
+  createdAt: string; confirmedAt?: string; code?: string; codeUsed?: boolean; freebies: string[]; interests?: string[];
 };
+const SUB_GROUPS = [
+  { id: 'nd', label: 'Neurodivergent life' }, { id: 'everyday', label: 'Everyday planning' },
+  { id: 'moments', label: 'Big life moments' }, { id: 'business', label: 'Business and creative work' },
+];
 
 function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean) => void }) {
   const [subs, setSubs] = useState<Sub[] | null>(null);
@@ -1428,6 +1432,8 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<'send' | { remove: Sub } | null>(null);
+  const [group, setGroup] = useState('all');
+  const [addCode, setAddCode] = useState(true);
 
   const load = useCallback(() => {
     run(() => api<{ subscribers: Sub[]; lastSend: typeof last }>('/api/admin/subscribers')).then(r => { if (r) { setSubs(r.subscribers); setLast(r.lastSend); } });
@@ -1437,16 +1443,19 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
   const confirmed = (subs || []).filter(s => s.status === 'confirmed');
   const bought = confirmed.filter(s => s.codeUsed).length;
   const shown = (subs || []).filter(s => show === 'all' || s.status === 'confirmed');
+  const inGroup = (s: Sub, g: string) => g === 'all' ? true : g === 'none' ? !s.interests?.length : !!s.interests?.includes(g);
+  const audience = confirmed.filter(s => inGroup(s, group));
+  const groupLabel = group === 'all' ? 'everyone' : group === 'none' ? 'people who didn’t pick' : SUB_GROUPS.find(g => g.id === group)?.label;
 
   async function test() {
     setBusy(true);
-    const r = await run(() => api<{ sentTo: string }>('/api/admin/subscribers', { method: 'POST', json: { action: 'test', subject, body } }));
+    const r = await run(() => api<{ sentTo: string }>('/api/admin/subscribers', { method: 'POST', json: { action: 'test', subject, body, addCode } }));
     setBusy(false);
     if (r) say(`Test sent to ${r.sentTo}. Check how it looks.`);
   }
   async function sendAll() {
     setBusy(true);
-    const r = await run(() => api<{ sent: number; failed: number }>('/api/admin/subscribers', { method: 'POST', json: { action: 'send', subject, body } }));
+    const r = await run(() => api<{ sent: number; failed: number }>('/api/admin/subscribers', { method: 'POST', json: { action: 'send', subject, body, group, addCode } }));
     setBusy(false); setAsking(null);
     if (r) { say(r.failed ? `Sent to ${r.sent}. ${r.failed} didn’t go through.` : `Sent to ${r.sent} subscriber${r.sent === 1 ? '' : 's'}.`, !r.failed); setSubject(''); setBody(''); load(); }
   }
@@ -1471,12 +1480,21 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
 
       <section className="bo-card bo-stack">
         <h2 style={{ margin: 0 }}>Write this month’s email</h2>
-        <div className="bo-muted">Goes to everyone confirmed. Leave a blank line between paragraphs. Links starting https:// become clickable. Every email ends with your name and a one-click unsubscribe link.{last && <> Last sent: “{last.subject}” on {new Date(last.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} to {last.sent} people.</>}</div>
+        <div className="bo-muted">Goes to confirmed subscribers in the group you pick. Leave a blank line between paragraphs. Links starting https:// become clickable. Every email ends with your name and a one-click unsubscribe link.{last && <> Last sent: “{last.subject}” on {new Date(last.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} to {last.sent} people.</>}</div>
+        <Field label="Send to"><select value={group} onChange={e => setGroup(e.target.value)}>
+          <option value="all">Everyone ({confirmed.length})</option>
+          {SUB_GROUPS.map(g => <option key={g.id} value={g.id}>{g.label} ({confirmed.filter(s => inGroup(s, g.id)).length})</option>)}
+          <option value="none">Didn’t pick a group ({confirmed.filter(s => inGroup(s, 'none')).length})</option>
+        </select></Field>
         <Field label="Subject"><input value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g. A gentle December, and a new guide" /></Field>
         <Field label="Message"><textarea rows={10} value={body} onChange={e => setBody(e.target.value)} placeholder={'Hi! Here’s what’s new this month…\n\nNew guide: https://kiteestudio.com/guides/…'} /></Field>
+        <label className="bo-row" style={{ gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
+          <input type="checkbox" checked={addCode} onChange={e => setAddCode(e.target.checked)} style={{ marginTop: 4 }} />
+          <span>Add this month’s subscriber code<br /><span className="bo-small">15% off, lasts 7 days. Each person gets their own code that works once, so it can’t be passed around. Made for you when you send.</span></span>
+        </label>
         <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
           <button className="bo-btn" onClick={test} disabled={busy || !subject || body.length < 10}>Send me a test</button>
-          <button className="bo-btn primary" onClick={() => setAsking('send')} disabled={busy || !subject || body.length < 10 || !confirmed.length}>Send to {confirmed.length} subscriber{confirmed.length === 1 ? '' : 's'}</button>
+          <button className="bo-btn primary" onClick={() => setAsking('send')} disabled={busy || !subject || body.length < 10 || !audience.length}>Send to {audience.length} subscriber{audience.length === 1 ? '' : 's'}</button>
         </div>
       </section>
 
@@ -1492,7 +1510,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
             <div key={s.id} className="bo-item" style={{ cursor: 'default' }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ fontWeight: 600 }}>{s.firstName ? `${s.firstName} · ` : ''}{s.email}</span><br />
-                <span className="bo-small">From {s.source.replace(/-/g, ' ')} · signed up {ago(s.createdAt)}{s.code ? ` · code ${s.code}${s.codeUsed ? ' (used)' : ''}` : ''}</span>
+                <span className="bo-small">From {s.source.replace(/-/g, ' ')}{s.interests?.length ? ` · ${s.interests.map(i => SUB_GROUPS.find(g => g.id === i)?.label || i).join(', ')}` : ''} · signed up {ago(s.createdAt)}{s.code ? ` · code ${s.code}${s.codeUsed ? ' (used)' : ''}` : ''}</span>
               </span>
               <span className="bo-row" style={{ gap: 8 }}>
                 {s.status === 'confirmed' ? <span className="bo-tag ok">Confirmed</span> : s.status === 'pending' ? <span className="bo-tag soon">Not confirmed yet</span> : <span className="bo-tag grey">Unsubscribed</span>}
@@ -1503,8 +1521,8 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
         </div>
       </section>
 
-      {asking === 'send' && <Confirm title="Send this email?" yes={`Send to ${confirmed.length}`} busy={busy} onNo={() => setAsking(null)} onYes={sendAll}
-        body={<>“{subject}” goes to {confirmed.length} confirmed subscriber{confirmed.length === 1 ? '' : 's'} now. Emails can’t be unsent.</>} />}
+      {asking === 'send' && <Confirm title="Send this email?" yes={`Send to ${audience.length}`} busy={busy} onNo={() => setAsking(null)} onYes={sendAll}
+        body={<>“{subject}” goes to {audience.length} confirmed subscriber{audience.length === 1 ? '' : 's'} ({groupLabel}) now{addCode ? ', each with their own 15% code' : ''}. Emails can’t be unsent.</>} />}
       {asking && asking !== 'send' && <Confirm title="Remove this subscriber?" yes="Remove" danger busy={busy} onNo={() => setAsking(null)} onYes={() => remove(asking.remove)}
         body={<>{asking.remove.email} is deleted from your list completely. Use this if someone asks you to delete their details.</>} />}
     </div>

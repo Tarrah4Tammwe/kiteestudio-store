@@ -1,11 +1,14 @@
 'use client';
 import { useState, type FormEvent } from 'react';
+import InterestPicker from './InterestPicker';
 
 // Email sign-up used on freebie pages, at the end of guides, and in the footer.
 // The consent box starts unticked (UK marketing email rules).
-export default function SignupForm({ freebie, source, button = 'Send it to me', compact = false }: {
-  freebie?: string; source: string; button?: string; compact?: boolean;
+export default function SignupForm({ freebie, source, button = 'Send it to me', compact = false, ask }: {
+  freebie?: string; source: string; button?: string; compact?: boolean; ask?: boolean;
 }) {
+  const showAsk = ask ?? !compact; // the footer stays small; it asks on the thank-you page instead
+  const [interests, setInterests] = useState<string[]>([]);
   const [email, setEmail] = useState('');
   const [firstName, setFirstName] = useState('');
   const [consent, setConsent] = useState(false);
@@ -19,7 +22,7 @@ export default function SignupForm({ freebie, source, button = 'Send it to me', 
     const website = (e.currentTarget.elements.namedItem('website') as HTMLInputElement | null)?.value || '';
     const r = await fetch('/api/subscribe', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, firstName, consent, freebie, source, website }),
+      body: JSON.stringify({ email, firstName, consent, freebie, source, website, interests }),
     }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     if (r?.ok) { setState('sent'); setMsg(j.confirmed ? 'Sent! Check your inbox.' : 'Nearly there: check your inbox and tap the confirm link. (Have a look in spam or promotions too.)'); }
@@ -42,6 +45,7 @@ export default function SignupForm({ freebie, source, button = 'Send it to me', 
       <label style={{ display: 'grid', gap: 6, color: 'var(--cream-dim)', fontSize: compact ? 12 : 14 }}>Email
         <input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" style={input} />
       </label>
+      {showAsk && <InterestPicker value={interests} onChange={setInterests} small={compact} />}
       {/* Honeypot: hidden from people, bots fill it in. */}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }} />
       <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', color: 'var(--cream-dim)', fontSize: compact ? 12 : 14, lineHeight: 1.5 }}>

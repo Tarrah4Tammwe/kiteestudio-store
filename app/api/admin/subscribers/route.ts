@@ -3,13 +3,14 @@ import { requireAdmin } from '@/lib/adminAuth';
 import { sbAdmin } from '@/lib/adminData';
 import { ownerEmail } from '@/lib/mail';
 import { clean } from '@/lib/support';
-import { listSubscribers, removeSubscriber, type Subscriber } from '@/lib/subscribers';
+import { MONTHLY_DAYS, MONTHLY_PERCENT, listSubscribers, newMonthlyCode, removeSubscriber, type Subscriber } from '@/lib/subscribers';
 import { NEWS_FROM, monthlyHtml, resend, unsubscribeHeaders } from '@/lib/subscriberEmails';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 const LAST_SEND = 'newsletter_last';
 
+const endsLabel = () => new Date(Date.now() + MONTHLY_DAYS * 86400_000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' });
 const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
 export async function GET(req: NextRequest) {
@@ -18,8 +19,8 @@ export async function GET(req: NextRequest) {
   const subs = await listSubscribers();
 
   if (req.nextUrl.searchParams.get('format') === 'csv') {
-    const head = ['email', 'first_name', 'status', 'signed_up_from', 'freebies', 'signed_up', 'confirmed', 'unsubscribed', 'welcome_code', 'consent'];
-    const rows = subs.map(s => [s.email, s.firstName, s.status, s.source, s.freebies.join(' '), s.createdAt, s.confirmedAt, s.unsubscribedAt, s.code, s.consent].map(csvCell).join(','));
+    const head = ['email', 'first_name', 'status', 'signed_up_from', 'interests', 'freebies', 'signed_up', 'confirmed', 'unsubscribed', 'welcome_code', 'consent'];
+    const rows = subs.map(s => [s.email, s.firstName, s.status, s.source, (s.interests || []).join(' '), s.freebies.join(' '), s.createdAt, s.confirmedAt, s.unsubscribedAt, s.code, s.consent].map(csvCell).join(','));
     return new NextResponse([head.join(','), ...rows].join('\n'), {
       headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="kitee-subscribers-${new Date().toISOString().slice(0, 10)}.csv"` },
     });
@@ -61,25 +62,38 @@ export async function POST(req: NextRequest) {
     const owner = await ownerEmail();
     if (!owner) return NextResponse.json({ error: 'Add your own email in Shop settings first, so the test has somewhere to go.' }, { status: 400 });
     const me: Subscriber = { id: '0'.repeat(24), email: owner, firstName: 'Tarrah', source: 'test', status: 'confirmed', consent: '', createdAt: '', freebies: [] };
-    const { error } = await resend.emails.send({ from: NEWS_FROM, to: owner, subject: `[Test] ${subject}`, html: monthlyHtml(me, text) });
+    const code = body.addCode ? { code: 'SUBS-TEST-SAMPLE', ends: endsLabel() } : undefined; // sample only, not a working code
+    const { error } = await resend.emails.send({ from: NEWS_FROM, to: owner, subject: `[Test] ${subject}`, html: monthlyHtml(me, text, code) });
     if (error) return NextResponse.json({ error: `The test didn’t send: ${error.message}` }, { status: 502 });
     return NextResponse.json({ ok: true, sentTo: owner });
   }
 
   if (body.action !== 'send') return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
-  const to = (await listSubscribers()).filter(s => s.status === 'confirmed');
-  if (!to.length) return NextResponse.json({ error: 'Nobody has confirmed yet, so there’s no one to send to.' }, { status: 400 });
+  const group = clean(body.group, 20) || 'all';
+  const to = (await listSubscribers()).filter(s => s.status === 'confirmed' &&
+    (group === 'all' ? true : group === 'none' ? !s.interests?.length : !!s.interests?.includes(group)));
+  if (!to.length) return NextResponse.json({ error: 'Nobody confirmed is in that group yet, so there’s no one to send to.' }, { status: 400 });
+  const ends = endsLabel();
+  const expires = new Date(Date.now() + MONTHLY_DAYS * 86400_000).toISOString();
 
   let sent = 0;
   const failed: string[] = [];
   for (let i = 0; i < to.length; i += 100) {
     const chunk = to.slice(i, i + 100);
-    const { error } = await resend.batch.send(chunk.map(s => ({
-      from: NEWS_FROM, to: s.email, subject, html: monthlyHtml(s, text), headers: unsubscribeHeaders(s),
+    // One code per person, made just before their email goes.
+    const codes = body.addCode ? chunk.map(() => newMonthlyCode()) : [];
+    if (codes.length) {
+      const { error: codeErr } = await sbAdmin.from('discount_codes').insert(codes.map(code => ({
+        code, type: 'percent', value: MONTHLY_PERCENT, active: true, max_uses: 1, expires_at: expires,
+      })));
+      if (codeErr) { failed.push(...chunk.map(s => s.email)); continue; }
+    }
+    const { error } = await resend.batch.send(chunk.map((s, j) => ({
+      from: NEWS_FROM, to: s.email, subject, html: monthlyHtml(s, text, codes[j] ? { code: codes[j], ends } : undefined), headers: unsubscribeHeaders(s),
     })));
     if (error) failed.push(...chunk.map(s => s.email)); else sent += chunk.length;
   }
   const now = new Date().toISOString();
-  await sbAdmin.from('site_settings').upsert({ key: LAST_SEND, value: JSON.stringify({ subject, at: now, sent, failed: failed.length }), updated_at: now }, { onConflict: 'key' });
+  await sbAdmin.from('site_settings').upsert({ key: LAST_SEND, value: JSON.stringify({ subject, at: now, sent, failed: failed.length, group, code: !!body.addCode }), updated_at: now }, { onConflict: 'key' });
   return NextResponse.json({ ok: failed.length === 0, sent, failed: failed.length });
 }

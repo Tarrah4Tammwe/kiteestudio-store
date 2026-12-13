@@ -42,7 +42,7 @@ export default function Footer() {
             </div>
             {/* Email sign-up */}
             <div style={{ marginTop: '28px' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '8px' }}>One email a month, plus 10% off</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '8px' }}>Subscriber perks, once a month</div>
               <p style={{ fontSize: '13px', color: 'var(--cream-dim)', lineHeight: 1.7, maxWidth: '300px', marginBottom: '12px' }}>10% off your first order, a subscriber-only code every month, and a free guide picked for you.</p>
               <SignupForm source="footer" button="Sign me up" compact />
             </div>

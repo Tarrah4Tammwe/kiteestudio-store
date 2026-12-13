@@ -8,12 +8,15 @@ import ProductGallery from '@/components/ProductGallery';
 import AddToCartSection from '@/components/AddToCartSection';
 import Star from '@/components/Star';
 
+// Countries the store sells to (Merchant Center targets). No EU until VAT OSS.
+const SELLING_COUNTRIES = ['GB', 'US', 'CA', 'AU', 'NZ'];
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = await getLiveProductBySlug(slug);
   if (!p) return { title: 'Product not found', robots: { index: false } };
 
-  const title = p.seoTitle || `${p.name} — SiteFill™ by KiTee Studio`;
+  const title = p.seoTitle || (p.productType === 'template' ? `${p.name} — SiteFill™ by KiTee Studio` : `${p.name} — KiTee Studio`);
   const description = p.seoDescription || p.tagline;
   const url = `https://kiteestudio.com/products/${p.slug}`;
   const image = `https://kiteestudio.com${p.image}`;
@@ -65,16 +68,25 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         itemCondition: 'https://schema.org/NewCondition',
         availability: p.status === 'live' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
         seller: { '@type': 'Organization', name: 'KiTee Studio' },
-        // Instant digital download — no physical shipping cost.
-        shippingDetails: {
+        // Instant digital download — no physical shipping cost, in every
+        // country the store sells to (matches the Merchant Center targets).
+        shippingDetails: SELLING_COUNTRIES.map(country => ({
           '@type': 'OfferShippingDetails',
           shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'GBP' },
-          shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'GB' },
+          shippingDestination: { '@type': 'DefinedRegion', addressCountry: country },
           deliveryTime: {
             '@type': 'ShippingDeliveryTime',
             handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
             transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
           },
+        })),
+        // Digital downloads: the cancellation right is waived at checkout
+        // (see /refunds), so no returns — faulty files are still refunded.
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: SELLING_COUNTRIES,
+          returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+          merchantReturnLink: 'https://kiteestudio.com/refunds',
         },
       },
     }),

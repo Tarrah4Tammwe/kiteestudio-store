@@ -36,6 +36,25 @@ export const FREEBIES: Freebie[] = [
     seoTitle: 'Free Low Spoon Day Kit: Printable Spoon Check and Grounding Card',
     seoDescription: 'A free printable for low spoon days: a spoon check, a grounding card and a bare minimum day plan. Made by a neurodivergent founder for autistic and ADHD brains.',
   },
+  {
+    id: 'website-launch-checklist',
+    title: 'Website Launch Checklist',
+    short: 'Every page, word and setting to check before your website goes live.',
+    description: [
+      'Launching a website for your coaching, writing or creative business? This is the list of everything to check first, so nothing embarrassing slips through.',
+      'Three printable pages: the pages your site needs, the words and settings that get you found on Google, and a launch week plan to test it and tell people. Tick it off as you go.',
+    ],
+    includes: [
+      'The pages: what goes on Home, About, Services and Contact',
+      'The words and settings: SEO basics, domain, email and analytics',
+      'Launch week: how to test like a stranger, then tell people',
+    ],
+    file: '/freebies/website-launch-checklist.pdf',
+    cover: '/freebies/website-launch-checklist-cover.jpg',
+    next: { label: 'See the SiteFill templates', href: '/shop/templates', line: 'Ready-made websites for coaches, authors and creatives, or have KiTee Studio build yours.' },
+    seoTitle: 'Free Website Launch Checklist for Coaches and Creatives (Printable)',
+    seoDescription: 'A free printable website launch checklist for coaches, authors and small businesses: the pages you need, SEO basics, and a launch week plan.',
+  },
 ];
 
 export const getFreebie = (id: string) => FREEBIES.find(f => f.id === id);

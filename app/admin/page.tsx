@@ -548,6 +548,7 @@ function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }
         ))}
       </div>
       {items && <BulkFiles products={items} onDone={() => run(() => api<{ products: AdminProduct[] }>('/api/admin/catalog')).then(r => r && setItems(r.products))} />}
+      {items && <GoLive products={items} onDone={() => run(() => api<{ products: AdminProduct[] }>('/api/admin/catalog')).then(r => r && setItems(r.products))} />}
       <section className="bo-card" style={{ padding: '8px 18px' }}>
         {!items && <div className="bo-empty">Loading products…</div>}
         {items && shown.length === 0 && <div className="bo-empty">Nothing here.</div>}
@@ -572,6 +573,80 @@ function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }
       </section>
       <p className="bo-small">Adding brand-new products from here is coming next. For now, new products are added to the shop catalogue for you, then everything else is managed here.</p>
     </div>
+  );
+}
+
+// ─── Put every ready Coming-soon product on sale at once ─────────────────────
+// "Ready" means nothing is missing: download file, main photo, price and
+// description. Each one is ticked by default and can be held back.
+function GoLive({ products, onDone }: { products: AdminProduct[]; onDone: () => void }) {
+  const ready = products.filter(p => p.status === 'coming-soon' && p.missing.length === 0);
+  const notReady = products.filter(p => p.status === 'coming-soon' && p.missing.length > 0);
+  const [open, setOpen] = useState(false);
+  const [off, setOff] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const [log, setLog] = useState<Record<string, { ok: boolean; text: string }>>({});
+  const [result, setResult] = useState<{ ok: number; failed: number } | null>(null);
+  if (!ready.length && !result) return null;
+  const chosen = ready.filter(p => !off.has(p.slug));
+
+  const go = async () => {
+    setBusy(true); setResult(null);
+    let ok = 0, failed = 0;
+    for (const p of chosen) {
+      try {
+        await api(`/api/admin/catalog/${p.slug}`, { method: 'PATCH', json: { status: 'live' } });
+        setLog(l => ({ ...l, [p.slug]: { ok: true, text: 'Live now' } })); ok++;
+      } catch (e) {
+        setLog(l => ({ ...l, [p.slug]: { ok: false, text: `Not changed: ${(e as Error).message}` } })); failed++;
+      }
+    }
+    setBusy(false); setResult({ ok, failed });
+    onDone();
+  };
+
+  return (
+    <section className="bo-card bo-stack">
+      <div className="bo-between">
+        <div>
+          <h2 style={{ margin: 0 }}>Ready to go live: {ready.length} product{ready.length === 1 ? '' : 's'}</h2>
+          <div className="bo-muted">
+            These are Coming soon but have everything they need: download file, photo, price and description.
+            {notReady.length ? ` ${notReady.length} other Coming-soon product${notReady.length === 1 ? ' is' : 's are'} still missing something, so ${notReady.length === 1 ? 'it is' : 'they are'} not listed here.` : ''}
+          </div>
+        </div>
+        {ready.length > 0 && <button className="bo-btn" onClick={() => setOpen(o => !o)}>{open ? 'Hide list' : 'Show list'}</button>}
+      </div>
+      {open && (
+        <>
+          <div className="bo-list">
+            {ready.map(p => (
+              <label key={p.slug} className="bo-item" style={{ cursor: busy ? 'default' : 'pointer' }}>
+                <input type="checkbox" checked={!off.has(p.slug)} disabled={busy}
+                  onChange={e => setOff(s => { const n = new Set(s); if (e.target.checked) n.delete(p.slug); else n.add(p.slug); return n; })} />
+                {p.image ? <img className="bo-thumb" src={p.image} alt="" /> : <span className="bo-thumb" />}
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ fontWeight: 600 }}>{p.name}</span><br />
+                  <span className="bo-small">{p.categoryLabel} · {pounds(p.salePrice ?? p.price)} · customers get {p.file}</span>
+                </span>
+                {log[p.slug] && <span className={`bo-tag ${log[p.slug].ok ? 'ok' : 'bad'}`}>{log[p.slug].text}</span>}
+              </label>
+            ))}
+          </div>
+          <div className="bo-row">
+            <button className="bo-btn primary" disabled={busy || !chosen.length} onClick={go}>
+              {busy ? 'Switching… keep this page open' : `Make ${chosen.length} product${chosen.length === 1 ? '' : 's'} live`}
+            </button>
+            <span className="bo-small">Untick anything you want to keep as Coming soon. You can switch any product back on its own page.</span>
+          </div>
+        </>
+      )}
+      {result && (
+        <div className={`bo-need ${result.failed ? 'urgent' : 'info'}`} role="status">
+          <span><strong>{result.failed ? 'Finished, but some did not change.' : 'Done. They are on sale now.'}</strong> {result.ok} now live{result.failed ? `, ${result.failed} not changed (marked in red)` : ''}.</span>
+        </div>
+      )}
+    </section>
   );
 }
 

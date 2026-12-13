@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useCart } from '@/lib/cartContext';
 import { useState, useEffect } from 'react';
 import ThemeToggle from './ThemeToggle';
+import CalmToggle from './CalmToggle';
 
 export default function Nav() {
   const { count } = useCart();
@@ -51,7 +52,7 @@ export default function Nav() {
         </Link>
 
         {/* Desktop nav */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '26px' }} className="nav-desktop">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }} className="nav-desktop">
           {navLinks.map(l => (
             <Link key={l.href} href={l.href} style={{
               fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '0.14em',
@@ -75,11 +76,13 @@ export default function Nav() {
             )}
           </Link>
 
+          <CalmToggle compact />
           <ThemeToggle />
         </div>
 
         {/* Mobile */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }} className="nav-mobile">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }} className="nav-mobile">
+          <CalmToggle iconOnly />
           <ThemeToggle />
           <Link href="/cart" style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--cream-dim)', display: 'flex', alignItems: 'center', gap: '5px' }}>
             Cart {count > 0 && <span style={{ background: 'var(--gold)', color: 'var(--black)', width: '15px', height: '15px', borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '8px', fontWeight: 700 }}>{count}</span>}
@@ -98,6 +101,7 @@ export default function Nav() {
               {l.label}
             </Link>
           ))}
+          <div style={{ marginTop: 28 }}><CalmToggle /></div>
         </div>
       )}
 

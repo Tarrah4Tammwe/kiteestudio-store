@@ -7,6 +7,8 @@ import { categoryHref, departmentOf } from '@/lib/catalog';
 import ProductGallery from '@/components/ProductGallery';
 import AddToCartSection from '@/components/AddToCartSection';
 import Star from '@/components/Star';
+import SpoonMeter from '@/components/SpoonMeter';
+import { SPOON_LEVELS, spoonsFor } from '@/lib/spoons';
 
 // Countries the store sells to (Merchant Center targets). No EU until VAT OSS.
 const SELLING_COUNTRIES = ['GB', 'US', 'CA', 'AU', 'NZ'];
@@ -43,6 +45,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!p) notFound();
 
   const allProducts = await getLiveProducts();
+  const spoons = spoonsFor(p);
   const related = allProducts.filter(r => r.category === p.category && r.slug !== p.slug).slice(0, 3);
 
   const url = `https://kiteestudio.com/products/${p.slug}`;
@@ -134,7 +137,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {/* Main */}
       <section style={{ padding: '56px 0 96px', background: 'var(--black)' }}>
         <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '72px', alignItems: 'start' }} className="product-grid">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '72px', alignItems: 'start' }} className="product-grid product-page-grid">
 
             {/* Image */}
             <div style={{ position: 'sticky', top: 'calc(var(--nav-h) + 24px)', minWidth: 0 }}>
@@ -150,6 +153,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <p style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '20px', color: 'var(--gold)', marginBottom: '24px' }}>
                 {p.tagline}
               </p>
+              <div className="spoon-box">
+                <SpoonMeter spoons={spoons} />
+                <div>
+                  <strong>{spoons} spoon{spoons > 1 ? 's' : ''}: {SPOON_LEVELS[spoons].label}</strong>
+                  <p>{SPOON_LEVELS[spoons].setup}. {SPOON_LEVELS[spoons].line} <Link href="/spoons">What are spoons?</Link></p>
+                </div>
+              </div>
+
               <p style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.85, marginBottom: '36px', maxWidth: '480px' }}>
                 {p.description}
               </p>
@@ -193,7 +204,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       {/* Related */}
       {related.length > 0 && (
-        <section style={{ padding: '64px 0 96px', background: 'var(--purple-deep)', borderTop: '1px solid var(--border)' }}>
+        <section className="related-section" style={{ padding: '64px 0 96px', background: 'var(--purple-deep)', borderTop: '1px solid var(--border)' }}>
           <div className="container">
             <div className="eyebrow" style={{ marginBottom: '12px' }}>More like this</div>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 300, color: 'var(--cream)', marginBottom: '36px' }}>

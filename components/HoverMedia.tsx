@@ -8,7 +8,10 @@ import Image from 'next/image';
 export default function HoverMedia({
   image, video, alt, sizes,
 }: { image: string; video?: string; alt: string; sizes?: string }) {
-  const [hovering, setHovering] = useState(false);
+  const [hovering, setHoveringRaw] = useState(false);
+  // Low Spoon Mode: no moving pictures on hover.
+  const setHovering = (v: boolean) =>
+    setHoveringRaw(v && document.documentElement.dataset.calm !== 'on');
 
   return (
     <div

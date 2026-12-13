@@ -5,9 +5,10 @@ import { notFound } from 'next/navigation';
 import { getLiveProducts } from '@/lib/db';
 import { COLLECTIONS, getDepartment } from '@/lib/catalog';
 import ShopBrowse, { parseSort } from '@/components/ShopBrowse';
+import { parseSpoons } from '@/lib/spoons';
 import Star from '@/components/Star';
 
-type Props = { params: Promise<{ dept: string }>; searchParams: Promise<{ sort?: string | string[] }> };
+type Props = { params: Promise<{ dept: string }>; searchParams: Promise<{ sort?: string | string[]; spoons?: string | string[] }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { dept } = await params;
@@ -72,6 +73,7 @@ export default async function DepartmentPage({ params, searchParams }: Props) {
       activeHref={`/shop/${d.id}`}
       basePath={`/shop/${d.id}`}
       sort={parseSort((await searchParams).sort)}
+      spoons={parseSpoons((await searchParams).spoons)}
       chips={chips}
     />
   );

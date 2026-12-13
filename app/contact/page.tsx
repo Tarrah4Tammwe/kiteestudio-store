@@ -26,6 +26,7 @@ export default function ContactPage() {
       <ul>
         <li><a href="https://kiteestudio.substack.com" target="_blank" rel="noopener noreferrer">Substack</a></li>
         <li><a href="https://tiktok.com/@kiteestudio" target="_blank" rel="noopener noreferrer">TikTok</a></li>
+        <li><a href="https://www.pinterest.com/KiTeeStudio/" target="_blank" rel="noopener noreferrer">Pinterest</a></li>
         <li><a href="https://linkedin.com/in/tarrah-nhari" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
       </ul>
     </LegalPage>

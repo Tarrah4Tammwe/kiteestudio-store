@@ -34,18 +34,23 @@ export default function HeroShowcase() {
       <Link href={`/products/${current.slug}`} className="showcase-window" aria-label={`See ${current.label}`}>
         <div className="showcase-bar" aria-hidden="true"><i /><i /><i /></div>
         <div className="showcase-stage">
-          {ROTATION.map((r, i) => (
+          {ROTATION.map((r, i) => {
+            // Only mount the current, previous and next slides: keeps the first load light.
+            const n = ROTATION.length;
+            if (i !== index && i !== (index + 1) % n && i !== (index - 1 + n) % n) return null;
+            return (
             <Image
               key={r.slug}
               src={`/images/products/${r.slug}/01.jpg`}
-              alt={i === index ? r.label : ''}
+              alt={i === index ? `${r.label}: listing preview` : ''}
               fill
               sizes="(max-width:1050px) 92vw, 560px"
               priority={i === 0}
               className={i === index ? 'on' : ''}
               style={{ objectFit: 'cover' }}
             />
-          ))}
+            );
+          })}
         </div>
       </Link>
       <div className="showcase-foot">

@@ -743,3 +743,29 @@ html:not([data-theme="light"]) .product-card-price { color: var(--gold-pure); }
 .end-band-pics a { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-mid); box-shadow: var(--card-shadow); transition: transform .25s; }
 .end-band-pics a:hover { transform: translateY(-3px); }
 @media (max-width: 900px) { .end-band-row { grid-template-columns: 1fr; } .end-band { padding: 44px 0; } }
+
+/* ─── Home page (rebuilt 13 Dec) ─── */
+.home-hero { padding: calc(var(--nav-h) + 40px) 0 44px; background: var(--grain), var(--hero-bg); border-bottom: 1px solid var(--border); }
+.home-hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 5vw, 66px); line-height: 1.04; color: var(--cream); margin: 8px 0 16px; }
+.home-hero h1 em { display: block; font-style: italic; color: var(--gold-pure); }
+[data-theme="light"] .home-hero h1 em { color: var(--gold); }
+.home-hero p { color: var(--cream-dim); font-size: 17px; line-height: 1.7; max-width: 520px; margin-bottom: 24px; }
+.why-band { background: var(--grain), var(--tint-bg); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 64px 0; }
+.why-band-row { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+.why-story h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 4vw, 48px); line-height: 1.08; color: var(--cream); margin: 6px 0 16px; }
+.why-story h2 em { color: var(--gold-pure); font-style: italic; }
+[data-theme="light"] .why-story h2 em { color: var(--gold); }
+.why-story p { color: var(--cream-dim); font-size: 16px; line-height: 1.8; max-width: 560px; }
+.why-sign { display: flex; align-items: center; gap: 12px; margin-top: 20px; font-size: 14px; color: var(--cream-dim); }
+.why-sign strong { color: var(--cream); }
+.why-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 18px; color: var(--gold-pure); background: var(--plum); border: 1px solid var(--border-mid); flex-shrink: 0; }
+.why-socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.why-socials a { font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--border-mid); border-radius: 999px; padding: 7px 14px; }
+.why-socials a:hover { border-color: var(--gold); }
+.why-promises { display: grid; gap: 12px; }
+.why-promise { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--border); box-shadow: var(--card-shadow); }
+.why-promise strong { display: block; font-family: var(--font-display); font-size: 21px; font-weight: 600; color: var(--cream); line-height: 1.2; margin-bottom: 2px; }
+.why-promise span { font-size: 14px; color: var(--cream-dim); line-height: 1.6; }
+.why-tick { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #E8C87A; background: linear-gradient(160deg,#7C2459,#4D1035); font-size: 13px; }
+@media (max-width: 900px) { .why-band-row { grid-template-columns: 1fr; gap: 28px; } .why-band { padding: 48px 0; } }
+@media (max-width: 768px) { .home-hero { padding-top: calc(var(--nav-h) + 24px); } }

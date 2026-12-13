@@ -78,7 +78,7 @@ export default function ShopHome({ products }: { products: Product[] }) {
                     <p>{d.description}</p>
                     <div className="count">{n} products →</div>
                   </div>
-                  <div className="thumb"><Image src={d.image} alt="" fill sizes="112px" style={{ objectFit: 'cover' }} /></div>
+                  <div className="thumb"><Image src={d.image} alt={`${d.label} from KiTee Studio`} fill sizes="112px" style={{ objectFit: 'cover' }} /></div>
                 </Link>
               );
             })}

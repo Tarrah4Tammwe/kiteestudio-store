@@ -1,7 +1,10 @@
 import Link from 'next/link';
+import Image from 'next/image';
+import { COLLECTIONS, DEPARTMENTS } from '@/lib/catalog';
 import type { Metadata } from 'next';
 import HoverMedia from '@/components/HoverMedia';
 import HeroShowcase from '@/components/HeroShowcase';
+import MoodPicker from '@/components/MoodPicker';
 import { PRODUCTS, APP_CATEGORIES, getAppsByCategory } from '@/lib/products';
 
 export const metadata: Metadata = {
@@ -29,7 +32,7 @@ export default function HomePage() {
 
       {/* ── HERO — Studio landing ── */}
       <section style={{
-        minHeight: '100vh',
+        minHeight: 'auto',
         background: 'linear-gradient(160deg, var(--plum-deep) 0%, var(--purple) 55%, var(--black-2) 100%)',
         paddingTop: 'var(--nav-h)',
         display: 'flex', alignItems: 'center',
@@ -43,13 +46,13 @@ export default function HomePage() {
         </svg>
         <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(212,175,55,0.07) 0%,transparent 70%)', pointerEvents: 'none' }}/>
 
-        <div className="container" style={{ position: 'relative', zIndex: 2, padding: '80px 48px', display: 'flex', alignItems: 'center', gap: '40px' }}>
-          <div style={{ maxWidth: '640px', flex: '1 1 480px' }}>
+        <div className="container home-hero-row" style={{ position: 'relative', zIndex: 2, paddingTop: '64px', paddingBottom: '64px' }}>
+          <div className="home-hero-copy">
             <div className="eyebrow">KiTee Studio — Digital Products</div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(52px,7vw,100px)', fontWeight: 300, lineHeight: 0.95, letterSpacing: '0.01em', color: 'var(--cream)', marginBottom: '8px' }}>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(42px,5vw,72px)', fontWeight: 300, lineHeight: 0.95, letterSpacing: '0.01em', color: 'var(--cream)', marginBottom: '8px' }}>
               I find the problem.
             </h1>
-            <div role="presentation" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(52px,7vw,100px)', fontWeight: 400, lineHeight: 1, color: 'var(--gold-pure)', marginBottom: '40px', textShadow: '0 0 60px rgba(212,175,55,0.2)' }}>
+            <div role="presentation" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(42px,5vw,72px)', fontWeight: 400, lineHeight: 1, color: 'var(--gold-pure)', marginBottom: '40px', textShadow: '0 0 60px rgba(212,175,55,0.2)' }}>
               Then I build the fix.
             </div>
             <p style={{ fontSize: '18px', color: 'var(--cream-dim)', lineHeight: 1.8, maxWidth: '520px', marginBottom: '48px' }}>
@@ -61,27 +64,17 @@ export default function HomePage() {
               <Link href="#why" className="btn-ghost">Why KiTee Studio →</Link>
             </div>
 
-            {/* Stats */}
-            <div style={{ marginTop: '56px', paddingTop: '36px', borderTop: '1px solid var(--border)', display: 'flex', gap: '40px', flexWrap: 'wrap' }}>
-              {[
-                ['0', 'Subscriptions required'],
-                [`${liveApps.length}+`, 'Apps available now'],
-                ['∞', 'Yours to keep'],
-              ].map(([v, l]) => (
-                <div key={v}>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 600, color: 'var(--gold-pure)', lineHeight: 1, marginBottom: '4px' }}>{v}</div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--cream-muted)' }}>{l}</div>
-                </div>
-              ))}
-            </div>
           </div>
 
-          {/* Floating hero video — rotates through real products */}
-          <div style={{ flex: '0 0 440px' }}>
+          {/* Wide product showcase — rotates through our best-looking listings */}
+          <div className="home-hero-show">
             <HeroShowcase />
           </div>
         </div>
       </section>
+
+      {/* ── HOW ARE YOU TODAY? (mood picker) ── */}
+      <MoodPicker products={PRODUCTS} />
 
       {/* ── MARQUEE ── */}
       <div className="marquee-bar" aria-hidden="true">
@@ -299,18 +292,32 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── FINAL CTA ── */}
-      <section style={{ background: 'linear-gradient(160deg,var(--plum) 0%,var(--purple-mid) 100%)', borderTop: '1px solid var(--border)', padding: '96px 0', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: '700px', height: '400px', borderRadius: '50%', background: 'radial-gradient(ellipse,rgba(212,175,55,0.08) 0%,transparent 70%)', pointerEvents: 'none' }}/>
-        <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="eyebrow" style={{ justifyContent: 'center' }}>Ready?</div>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(36px,5vw,68px)', fontWeight: 300, color: 'var(--cream)', marginBottom: '18px' }}>
-            Find your tool.
-          </h2>
-          <p style={{ fontSize: '15px', color: 'var(--cream-dim)', marginBottom: '40px', maxWidth: '420px', margin: '0 auto 40px', lineHeight: 1.8 }}>
-            Apps and templates built for real life. Buy once, no subscription, yours forever.
-          </p>
-          <Link href="/shop" className="btn-gold">Browse the Shop</Link>
+      {/* ── FINAL CTA: short, useful band ── */}
+      <section className="end-band">
+        <div className="container end-band-row">
+          <div className="end-band-copy">
+            <div className="eyebrow">Ready?</div>
+            <h2>Find your tool.</h2>
+            <p>Pick how you feel, or jump straight to a shelf.</p>
+            <div className="end-band-links">
+              {COLLECTIONS.map(c => (
+                <Link key={c.id} href={`/shop/collections/${c.id}`} className={`end-mood mood-${c.id}`}>{c.feel}</Link>
+              ))}
+            </div>
+            <div className="end-band-links">
+              {DEPARTMENTS.map(d => (
+                <Link key={d.id} href={`/shop/${d.id}`} className="chip">{d.label}</Link>
+              ))}
+              <Link href="/shop" className="btn-gold" style={{ minHeight: 36, padding: '0 20px' }}>Browse the shop</Link>
+            </div>
+          </div>
+          <div className="end-band-pics" aria-hidden="true">
+            {['the-empress-full-life-planner', 'aura-grounding-mixer', 'shop-website-template', 'fuel-log'].map(slug => (
+              <Link key={slug} href={`/products/${slug}`} tabIndex={-1}>
+                <Image src={`/images/products/${slug}/01.jpg`} alt="" fill sizes="220px" style={{ objectFit: 'cover' }} />
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

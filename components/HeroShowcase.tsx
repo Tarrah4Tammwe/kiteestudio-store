@@ -1,48 +1,62 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 
+// Home hero showcase: wide (4:3) listing images of our best-looking products,
+// apps and website templates, cross-fading every few seconds.
 const ROTATION = [
-  { video: '/videos/gym-tracker-loop.mp4', label: 'Gym Tracker' },
-  { video: '/videos/plate-quest-loop.mp4', label: 'Plate Quest' },
-  { video: '/videos/clientflow-loop.mp4', label: 'Clientflow' },
-  { video: '/videos/postplanned-loop.mp4', label: 'PostPlanned' },
-  { video: '/videos/the-empress-loop.mp4', label: 'The Empress' },
+  { slug: 'shop-website-template',              label: 'Shop & Artisan website' },
+  { slug: 'aura-grounding-mixer',               label: 'Aura Grounding Mixer' },
+  { slug: 'the-empress-full-life-planner',      label: 'The Empress life planner' },
+  { slug: 'life-coach-website-template',        label: 'Life Coach website' },
+  { slug: 'content-calendar-generator',         label: 'Content Calendar Generator' },
+  { slug: 'author-website-velvetheat-template', label: 'VelvetHeat author website' },
+  { slug: 'fuel-log',                           label: 'Fuel Log' },
+  { slug: 'home-maintenance-tracker',           label: 'Home Maintenance Tracker' },
 ];
 
 export default function HeroShowcase() {
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    const id = setInterval(() => setIndex(i => (i + 1) % ROTATION.length), 5500);
+    if (paused) return;
+    const id = setInterval(() => setIndex(i => (i + 1) % ROTATION.length), 4500);
     return () => clearInterval(id);
-  }, []);
+  }, [paused]);
 
   const current = ROTATION[index];
 
   return (
-    <div className="hero-float">
-      <div className="hero-float-glow" />
-      <div className="hero-float-phone">
-        <div className="hero-float-notch" />
-        <video
-          key={current.video}
-          src={current.video}
-          autoPlay loop muted playsInline preload="auto"
-          aria-label={`${current.label} app in use`}
-        />
-      </div>
-      <div className="hero-float-tag">
-        <span className="dot" /> LIVE PRODUCT — {current.label.toUpperCase()}
-      </div>
-      <div className="hero-float-dots">
-        {ROTATION.map((r, i) => (
-          <button
-            key={r.video}
-            aria-label={`Show ${r.label}`}
-            onClick={() => setIndex(i)}
-            className={i === index ? 'active' : ''}
-          />
-        ))}
+    <div className="showcase" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div className="showcase-glow" aria-hidden="true" />
+      <Link href={`/products/${current.slug}`} className="showcase-window" aria-label={`See ${current.label}`}>
+        <div className="showcase-bar" aria-hidden="true"><i /><i /><i /></div>
+        <div className="showcase-stage">
+          {ROTATION.map((r, i) => (
+            <Image
+              key={r.slug}
+              src={`/images/products/${r.slug}/01.jpg`}
+              alt={i === index ? r.label : ''}
+              fill
+              sizes="(max-width:1050px) 92vw, 560px"
+              priority={i === 0}
+              className={i === index ? 'on' : ''}
+              style={{ objectFit: 'cover' }}
+            />
+          ))}
+        </div>
+      </Link>
+      <div className="showcase-foot">
+        <Link href={`/products/${current.slug}`} className="showcase-tag">
+          <span className="spark" aria-hidden="true">✦</span> {current.label} <span aria-hidden="true">→</span>
+        </Link>
+        <div className="showcase-dots">
+          {ROTATION.map((r, i) => (
+            <button key={r.slug} aria-label={`Show ${r.label}`} onClick={() => setIndex(i)} className={i === index ? 'active' : ''} />
+          ))}
+        </div>
       </div>
     </div>
   );

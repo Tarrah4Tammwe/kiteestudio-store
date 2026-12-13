@@ -90,6 +90,7 @@ export type Collection = {
   id: string;
   label: string;
   line: string;
+  feel: string;   // the feeling, in the shopper's words, shown big on the home mood picker
   image: string;
   slugs: string[];
 };
@@ -99,6 +100,7 @@ export const COLLECTIONS: Collection[] = [
     id: 'low-spoon-days',
     label: 'Low Spoon Days',
     line: 'Gentle tools for when everything feels like a lot.',
+    feel: "I’m running on empty",
     image: '/images/products/grounding-board/grounding-board-main.jpg',
     slugs: [
       'burnout-recovery-blueprint', 'grounding-board', 'aura-grounding-mixer', 'social-battery-calculator',
@@ -110,6 +112,7 @@ export const COLLECTIONS: Collection[] = [
     id: 'get-it-out-of-my-head',
     label: 'Get It Out of My Head',
     line: 'Planners and trackers that hold the thoughts so you don’t have to.',
+    feel: "My head is too full",
     image: '/images/products/audhd-week-reset-system/audhd-week-reset-system-main.jpg',
     slugs: [
       'the-executer', 'audhd-week-reset-system', 'the-whole-picture', 'decision-spinner', 'timetrue',
@@ -121,6 +124,7 @@ export const COLLECTIONS: Collection[] = [
     id: 'gamify-your-life',
     label: 'Gamify Your Life',
     line: 'Streaks, quests and progress bars for the boring bits.',
+    feel: "I need a push to start",
     image: '/images/products/gym-tracker/gym-tracker-main.jpg',
     slugs: [
       'plate-quest', 'gym-tracker', 'fuel-log', 'exam-revision-sprint-timer', 'debt-payoff-guide-tracker',
@@ -131,6 +135,7 @@ export const COLLECTIONS: Collection[] = [
     id: 'run-the-business',
     label: 'Run the Business',
     line: 'Quotes, clients, cash flow and content, sorted.',
+    feel: "I need to sort my business",
     image: '/images/products/simple-bookkeeping/simple-bookkeeping-main.jpg',
     slugs: [
       'cleaning-starter-kit', 'clientflow-tracker', 'clientflow-tandem', 'pricing-calculator', 'simple-bookkeeping',

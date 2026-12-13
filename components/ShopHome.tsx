@@ -5,6 +5,7 @@ import { COLLECTIONS, DEPARTMENTS, splitByStatus } from '@/lib/catalog';
 import ProductCard from './ProductCard';
 import CustomWorkBand from './CustomWorkBand';
 import Star from '@/components/Star';
+import MoodPicker from './MoodPicker';
 
 export default function ShopHome({ products }: { products: Product[] }) {
   const { live } = splitByStatus(products);
@@ -35,7 +36,7 @@ export default function ShopHome({ products }: { products: Product[] }) {
             </div>
           </div>
           <div className="shop-hero-art" aria-hidden="true">
-            <div className="arch-frame" style={{ maxWidth: 340, marginLeft: 'auto' }}>
+            <div className="arch-frame" style={{ maxWidth: 280, marginLeft: 'auto' }}>
               <div className="arch">
                 <Image src={heroImage} alt="" fill sizes="340px" style={{ objectFit: 'cover' }} priority />
               </div>
@@ -45,6 +46,8 @@ export default function ShopHome({ products }: { products: Product[] }) {
           </div>
         </div>
       </section>
+
+      <MoodPicker products={products} />
 
       <section className="shop-section" style={{ paddingTop: 40 }}>
         <div className="container">
@@ -75,32 +78,10 @@ export default function ShopHome({ products }: { products: Product[] }) {
                     <p>{d.description}</p>
                     <div className="count">{n} products →</div>
                   </div>
-                  <div className="thumb"><Image src={d.image} alt="" fill sizes="112px" style={{ objectFit: 'cover' }} /></div>
+                  <div className="thumb"><Image src={d.image} alt={`${d.label} from KiTee Studio`} fill sizes="112px" style={{ objectFit: 'cover' }} /></div>
                 </Link>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      <section className="shop-section" id="collections" aria-labelledby="cols">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <div className="eyebrow">KiTee Collections</div>
-              <h2 id="cols">Shop by how today feels</h2>
-            </div>
-          </div>
-          <div className="collection-grid">
-            {COLLECTIONS.map(c => (
-              <Link key={c.id} href={`/shop/collections/${c.id}`} className="collection-tile">
-                <div className="arch-frame">
-                  <div className="arch"><Image src={c.image} alt="" fill sizes="(max-width:1000px) 50vw, 25vw" style={{ objectFit: 'cover' }} /></div>
-                </div>
-                <h3>{c.label}</h3>
-                <p>{c.line}</p>
-              </Link>
-            ))}
           </div>
         </div>
       </section>

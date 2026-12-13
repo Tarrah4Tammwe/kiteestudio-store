@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import { getLiveProducts } from '@/lib/db';
 import { getCollection, getDepartment } from '@/lib/catalog';
 import ShopBrowse, { parseSort } from '@/components/ShopBrowse';
+import { parseSpoons } from '@/lib/spoons';
 
-type Props = { params: Promise<{ dept: string; category: string }>; searchParams: Promise<{ sort?: string | string[] }> };
+type Props = { params: Promise<{ dept: string; category: string }>; searchParams: Promise<{ sort?: string | string[]; spoons?: string | string[] }> };
 
 function resolve(dept: string, category: string) {
   if (dept === 'collections') {
@@ -39,6 +40,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   if (!r) notFound();
   const all = await getLiveProducts();
   const sort = parseSort((await searchParams).sort);
+  const spoons = parseSpoons((await searchParams).spoons);
   const basePath = `/shop/${dept}/${category}`;
 
   if (r.kind === 'collection') {
@@ -53,6 +55,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         activeHref={basePath}
         basePath={basePath}
         sort={sort}
+        spoons={spoons}
       />
     );
   }
@@ -76,6 +79,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       activeHref={basePath}
       basePath={basePath}
       sort={sort}
+        spoons={spoons}
       chips={chips}
     />
   );

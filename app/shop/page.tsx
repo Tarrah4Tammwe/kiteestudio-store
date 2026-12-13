@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { getLiveProducts } from '@/lib/db';
 import ShopHome from '@/components/ShopHome';
 import ShopBrowse, { parseSort } from '@/components/ShopBrowse';
+import { parseSpoons } from '@/lib/spoons';
 
-type Props = { searchParams: Promise<{ q?: string | string[]; sort?: string | string[] }> };
+type Props = { searchParams: Promise<{ q?: string | string[]; sort?: string | string[]; spoons?: string | string[] }> };
 
 const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v)?.trim() ?? '';
 
@@ -45,6 +46,7 @@ export default async function ShopPage({ searchParams }: Props) {
       activeHref=""
       basePath="/shop"
       sort={parseSort(params.sort)}
+      spoons={parseSpoons(params.spoons)}
       query={q}
     />
   );

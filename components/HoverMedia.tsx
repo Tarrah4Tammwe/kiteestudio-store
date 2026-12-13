@@ -33,7 +33,7 @@ export default function HoverMedia({
     if (!window.matchMedia('(hover: none)').matches) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const io = new IntersectionObserver(
-      ([e]) => setActive(e.isIntersecting),
+      ([e]) => setActive(e.isIntersecting && document.documentElement.dataset.calm !== 'on'),
       { rootMargin: '-40% 0px -40% 0px', threshold: 0 },
     );
     io.observe(wrap.current);
@@ -47,7 +47,8 @@ export default function HoverMedia({
     else { v.pause(); setReady(false); }
   }, [active]);
 
-  const on = () => setActive(true);
+  // Low Spoon Mode: no moving pictures on hover.
+  const on = () => setActive(document.documentElement.dataset.calm !== 'on');
   const off = () => setActive(false);
 
   return (

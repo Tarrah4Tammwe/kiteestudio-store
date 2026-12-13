@@ -90,7 +90,11 @@ export const APP_CATEGORIES: { id: AppCategory; label: string; description: stri
 ];
 
 // ─── Products ─────────────────────────────────────────────────────────────────
-export const PRODUCTS: Product[] = [
+// Planned products that were never built. Kept here (not deleted) but left off
+// the store until they exist. Remove a slug from this list to bring it back.
+export const HIDDEN_SLUGS = ['budget-compass', 'feast-and-famine-income-tracker'];
+
+const ALL_PRODUCTS: Product[] = [
 
   // ── UTILITY APPS ──────────────────────────────────────────────────────────
 
@@ -2415,6 +2419,8 @@ export const PRODUCTS: Product[] = [
     seoDescription: 'The holiday budget and gift app plus the hyperlinked GoodNotes PDF planner, together for less. Buy once, no subscription.',
   },
 ];
+
+export const PRODUCTS: Product[] = ALL_PRODUCTS.filter(p => !HIDDEN_SLUGS.includes(p.slug));
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 export function getProductBySlug(slug: string) {

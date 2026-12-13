@@ -53,6 +53,8 @@ const orgJsonLd = {
     'https://www.linkedin.com/in/tarrah-nhari',
     'https://kiteestudio.substack.com',
     'https://tiktok.com/@kiteestudio',
+    'https://www.pinterest.com/KiTeeStudio/',
+    'https://www.etsy.com/shop/KiTeeStudio',
   ],
 };
 

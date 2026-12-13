@@ -159,6 +159,7 @@ export default function HomePage() {
                   { label: 'LinkedIn', href: 'https://linkedin.com/in/tarrah-nhari' },
                   { label: 'Substack', href: 'https://kiteestudio.substack.com' },
                   { label: 'TikTok', href: 'https://tiktok.com/@kiteestudio' },
+                  { label: 'Pinterest', href: 'https://www.pinterest.com/KiTeeStudio/' },
                 ].map(s => (
                   <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" style={{
                     fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.14em',

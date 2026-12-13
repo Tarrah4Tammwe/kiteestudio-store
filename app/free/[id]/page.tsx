@@ -44,7 +44,7 @@ export default async function FreebiePage({ params }: { params: Promise<{ id: st
               {f.includes.map(x => <li key={x} style={{ color: 'var(--cream)', display: 'flex', gap: 10 }}><span style={{ color: 'var(--gold)' }}>✦</span>{x}</li>)}
             </ul>
             <SignupForm freebie={f.id} source={f.id} button={`Send me the ${f.title}`} />
-            <p style={{ color: 'var(--cream-muted)', fontSize: 13, marginTop: 18 }}>Free. We’ll email you a link to download it, plus a 10% welcome code for the shop.</p>
+            <p style={{ color: 'var(--cream-muted)', fontSize: 13, marginTop: 18 }}>Free. We’ll email you a link to download it, plus 15% off your first order for the shop.</p>
           </div>
         </div>
       </div>

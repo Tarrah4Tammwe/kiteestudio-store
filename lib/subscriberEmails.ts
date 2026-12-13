@@ -2,7 +2,7 @@ import { Resend } from 'resend';
 import { EMAIL_FROM, SITE_URL } from './mail';
 import { esc } from './support';
 import { getFreebie } from './freebies';
-import { WELCOME_DAYS, WELCOME_PERCENT, subToken, type Subscriber } from './subscribers';
+import { WELCOME_DAYS, welcomePercent, subToken, type Subscriber } from './subscribers';
 
 const resend = new Resend(process.env.RESEND_API_KEY!);
 
@@ -41,7 +41,7 @@ export async function sendConfirmEmail(s: Subscriber, freebieId?: string) {
     from: NEWS_FROM, to: s.email,
     subject: f ? `Confirm your email to get the ${f.title}` : 'Please confirm your email',
     html: wrap(`<p style="font-size:16px;line-height:1.6">${hi(s)}</p>
-      <p style="font-size:16px;line-height:1.6">One tap to confirm it's you${f ? `, and your <strong>${esc(f.title)}</strong> is on its way` : ''}. You'll also get a ${WELCOME_PERCENT}% welcome code for the shop.</p>
+      <p style="font-size:16px;line-height:1.6">One tap to confirm it's you${f ? `, and your <strong>${esc(f.title)}</strong> is on its way` : ''}. You'll also get a ${welcomePercent(s)}% welcome code for the shop.</p>
       <p>${button(link, 'Yes, confirm my email')}</p>
       <p style="font-size:14px;line-height:1.6;color:#6B5A66">Didn't sign up? Just ignore this email and you won't hear from us.</p>`, null),
   });
@@ -58,7 +58,7 @@ export async function sendWelcomeEmail(s: Subscriber, freebieId?: string) {
       <p style="font-size:16px;line-height:1.6">Thank you for confirming. I'm Tarrah, and I make KiTee Studio's tools: built by a neurodivergent brain, for every brain.</p>
       ${f ? `<p style="font-size:16px;line-height:1.6">Here's your <strong>${esc(f.title)}</strong>. Print it, or keep it on your phone for the days you need it.</p>
       <p>${button(`${SITE_URL}${f.file}`, `Download the ${esc(f.title)}`)}</p>` : ''}
-      ${s.code ? `<p style="font-size:16px;line-height:1.6">And a welcome gift: <strong>${WELCOME_PERCENT}% off</strong> anything in the shop with this code, until ${ends}.</p>
+      ${s.code ? `<p style="font-size:16px;line-height:1.6">And a welcome gift: <strong>${welcomePercent(s)}% off</strong> anything in the shop with this code, until ${ends}.</p>
       <p style="font-size:22px;letter-spacing:2px;font-family:Courier,monospace;background:#F6EEE3;border:1px dashed #B8893B;padding:12px 16px;display:inline-block;border-radius:8px">${esc(s.code)}</p>` : ''}
       ${f ? `<p style="font-size:16px;line-height:1.6">${esc(f.next.line)} <a href="${SITE_URL}${f.next.href}" style="color:#4A2545">${esc(f.next.label)} →</a></p>` : ''}
       <p style="font-size:16px;line-height:1.6">You'll hear from me about once a month, with new guides, new tools and one useful tip. No spam, ever.</p>

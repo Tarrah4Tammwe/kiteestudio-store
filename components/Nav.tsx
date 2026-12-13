@@ -43,21 +43,11 @@ export default function Nav() {
         transition: 'background 0.3s',
       }}>
         {/* Logo */}
-        <Link href="/" aria-label="KiTee Studio home" style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--gold)' }}>
-          <svg width="28" height="32" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M1 14C1 6.8 6.8 1 14 1C21.2 1 27 6.8 27 14V31H1V14Z" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-            <line x1="14" y1="5" x2="14" y2="9.5" stroke="currentColor" strokeWidth="1"/>
-            <line x1="14" y1="5" x2="17.5" y2="8" stroke="currentColor" strokeWidth="1"/>
-            <line x1="14" y1="5" x2="10.5" y2="8" stroke="currentColor" strokeWidth="1"/>
-            <line x1="14" y1="5" x2="18" y2="5.5" stroke="currentColor" strokeWidth="0.8"/>
-            <line x1="14" y1="5" x2="10" y2="5.5" stroke="currentColor" strokeWidth="0.8"/>
-            <line x1="14" y1="5" x2="14.5" y2="1.5" stroke="currentColor" strokeWidth="0.8"/>
-            <line x1="14" y1="5" x2="13.5" y2="1.5" stroke="currentColor" strokeWidth="0.8"/>
-          </svg>
-          <div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: 600, color: 'var(--gold)', letterSpacing: '0.02em', lineHeight: 1.1 }}>KiTee</div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '7px', letterSpacing: '0.35em', textTransform: 'uppercase', color: 'var(--gold-dim)', lineHeight: 1 }}>Studio</div>
-          </div>
+        <Link href="/" aria-label="KiTee Studio home" style={{ display: 'flex', alignItems: 'center' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/brand/kitee-header-gold.png" alt="KiTee Studio" width={82} height={48} className="logo-on-dark" style={{ height: '50px', width: 'auto' }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/brand/kitee-header-plum.png" alt="" aria-hidden="true" width={82} height={48} className="logo-on-light" style={{ height: '50px', width: 'auto' }} />
         </Link>
 
         {/* Desktop nav */}

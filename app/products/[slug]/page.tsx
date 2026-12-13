@@ -6,13 +6,17 @@ import ProductCard from '@/components/ProductCard';
 import { categoryHref, departmentOf } from '@/lib/catalog';
 import ProductGallery from '@/components/ProductGallery';
 import AddToCartSection from '@/components/AddToCartSection';
+import Star from '@/components/Star';
+
+// Countries the store sells to (Merchant Center targets). No EU until VAT OSS.
+const SELLING_COUNTRIES = ['GB', 'US', 'CA', 'AU', 'NZ'];
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = await getLiveProductBySlug(slug);
   if (!p) return { title: 'Product not found', robots: { index: false } };
 
-  const title = p.seoTitle || `${p.name} — SiteFill™ by KiTee Studio`;
+  const title = p.seoTitle || (p.productType === 'template' ? `${p.name} — SiteFill™ by KiTee Studio` : `${p.name} — KiTee Studio`);
   const description = p.seoDescription || p.tagline;
   const url = `https://kiteestudio.com/products/${p.slug}`;
   const image = `https://kiteestudio.com${p.image}`;
@@ -64,16 +68,25 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         itemCondition: 'https://schema.org/NewCondition',
         availability: p.status === 'live' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
         seller: { '@type': 'Organization', name: 'KiTee Studio' },
-        // Instant digital download — no physical shipping cost.
-        shippingDetails: {
+        // Instant digital download — no physical shipping cost, in every
+        // country the store sells to (matches the Merchant Center targets).
+        shippingDetails: SELLING_COUNTRIES.map(country => ({
           '@type': 'OfferShippingDetails',
           shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'GBP' },
-          shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'GB' },
+          shippingDestination: { '@type': 'DefinedRegion', addressCountry: country },
           deliveryTime: {
             '@type': 'ShippingDeliveryTime',
             handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
             transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
           },
+        })),
+        // Digital downloads: the cancellation right is waived at checkout
+        // (see /refunds), so no returns — faulty files are still refunded.
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: SELLING_COUNTRIES,
+          returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+          merchantReturnLink: 'https://kiteestudio.com/refunds',
         },
       },
     }),
@@ -124,7 +137,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '72px', alignItems: 'start' }} className="product-grid">
 
             {/* Image */}
-            <div style={{ position: 'sticky', top: 'calc(var(--nav-h) + 24px)' }}>
+            <div style={{ position: 'sticky', top: 'calc(var(--nav-h) + 24px)', minWidth: 0 }}>
               <ProductGallery product={p} />
             </div>
 
@@ -148,7 +161,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </div>
                 {p.features.map((f, i) => (
                   <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', marginBottom: i < p.features.length - 1 ? '12px' : 0 }}>
-                    <span style={{ color: 'var(--gold)', marginTop: '3px', fontSize: '12px', flexShrink: 0 }}>✦</span>
+                    <span style={{ color: 'var(--gold)', marginTop: '3px', fontSize: '12px', flexShrink: 0 }}><Star size={12} /></span>
                     <span style={{ fontSize: '14px', color: 'var(--cream-dim)', lineHeight: 1.65 }}>{f}</span>
                   </div>
                 ))}

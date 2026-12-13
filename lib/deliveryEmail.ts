@@ -1,11 +1,12 @@
 import { downloadUrl } from './downloadToken';
+import { welcomeHtml, type Welcome } from './welcome';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 // One template for the purchase email and the admin "resend" action.
 // hasFile=false -> product has no file attached yet: customer is told it is
 // on the way instead of receiving nothing (the old behaviour).
-export function buildDeliveryEmail(opts: { orderId: string; productName: string; customerName?: string | null; hasFile: boolean }) {
+export function buildDeliveryEmail(opts: { orderId: string; productName: string; customerName?: string | null; hasFile: boolean; welcome?: Welcome | null }) {
   const first = esc(opts.customerName?.split(' ')[0] || 'there');
   const name = esc(opts.productName);
   const cta = opts.hasFile
@@ -21,11 +22,12 @@ export function buildDeliveryEmail(opts: { orderId: string; productName: string;
   return {
     subject: opts.hasFile ? `Your download: ${opts.productName}` : `Order confirmed: ${opts.productName}`,
     html: `
-<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:40px 20px;background:#0F1117;color:#F0E8D8;">
-  <div style="font-size:22px;color:#D4AF37;margin-bottom:8px;">KiTee Studio</div>
+<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:40px 20px;background:#330B26;color:#F0E8D8;">
+  <img src="https://kiteestudio.com/images/brand/kitee-header-gold.png" alt="KiTee Studio" width="96" height="56" style="display:block;height:56px;width:auto;margin-bottom:14px;border:0;">
   <div style="font-size:13px;color:#8A7060;margin-bottom:32px;letter-spacing:0.1em;text-transform:uppercase;">${opts.hasFile ? 'Your Download Is Ready' : 'Order Confirmed'}</div>
   <p style="font-size:16px;line-height:1.7;margin-bottom:24px;">Hi ${first},<br><br>${body}</p>
   ${cta}
+  ${welcomeHtml(opts.welcome || null)}
   <p style="font-size:13px;color:#8A7060;line-height:1.6;">${footnote}<br><br>Need help? <a href="${(process.env.NEXT_PUBLIC_URL || 'https://kiteestudio.com')}/contact" style="color:#D4AF37;">Message us here</a> and we'll reply within 2 working days. (Replies to this email aren't read.)</p>
   <div style="border-top:1px solid #2A2A2A;margin-top:40px;padding-top:20px;font-size:11px;color:#4A4A4A;font-family:'Courier New',monospace;letter-spacing:0.08em;">KiTee Studio · kiteestudio.com</div>
 </div>`,

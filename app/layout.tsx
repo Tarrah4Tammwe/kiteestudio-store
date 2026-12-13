@@ -4,6 +4,7 @@ import { CartProvider } from '@/lib/cartContext';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import GoogleTagManager from '@/components/GoogleTagManager';
+import { Analytics } from '@vercel/analytics/next';
 
 // Re-checks admin-managed settings (e.g. GTM ID under Settings → Ads & Tracking)
 // at most once a minute, so changes made in the admin panel go live without
@@ -25,13 +26,13 @@ export const metadata: Metadata = {
     url: 'https://kiteestudio.com',
     siteName: 'KiTee Studio',
     type: 'website',
-    images: [{ url: 'https://kiteestudio.com/images/products/burnout-01.jpg', width: 900, height: 900, alt: 'KiTee Studio — downloadable apps and website templates' }],
+    images: [{ url: 'https://kiteestudio.com/images/brand/kitee-cover.jpg', width: 1200, height: 1200, alt: 'KiTee Studio logo' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    images: ['https://kiteestudio.com/images/products/burnout-01.jpg'],
+    images: ['https://kiteestudio.com/images/brand/kitee-cover.jpg'],
   },
   other: {
     'p:domain_verify': 'aa93db1fd27e9dcb353c7a77ebcfb8c8',
@@ -43,9 +44,13 @@ const orgJsonLd = {
   '@type': 'Organization',
   name: 'KiTee Studio',
   url: 'https://kiteestudio.com',
-  logo: 'https://kiteestudio.com/images/products/burnout-01.jpg',
+  logo: 'https://kiteestudio.com/images/brand/kitee-cover.jpg',
+  description: 'KiTee Studio makes downloadable, offline utility apps and website templates. AuDHD and neurodivergent tools, trackers and planners, plus custom websites and apps. Buy once, own forever. Built by a neurodivergent brain, for every brain.',
+  slogan: 'Built by a neurodivergent brain, for every brain.',
+  founder: { '@type': 'Person', name: 'Tarrah', sameAs: 'https://www.linkedin.com/in/tarrah-nhari' },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: 'https://kiteestudio.com/contact' },
   sameAs: [
-    'https://linkedin.com/in/tarrah-nhari',
+    'https://www.linkedin.com/in/tarrah-nhari',
     'https://kiteestudio.substack.com',
     'https://tiktok.com/@kiteestudio',
   ],
@@ -85,6 +90,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main>{children}</main>
           <Footer />
         </CartProvider>
+        {/* Vercel Web Analytics: cookieless page views, served from our own domain. */}
+        <Analytics />
       </body>
     </html>
   );

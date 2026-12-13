@@ -10,6 +10,16 @@ const app = (name: string) => `Unzip the download and open ${name} in Chrome, Sa
 const bookmark = 'Bookmark it, or add it to your home screen, so it’s one tap away when you need it.';
 const site = (file: string) => `Open ${file} in your browser. The SiteFill™ editor loads by itself, so you can click any text or photo to change it.`;
 
+const pressKit = (kind: 'author' | 'speaker'): Welcome => ({
+  greeting: kind === 'author' ? 'Your press kit is ready. Let’s get your book in front of the right people.' : 'Your press kit is ready. Let’s get you booked.',
+  steps: [
+    site('the EDITABLE file'),
+    kind === 'author' ? 'Add your bio, photo and book highlights, then your press contact details.' : 'Add your bio, photo and talk topics, then your booking contact details.',
+    'Download your finished kit and send the link or file with every pitch.',
+  ],
+  tip: 'Stuck on anything? Send us a message from the link below and we’ll help.',
+});
+
 export const DEFAULT_WELCOME: Record<string, Welcome> = {
   'post-diagnosis-rebuild-kit': {
     greeting: 'Welcome. A late diagnosis is a lot, and you don’t have to sort it all out today.',
@@ -126,6 +136,249 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
     steps: ['Read the Setup Guide first. It explains every piece in the kit.', site('the Speaker EDITABLE file'), 'Then fill in your media kit, one-sheet and bio. Each comes as an editable file plus a demo to copy from.'],
     tip: 'The Copy Prompt Guide helps you write your speaker bio and topics fast.',
   },
+  // ── Added Dec 2026: every remaining product ──────────────────────────────
+  'unmasking-roadmap': {
+    greeting: 'Welcome. Unmasking is slow, careful work, and you set the pace.',
+    steps: [app('the Unmasking Roadmap'), 'Start by noticing one place you mask. Just notice it, nothing to change yet.', 'Pick one small, safe step from your roadmap to try this week.'],
+    tip: 'Everything stays on your device, so it’s private to you.',
+  },
+  'audhd-relationships-playbook': {
+    greeting: 'Welcome. Relationships take a lot of translating, and this is here to help.',
+    steps: [app('the Relationships Playbook'), 'Read the Right Now section first, so you know where to go in a hard moment.', 'Save one script that sounds like you, for the next time words won’t come.'],
+    tip: bookmark,
+  },
+  'heat-wave-survival-trilogy': {
+    greeting: 'Three tools for the three ways heat gets to you. Let’s get them ready before the next hot day.',
+    steps: ['Unzip the download. You’ll find three apps: Heat Fog, Heat Shutdown and Heat Sleep.', 'Open each once in Chrome, Safari or Edge, and add them to your home screen.', 'Read the warning signs in Heat Shutdown Shield now, while you’re cool.'],
+    tip: 'Each app has its own short guide in the download.',
+  },
+  'heat-fog-survival-kit': {
+    greeting: 'For the days the heat turns your brain to soup.',
+    steps: [app('the Heat Fog Survival Kit'), bookmark, 'Try the cooling break once now, so it’s familiar when the fog comes.'],
+    tip: 'Pausing isn’t giving up. The app is built to remind you of that.',
+  },
+  'heat-shutdown-shield': {
+    greeting: 'Let’s catch overload before it turns into shutdown.',
+    steps: [app('the Heat Shutdown Shield'), 'Read through the warning signs and tick the ones you recognise in yourself.', bookmark],
+    tip: 'The five-step reset works best when you’ve read it once on a calm day.',
+  },
+  'heat-sleep-reset': {
+    greeting: 'For the nights the heat won’t let you switch off.',
+    steps: [app('Heat Sleep Reset'), 'Add it to your phone’s home screen so it’s there at bedtime.', 'Tonight, try the wind-down timer and the breathing pacer. That’s all.'],
+    tip: 'Can’t sleep anyway? The app has gentle reminders that rest still counts.',
+  },
+  'home-maintenance-tracker': {
+    greeting: 'Let’s get every repair and appliance in one place.',
+    steps: [app('the Home Maintenance Tracker'), 'Add the one repair that’s bugging you most right now, with a photo.', 'When you’re ready, use Email Landlord to send it in one tap.'],
+    tip: 'Back up your data now and then. It’s one button in Settings.',
+  },
+  'debt-payoff-guide-tracker': {
+    greeting: 'Welcome. Facing debt takes courage, and you’ve just started.',
+    steps: [app('the Debt Payoff Tracker'), 'Add your debts one at a time. Rough numbers are fine to begin with.', 'Look at your debt-free date, then log each payment as you make it.'],
+    tip: 'Read the guide when you have a quiet moment. It explains the payoff methods in plain words.',
+  },
+  'mindful-money-manager': {
+    greeting: 'Welcome. This is about noticing, not judging.',
+    steps: [app('the Mindful Money Manager'), 'Set a simple budget for this month. You can change it any time.', 'Next time you want to buy something, try the pause practice first.'],
+    tip: bookmark,
+  },
+  'audhd-week-reset-system': {
+    greeting: 'The week got away from you. That happens, and this is how you get it back.',
+    steps: [app('the Week Reset System'), 'Start the reset flow and do just the first step: get everything out of your head.', 'Pick the three things that matter most this week. Everything else can wait.'],
+    tip: bookmark,
+  },
+  'timetrue': {
+    greeting: 'Let’s give your day the buffer time your brain actually needs.',
+    steps: [app('TimeTrue'), 'Do a quick voice braindump of everything on your mind today.', 'Plan tomorrow with the buffer method and see how it feels.'],
+    tip: bookmark,
+  },
+  'writers-block-focus-timer': {
+    greeting: 'The blank page is the hardest part. Let’s make it smaller.',
+    steps: [app('the Focus Timer'), 'Pick a short session. Ten minutes is plenty for a first go.', 'Write anything until the timer ends. Messy counts.'],
+    tip: bookmark,
+  },
+  'exam-revision-sprint-timer': {
+    greeting: 'Revision is easier in short sprints. Let’s set up your first one.',
+    steps: [app('the Revision Sprint Timer'), 'Pick one topic and start one sprint. Just one.', 'Take the break when it tells you to. Breaks are part of the plan.'],
+    tip: bookmark,
+  },
+  'content-calendar-generator': {
+    greeting: 'Let’s turn your ideas into a real posting plan.',
+    steps: [app('the Content Calendar Generator'), 'Add three to five content pillars: the topics you always come back to.', 'Generate your calendar, then tick posts off as they go out.'],
+    tip: 'Start with a small plan you can keep up, then add more later.',
+  },
+  'plate-quest': {
+    greeting: 'Welcome, adventurer. Your first quest is waiting.',
+    steps: [app('Plate Quest'), 'Log one meal today. That’s your first quest done.', 'Check your badges at the end of the week.'],
+    tip: 'No calorie shaming here. It’s about showing up, not being perfect.',
+  },
+  'wedding-week-planner': {
+    greeting: 'Congratulations! Let’s make the big week calm.',
+    steps: [app('the Wedding Week Planner'), 'Add your wedding party contacts first. Everything else links to them.', 'Fill in the day schedule hour by hour as plans firm up.'],
+    tip: 'Keep your vows safe in the Vows section, away from prying eyes.',
+  },
+  'hen-shower-planner': {
+    greeting: 'Let’s plan a celebration they’ll talk about for years.',
+    steps: [app('the Hen & Shower Planner'), 'Add your guest list first.', 'Then set the budget and pick a few activities from the ideas list.'],
+    tip: bookmark,
+  },
+  'bridal-party-coordinator': {
+    greeting: 'Let’s get your whole wedding party on the same page.',
+    steps: [app('the Bridal Party Coordinator'), 'Add each person and their role.', 'Give everyone their first task with a due date.'],
+    tip: 'Store photos and documents in the Vault so they’re all in one place.',
+  },
+  'honeymoon-thank-you-wrap-up': {
+    greeting: 'Congratulations! Let’s plan the fun part and tie up the loose ends.',
+    steps: [app('the Wrap-Up planner'), 'Start the honeymoon itinerary, or log your first thank-you card.', 'Work through the name change checklist when you have a quiet hour.'],
+    tip: 'Keep tickets and documents in the Vault so they’re easy to find.',
+  },
+  'wedding-budget-vendor-tracker': {
+    greeting: 'Let’s see exactly where the wedding money is going.',
+    steps: [app('the Wedding Budget Tracker'), 'Set your total budget, then split it into categories.', 'Add each vendor with their quote, and log deposits as you pay them.'],
+    tip: 'Save contracts in the Vault so you can find them in a hurry.',
+  },
+  'holiday-budget-gift-planner': {
+    greeting: 'Let’s make this season calmer on your wallet and your head.',
+    steps: [app('the Holiday Planner'), 'Set your total budget and your currency.', 'Add everyone on your gift list, then tick off Bought, Wrapped and Sent as you go.'],
+    tip: 'It works for any celebration, not just Christmas.',
+  },
+  'holiday-planner-pdf': {
+    greeting: 'Your planner is ready to write on.',
+    steps: ['Open the Tablet version in GoodNotes, Notability or any PDF app that takes a stylus.', 'Use the tabs to jump between pages. Everything is linked.', 'Start with the budget page, then your gift list.'],
+    tip: 'On a computer? Use the Interactive version and type straight in.',
+  },
+  'holiday-planner-bundle': {
+    greeting: 'You’ve got both: the app that does the maths and the planner you write on.',
+    steps: ['Read the Start Here guide first. It shows which part to use for what.', app('the Holiday Planner app'), 'Open the PDF planner in your favourite note-taking app.'],
+    tip: 'Each part has its own setup guide in the download.',
+  },
+  'clientflow-tracker': {
+    greeting: 'Let’s get every client and project onto one board.',
+    steps: [app('Clientflow'), 'Set your currency, then add your current clients.', 'Put each project on the board and log any invoice that’s still outstanding.'],
+    tip: 'Back up your data now and then. It’s one button in Settings.',
+  },
+  'clientflow-tandem': {
+    greeting: 'Clientflow, plus a body double for the boring bits.',
+    steps: [app('Clientflow Tandem'), 'Set your currency, then add your current clients and projects.', 'When admin feels heavy, open the Focus Room and start a session.'],
+    tip: 'Back up your data now and then. It’s one button in Settings.',
+  },
+  'postplanned': {
+    greeting: 'Let’s plan your content without another subscription.',
+    steps: [app('PostPlanned'), 'Add a few posts to this week’s calendar.', 'Drop your images in the media vault so they’re ready when you need them.'],
+    tip: bookmark,
+  },
+  'business-idea-validator': {
+    greeting: 'Let’s test the idea before you spend a penny on it.',
+    steps: [app('the Idea Validator'), 'Describe your idea in one sentence.', 'Work through the prompts honestly. A “not yet” is useful too.'],
+    tip: 'Come back and re-run it as you learn more about your customers.',
+  },
+  'business-launch-checklist': {
+    greeting: 'Let’s get you ready to open your doors.',
+    steps: [app('the Launch Checklist'), 'Skim the whole list once so nothing surprises you.', 'Tick off three easy items today to get some momentum.'],
+    tip: 'Want a website for your launch? Our templates and custom builds are at kiteestudio.com.',
+  },
+  'client-onboarding-kit': {
+    greeting: 'Let’s make onboarding the same, smooth process every time.',
+    steps: [app('the Client Onboarding Kit'), 'Set up your onboarding steps once.', 'Run your next new client through it and tick each step off.'],
+    tip: bookmark,
+  },
+  'freelance-business-starter': {
+    greeting: 'Welcome. Let’s get the business side of freelancing sorted.',
+    steps: [app('the Freelance Business Starter'), 'Work through the setup tracker one section at a time.', 'Don’t try to do it all today. One section a sitting is plenty.'],
+    tip: 'Pair it with the Pricing Calculator to set rates that cover your costs.',
+  },
+  'pricing-calculator': {
+    greeting: 'Let’s make sure your prices pay you properly.',
+    steps: [app('the Pricing Calculator'), 'Add your real monthly costs, including the boring ones.', 'Set your target income and see what you need to charge.'],
+    tip: 'Re-check your prices every few months, or whenever your costs change.',
+  },
+  'simple-bookkeeping': {
+    greeting: 'Let’s see where your money actually stands.',
+    steps: [app('Simple Bookkeeping'), 'Log this month’s income and expenses. Rough is fine to start.', 'Check your running totals once a week.'],
+    tip: 'Back up your data now and then. It’s one button in Settings.',
+  },
+  'the-empress-full-life-planner': {
+    greeting: 'Welcome to your planner. Seven rooms, all yours.',
+    steps: [app('The Empress'), 'Walk through each room once to see what’s there.', 'Pick one room to set up today. The rest can wait.'],
+    tip: 'Read the Setup Guide when you want to go deeper.',
+  },
+  'bramble-and-ink-wildwood-almanac': {
+    greeting: 'Welcome to the Wildwood. Seven rooms, all yours.',
+    steps: [app('Bramble & Ink'), 'Wander through each room once to see what’s there.', 'Pick one room to set up today. The rest can wait.'],
+    tip: 'Read the Setup Guide when you want to go deeper.',
+  },
+  'audhd-life-os': {
+    greeting: 'Welcome. This runs on capacity, not willpower, so start small.',
+    steps: [app('the AuDHD Life OS'), 'Explore the sample data first, then clear it when you’re ready.', 'Start with the Today Anchor and the Brain Dump Inbox. Leave the other tabs for later.'],
+    tip: 'The setup guide and AI prompt guide are in the download when you want them.',
+  },
+  'overthinkers-everything-planner': {
+    greeting: 'Welcome. Your thoughts finally have somewhere to land.',
+    steps: [app('the Overthinker’s Planner'), 'Hide any modules you don’t need yet. Less is more.', 'Start with the journal or the focus timer, whichever feels lighter today.'],
+    tip: 'Light and dark mode are both in Settings.',
+  },
+  'type-a-ultimate-dream-planner': {
+    greeting: 'Welcome. Everything in its place, finally.',
+    steps: [app('the Ultimate Dream planner'), 'Add your name so the dashboard greets you, then look through the example data.', 'Clear the examples and set up the module you’ll use most.'],
+    tip: 'You can import your existing calendar as an .ics file.',
+  },
+  'vision-board-builder': {
+    greeting: 'Let’s build a board you’ll actually want to look at.',
+    steps: [app('the Vision Board Builder'), 'Pick your aesthetic.', 'Start with This Year: add a few photos and words that feel like you.'],
+    tip: 'Each board has its own journal, for the why behind the picture.',
+  },
+  'haven-journal': {
+    greeting: 'A private, gentle place for the days between appointments.',
+    steps: [app('Haven Journal'), 'Do today’s check-in. It takes about a minute.', 'Add your meds and treatments to the care plan when you have the energy.'],
+    tip: 'Before an appointment, print the visit brief so you don’t have to remember everything.',
+  },
+  'dog-eared-reading-log': {
+    greeting: 'Welcome to your stack. Let’s get your books on the shelf.',
+    steps: [app('Dog-Eared'), 'Import your Goodreads library, or add the book you’re reading now.', 'Put your next few reads in Up Next.'],
+    tip: 'Night Owl and Golden Hour themes are both in Settings.',
+  },
+  'ex-libris-reading-tracker': {
+    greeting: 'Welcome to the library. The candles are lit.',
+    steps: [app('Ex Libris'), 'Import your Goodreads library, or place your current book on the Reading Table.', 'Add a line of marginalia when a passage stays with you.'],
+    tip: 'Prefer it brighter? Switch to By Daylight in Settings.',
+  },
+
+  // Website templates
+  'speaker-website-template': {
+    greeting: 'Your speaker site is ready to make yours.',
+    steps: [site('the EDITABLE file'), 'Add your topics, showreel and press mentions.', 'Download your finished site and put it online.'],
+    tip: 'Stuck on anything? Send us a message from the link below and we’ll help.',
+  },
+  'author-website-velvetheat-template': {
+    greeting: 'Your VelvetHeat author site is ready to make yours.',
+    steps: [site('the EDITABLE file'), 'Add your books, your story and any upcoming events.', 'Download your finished site and put it online.'],
+    tip: 'Stuck on anything? Send us a message from the link below and we’ll help.',
+  },
+  'virtual-assistant-website-template': {
+    greeting: 'Your VA site is ready to make yours.',
+    steps: [site('the EDITABLE file'), 'Add your services, how you work and a couple of testimonials.', 'Download your finished site and put it online.'],
+    tip: 'Stuck on anything? Send us a message from the link below and we’ll help.',
+  },
+
+  // Press kits
+  'author-press-kit-velvetheat': pressKit('author'),
+  'author-press-kit-noir-blush-template': pressKit('author'),
+  'author-press-kit-forest-ink-template': pressKit('author'),
+  'author-press-kit-midnight-plum-template': pressKit('author'),
+  'author-press-kit-editorial-noir-template': pressKit('author'),
+  'author-press-kit-warm-paper-template': pressKit('author'),
+  'author-press-kit-modern-minimal-template': pressKit('author'),
+  'author-press-kit-fullbleed-editorial-template': pressKit('author'),
+  'author-press-kit-zine-collage-template': pressKit('author'),
+  'speaker-press-kit-template': pressKit('speaker'),
+  'speaker-press-kit-obsidian-coral-template': pressKit('speaker'),
+  'speaker-press-kit-forest-amber-template': pressKit('speaker'),
+  'speaker-press-kit-dusk-violet-template': pressKit('speaker'),
+  'speaker-press-kit-bold-authority-template': pressKit('speaker'),
+  'speaker-press-kit-warm-grounded-template': pressKit('speaker'),
+  'speaker-press-kit-clean-corporate-template': pressKit('speaker'),
+  'speaker-press-kit-split-portrait-template': pressKit('speaker'),
+  'speaker-press-kit-brutalist-poster-template': pressKit('speaker'),
 };
 
 export function cleanWelcome(raw: unknown): Welcome | null {

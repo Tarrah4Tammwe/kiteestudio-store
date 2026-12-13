@@ -23,7 +23,7 @@ export default function ProductGallery({ product: p }: { product: Product }) {
   }, [active]);
 
   const s = slides[active];
-  const label = (sl: Slide, i: number) => (sl.kind === 'video' ? `${p.name} demo video` : `${p.name} listing image ${i + 1}`);
+  const label = (sl: Slide, i: number) => (sl.kind === 'video' ? `${p.name} demo video, shown in use with sample data` : i === 0 ? `${p.name}: ${p.tagline}` : `${p.name}, view ${i + 1} with sample data`);
 
   return (
     <div style={{ minWidth: 0, maxWidth: '100%' }}>

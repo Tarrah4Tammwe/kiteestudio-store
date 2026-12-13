@@ -40,7 +40,8 @@ const securityHeaders = [
 const nextConfig = {
   // Product photos uploaded from Admin are served from Supabase Storage.
   poweredByHeader: false,
-  images: { remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' }] },
+  // AVIF first (smallest), WebP fallback; next/image picks per browser.
+  images: { formats: ['image/avif', 'image/webp'], minimumCacheTTL: 2678400, remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' }] },
   async headers() {
     return [
       {
@@ -56,6 +57,11 @@ const nextConfig = {
       {
         source: '/admin',
         headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      // Demo videos and listing images change only with a deploy.
+      {
+        source: '/videos/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
       },
       {
         source: '/api/:path*',

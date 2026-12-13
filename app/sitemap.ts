@@ -43,6 +43,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.8,
+      // Image + video sitemap entries so Google can index the listing images
+      // and the demo clip for each product page.
+      images: [p.image, p.imageWide, ...(p.gallery || [])].filter((i): i is string => !!i).map(i => `${base}${i}`),
+      ...(p.video && {
+        videos: [{
+          title: `${p.name} demo`,
+          thumbnail_loc: `${base}${p.image}`,
+          description: p.seoDescription || p.tagline,
+          content_loc: `${base}${p.video}`,
+        }],
+      }),
     }));
 
   return [...staticRoutes, ...shopRoutes, ...productRoutes];

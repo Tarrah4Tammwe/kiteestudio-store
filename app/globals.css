@@ -561,3 +561,94 @@ html:not([data-theme="light"]) .product-card-price { color: var(--gold-pure); }
 .logo-on-light { display: none !important; }
 [data-theme="light"] .logo-on-dark { display: none !important; }
 [data-theme="light"] .logo-on-light { display: block !important; }
+
+/* ─── Light mode: more character for cards, pills and boxes ─── */
+/* Trust strip: plum-and-gold top rule, sparkle badge, warm corner glow */
+.trust-strip div { position: relative; overflow: hidden; }
+.trust-strip strong::before {
+  content: '✦'; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  margin-bottom: 12px; font-size: 14px; color: var(--gold-pure);
+  background: var(--gold-glow-strong); border: 1px solid var(--border-mid);
+}
+[data-theme="light"] .trust-strip div {
+  padding: 22px 20px 20px;
+  border-color: rgba(166,124,26,.24);
+  background: radial-gradient(260px 150px at 100% 0%, rgba(212,175,55,.18), transparent 70%), linear-gradient(180deg,#FFFFFF 0%,#FFF7F1 100%);
+}
+[data-theme="light"] .trust-strip div::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 3px;
+  background: linear-gradient(90deg,#4D1035 0%,#8A2A63 45%,#C8A464 100%);
+}
+[data-theme="light"] .trust-strip strong::before {
+  color: #E8C87A; border: 0;
+  background: linear-gradient(160deg,#7C2459 0%,#4D1035 60%,#3A0B27 100%);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(166,124,26,.45), 0 6px 14px rgba(77,16,53,.25);
+}
+[data-theme="light"] .trust-strip strong { color: #3A0B27; }
+
+/* Department tiles: gold-to-plum edge, framed arch thumbnail, pill count */
+[data-theme="light"] .dept-tile {
+  border: 1px solid transparent;
+  background:
+    radial-gradient(220px 160px at 88% 50%, rgba(200,110,170,.16), transparent 70%) padding-box,
+    linear-gradient(180deg,#FFFFFF 0%,#FFF7F1 100%) padding-box,
+    linear-gradient(135deg, rgba(166,124,26,.65), rgba(77,16,53,.22) 45%, rgba(166,124,26,.5)) border-box;
+}
+[data-theme="light"] .dept-tile .thumb {
+  border: 0;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 5px rgba(166,124,26,.55), 0 14px 28px rgba(77,16,53,.22);
+}
+[data-theme="light"] .dept-tile .count {
+  display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px;
+  background: #4D1035; color: #F3DFA0;
+}
+[data-theme="light"] .dept-tile:hover .count { background: #6B1A4A; }
+
+/* Chips: soft blush pill with a gold sparkle; plum when hovered */
+[data-theme="light"] .chip {
+  color: #4D1035; border-color: rgba(77,16,53,.18);
+  background: linear-gradient(180deg,#FFFFFF 0%,#F8ECF2 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 6px rgba(77,16,53,.08);
+  transition: background .2s, color .2s, border-color .2s, transform .2s;
+}
+[data-theme="light"] .chip::before { content: '✦'; color: #A67C1A; font-size: 10px; margin-right: 7px; }
+[data-theme="light"] .chip:hover { background: #4D1035; color: #FBF6EE; border-color: #4D1035; transform: translateY(-1px); }
+[data-theme="light"] .chip:hover::before { color: #E8C87A; }
+
+/* Search box: lifted, with a gold focus ring */
+[data-theme="light"] .shop-search input {
+  background: #fff; border-color: rgba(77,16,53,.2);
+  box-shadow: inset 0 2px 4px rgba(77,16,53,.05), 0 8px 22px rgba(77,16,53,.10);
+}
+[data-theme="light"] .shop-search input:focus { border-color: #A67C1A; box-shadow: 0 0 0 4px rgba(166,124,26,.18), 0 8px 22px rgba(77,16,53,.10); }
+
+/* Product cards: gold hairline on top, category as a blush pill */
+[data-theme="light"] .product-card { position: relative; border-color: rgba(166,124,26,.2); }
+[data-theme="light"] .product-card::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; z-index: 3;
+  background: linear-gradient(90deg,#4D1035,#C8A464);
+}
+[data-theme="light"] .product-card-cat {
+  align-self: flex-start; padding: 4px 10px; border-radius: 999px;
+  background: #F6E4EE; color: #6B1A4A; letter-spacing: .16em;
+}
+[data-theme="light"] .product-card-footer { border-top: 1px dashed rgba(166,124,26,.35); }
+[data-theme="light"] .badge { background: linear-gradient(160deg,#7C2459,#4D1035); color: #F3DFA0; box-shadow: 0 4px 10px rgba(77,16,53,.25); }
+
+/* Filters: plum for the selected option */
+[data-theme="light"] .sort-links a { background: #fff; border-color: rgba(77,16,53,.16); }
+[data-theme="light"] .sort-links a.on { background: #4D1035; border-color: #4D1035; color: #FBF6EE; }
+[data-theme="light"] .side-link.active { background: linear-gradient(160deg,#6E1B4E,#4D1035); color: #FBF6EE; border-color: transparent; }
+[data-theme="light"] .side-link.active .n { color: #E8C87A; }
+
+/* Collection arches: double gold rule and soft depth */
+[data-theme="light"] .collection-tile .arch-frame {
+  border-color: rgba(166,124,26,.7);
+  box-shadow: inset 0 0 0 4px #FFFDF9, inset 0 0 0 5px rgba(166,124,26,.3), 0 14px 30px rgba(77,16,53,.12);
+  background: linear-gradient(180deg,#FFFFFF,#FBF1EA);
+}
+
+/* Arch thumbnails: focus on the device mockups rather than clipping the listing title */
+.collection-tile .arch img { transform: scale(1.2); transform-origin: 50% 88%; }
+.collection-tile:hover .arch img { transform: scale(1.26); }
+.dept-tile .thumb img { transform: scale(1.25); transform-origin: 50% 88%; }

@@ -41,7 +41,7 @@ export const DEPARTMENTS: Department[] = [
     label: 'Apps',
     short: 'Apps',
     description: 'Offline apps you download once and keep. No accounts, no subscriptions, nothing to log in to.',
-    image: '/images/products/burnout-01.jpg',
+    image: '/images/products/plate-quest/01.jpg',
     categories: APP_CATEGORIES.map(c => ({ id: c.id, label: c.label, description: c.description })),
     has: p => p.productType === 'app',
     categoryOf: p => p.category,
@@ -51,7 +51,7 @@ export const DEPARTMENTS: Department[] = [
     label: 'Website Templates',
     short: 'Templates',
     description: 'SiteFill™ websites you fill in and publish. No code, no monthly builder fees.',
-    image: '/images/products/coach-01.jpg',
+    image: '/images/products/shop-website-template/01.jpg',
     categories: TEMPLATE_CATEGORIES.map(c => ({ id: c.id, label: c.label, description: TEMPLATE_DESCRIPTIONS[c.id] ?? '' })),
     has: p => p.productType === 'template' && !isPressKit(p),
     categoryOf: p => p.category,
@@ -61,7 +61,7 @@ export const DEPARTMENTS: Department[] = [
     label: 'Press Kits',
     short: 'Press Kits',
     description: 'Media kits and one-sheets for authors and speakers, in styles that match your brand.',
-    image: '/images/products/author-press-kit-midnight-plum-01.jpg',
+    image: '/images/products/author-press-kit-zine-collage-01.jpg',
     categories: [
       { id: 'authors', label: 'Author press kits', description: 'Media kits that get your book in front of hosts, shops and press.' },
       { id: 'speakers', label: 'Speaker press kits', description: 'One-sheets and media kits that get you booked.' },
@@ -99,7 +99,7 @@ export const COLLECTIONS: Collection[] = [
     id: 'low-spoon-days',
     label: 'Low Spoon Days',
     line: 'Gentle tools for when everything feels like a lot.',
-    image: '/images/products/aura-grounding-mixer-01.jpg',
+    image: '/images/products/grounding-board/01.jpg',
     slugs: [
       'burnout-recovery-blueprint', 'grounding-board', 'aura-grounding-mixer', 'social-battery-calculator',
       'heat-wave-survival-trilogy', 'heat-fog-survival-kit', 'heat-shutdown-shield', 'heat-sleep-reset',
@@ -110,7 +110,7 @@ export const COLLECTIONS: Collection[] = [
     id: 'get-it-out-of-my-head',
     label: 'Get It Out of My Head',
     line: 'Planners and trackers that hold the thoughts so you don’t have to.',
-    image: '/images/products/audhd-week-reset-01.jpg',
+    image: '/images/products/audhd-week-reset-system/01.jpg',
     slugs: [
       'the-executer', 'audhd-week-reset-system', 'the-whole-picture', 'decision-spinner', 'timetrue',
       'body-double-focus-guardian', 'writers-block-focus-timer', 'home-maintenance-tracker',
@@ -121,7 +121,7 @@ export const COLLECTIONS: Collection[] = [
     id: 'gamify-your-life',
     label: 'Gamify Your Life',
     line: 'Streaks, quests and progress bars for the boring bits.',
-    image: '/images/products/decision-spinner-01.jpg',
+    image: '/images/products/gym-tracker/01.jpg',
     slugs: [
       'plate-quest', 'gym-tracker', 'fuel-log', 'exam-revision-sprint-timer', 'debt-payoff-guide-tracker',
       'mindful-money-manager', 'budget-compass',
@@ -131,7 +131,7 @@ export const COLLECTIONS: Collection[] = [
     id: 'run-the-business',
     label: 'Run the Business',
     line: 'Quotes, clients, cash flow and content, sorted.',
-    image: '/images/products/cleaning-business-starter-kit-01.jpg',
+    image: '/images/products/simple-bookkeeping/01.jpg',
     slugs: [
       'cleaning-starter-kit', 'clientflow-tracker', 'clientflow-tandem', 'pricing-calculator', 'simple-bookkeeping',
       'feast-and-famine-income-tracker', 'business-idea-validator', 'business-launch-checklist',

@@ -19,6 +19,7 @@ export type Subscriber = {
   confirmedAt?: string;
   unsubscribedAt?: string;
   code?: string;         // their one-off welcome discount code
+  percent?: number;      // what that code takes off (15 from a freebie, 10 otherwise)
   freebies: string[];    // every freebie they've asked for
 };
 
@@ -26,7 +27,12 @@ export const SUB_PREFIX = 'sub:';
 // The exact words next to the tick box (kept in step with components/SignupForm.tsx).
 export const CONSENT_TEXT = "Send me the freebie and KiTee Studio's monthly email. I can unsubscribe any time.";
 export const CONSENT_TEXT_NO_FREEBIE = "Send me KiTee Studio's monthly email. I can unsubscribe any time.";
+// Tarrah's rule (13 Dec): 15% off the first order for people who came in
+// through a freebie (lead magnet), 10% for the site pop-up and footer.
 export const WELCOME_PERCENT = 10;
+export const FREEBIE_WELCOME_PERCENT = 15;
+export const welcomePercent = (s: { freebies: string[]; percent?: number }) =>
+  s.percent ?? (s.freebies.length ? FREEBIE_WELCOME_PERCENT : WELCOME_PERCENT);
 export const WELCOME_DAYS = 30;
 export const WELCOME_PREFIX = 'WELCOME-';
 
@@ -86,7 +92,7 @@ export async function confirm(id: string): Promise<Subscriber | null> {
     s.status = 'confirmed';
     s.confirmedAt = new Date().toISOString();
   }
-  if (!s.code) s.code = await createWelcomeCode();
+  if (!s.code) { s.percent = welcomePercent(s); s.code = await createWelcomeCode(s.percent); }
   await save(s);
   return s;
 }
@@ -117,14 +123,14 @@ export async function listSubscribers(): Promise<Subscriber[]> {
   return out;
 }
 
-// A one-off code: 10% off, one use, ends after 30 days. Uses the shop's
+// A one-off code: 10% or 15% off, one use, ends after 30 days. Uses the shop's
 // normal discount codes, so checkout and Stripe handle it like any other.
-async function createWelcomeCode(): Promise<string> {
+async function createWelcomeCode(percent: number): Promise<string> {
   const expires = new Date(Date.now() + WELCOME_DAYS * 86400_000).toISOString();
   for (let i = 0; i < 5; i++) {
     const code = WELCOME_PREFIX + crypto.randomBytes(4).toString('hex').toUpperCase().slice(0, 6);
     const { error } = await sbAdmin.from('discount_codes').insert({
-      code, type: 'percent', value: WELCOME_PERCENT, active: true, max_uses: 1, expires_at: expires,
+      code, type: 'percent', value: percent, active: true, max_uses: 1, expires_at: expires,
     });
     if (!error) return code;
   }

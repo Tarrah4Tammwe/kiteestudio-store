@@ -3,6 +3,7 @@ import './globals.css';
 import { CartProvider } from '@/lib/cartContext';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
+import SignupPopup from '@/components/SignupPopup';
 import GoogleTagManager from '@/components/GoogleTagManager';
 import { Analytics } from '@vercel/analytics/next';
 
@@ -91,6 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Nav />
           <main>{children}</main>
           <Footer />
+          <SignupPopup />
         </CartProvider>
         {/* Vercel Web Analytics: cookieless page views, served from our own domain. */}
         <Analytics />

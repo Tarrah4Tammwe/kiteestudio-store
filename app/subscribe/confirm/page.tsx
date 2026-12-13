@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { confirm, getSubscriber, idFromSubToken } from '@/lib/subscribers';
+import { confirm, getSubscriber, idFromSubToken, welcomePercent } from '@/lib/subscribers';
 import { sendWelcomeEmail } from '@/lib/subscriberEmails';
 import { getFreebie } from '@/lib/freebies';
 
@@ -13,6 +13,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   const freebie = f ? getFreebie(f) : undefined;
 
   let code: string | undefined;
+  let percent = 10;
   let ok = false;
   if (id) {
     const before = await getSubscriber(id);
@@ -20,6 +21,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
       const s = await confirm(id);
       ok = !!s;
       code = s?.code;
+      if (s) percent = welcomePercent(s);
       // Send the freebie and code once, the first time they confirm.
       if (s && before.status !== 'confirmed') await sendWelcomeEmail(s, freebie?.id).catch(() => {});
     }
@@ -40,7 +42,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
             )}
             {code && (
               <div style={{ border: '1px dashed var(--gold)', padding: '22px 20px', marginBottom: 32 }}>
-                <div style={{ color: 'var(--cream-dim)', marginBottom: 8 }}>Your welcome gift: 10% off anything in the shop for 30 days</div>
+                <div style={{ color: 'var(--cream-dim)', marginBottom: 8 }}>Your welcome gift: {percent}% off anything in the shop for 30 days</div>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 26, letterSpacing: '0.12em', color: 'var(--gold)' }}>{code}</div>
                 <div style={{ color: 'var(--cream-muted)', fontSize: 13, marginTop: 8 }}>Add it in your cart at checkout. One use.</div>
               </div>

@@ -162,15 +162,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <span>No account needed</span>
               </div>
 
-              <div className="spoon-box">
-                <SpoonMeter spoons={spoons} />
-                <div>
-                  <strong>{spoons} spoon{spoons > 1 ? 's' : ''}: {SPOON_LEVELS[spoons].label}</strong>
-                  <p>{SPOON_LEVELS[spoons].setup}. {SPOON_LEVELS[spoons].line} <Link href="/spoons">What are spoons?</Link></p>
-                </div>
-              </div>
-
-
               {/* Features */}
               <div style={{ background: 'var(--plum-mid)', border: '1px solid var(--border)', padding: '28px', marginBottom: '32px' }}>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>
@@ -182,6 +173,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     <span style={{ fontSize: '14px', color: 'var(--cream-dim)', lineHeight: 1.65 }}>{f}</span>
                   </div>
                 ))}
+              </div>
+
+              <div className="spoon-box">
+                <SpoonMeter spoons={spoons} />
+                <div>
+                  <strong>{spoons} spoon{spoons > 1 ? 's' : ''}: {SPOON_LEVELS[spoons].label}</strong>
+                  <p>{SPOON_LEVELS[spoons].setup}. {SPOON_LEVELS[spoons].line} <Link href="/spoons">What are spoons?</Link></p>
+                </div>
               </div>
 
               {/* Price + CTA */}

@@ -60,7 +60,7 @@ export async function sendWelcomeEmail(s: Subscriber, freebieId?: string) {
       <p>${button(`${SITE_URL}${f.file}`, `Download the ${esc(f.title)}`)}</p>` : ''}
       ${s.code ? `<p style="font-size:16px;line-height:1.6">And a welcome gift: <strong>${WELCOME_PERCENT}% off</strong> anything in the shop with this code, until ${ends}.</p>
       <p style="font-size:22px;letter-spacing:2px;font-family:Courier,monospace;background:#F6EEE3;border:1px dashed #B8893B;padding:12px 16px;display:inline-block;border-radius:8px">${esc(s.code)}</p>` : ''}
-      ${f ? `<p style="font-size:16px;line-height:1.6">If the kit helps, you might like <a href="${SITE_URL}${f.next.href}" style="color:#4A2545">${esc(f.next.label)}</a>: ${esc(f.next.line)}</p>` : ''}
+      ${f ? `<p style="font-size:16px;line-height:1.6">${esc(f.next.line)} <a href="${SITE_URL}${f.next.href}" style="color:#4A2545">${esc(f.next.label)} →</a></p>` : ''}
       <p style="font-size:16px;line-height:1.6">You'll hear from me about once a month, with new guides, new tools and one useful tip. No spam, ever.</p>
       <p style="font-size:16px;line-height:1.6">Tarrah ✦</p>`, s),
   });

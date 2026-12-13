@@ -153,6 +153,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <p style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '20px', color: 'var(--gold)', marginBottom: '24px' }}>
                 {p.tagline}
               </p>
+              <p style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.85, marginBottom: '36px', maxWidth: '480px' }}>
+                {p.description}
+              </p>
+
+              <div className="no-pills" aria-label="Good to know">
+                <span>No subscription</span>
+                <span>No account needed</span>
+              </div>
+
               <div className="spoon-box">
                 <SpoonMeter spoons={spoons} />
                 <div>
@@ -161,9 +170,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </div>
               </div>
 
-              <p style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.85, marginBottom: '36px', maxWidth: '480px' }}>
-                {p.description}
-              </p>
 
               {/* Features */}
               <div style={{ background: 'var(--plum-mid)', border: '1px solid var(--border)', padding: '28px', marginBottom: '32px' }}>

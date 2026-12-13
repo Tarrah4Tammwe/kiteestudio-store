@@ -13,12 +13,10 @@ export default function ProductCard({ product: p }: { product: Product }) {
         {p.badge && <span className="badge">{p.badge}</span>}
       </div>
       <div className="product-card-body">
-        <div className="product-card-meta">
-          <span className="product-card-cat">{p.categoryLabel}</span>
-          <SpoonMeter spoons={spoonsFor(p)} />
-        </div>
+        <div className="product-card-cat">{p.categoryLabel}</div>
         <div className="product-card-name">{p.name}</div>
         <div className="product-card-tagline">{p.tagline}</div>
+        <div className="product-card-spoons"><SpoonMeter spoons={spoonsFor(p)} showLabel /></div>
         <div className="product-card-footer">
           {soon
             ? <span className="soon-label">Coming soon</span>

@@ -111,6 +111,7 @@ export async function ensureProductRow(slug: string): Promise<string | null> {
     name: p.name,
     tagline: p.tagline,
     description: p.description,
+    price: p.price,
     price_gbp: p.price,
     status: p.status,
     product_type: p.productType === 'template' ? 'website' : 'app',

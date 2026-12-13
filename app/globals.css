@@ -652,6 +652,9 @@ html:not([data-theme="light"]) .product-card-price { color: var(--gold-pure); }
 .collection-tile .arch img { transform: scale(1.2); transform-origin: 50% 88%; }
 .collection-tile:hover .arch img { transform: scale(1.26); }
 .dept-tile .thumb img { transform: scale(1.25); transform-origin: 50% 88%; }
+/* KiTee standard images already frame the whole product: never zoom them */
+.collection-tile .arch img[src*="-main."], .collection-tile:hover .arch img[src*="-main."],
+.dept-tile .thumb img[src*="-main."] { transform: none; }
 
 /* ─── Mood picker: "How are you today?" (home, right under the hero) ─── */
 .mood-section { padding: 30px 0 8px; }

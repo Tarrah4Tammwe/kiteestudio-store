@@ -22,6 +22,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const description = p.seoDescription || p.tagline;
   const url = `https://kiteestudio.com/products/${p.slug}`;
   const image = `https://kiteestudio.com${p.image}`;
+  const wide = p.imageWide ? `https://kiteestudio.com${p.imageWide}` : image;
+  const standard = /-main\.jpg$/.test(p.image);
 
   return {
     // absolute: seoTitles often already end in "KiTee Studio"; the layout
@@ -33,8 +35,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // finished listings yet — keep them out of search results until they
     // go live, rather than indexing a thin/pre-launch page.
     robots: p.status === 'live' ? undefined : { index: false, follow: true },
-    openGraph: { title, description, url, images: [{ url: image, width: 900, height: 900, alt: p.name }], type: 'website' },
-    twitter: { card: 'summary_large_image', title, description, images: [image] },
+    openGraph: {
+      title, description, url, type: 'website',
+      images: p.imageWide
+        ? [{ url: wide, width: 1920, height: 1080, alt: `${p.name} by KiTee Studio` }, { url: image, width: 2000, height: 2000, alt: `${p.name} by KiTee Studio` }]
+        : [{ url: image, width: standard ? 2000 : 900, height: standard ? 2000 : 900, alt: p.name }],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [wide] },
   };
 }
 
@@ -49,7 +56,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const related = allProducts.filter(r => r.category === p.category && r.slug !== p.slug).slice(0, 3);
 
   const url = `https://kiteestudio.com/products/${p.slug}`;
-  const images = [p.image, ...(p.gallery || []).filter(g => g !== p.image)].map(i => `https://kiteestudio.com${i}`);
+  const images = [p.image, p.imageWide, ...(p.gallery || []).filter(g => g !== p.image)].filter((i): i is string => !!i).map(i => `https://kiteestudio.com${i}`);
   // Google only treats a page as a product listing when the Offer has a real
   // price. £0 / unpriced products get no Offer rather than a misleading one.
   const productJsonLd = {
@@ -95,6 +102,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     }),
   };
 
+  // Demo clip as a VideoObject, so it can show in Google video results.
+  const videoJsonLd = p.video ? {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: `${p.name} demo`,
+    description: `${p.tagline} A short, silent walk-through of ${p.name} by KiTee Studio.`,
+    thumbnailUrl: [`https://kiteestudio.com${p.image}`, ...(p.imageWide ? [`https://kiteestudio.com${p.imageWide}`] : [])],
+    contentUrl: `https://kiteestudio.com${p.video}`,
+    uploadDate: '2026-12-13',
+    embedUrl: url,
+  } : null;
+
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -117,6 +136,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         // React expects to hydrate.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, '\\u003c') }}
       />
+      {videoJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd).replace(/</g, '\\u003c') }}
+        />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}

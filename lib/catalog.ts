@@ -51,7 +51,7 @@ export const DEPARTMENTS: Department[] = [
     label: 'Website Templates',
     short: 'Templates',
     description: 'SiteFill™ websites you fill in and publish. No code, no monthly builder fees.',
-    image: '/images/products/shop-website-template/01.jpg',
+    image: '/images/products/shop-website-template/shop-website-template-main.jpg',
     categories: TEMPLATE_CATEGORIES.map(c => ({ id: c.id, label: c.label, description: TEMPLATE_DESCRIPTIONS[c.id] ?? '' })),
     has: p => p.productType === 'template' && !isPressKit(p),
     categoryOf: p => p.category,

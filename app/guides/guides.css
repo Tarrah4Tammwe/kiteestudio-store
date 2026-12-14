@@ -1,0 +1,29 @@
+.guide-wrap{max-width:720px;margin:0 auto}
+.guide-crumbs{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--cream-muted);margin-bottom:28px}
+.guide-crumbs a{color:var(--cream-muted)}
+.guide-h1{font-family:var(--font-display);font-weight:300;font-size:clamp(34px,4.6vw,56px);line-height:1.08;color:var(--cream);margin:10px 0 16px}
+.guide-meta{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--cream-muted);margin-bottom:36px}
+.guide-meta a{color:var(--gold)}
+.guide-body p,.guide-body li{color:var(--cream-dim);font-size:17px;line-height:1.8}
+.guide-body p{margin:0 0 18px}
+.guide-body h2{font-family:var(--font-display);font-weight:400;font-size:clamp(26px,3vw,34px);color:var(--cream);margin:44px 0 14px}
+.guide-body ul,.guide-body ol{padding-left:22px;margin:0 0 22px;display:grid;gap:10px}
+.guide-body li strong{color:var(--cream)}
+.guide-quote{border-left:3px solid var(--gold);background:var(--surface,rgba(127,90,140,.06));padding:20px 24px;margin:28px 0}
+.guide-quote .lbl{display:block;font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.guide-quote p{color:var(--cream);font-style:italic;margin:0}
+.guide-note{border:1px solid var(--border);padding:16px 20px;font-size:15px!important}
+.guide-product{display:grid;grid-template-columns:140px 1fr;gap:22px;align-items:center;border:1px solid var(--gold);padding:18px;margin:40px 0 12px}
+.guide-product img{width:140px;height:140px;object-fit:cover;display:block}
+.guide-product .nm{font-family:var(--font-display);font-size:24px;color:var(--cream)}
+.guide-product p{font-size:15px!important;margin:6px 0 12px!important}
+.guide-product .go{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+@media(max-width:560px){.guide-product{grid-template-columns:1fr}.guide-product img{width:100%;height:auto;aspect-ratio:1}}
+.guide-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+.guide-card{border:1px solid var(--border);padding:24px 24px 26px;display:block;transition:border-color .2s}
+.guide-card:hover{border-color:var(--gold)}
+.guide-card .grp{font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.guide-card .ttl{font-family:var(--font-display);font-size:26px;line-height:1.2;color:var(--cream);margin:10px 0}
+.guide-card .dsc{color:var(--cream-dim);font-size:15px;line-height:1.6}
+.guide-card .mt{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--cream-muted);margin-top:16px}
+.guide-end{border-top:1px solid var(--border);margin-top:48px;padding-top:28px}

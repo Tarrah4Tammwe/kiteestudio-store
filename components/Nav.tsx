@@ -26,7 +26,8 @@ export default function Nav() {
     { href: '/shop/templates', label: 'Website Templates' },
     { href: '/shop/press-kits', label: 'Press Kits' },
     { href: '/custom', label: '✦ Custom work' },
-    { href: '/#why', label: 'About' },
+    { href: '/guides', label: 'Guides' },
+    { href: '/about', label: 'About' },
   ];
   const isActive = (href: string) =>
     href === '/shop' ? pathname === '/shop' : !href.includes('#') && pathname.startsWith(href);

@@ -117,6 +117,7 @@ export default async function HomePage() {
               <span className="why-avatar" aria-hidden="true">T</span>
               <span><strong>Tarrah</strong> · Founder. AuDHD. Builder. Problem gremlin.</span>
             </div>
+            <Link href="/about" className="more" style={{ display: 'inline-block', marginTop: 16 }}>Read my story →</Link>
           </div>
           <div className="why-promises">
             {[

@@ -1,5 +1,6 @@
 import { getLiveProducts } from '@/lib/db';
 import { COLLECTIONS, DEPARTMENTS, categoryHref } from '@/lib/catalog';
+import { publishedGuides } from '@/lib/guides';
 
 // llms.txt (https://llmstxt.org): a plain-text guide to the studio for AI
 // assistants and answer engines. Built from the live catalogue so it never
@@ -22,7 +23,7 @@ const INTRO = `# KiTee Studio
 
 ## About
 
-- Founder: Tarrah, an AuDHD founder and builder based in the UK.
+- Founder: Tarrah, an AuDHD founder and builder (story: https://kiteestudio.com/about).
 - Positioning: practical, low-overwhelm tools that solve one real problem
   well, not bloated all-in-one platforms.
 - Utility apps are offline HTML files: open them in any browser, on any
@@ -64,6 +65,7 @@ export async function GET() {
   const body = [
     INTRO,
     ...sections,
+    `## Guides\n\nPlain-English guides written from lived experience: ${BASE}/guides\n\n${publishedGuides().map(g => `- [${g.title}](${BASE}/guides/${g.slug}): ${oneLine(g.description)}`).join('\n')}\n`,
     collections.length ? `## Collections (shop by how today feels)\n\n${collections.join('\n')}\n` : '',
     FACTS,
   ].filter(Boolean).join('\n');

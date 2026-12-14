@@ -4,6 +4,12 @@ import { getLiveProducts } from '@/lib/db';
 // Add https://kiteestudio.com/merchant-feed.xml as a scheduled feed in
 // Merchant Center → Products → Feeds. Only live products with a real price
 // are included — £0 or coming-soon items would be rejected by Google.
+
+// Instant digital delivery, free, to every country we sell to.
+const SHIPPING = ['GB', 'US', 'CA', 'AU', 'NZ']
+  .map(c => `<g:shipping><g:country>${c}</g:country><g:price>0.00 GBP</g:price></g:shipping>`)
+  .join('');
+
 export const revalidate = 3600;
 
 const BASE = 'https://kiteestudio.com';
@@ -28,7 +34,7 @@ export async function GET() {
 <g:brand>KiTee Studio</g:brand>
 <g:identifier_exists>no</g:identifier_exists>
 <g:product_type>${esc(`${type} > ${p.categoryLabel}`)}</g:product_type>
-<g:shipping><g:country>GB</g:country><g:price>0.00 GBP</g:price></g:shipping>
+${SHIPPING}
 </item>`;
   }).join('\n');
 

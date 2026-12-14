@@ -853,3 +853,5 @@ html[data-calm="on"] .calm-banner {
 .product-card-tagline { margin-bottom: 12px; }
 .product-card-spoons { margin-bottom: 14px; }
 .product-card-spoons .spoon-text { font-size: 9px; letter-spacing: .1em; }
+.offer-note{font-size:14px;color:var(--cream);border:1px dashed var(--gold);padding:10px 14px;margin:0 0 16px}
+.offer-note span{color:var(--gold)}

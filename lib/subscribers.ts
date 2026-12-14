@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { sbAdmin } from './adminData';
+import { INTEREST_OPTIONS } from './interestOptions';
 
 // Email subscribers (freebies + the monthly email), kept in the site_settings
 // key/value table like Support and Custom orders (no migration needed):
@@ -21,7 +22,24 @@ export type Subscriber = {
   code?: string;         // their one-off welcome discount code
   percent?: number;      // what that code takes off (15 from a freebie, 10 otherwise)
   freebies: string[];    // every freebie they've asked for
+  interests?: string[];  // "What brings you here?" picks (INTERESTS ids)
 };
+
+// The customer groups people can pick at sign-up (approved 13 Dec). The
+// monthly email can go to one group or to everyone.
+export const INTERESTS = INTEREST_OPTIONS;
+export const cleanInterests = (v: unknown): string[] =>
+  Array.isArray(v) ? INTERESTS.map(i => i.id).filter(id => v.includes(id)) : [];
+
+// Monthly subscriber code: 15% off, 7 days, one code per person so it can't
+// be shared around. Made fresh for each person when the email is sent.
+export const MONTHLY_PERCENT = 15;
+export const MONTHLY_DAYS = 7;
+export const MONTHLY_PREFIX = 'SUBS-';
+export function newMonthlyCode() {
+  const mon = new Date().toLocaleString('en-GB', { month: 'short' }).toUpperCase();
+  return `${MONTHLY_PREFIX}${mon}-${crypto.randomBytes(4).toString('hex').toUpperCase().slice(0, 6)}`;
+}
 
 export const SUB_PREFIX = 'sub:';
 // The exact words next to the tick box (kept in step with components/SignupForm.tsx).
@@ -68,7 +86,7 @@ async function save(s: Subscriber) {
 // A new sign-up, or someone already on the list asking for another freebie.
 // Someone who unsubscribed and signs up again goes back to "pending" and must
 // confirm again.
-export async function upsertSignup(input: { email: string; firstName?: string; source: string; freebie?: string }) {
+export async function upsertSignup(input: { email: string; firstName?: string; source: string; freebie?: string; interests?: string[] }) {
   const email = input.email.trim().toLowerCase();
   const id = subId(email);
   const now = new Date().toISOString();
@@ -79,6 +97,7 @@ export async function upsertSignup(input: { email: string; firstName?: string; s
   };
   if (input.firstName && !s.firstName) s.firstName = input.firstName;
   if (input.freebie && !s.freebies.includes(input.freebie)) s.freebies.push(input.freebie);
+  if (input.interests?.length) s.interests = Array.from(new Set([...(s.interests || []), ...input.interests]));
   if (s.status === 'unsubscribed') { s.status = 'pending'; s.consent = consent; s.createdAt = now; }
   await save(s);
   return s;
@@ -93,6 +112,15 @@ export async function confirm(id: string): Promise<Subscriber | null> {
     s.confirmedAt = new Date().toISOString();
   }
   if (!s.code) { s.percent = welcomePercent(s); s.code = await createWelcomeCode(s.percent); }
+  await save(s);
+  return s;
+}
+
+// Picks made on the thank-you page (for people who skipped the question).
+export async function setInterests(id: string, interests: string[]) {
+  const s = await getSubscriber(id);
+  if (!s) return null;
+  s.interests = interests;
   await save(s);
   return s;
 }

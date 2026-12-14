@@ -1639,7 +1639,7 @@ type CustomOrder = {
   deposit: CPayment | null; balance: CPayment | null; note: string;
 };
 type CustomSettings = {
-  open: boolean; capacity: string; depositPct: number;
+  open: boolean; depositPct: number;
   tiers: { id: string; name: string; from: number; blurb: string }[];
   care: { id: string; name: string; price: number; blurb: string }[];
 };
@@ -1707,10 +1707,9 @@ function CustomSettingsCard({ run }: { run: Run }) {
       <h2 style={{ margin: 0 }}>Prices on your Custom work page</h2>
       <label className="bo-radio" style={{ alignSelf: 'flex-start' }}>
         <input type="checkbox" checked={s.open} onChange={e => setS({ ...s, open: e.target.checked })} />
-        Taking new projects (untick when you’re fully booked)
+        Taking new projects (the page says “Now booking”; untick when you’re fully booked)
       </label>
       <div className="bo-grid2">
-        <Field label="How many projects you take on" hint="Shown as “I take on …”"><input value={s.capacity} onChange={e => setS({ ...s, capacity: e.target.value })} /></Field>
         <Field label="Usual deposit (%)" hint="Filled in for you on each new quote."><input type="number" min={10} max={100} value={s.depositPct} onChange={e => setS({ ...s, depositPct: Number(e.target.value) })} /></Field>
       </div>
       <div className="bo-small" style={{ fontWeight: 600 }}>Starting prices (£)</div>

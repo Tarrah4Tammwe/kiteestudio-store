@@ -12,7 +12,7 @@ export default function InterestPicker({ value, onChange, small = false }: {
       <legend style={{ color: 'var(--cream-dim)', fontSize: small ? 12 : 14, marginBottom: 8, padding: 0 }}>
         What brings you here? <span style={{ color: 'var(--cream-muted)' }}>(optional, pick any)</span>
       </legend>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <div className="interest-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {INTEREST_OPTIONS.map(o => {
           const on = value.includes(o.id);
           return (

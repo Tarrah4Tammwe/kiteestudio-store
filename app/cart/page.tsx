@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCart } from '@/lib/cartContext';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { readOffer, clearOffer } from '@/lib/readerOfferClient';
 
 export default function CartPage() {
   const { items, total, removeItem } = useCart();
@@ -19,6 +20,19 @@ export default function CartPage() {
     : Math.min(discount.value, total);
   const payable = Math.max(0, Math.round((total - discountAmount) * 100) / 100);
   const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
+
+  // A guide reader's saved 10% applies itself, so there's nothing to copy or remember.
+  useEffect(() => {
+    const o = readOffer();
+    if (!o) return;
+    fetch('/api/discounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: o.code }) })
+      .then(r => r.json())
+      .then(d => {
+        if (d.valid) { setDiscount(d2 => d2 ?? { code: d.code, type: d.type, value: d.value }); setCodeMsg(''); }
+        else clearOffer();
+      })
+      .catch(() => {});
+  }, []);
 
   async function applyCode() {
     const code = codeInput.trim();

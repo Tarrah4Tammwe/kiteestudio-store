@@ -6,6 +6,7 @@ import ProductCard from '@/components/ProductCard';
 import { categoryHref, departmentOf } from '@/lib/catalog';
 import ProductGallery from '@/components/ProductGallery';
 import AddToCartSection from '@/components/AddToCartSection';
+import OfferNote from '@/components/OfferNote';
 import Star from '@/components/Star';
 import SpoonMeter from '@/components/SpoonMeter';
 import { SPOON_LEVELS, spoonsFor } from '@/lib/spoons';
@@ -220,6 +221,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 )}
               </div>
 
+              <OfferNote price={p.status === 'live' ? p.price : 0} />
               <AddToCartSection product={p} />
 
               <p style={{ marginTop: '14px', fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.08em', color: 'var(--cream-muted)' }}>

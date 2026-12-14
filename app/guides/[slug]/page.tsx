@@ -5,6 +5,8 @@ import { getGuide, publishedGuides, GROUP_LABELS, formatGuideDate, type Block } 
 import { getLiveProducts } from '@/lib/db';
 import { getFreebie } from '@/lib/freebies';
 import type { Product } from '@/lib/products';
+import GuideBridge from '@/components/GuideBridge';
+import { READER_PERCENT } from '@/lib/readerOffer';
 import '../guides.css';
 
 export const revalidate = 3600;
@@ -30,7 +32,7 @@ function Rich({ b, text }: { b?: string; text: string }) {
   return <>{b && <strong>{b}</strong>}{b ? ' ' : ''}{text}</>;
 }
 
-function render(block: Block, i: number, products: Product[]) {
+function render(block: Block, i: number, products: Product[], guideSlug: string, freebie?: { id: string; title: string }) {
   switch (block.t) {
     case 'p': return <p key={i}>{block.text}</p>;
     case 'h2': return <h2 key={i}>{block.text}</h2>;
@@ -38,19 +40,20 @@ function render(block: Block, i: number, products: Product[]) {
     case 'ol': return <ol key={i}>{block.items.map((x, j) => <li key={j}><Rich {...x} /></li>)}</ol>;
     case 'quote': return <blockquote key={i} className="guide-quote"><span className="lbl">{block.label}</span><p>{block.text}</p></blockquote>;
     case 'note': return <p key={i} className="guide-note">{block.text}</p>;
-    case 'product': {
+    case 'nudge': return <p key={i} className="guide-nudge"><span aria-hidden="true">✦</span> {block.text} <a href="#next-step">Jump to it ↓</a></p>;
+    case 'bridge': {
       const p = products.find(x => x.slug === block.slug);
       if (!p) return null;
       return (
-        <Link key={i} href={`/products/${p.slug}`} className="guide-product">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.image} alt={p.name} loading="lazy" />
-          <div>
-            <div className="nm">{p.name}</div>
-            <p>{block.text}</p>
-            <span className="go">{p.status === 'live' ? `See it · £${p.price} →` : 'Coming soon →'}</span>
-          </div>
-        </Link>
+        <GuideBridge
+          key={i}
+          guide={guideSlug}
+          product={{ slug: p.slug, name: p.name, image: p.image, price: p.price, live: p.status === 'live' }}
+          lead={block.lead}
+          points={block.points}
+          percent={READER_PERCENT}
+          freebie={freebie ? { id: freebie.id, title: freebie.title } : undefined}
+        />
       );
     }
   }
@@ -94,13 +97,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <h1 className="guide-h1">{g.title}</h1>
           <div className="guide-meta">By <Link href="/about">Tarrah</Link> · {formatGuideDate(g.published)} · {g.minutes} min read</div>
           <div className="guide-body">
-            {g.blocks.map((b, i) => render(b, i, products))}
+            {g.blocks.map((b, i) => render(b, i, products, g.slug, freebie))}
           </div>
-          {freebie && (
-            <p style={{ color: 'var(--cream-dim)', fontSize: 15 }}>
-              Running on empty today? The free <Link href={`/free/${freebie.id}`} style={{ color: 'var(--gold)' }}>{freebie.title}</Link> is a gentle place to start.
-            </p>
-          )}
           {more.length > 0 && (
             <div className="guide-end">
               <div className="eyebrow">More guides</div>

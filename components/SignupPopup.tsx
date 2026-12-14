@@ -41,25 +41,64 @@ export default function SignupPopup() {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // Stop the page behind from scrolling while the pop-up is open.
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [open]);
 
   if (!open) return null;
   return (
-    <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(10,4,14,0.6)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 16 }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="kt-pop-title" onClick={e => e.stopPropagation()}
-        style={{ position: 'relative', width: '100%', maxWidth: 440, marginBottom: '6vh', background: 'var(--black-3, #160A1E)', border: '1px solid var(--gold)', padding: '34px 30px 28px', boxShadow: '0 20px 60px rgba(0,0,0,0.45)' }}>
-        <button onClick={() => setOpen(false)} aria-label="Close" autoFocus
-          style={{ position: 'absolute', top: 10, right: 12, background: 'none', border: 'none', color: 'var(--cream-dim)', fontSize: 24, cursor: 'pointer', lineHeight: 1 }}>×</button>
-        <div className="eyebrow">A little welcome ✦</div>
-        <h2 id="kt-pop-title" style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: 36, color: 'var(--cream)', lineHeight: 1.1, margin: '10px 0 10px' }}>10% off your first order</h2>
-        <p style={{ color: 'var(--cream-dim)', fontSize: 15, lineHeight: 1.65, marginBottom: 8 }}>Plus a few things only subscribers get:</p>
-        <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 16px', display: 'grid', gap: 6, color: 'var(--cream)', fontSize: 15 }}>
-          {['A subscriber-only code every month', 'A free guide every month, picked for you', 'First look at new tools'].map(p =>
-            <li key={p} style={{ display: 'flex', gap: 10 }}><span style={{ color: 'var(--gold)' }}>✦</span>{p}</li>)}
-        </ul>
-        <SignupForm source="popup" button="Send me my 10% code" compact ask />
+    <div className="kt-pop-backdrop" onClick={() => setOpen(false)}>
+      <div className="kt-pop" role="dialog" aria-modal="true" aria-labelledby="kt-pop-title" onClick={e => e.stopPropagation()}>
+        {/* The close button sits outside the scrolling area, so it never scrolls away. */}
+        <button className="kt-pop-close" onClick={() => setOpen(false)} aria-label="Close" autoFocus>×</button>
+        <div className="kt-pop-body">
+          <div className="eyebrow">A little welcome ✦</div>
+          <h2 id="kt-pop-title" className="kt-pop-title">10% off your first order</h2>
+          <p className="kt-pop-lead">Plus a few things only subscribers get:</p>
+          <ul className="kt-pop-perks">
+            {['A subscriber-only code every month', 'A free guide every month, picked for you', 'First look at new tools'].map(p =>
+              <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
+          </ul>
+          <SignupForm source="popup" button="Send me my 10% code" compact ask wide />
+        </div>
       </div>
+      <style>{`
+        .kt-pop-backdrop {
+          position: fixed; inset: 0; z-index: 300; background: rgba(10,4,14,0.6);
+          display: flex; align-items: center; justify-content: center;
+          padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+        }
+        .kt-pop {
+          position: relative; width: 100%; max-width: 440px;
+          max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
+          display: flex; flex-direction: column;
+          background: var(--black-3, #160A1E); border: 1px solid var(--gold);
+          box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+        }
+        .kt-pop-body { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 34px 30px 28px; }
+        .kt-pop-close {
+          position: absolute; top: 6px; right: 6px; z-index: 1; width: 44px; height: 44px;
+          display: grid; place-items: center; border-radius: 50%;
+          background: var(--black-3, #160A1E); border: none; color: var(--cream-dim);
+          font-size: 26px; line-height: 1; cursor: pointer;
+        }
+        .kt-pop-close:hover { color: var(--cream); }
+        .kt-pop-title { font-family: var(--font-display); font-weight: 300; font-size: 36px; color: var(--cream); line-height: 1.1; margin: 10px 44px 10px 0; }
+        .kt-pop-lead { color: var(--cream-dim); font-size: 15px; line-height: 1.6; margin: 0 0 8px; }
+        .kt-pop-perks { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 6px; color: var(--cream); font-size: 15px; }
+        .kt-pop-perks li { display: flex; gap: 10px; }
+        .kt-pop-perks span { color: var(--gold); }
+        @media (max-width: 560px) {
+          .kt-pop-body { padding: 26px 20px 20px; }
+          .kt-pop-title { font-size: 28px; margin: 8px 36px 6px 0; }
+          .kt-pop-lead, .kt-pop-perks { font-size: 14px; }
+          .kt-pop-perks { gap: 4px; margin-bottom: 14px; }
+          .kt-pop .interest-chips { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px !important; }
+          .kt-pop .interest-chip { padding: 7px 8px !important; font-size: 12.5px !important; line-height: 1.25; }
+        }
+      `}</style>
     </div>
   );
 }

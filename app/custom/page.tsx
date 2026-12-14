@@ -50,7 +50,7 @@ export default async function CustomWorkPage() {
             <div className="cw-arch-inner">
               <Star size={54} color="var(--gold-pure)" />
               <div className="cw-arch-title">{s.open ? 'Now booking' : 'Booking is paused'}</div>
-              {s.capacity && <div className="cw-arch-text">{s.open ? `I take on ${s.capacity}, so every project gets real attention.` : 'Leave your details below and I’ll be in touch when a spot opens.'}</div>}
+              <div className="cw-arch-text">{s.open ? 'I keep bookings limited each month, so every project gets real attention.' : 'Leave your details below and I’ll be in touch when a spot opens.'}</div>
             </div>
           </div>
         </div>

@@ -38,13 +38,12 @@ export const TIMELINES = ['No rush', 'Within a month', 'Within 2–3 months', 'I
 
 // What /custom shows. Tarrah edits these in Admin › Custom orders › Your page.
 export type CustomSettings = {
-  open: boolean; capacity: string; depositPct: number;
+  open: boolean; depositPct: number;
   tiers: { id: string; name: string; from: number; blurb: string }[];
   care: { id: string; name: string; price: number; blurb: string }[];
 };
 export const DEFAULT_SETTINGS: CustomSettings = {
   open: true,
-  capacity: '3–5 projects a month, depending on size',
   depositPct: 50,
   tiers: [
     { id: 'mini', name: 'Mini app or planner', from: 295, blurb: 'A single, offline tool made around one person or one job. Budget, routine, tracker, calculator.' },
@@ -65,8 +64,11 @@ export async function getSettings(): Promise<CustomSettings> {
   try {
     const s = data?.value ? JSON.parse(data.value) : {};
     const byId = <T extends { id: string }>(defs: T[], saved: any[] | undefined) => defs.map(d => ({ ...d, ...((saved || []).find((x: any) => x?.id === d.id) || {}) }));
+    // An older version stored a project count ("3–5 projects a month"). The page
+    // no longer shows a number, so it is dropped here.
+    const { capacity: _old, ...saved } = s;
     return {
-      ...DEFAULT_SETTINGS, ...s,
+      ...DEFAULT_SETTINGS, ...saved,
       tiers: byId(DEFAULT_SETTINGS.tiers, s.tiers),
       care: byId(DEFAULT_SETTINGS.care, s.care),
     };
@@ -75,7 +77,6 @@ export async function getSettings(): Promise<CustomSettings> {
 export async function saveSettings(s: CustomSettings) {
   const clean: CustomSettings = {
     open: !!s.open,
-    capacity: String(s.capacity || '').slice(0, 120),
     depositPct: Math.min(100, Math.max(0, Math.round(Number(s.depositPct) || 0))),
     tiers: DEFAULT_SETTINGS.tiers.map(d => { const x = s.tiers?.find(t => t.id === d.id); return { ...d, from: Math.max(0, Math.round(Number(x?.from ?? d.from))) }; }),
     care: DEFAULT_SETTINGS.care.map(d => { const x = s.care?.find(t => t.id === d.id); return { ...d, price: Math.max(0, Math.round(Number(x?.price ?? d.price))) }; }),

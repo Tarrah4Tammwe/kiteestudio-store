@@ -61,7 +61,7 @@ export const DEPARTMENTS: Department[] = [
     label: 'Press Kits',
     short: 'Press Kits',
     description: 'Media kits and one-sheets for authors and speakers, in styles that match your brand.',
-    image: '/images/products/author-press-kit-zine-collage-01.jpg',
+    image: '/images/products/author-press-kit-zine-collage-template/author-press-kit-zine-collage-template-main.jpg',
     categories: [
       { id: 'authors', label: 'Author press kits', description: 'Media kits that get your book in front of hosts, shops and press.' },
       { id: 'speakers', label: 'Speaker press kits', description: 'One-sheets and media kits that get you booked.' },

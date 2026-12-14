@@ -5,7 +5,7 @@ import { sbAdmin } from './adminData';
 // tool it recommends gets their own single-use code, applied automatically
 // in the cart. Codes start READER- so they stay out of Admin's Codes list,
 // and the guide they came from rides along to Stripe for attribution.
-export const READER_PERCENT = 10;
+export const READER_PERCENT = 15;
 export const READER_DAYS = 7;
 export const READER_PREFIX = 'READER-';
 

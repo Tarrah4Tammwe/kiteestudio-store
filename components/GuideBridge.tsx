@@ -14,7 +14,7 @@ type Props = {
 };
 
 // The end of every guide: a personal lead-in to the one tool that does the
-// guide's job, with the reader's 10% claimed in one click and carried to
+// guide's job, with the reader's discount claimed in one click and carried to
 // the cart. Readers who aren't ready get a free next step instead.
 export default function GuideBridge({ guide, product: p, lead, points, percent, freebie }: Props) {
   const router = useRouter();
@@ -57,7 +57,7 @@ export default function GuideBridge({ guide, product: p, lead, points, percent, 
                 <span>{percent}% off for guide readers</span>
               </div>
               <button type="button" className="btn-gold" onClick={claim} disabled={busy}>
-                {busy ? 'Saving your 10%…' : `Claim ${percent}% off and see it`}
+                {busy ? `Saving your ${percent}%…` : `Claim ${percent}% off and see it`}
               </button>
               <p className="small">One payment, yours forever, works offline. Your code is saved on this device and applied in your cart for 7 days.</p>
             </>

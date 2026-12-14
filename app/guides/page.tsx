@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { publishedGuides, GROUP_LABELS, formatGuideDate } from '@/lib/guides';
 import SignupForm from '@/components/SignupForm';
+import { READER_PERCENT } from '@/lib/readerOffer';
 import './guides.css';
 
 export const revalidate = 3600;
@@ -27,7 +28,7 @@ export default function GuidesPage() {
       <div className="container">
         <div className="eyebrow">Guides</div>
         <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: 'clamp(38px,5vw,64px)', color: 'var(--cream)', margin: '10px 0 14px' }}>Guides for real life</h1>
-        <p style={{ color: 'var(--cream-dim)', maxWidth: 600, marginBottom: 44 }}>Practical, plain-English help for neurodivergent life, everyday planning, big moments and small business. Written from lived experience, with a new guide every fortnight.</p>
+        <p style={{ color: 'var(--cream-dim)', maxWidth: 600, marginBottom: 44 }}>Practical, plain-English help for neurodivergent life, everyday planning, big moments and small business. Written from lived experience, with a new guide every fortnight. Each guide ends with the tool that helps most, and guide readers get {READER_PERCENT}% off it.</p>
         <div className="guide-list">
           {guides.map(g => (
             <Link key={g.slug} href={`/guides/${g.slug}`} className="guide-card">

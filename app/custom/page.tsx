@@ -3,6 +3,7 @@ import Link from 'next/link';
 import CustomEnquiryForm from '@/components/CustomEnquiryForm';
 import { getSettings } from '@/lib/customOrders';
 import LocalPrice from '@/components/LocalPrice';
+import FounderStamp from '@/components/FounderStamp';
 
 export const revalidate = 60;
 
@@ -98,6 +99,8 @@ export default async function CustomWorkPage() {
           <p className="cw-small">Your hosting account and domain are set up in your own name, so you’re never locked in. Hosting and domain fees are paid directly to those companies.</p>
         </div>
       </section>
+
+      <FounderStamp />
 
       <section id="enquire" className="cw-sec">
         <div className="container">

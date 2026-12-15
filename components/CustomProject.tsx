@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
+import LocalPrice from './LocalPrice';
 
 type Project = {
   name: string; kind: string; stage: string; createdAt: string;
@@ -80,8 +81,8 @@ export default function CustomProject() {
           <h2>Your quote</h2>
           <div className="cp-items">{q.items}</div>
           <dl className="cp-sum">
-            <div><dt>Total</dt><dd>{gbp(q.total)}</dd></div>
-            {q.depositPct < 100 && <div><dt>Deposit to start ({q.depositPct}%)</dt><dd>{gbp(q.deposit)}{p.deposit?.paid ? ' · paid ✓' : ''}</dd></div>}
+            <div><dt>Total</dt><dd>{gbp(q.total)} <LocalPrice gbp={q.total / 100} /></dd></div>
+            {q.depositPct < 100 && <div><dt>Deposit to start ({q.depositPct}%)</dt><dd>{gbp(q.deposit)} <LocalPrice gbp={q.deposit / 100} />{p.deposit?.paid ? ' · paid ✓' : ''}</dd></div>}
             {q.depositPct < 100 && <div><dt>Final payment on delivery</dt><dd>{gbp(q.balance)}{p.balance?.paid ? ' · paid ✓' : ''}</dd></div>}
             {q.readyBy && <div><dt>Ready by</dt><dd>{q.readyBy}</dd></div>}
             {q.carePlan && <div><dt>Care plan (optional, monthly)</dt><dd>{q.carePlan}</dd></div>}

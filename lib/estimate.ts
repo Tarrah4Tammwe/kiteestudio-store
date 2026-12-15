@@ -7,7 +7,7 @@
 export type ProjectType = 'site' | 'site-plus' | 'shop' | 'app' | 'mini';
 export type Size = 'small' | 'medium' | 'large';
 export type Content = 'ready' | 'polish' | 'write';
-export type ExtraId = 'booking' | 'blog' | 'signup' | 'payments' | 'logins' | 'move';
+export type ExtraId = 'booking' | 'blog' | 'signup' | 'payments' | 'logins' | 'move' | 'ai-assist' | 'ai-workflow';
 
 export const TYPES: { id: ProjectType; label: string; hint: string }[] = [
   { id: 'site', label: 'A website for my business', hint: 'Show what you do and bring enquiries in' },
@@ -54,7 +54,17 @@ export const EXTRAS: { id: ExtraId; label: string; price: number; includedIn: Pr
   { id: 'payments', label: 'Take payments', price: 350, includedIn: ['shop'] },
   { id: 'logins', label: 'Client logins', price: 600, includedIn: ['app'] },
   { id: 'move', label: 'Move content from my old site', price: 150, includedIn: [] },
+  // AI (approved by Tarrah 15 Dec): runs on the client's own Claude or
+  // OpenAI account, so they pay the (usually small) usage costs directly.
+  { id: 'ai-assist', label: 'AI assistant that knows my business', price: 750, includedIn: [] },
+  { id: 'ai-workflow', label: 'AI built into how it works', price: 2500, includedIn: [] },
 ];
+
+// What the AI extras mean, in the result list.
+const AI_LINES: Partial<Record<ExtraId, string>> = {
+  'ai-assist': 'An AI assistant trained on your services and content, on your own AI account',
+  'ai-workflow': 'AI built into the work: drafting replies, summaries and smart tools, on your own AI account',
+};
 
 export const CONTENT: { id: Content; label: string; hint: string; price: number }[] = [
   { id: 'ready', label: 'I have my words and photos', hint: 'Ready to go in', price: 0 },
@@ -212,7 +222,7 @@ export function estimate(a: Answers, tiers: Tier[], depositPct: number, today = 
     if (!a.extras.includes(e.id)) continue;
     if (e.includedIn.includes(a.type)) continue; // the chip already says "included"
     total += e.price;
-    lines.push(e.label);
+    lines.push(AI_LINES[e.id] || e.label);
   }
   const c = CONTENT.find(x => x.id === a.content)!;
   total += c.price;

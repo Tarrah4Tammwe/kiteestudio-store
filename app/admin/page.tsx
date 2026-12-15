@@ -26,8 +26,15 @@ type Need = { id: string; tone: 'urgent' | 'warn' | 'info'; title: string; detai
 type Today = {
   stats: { today: number; month: number; monthOrders: number; live: number; total: number };
   needs: Need[];
+  tasks: Task[];
   latest: Order[];
   health: { payments: boolean; emails: boolean; feedCount: number; openSupport?: number; openCustom?: number };
+};
+type Task = {
+  id: string; title: string; why: string; steps: string[]; link: string; linkLabel: string; chat: string;
+  due: string; dueTime: string; area: string; kind: 'do' | 'review'; from: string;
+  status: 'todo' | 'checking' | 'done' | 'cancelled'; answer: '' | 'approved' | 'changes';
+  tarrahNote: string; sentBack: string; doneAt: string | null; confirmedAt: string | null;
 };
 type AdminProduct = {
   slug: string; dbId: string | null; name: string; tagline: string; description: string;
@@ -134,6 +141,19 @@ const CSS = `
 .bo-btn[disabled]{opacity:.55;cursor:default}
 .bo-need{display:flex;gap:14px;align-items:center;padding:14px;border-radius:12px}
 .bo-need.urgent{background:#FCEFE8}.bo-need.warn{background:#FBF3E2}.bo-need.info{background:#F1EEF6}
+.bo-task{border:1px solid #EADFD3;border-radius:14px;padding:16px 16px 14px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.bo-task.late{border-color:#E7B9A6;background:#FFF8F4}
+.bo-task.back{border:2px solid #C9782F}
+.bo-task h3{margin:0;font-size:17px;font-weight:600;line-height:1.35;font-family:Inter,system-ui,sans-serif}
+.bo-task ol{margin:2px 0 0;padding-left:22px;font-size:14px;line-height:1.6}
+.bo-task .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#6E5B6B}
+.bo-due{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#F0EBE5;color:#4A3F45}
+.bo-due.late{background:#9A2A2A;color:#fff}.bo-due.today{background:#C9782F;color:#fff}.bo-due.soon{background:#FBE7C8;color:#6B4510}
+.bo-back{background:#FCEFE2;border-radius:10px;padding:10px 12px;font-size:14px}
+.bo-sec{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6E5B6B;margin:18px 0 8px}
+.bo-sum{cursor:pointer;font-weight:600;color:#4A2545;padding:8px 0}
+.bo-wait{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:#F1EEF6}
+.bo-link{all:unset;cursor:pointer;color:#4A2545;text-decoration:underline;font-size:13px}
 .bo-field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
 .bo-field input,.bo-field textarea,.bo-field select,.bo-input{font:inherit;font-weight:400;padding:11px 12px;border:1px solid #D9CBBE;border-radius:9px;background:#fff;color:#2B1F2A;width:100%}
 .bo-field textarea{resize:vertical;min-height:110px}
@@ -315,7 +335,7 @@ export default function AdminPage() {
           </div>
         </nav>
         <main className="bo-main">
-          {view.name === 'today' && <TodayView go={go} run={run} onLoaded={t => { setNeedsCount(t.needs.length); setHealth(t.health); }} />}
+          {view.name === 'today' && <TodayView go={go} run={run} onLoaded={t => { setNeedsCount(t.needs.length + (t.tasks || []).filter(x => x.status === 'todo').length); setHealth(t.health); }} />}
           {view.name === 'products' && <ProductsView go={go} run={run} filter={view.filter} />}
           {view.name === 'product' && <ProductView key={view.slug} slug={view.slug} go={go} run={run} say={say} />}
           {view.name === 'orders' && <OrdersView go={go} run={run} />}
@@ -406,9 +426,10 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
   const [data, setData] = useState<Today | null>(null);
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState('');
+  const [tasks, setTasks] = useState<Task[] | null>(null);
   const load = useCallback(async () => {
     const t = await run(() => api<Today>('/api/admin/today'));
-    if (t) { setData(t); onLoaded(t); }
+    if (t) { setData(t); setTasks(null); onLoaded(t); }
   }, [run, onLoaded]);
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -469,10 +490,9 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
       <div className="bo-cols">
         <section className="bo-card wide" aria-labelledby="needs">
           <h2 id="needs" style={{ marginBottom: 4 }}>Needs you</h2>
-          <p className="bo-muted" style={{ margin: '0 0 14px' }}>The shop checks itself each time you open this page and lists anything that could cost you a sale.</p>
+          <p className="bo-muted" style={{ margin: '0 0 14px' }}>Everything the shop needs from you, most urgent first. Tick <b>Done</b> when you’ve finished. Claude checks it and confirms it, or sends it back saying what’s missing.</p>
           {report && <div role="status" className="bo-need info" style={{ marginBottom: 10 }}>{report}</div>}
           {!data && <div className="bo-empty">Checking the shop…</div>}
-          {data && data.needs.length === 0 && <div className="bo-empty">✦ All clear. Nothing needs you right now.</div>}
           <div className="bo-stack" style={{ gap: 10 }}>
             {data?.needs.map(n => (
               <div key={n.id} className={`bo-need ${n.tone}`}>
@@ -484,6 +504,7 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
               </div>
             ))}
           </div>
+          {data && <TaskList tasks={tasks ?? data.tasks ?? []} noAlerts={data.needs.length === 0} go={go} run={run} onChange={t => { setTasks(t); onLoaded({ ...data, tasks: t }); }} />}
         </section>
 
         <section className="bo-card narrow" aria-labelledby="latest">
@@ -509,6 +530,135 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
           </div>
         </section>
       </div>
+    </div>
+  );
+}
+
+// ─── Tasks (inside Needs you) ────────────────────────────────────────────────
+// Tarrah's to-do list from Claude: what to do, why, by when, and a button
+// straight to the right place. Done → "Waiting for Claude to check" →
+// confirmed, or sent back with what's missing.
+const ukToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const daysTo = (due: string) => Math.round((Date.parse(`${due}T00:00:00Z`) - Date.parse(`${ukToday()}T00:00:00Z`)) / 86400_000);
+const dayName = (due: string) => new Date(`${due}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+function DueBadge({ t }: { t: Task }) {
+  if (!t.due) return <span className="bo-due">No deadline</span>;
+  const d = daysTo(t.due);
+  const time = t.dueTime ? `, ${t.dueTime}` : '';
+  if (d < 0) return <span className="bo-due late">Overdue · was due {dayName(t.due)}</span>;
+  if (d === 0) return <span className="bo-due today">Due today{time}</span>;
+  if (d === 1) return <span className="bo-due soon">Due tomorrow{time}</span>;
+  return <span className={`bo-due${d <= 3 ? ' soon' : ''}`}>Due {dayName(t.due)}{time}</span>;
+}
+const AREA_LABEL: Record<string, string> = { marketing: 'Marketing', products: 'Products', shop: 'Shop', custom: 'Custom work', settings: 'Settings', other: 'Other' };
+
+function openLink(link: string, go: Go) {
+  if (link.startsWith('#/')) { window.location.hash = link.slice(1); document.querySelector('.bo')?.scrollTo({ top: 0 }); return; }
+  window.open(link, '_blank', 'noopener');
+}
+
+function TaskCard({ t, go, act, busy }: { t: Task; go: Go; act: (t: Task, action: string, note?: string) => Promise<boolean>; busy: boolean }) {
+  const [note, setNote] = useState('');
+  const [mode, setMode] = useState<'' | 'note' | 'changes'>('');
+  const late = !!t.due && daysTo(t.due) < 0;
+  const review = t.kind === 'review';
+  const external = !!t.link && !t.link.startsWith('#/');
+  return (
+    <article className={`bo-task${t.sentBack ? ' back' : late ? ' late' : ''}`} aria-label={t.title}>
+      <div className="meta">
+        <DueBadge t={t} />
+        <span className="bo-tag grey">{AREA_LABEL[t.area] || 'Other'}</span>
+        {review && <span className="bo-tag soon">Check Claude’s work</span>}
+        <span>From {t.from}</span>
+      </div>
+      <h3>{t.title}</h3>
+      {t.why && <div className="bo-muted" style={{ fontSize: 15 }}>{t.why}</div>}
+      {t.sentBack && <div className="bo-back"><b>↩ Sent back.</b> {t.sentBack}</div>}
+      {t.steps.length > 0 && <ol>{t.steps.map((st, i) => <li key={i}>{st}</li>)}</ol>}
+      {mode && (
+        <label className="bo-field" style={{ marginTop: 4 }}>
+          {mode === 'changes' ? 'What needs changing?' : 'Anything Claude should know? (optional)'}
+          <textarea rows={3} style={{ minHeight: 70 }} autoFocus value={note} onChange={e => setNote(e.target.value)} />
+        </label>
+      )}
+      <div className="bo-row" style={{ gap: 8, marginTop: 4 }}>
+        {t.link && <button className="bo-btn primary" onClick={() => openLink(t.link, go)}>{t.linkLabel || 'Go there'}{external ? ' ↗' : ' →'}</button>}
+        {mode === 'changes' ? (
+          <>
+            <button className="bo-btn" disabled={busy || !note.trim()} onClick={async () => { if (await act(t, 'changes', note)) { setMode(''); setNote(''); } }}>Send to Claude</button>
+            <button className="bo-link" onClick={() => setMode('')}>Cancel</button>
+          </>
+        ) : review ? (
+          <>
+            <button className="bo-btn" disabled={busy} onClick={() => act(t, 'approve', note)}>✓ Looks good</button>
+            <button className="bo-btn" disabled={busy} onClick={() => setMode('changes')}>Needs changes</button>
+          </>
+        ) : (
+          <>
+            <button className="bo-btn" disabled={busy} onClick={() => act(t, 'done', note)}>✓ Done</button>
+            {!mode && <button className="bo-link" onClick={() => setMode('note')}>+ Add a note</button>}
+          </>
+        )}
+        {t.chat && <a className="bo-link" href={t.chat} target="_blank" rel="noreferrer">Talk to Claude about it ↗</a>}
+      </div>
+    </article>
+  );
+}
+
+function TaskList({ tasks, noAlerts, go, run, onChange }: { tasks: Task[]; noAlerts: boolean; go: Go; run: Run; onChange: (t: Task[]) => void }) {
+  const [busy, setBusy] = useState(false);
+  async function act(t: Task, action: string, note = '') {
+    setBusy(true);
+    const msg = action === 'changes' ? 'Sent. Claude will make the changes.' : action === 'undo' ? 'Moved back to your list.' : 'Ticked. Claude will check it.';
+    const r = await run(() => api<{ tasks: Task[] }>('/api/admin/tasks', { method: 'PATCH', json: { id: t.id, action, note } }), msg);
+    setBusy(false);
+    if (r) { onChange(r.tasks); return true; }
+    return false;
+  }
+  const todo = tasks.filter(t => t.status === 'todo');
+  const now = todo.filter(t => !t.due || daysTo(t.due) <= 7);
+  const later = todo.filter(t => t.due && daysTo(t.due) > 7);
+  const checking = tasks.filter(t => t.status === 'checking');
+  const done = tasks.filter(t => t.status === 'done');
+
+  return (
+    <div>
+      {now.length === 0 && noAlerts && <div className="bo-empty">{later.length ? '✦ Nothing due this week.' : '✦ All clear. Nothing needs you right now.'}</div>}
+      {now.length > 0 && <>
+        <div className="bo-sec">Your tasks ({now.length})</div>
+        <div className="bo-stack" style={{ gap: 12 }}>{now.map(t => <TaskCard key={t.id} t={t} go={go} act={act} busy={busy} />)}</div>
+      </>}
+      {later.length > 0 && (
+        <details style={{ marginTop: 14 }}>
+          <summary className="bo-sum">Coming up later ({later.length})</summary>
+          <div className="bo-stack" style={{ gap: 12, marginTop: 8 }}>{later.map(t => <TaskCard key={t.id} t={t} go={go} act={act} busy={busy} />)}</div>
+        </details>
+      )}
+      {checking.length > 0 && <>
+        <div className="bo-sec">Waiting for Claude to check ({checking.length})</div>
+        <div className="bo-stack" style={{ gap: 8 }}>
+          {checking.map(t => (
+            <div key={t.id} className="bo-wait">
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 600 }}>{t.title}</div>
+                <div className="bo-small">
+                  {t.answer === 'changes' ? 'You asked for changes' : t.answer === 'approved' ? 'You said it looks good' : 'You ticked it'} {t.doneAt ? ago(t.doneAt) : ''}. {t.from} will check it.
+                  {t.tarrahNote ? <> Your note: “{t.tarrahNote}”</> : null}
+                </div>
+              </div>
+              <button className="bo-btn" disabled={busy} onClick={() => act(t, 'undo')}>Undo</button>
+            </div>
+          ))}
+        </div>
+      </>}
+      {done.length > 0 && (
+        <details style={{ marginTop: 14 }}>
+          <summary className="bo-sum">Confirmed this week ({done.length}) ✓</summary>
+          <ul className="bo-check" style={{ margin: '6px 0 0', padding: 0 }}>
+            {done.map(t => <li key={t.id}>✓ {t.title} <span className="bo-small">· confirmed {t.confirmedAt ? ago(t.confirmedAt) : ''}</span></li>)}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

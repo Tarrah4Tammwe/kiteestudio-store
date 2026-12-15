@@ -4,6 +4,7 @@ import { loadAdminProducts, sbAdmin } from '@/lib/adminData';
 import { missedSessions, webhookCheck } from '@/lib/payments';
 import { ownerEmail } from '@/lib/mail';
 import { countWaiting } from '@/lib/customOrders';
+import { listTasks } from '@/lib/tasks';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
-  const [products, { data: monthOrders }, { data: latest }, { data: codes }, webhook, missed, owner, { count: openSupport }, openCustom] = await Promise.all([
+  const [products, { data: monthOrders }, { data: latest }, { data: codes }, webhook, missed, owner, { count: openSupport }, openCustom, tasks] = await Promise.all([
     loadAdminProducts(),
     sbAdmin.from('orders').select('id, amount, amount_paid, status, created_at').gte('created_at', startOfMonth),
     sbAdmin.from('orders').select('id, stripe_session_id, customer_name, customer_email, product_name, product_id, amount, amount_paid, status, created_at').order('created_at', { ascending: false }).limit(40),
@@ -32,6 +33,7 @@ export async function GET(req: NextRequest) {
     ownerEmail(),
     sbAdmin.from('site_settings').select('key', { count: 'exact', head: true }).like('key', 'support_open:%'),
     countWaiting().catch(() => 0),
+    listTasks().catch(() => []),
   ]);
 
   const month = (monthOrders || []).filter(paid);
@@ -130,6 +132,7 @@ export async function GET(req: NextRequest) {
       total: products.length,
     },
     needs,
+    tasks,
     latest: (latest || []).slice(0, 6),
     health: {
       payments: webhook.ok,

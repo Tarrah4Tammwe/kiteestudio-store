@@ -53,6 +53,7 @@ export type Product = {
   imageWide?: string;      // 16:9 copy of the main image (social cards, Product schema)
   gallery?: string[];      // additional real screenshots — product page shows these alongside `image`
   video?: string;          // muted looping demo clip — plays on hover on cards, autoplays on the product page
+  sound?: string;          // the demo video has the product's real sound; short line on what you'll hear (shows a "Hear it" button)
   mockupCount?: number;
   seoTitle?: string;
   seoDescription?: string;
@@ -830,6 +831,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/grounding-board/grounding-board-4.jpg',
     ],
     video: '/videos/grounding-board-demo.mp4',
+    sound: 'Rain, ocean swell, brown noise and a focus tone',
     features: [
       'Guided grounding exercises',
       'Sensory check-in',
@@ -918,6 +920,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/body-double-focus-guardian/body-double-focus-guardian-6.jpg',
     ],
     video: '/videos/body-double-focus-guardian-demo.mp4',
+    sound: 'Rain, café murmur, forest birds and lo-fi hum, layered live',
     features: [
       'Body-doubling focus sessions',
       'Task-based timer',
@@ -2088,6 +2091,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/aura-grounding-mixer/aura-grounding-mixer-3.jpg',
     ],
     video: '/videos/aura-grounding-mixer-demo.mp4',
+    sound: 'Brown noise, a cosmic hum and binaural tones, mixed live',
     features: [
       'Custom ambient sound mixer',
       'How-to-use guide included',

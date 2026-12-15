@@ -62,7 +62,7 @@ export default async function CustomWorkPage() {
 
       <section className="cw-sec">
         <div className="container">
-          <div className="section-head"><div><h2>What I can make for you</h2><p>Starting prices. Your quote is fixed before any work starts. Want a range for your idea? <Link href="/custom/estimate">Try the cost estimator</Link>.</p></div></div>
+          <div className="section-head"><div><h2>What I can make for you</h2><p>Starting prices. Your quote is fixed before any work starts. Want a range for your idea? <Link href="/custom/estimate">Try the cost estimator</Link>, or read <Link href="/guides/how-much-does-a-website-cost">what a website really costs</Link>.</p></div></div>
           <div className="cw-tiers">
             {s.tiers.map(t => (
               <div key={t.id} className="cw-tier">

@@ -6,6 +6,8 @@ import { getLiveProducts } from '@/lib/db';
 import { getFreebie } from '@/lib/freebies';
 import type { Product } from '@/lib/products';
 import GuideBridge from '@/components/GuideBridge';
+import LocalPrice from '@/components/LocalPrice';
+import { getSettings, type CustomSettings } from '@/lib/customOrders';
 import { READER_PERCENT } from '@/lib/readerOffer';
 import '../guides.css';
 
@@ -32,7 +34,7 @@ function Rich({ b, text }: { b?: string; text: string }) {
   return <>{b && <strong>{b}</strong>}{b ? ' ' : ''}{text}</>;
 }
 
-function render(block: Block, i: number, products: Product[], guideSlug: string, freebie?: { id: string; title: string }) {
+function render(block: Block, i: number, products: Product[], guideSlug: string, freebie?: { id: string; title: string }, custom?: CustomSettings) {
   switch (block.t) {
     case 'p': return <p key={i}>{block.text}</p>;
     case 'h2': return <h2 key={i}>{block.text}</h2>;
@@ -41,6 +43,37 @@ function render(block: Block, i: number, products: Product[], guideSlug: string,
     case 'quote': return <blockquote key={i} className="guide-quote"><span className="lbl">{block.label}</span><p>{block.text}</p></blockquote>;
     case 'note': return <p key={i} className="guide-note">{block.text}</p>;
     case 'nudge': return <p key={i} className="guide-nudge"><span aria-hidden="true">✦</span> {block.text} <a href="#next-step">Jump to it ↓</a></p>;
+    case 'table': return (
+      <div key={i} className="guide-table-wrap">
+        <table className="guide-table">
+          <caption>{block.caption}</caption>
+          <thead><tr>{block.head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
+          <tbody>{block.rows.map((r, j) => <tr key={j}>{r.map((c, k) => k === 0 ? <th key={k} scope="row">{c}</th> : <td key={k} data-label={block.head[k]}>{c}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    );
+    case 'sources': return (
+      <p key={i} className="guide-sources">Where these numbers come from: {block.items.map((x, j) => <span key={x.href}>{j > 0 && '; '}<a href={x.href} target="_blank" rel="noopener">{x.label}</a></span>)}. Prices change, so treat them as a guide, not a quote.</p>
+    );
+    case 'custom': {
+      const tiers = (custom?.tiers || []).filter(t => t.from > 0);
+      return (
+        <section key={i} id="next-step" className="guide-bridge" aria-labelledby="next-step-h">
+          <div className="eyebrow">Your next step</div>
+          <h2 id="next-step-h">Want a price for your own project?</h2>
+          <p className="lead">{block.lead}</p>
+          <ul className="bridge-points">{block.points.map(x => <li key={x}><span aria-hidden="true">✦</span>{x}</li>)}</ul>
+          {tiers.length > 0 && (
+            <ul className="guide-tiers" aria-label="KiTee Studio starting prices">
+              {tiers.map(t => <li key={t.id}><span className="nm">{t.name}</span><span className="pr">from £{t.from.toLocaleString('en-GB')} <LocalPrice gbp={t.from} /></span></li>)}
+            </ul>
+          )}
+          <Link href="/custom/estimate" className="btn-gold">Get my price range in 2 minutes</Link>
+          <p className="small">Prefer to talk it through? <Link href="/custom#enquire">Tell me about your project</Link>.</p>
+          {freebie && <p className="bridge-free">Doing it yourself? Get the free <Link href={`/free/${freebie.id}`}>{freebie.title}</Link> so nothing gets missed before launch.</p>}
+        </section>
+      );
+    }
     case 'bridge': {
       const p = products.find(x => x.slug === block.slug);
       if (!p) return null;
@@ -64,6 +97,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   if (!g) notFound();
   const products = await getLiveProducts();
   const freebie = g.freebie ? getFreebie(g.freebie) : undefined;
+  const custom = g.blocks.some(b => b.t === 'custom') ? await getSettings() : undefined;
   const more = publishedGuides().filter(x => x.slug !== g.slug).slice(0, 2);
   const url = `https://kiteestudio.com/guides/${g.slug}`;
   const jsonLd = [
@@ -87,6 +121,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         { '@type': 'ListItem', position: 2, name: g.title, item: url },
       ],
     },
+    ...(g.faq?.length ? [{
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: g.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }] : []),
   ];
   return (
     <article style={{ paddingTop: 'calc(var(--nav-h) + 56px)', paddingBottom: 96 }}>
@@ -97,8 +136,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <h1 className="guide-h1">{g.title}</h1>
           <div className="guide-meta">By <Link href="/about">Tarrah</Link> · {formatGuideDate(g.published)} · {g.minutes} min read</div>
           <div className="guide-body">
-            {g.blocks.map((b, i) => render(b, i, products, g.slug, freebie))}
+            {g.blocks.map((b, i) => render(b, i, products, g.slug, freebie, custom))}
           </div>
+          {g.faq && g.faq.length > 0 && (
+            <section className="guide-faq" aria-labelledby="faq-h">
+              <h2 id="faq-h">Quick answers</h2>
+              {g.faq.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+            </section>
+          )}
           {more.length > 0 && (
             <div className="guide-end">
               <div className="eyebrow">More guides</div>

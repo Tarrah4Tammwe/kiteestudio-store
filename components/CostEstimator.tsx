@@ -1,11 +1,10 @@
 'use client';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
-  CONTENT, EXTRAS, SIZES, TYPES, estimate, fitsLaunch, pounds,
-  type Answers, type Content, type ExtraId, type ProjectType, type Size, type Tier,
+  CONTENT, EXTRAS, SIZES, SPEEDS, TYPES, estimate, fitsLaunch, pounds, rushPercent, speedOffered, daysFor, timeLabel,
+  type Answers, type Content, type ExtraId, type ProjectType, type Size, type Speed, type Tier,
 } from '@/lib/estimate';
 
-const TIMELINES = ['No rush', 'Within a month', 'Within 2–3 months', 'I have a fixed date'];
 const CARE_NAMES = { essentials: 'Essentials', growth: 'Growth', 'shop-care': 'Shop & app care' } as const;
 
 type Props = { tiers: Tier[]; care: { id: string; price: number }[]; depositPct: number; open: boolean; launch: boolean };
@@ -18,15 +17,15 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
   const [size, setSize] = useState<Size>('small');
   const [extras, setExtras] = useState<ExtraId[]>([]);
   const [content, setContent] = useState<Content>('ready');
-  const [timeline, setTimeline] = useState('Within a month');
+  const [speed, setSpeed] = useState<Speed>('standard');
   const [f, setF] = useState({ name: '', email: '', note: '', website: '' });
   const [tips, setTips] = useState(false);
   const [busy, setBusy] = useState<'' | 'quote' | 'email'>('');
   const [err, setErr] = useState('');
   const [done, setDone] = useState<null | { action: 'quote' | 'email'; t?: string }>(null);
 
-  const answers: Answers | null = type ? { type, size, extras, content, timeline } : null;
-  const est = useMemo(() => (answers ? estimate(answers, tiers, depositPct) : null), [type, size, extras, content, timeline, tiers, depositPct]); // eslint-disable-line react-hooks/exhaustive-deps
+  const answers: Answers | null = type ? { type, size, extras, content, speed } : null;
+  const est = useMemo(() => (answers ? estimate(answers, tiers, depositPct) : null), [type, size, extras, content, speed, tiers, depositPct]); // eslint-disable-line react-hooks/exhaustive-deps
   const carePrice = est ? care.find(c => c.id === est.care)?.price : undefined;
   const showLaunch = launch && answers && fitsLaunch(answers);
 
@@ -111,8 +110,18 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
 
           <fieldset disabled={!type}>
             <legend><span>5</span> When do you need it?</legend>
-            <div className="est-chips">
-              {TIMELINES.map(t => <button type="button" key={t} aria-pressed={timeline === t} onClick={() => setTimeline(t)}>{t}</button>)}
+            <div className="est-cards est-four">
+              {SPEEDS.map(sp => {
+                const sub = est?.subtotal ?? 0;
+                const ok = speedOffered(sp.id, sub);
+                const pct = rushPercent(sp.id, sub);
+                return (
+                  <button type="button" key={sp.id} aria-pressed={est?.speed === sp.id} disabled={!!est && !ok} onClick={() => setSpeed(sp.id)}>
+                    <strong>{sp.label}</strong>
+                    <small>{!est ? ' ' : !ok ? 'Already as quick as it goes' : `Ready in ${timeLabel(daysFor(sp.id, sub))}${pct ? ` · +${pct}%` : ''}`}</small>
+                  </button>
+                );
+              })}
             </div>
           </fieldset>
         </div>
@@ -198,6 +207,8 @@ const css = `
 .est-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
 .est-cards button { font: inherit; text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; min-height: 44px; border-radius: 14px; border: 1px solid var(--border-mid); background: var(--card-bg); color: var(--cream); cursor: pointer; }
 .est-cards button small { color: var(--cream-dim); font-size: 13.5px; line-height: 1.4; }
+.est-four { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.est-cards button:disabled { opacity: .45; cursor: not-allowed; }
 .est-cards button[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; }
 .est-chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .est-chips button { font: inherit; font-size: 15px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border-mid); background: transparent; color: var(--cream); cursor: pointer; }

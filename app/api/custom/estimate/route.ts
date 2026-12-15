@@ -5,7 +5,7 @@ import { clientIp, consume } from '@/lib/rateLimit';
 import { clean, esc, isEmail } from '@/lib/support';
 import { upsertSignup } from '@/lib/subscribers';
 import { sendConfirmEmail } from '@/lib/subscriberEmails';
-import { emailButton, emailWrap, getSettings, newId, projectToken, saveOrder, TIMELINES, type CustomOrder } from '@/lib/customOrders';
+import { emailButton, emailWrap, getSettings, newId, projectToken, saveOrder, type CustomOrder } from '@/lib/customOrders';
 import { TYPES, estimate, fitsLaunch, isAnswers, launchOn, pounds, type Answers, type Estimate } from '@/lib/estimate';
 
 export const dynamic = 'force-dynamic';
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
 
   const a = body.answers;
   if (!isAnswers(a)) return NextResponse.json({ error: 'Please answer the questions first.' }, { status: 400 });
-  const answers: Answers = { ...a, extras: Array.from(new Set(a.extras)), timeline: TIMELINES.includes(a.timeline) ? a.timeline : 'No rush' };
+  const answers: Answers = { type: a.type, size: a.size, content: a.content, speed: a.speed, extras: Array.from(new Set(a.extras)) };
   const name = clean(body.name, 120);
   const email = clean(body.email, 200).toLowerCase();
   if (!name) return NextResponse.json({ error: 'Please add your name.' }, { status: 400 });
@@ -69,13 +69,12 @@ export async function POST(req: NextRequest) {
   const description = [
     `From the cost estimator: ${pounds(e.low)} to ${pounds(e.high)}${launch ? ' (New Year Launch)' : ''}`,
     ...e.lines.map(l => `• ${l}`),
-    `• Timing: ${answers.timeline}`,
     note ? `\n${note}` : '',
   ].filter(Boolean).join('\n');
   const id = newId();
   const now = new Date().toISOString();
   const o: CustomOrder = {
-    id, name, email, kind: KIND[answers.type], budget: budgetFor(e.low), timeline: answers.timeline, link: '', description, files: [],
+    id, name, email, kind: KIND[answers.type], budget: budgetFor(e.low), timeline: e.speed === 'flexible' ? 'No rush' : e.days <= 20 ? 'Within a month' : 'Within 2–3 months', link: '', description, files: [],
     stage: 'new', createdAt: now, updatedAt: now,
     messages: [{ from: 'client', text: description, at: now }],
     quote: null, deposit: null, balance: null, note: '',

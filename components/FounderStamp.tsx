@@ -28,7 +28,7 @@ export default function FounderStamp() {
           </div>
           <ul className="fs-facts">
             <li>Secure card payments by Stripe</li>
-            <li>Deposit refunded in full if you cancel before work starts</li>
+            <li>Clear deposit and cancellation terms before you pay</li>
             <li>A fixed quote, agreed in writing, before anything starts</li>
             <li>Hosted in your own accounts. You own it all.</li>
           </ul>

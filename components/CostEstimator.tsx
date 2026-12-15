@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useLocalCurrency } from './LocalPrice';
 import {
   CONTENT, EXTRAS, SIZES, SPEEDS, TYPES, estimate, fitsLaunch, pounds, rushPercent, speedOffered, daysFor, timeLabel,
   type Answers, type Content, type ExtraId, type ProjectType, type Size, type Speed, type Tier,
@@ -40,6 +41,8 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  const local = useLocalCurrency();
 
   const toggle = (id: ExtraId) => setExtras(x => (x.includes(id) ? x.filter(y => y !== id) : [...x, id]));
 
@@ -140,6 +143,7 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
           <>
             <div className="est-label">Your estimate</div>
             <div className="est-range">{pounds(est.low)} <span>to</span> {pounds(est.high)}</div>
+            {local.abroad && local.format(est.low) && <div className="est-local">About {local.format(est.low)} to {local.format(est.high)} in your currency</div>}
             <p className="est-sub">A fixed quote comes before any work starts, so this is the most it should be unless you add more.</p>
             {showLaunch && (
               <div className="est-launch">
@@ -224,6 +228,7 @@ const css = `
 .est-empty p { text-align: center; color: var(--cream-dim); line-height: 1.6; margin-top: 10px; }
 .est-range { text-align: center; font-family: var(--font-display); font-size: clamp(36px, 4.4vw, 50px); color: var(--cream); line-height: 1.1; }
 .est-range span { font-size: .5em; color: var(--cream-muted); }
+.est-local { text-align: center; color: var(--cream-muted); font-size: 14px; margin-top: -4px; }
 .est-sub { text-align: center; color: var(--cream-dim); font-size: 14px; line-height: 1.55; }
 .est-launch { border-radius: 14px; background: var(--tint-bg); border: 1px dashed var(--gold); padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--cream-dim); line-height: 1.5; }
 .est-launch strong { color: var(--cream); }

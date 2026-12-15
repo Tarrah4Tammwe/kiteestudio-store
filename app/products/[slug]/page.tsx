@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import LocalPrice from '@/components/LocalPrice';
 import type { Metadata } from 'next';
 import { getLiveProductBySlug, getLiveProducts } from '@/lib/db';
 import ProductCard from '@/components/ProductCard';
@@ -214,6 +215,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <span style={{ fontFamily: 'var(--font-display)', fontSize: '48px', fontWeight: 600, color: 'var(--gold)', lineHeight: 1 }}>
                   {p.price > 0 ? `£${p.price}` : 'Coming soon'}
                 </span>
+                {p.price > 0 && <LocalPrice gbp={p.price} className="local-price local-price-lg" />}
                 {p.price > 0 && (
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--cream-muted)', textTransform: 'uppercase' }}>
                     One-time · Yours forever

@@ -13,8 +13,8 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 const INTRO = `# KiTee Studio
 
-> KiTee Studio is a UK digital products studio that builds downloadable
-> utility apps and website templates. Every product is a single
+> KiTee Studio is a digital products studio, based in the UK and selling
+> worldwide, that builds downloadable utility apps and website templates. Every product is a single
 > self-contained file: buy once, download, and own it forever. No
 > subscriptions, no accounts, no hosting required. Built by a neurodivergent
 > brain, for every brain: tools designed for AuDHD and neurodivergent adults
@@ -40,7 +40,7 @@ const INTRO = `# KiTee Studio
 const FACTS = `## Key facts
 
 - One-time purchases. No subscriptions, ever.
-- Prices are in GBP. Sold to the UK, US, Canada, Australia and New Zealand.
+- Prices are in GBP, with an approximate price in the visitor's own currency. Sold worldwide.
 - Instant digital download after purchase. Nothing is shipped.
 - Refund policy: ${BASE}/refunds
 - Contact and support: ${BASE}/contact

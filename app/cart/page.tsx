@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import LocalPrice from '@/components/LocalPrice';
 import Image from 'next/image';
 import { useCart } from '@/lib/cartContext';
 import { useEffect, useState } from 'react';
@@ -151,7 +152,7 @@ export default function CartPage() {
 
                 <div style={{ borderTop: '1px solid var(--border)', paddingTop: '18px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--cream-dim)' }}>Total</span>
-                  <span style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 600, color: 'var(--gold)' }}>£{fmt(payable)}</span>
+                  <span style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 600, color: 'var(--gold)' }}>£{fmt(payable)} <LocalPrice gbp={payable} /></span>
                 </div>
 
                 {/* Digital content consent (UK Consumer Contracts Regulations) */}

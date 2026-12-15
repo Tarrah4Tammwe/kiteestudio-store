@@ -32,6 +32,9 @@ const INTRO = `# KiTee Studio
 - Website templates ship with SiteFill™, a built-in visual editor: fill in
   your own words and images in the browser and download a finished,
   ready-to-publish site. No code and no page-builder account.
+- Custom work: websites, online shops and apps made to order, with fixed
+  quotes (https://kiteestudio.com/custom). Free cost estimator:
+  https://kiteestudio.com/custom/estimate
 `;
 
 const FACTS = `## Key facts

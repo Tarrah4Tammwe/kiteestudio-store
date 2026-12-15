@@ -3,7 +3,7 @@
 // Revised 15 Dec: each product priced on its own use, depth, craft and
 // demand: https://claude.ai/artifact/JkSdeejddnYFyNCTzXQ7Fp
 // Admin › Products shows any product whose live price differs from this list
-// and applies it in one click. Press kits are priced separately later.
+// and applies it in one click. 
 export const PRICE_LIST_NAME = 'December 2026 price list (per product, 15 Dec)';
 export const PRICE_LIST: Record<string, number> = {
   // AuDHD & Neurodivergent
@@ -78,4 +78,23 @@ export const PRICE_LIST: Record<string, number> = {
   'author-premium-template': 89,
   'personal-trainer-premium-template': 89,
   'speaker-full-kit-bundle': 95,
+  // Press kits (approved 15 Dec)
+  'author-press-kit-velvetheat': 25,
+  'speaker-press-kit-template': 25,
+  'author-press-kit-noir-blush-template': 25,
+  'author-press-kit-forest-ink-template': 25,
+  'author-press-kit-midnight-plum-template': 25,
+  'speaker-press-kit-obsidian-coral-template': 25,
+  'speaker-press-kit-forest-amber-template': 25,
+  'speaker-press-kit-dusk-violet-template': 25,
+  'author-press-kit-editorial-noir-template': 25,
+  'author-press-kit-warm-paper-template': 25,
+  'author-press-kit-modern-minimal-template': 25,
+  'author-press-kit-fullbleed-editorial-template': 25,
+  'author-press-kit-zine-collage-template': 25,
+  'speaker-press-kit-bold-authority-template': 25,
+  'speaker-press-kit-warm-grounded-template': 25,
+  'speaker-press-kit-clean-corporate-template': 25,
+  'speaker-press-kit-split-portrait-template': 25,
+  'speaker-press-kit-brutalist-poster-template': 25,
 };

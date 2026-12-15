@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { sbAdmin } from './adminData';
 import { esc } from './support';
+import type { Referral } from './referrals';
 
 // Custom work (client websites and apps), kept in the site_settings key/value
 // table like the support inbox, so no database migration is needed:
@@ -18,7 +19,9 @@ export const STAGES: { id: Stage; label: string }[] = [
 ];
 export type CustomMessage = { from: 'client' | 'shop'; text: string; at: string };
 export type CustomFile = { name: string; path: string; size: number };
-export type Quote = { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string };
+// total = what the client pays. With a referral, fullTotal is the price before
+// the referral discount (discountPct).
+export type Quote = { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string; fullTotal?: number; discountPct?: number };
 export type Payment = { amount: number; sessionId: string | null; requestedAt: string; paidAt: string | null };
 export type CustomOrder = {
   id: string; name: string; email: string;
@@ -30,9 +33,10 @@ export type CustomOrder = {
   deposit: Payment | null;
   balance: Payment | null;
   note: string; // Tarrah's private notes
+  referral?: Referral; // who sent them, and the partner's reward once paid
 };
 
-export const KINDS = ['Website', 'Online shop', 'Business app', 'Personal app', 'Something else'];
+export const KINDS = ['Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Something else'];
 export const BUDGETS = ['Under £500', '£500–£1,000', '£1,000–£2,500', '£2,500–£5,000', '£5,000+', 'Not sure yet'];
 export const TIMELINES = ['No rush', 'Within a month', 'Within 2–3 months', 'I have a fixed date'];
 
@@ -51,6 +55,7 @@ export const DEFAULT_SETTINGS: CustomSettings = {
     { id: 'site-plus', name: 'Website with booking, blog or shop', from: 1800, blurb: '5–12 pages plus the parts that do the work: bookings, a blog, a few products, sign-ups.' },
     { id: 'app', name: 'Custom app with logins', from: 1500, blurb: 'Client trackers, booking systems, dashboards. The spreadsheet you keep fighting, turned into a proper app.' },
     { id: 'shop', name: 'Full online shop', from: 4500, blurb: 'Payments, instant downloads, discount codes and your own back office, like the KiTee Studio shop.' },
+    { id: 'ai', name: 'AI features', from: 750, blurb: 'An assistant that knows your business, or AI built into your site or app to draft, summarise and sort. Runs on your own AI account, so it stays yours.' },
   ],
   care: [
     { id: 'essentials', name: 'Essentials', price: 45, blurb: 'Hosting kept running, security updates, backups, uptime checks and 30 minutes of small changes a month.' },

@@ -1,7 +1,8 @@
 'use client';
 import { useRef, useState, type FormEvent } from 'react';
+import { readReferral } from './ReferralBanner';
 
-const KINDS = ['Website', 'Online shop', 'Business app', 'Personal app', 'Something else'];
+const KINDS = ['Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Something else'];
 const BUDGETS = ['Under £500', '£500–£1,000', '£1,000–£2,500', '£2,500–£5,000', '£5,000+', 'Not sure yet'];
 const TIMELINES = ['No rush', 'Within a month', 'Within 2–3 months', 'I have a fixed date'];
 const MAX_FILES = 3;
@@ -34,6 +35,8 @@ export default function CustomEnquiryForm() {
     fd.set('kind', kind); fd.set('budget', budget); fd.set('timeline', timeline);
     Object.entries(f).forEach(([k, v]) => fd.set(k, v));
     files.forEach(x => fd.append('files', x));
+    const ref = readReferral();
+    if (ref) fd.set('ref', ref.code);
     const r = await fetch('/api/custom', { method: 'POST', body: fd }).catch(() => null);
     const data = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);

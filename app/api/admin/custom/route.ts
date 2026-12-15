@@ -69,16 +69,19 @@ export async function POST(req: NextRequest) {
       if (!Number.isFinite(total) || total < 100) return NextResponse.json({ error: 'Add the total price.' }, { status: 400 });
       if (!Number.isFinite(depositPct) || depositPct < 10 || depositPct > 100) return NextResponse.json({ error: 'The deposit needs to be between 10% and 100%.' }, { status: 400 });
       if (o.deposit?.paidAt) return NextResponse.json({ error: 'The deposit is already paid, so the quote can’t change here. Send a message about any extra work instead.' }, { status: 400 });
-      o.quote = { items, total, depositPct, readyBy: clean(body.readyBy, 80), carePlan: clean(body.carePlan, 200), sentAt: now };
+      // Tarrah types the full price; a referred client's 5% comes off here, once.
+      const off = o.referral?.pct || 0;
+      const pays = off ? Math.round(total * (100 - off) / 100) : total;
+      o.quote = { items, total: pays, depositPct, readyBy: clean(body.readyBy, 80), carePlan: clean(body.carePlan, 200), sentAt: now, ...(off ? { fullTotal: total, discountPct: off } : {}) };
       o.deposit = { amount: depositAmount(o.quote), sessionId: null, requestedAt: now, paidAt: null };
       o.balance = null;
       if (o.stage === 'new' || o.stage === 'closed') o.stage = 'quoted';
-      o.messages.push({ from: 'shop', text: `Sent a quote: ${gbp(total)}${depositPct < 100 ? `, with a ${depositPct}% deposit (${gbp(o.deposit.amount)}) to start` : ', paid upfront'}.`, at: now });
+      o.messages.push({ from: 'shop', text: `Sent a quote: ${gbp(pays)}${off ? ` (${gbp(total)} less your ${off}% referral discount)` : ''}${depositPct < 100 ? `, with a ${depositPct}% deposit (${gbp(o.deposit.amount)}) to start` : ', paid upfront'}.`, at: now });
       await saveOrder(o, false);
       warning = await emailClient(o, `Your quote from KiTee Studio`,
         `<p style="font-size:16px;line-height:1.6">Here’s your quote. Everything’s on your project page, where you can accept it and pay ${depositPct < 100 ? 'the deposit' : ''} securely by card.</p>
          <div style="background:#FBF6EE;border-radius:12px;padding:16px 18px;margin:14px 0">${para(items)}
-         <p style="font-size:16px;margin:12px 0 0"><strong>Total: ${gbp(total)}</strong>${depositPct < 100 ? ` · Deposit to start: ${gbp(o.deposit.amount)}` : ''}${o.quote.readyBy ? ` · Ready by: ${esc(o.quote.readyBy)}` : ''}</p></div>`,
+         <p style="font-size:16px;margin:12px 0 0">${off ? `Price: ${gbp(total)} · Your ${off}% referral discount: −${gbp(total - pays)}<br>` : ''}<strong>Total: ${gbp(pays)}</strong>${depositPct < 100 ? ` · Deposit to start: ${gbp(o.deposit.amount)}` : ''}${o.quote.readyBy ? ` · Ready by: ${esc(o.quote.readyBy)}` : ''}</p></div>`,
         'See and accept your quote');
       break;
     }

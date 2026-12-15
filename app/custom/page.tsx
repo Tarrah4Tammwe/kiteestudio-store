@@ -3,6 +3,8 @@ import Link from 'next/link';
 import CustomEnquiryForm from '@/components/CustomEnquiryForm';
 import { getSettings } from '@/lib/customOrders';
 import LocalPrice from '@/components/LocalPrice';
+import FounderStamp from '@/components/FounderStamp';
+import ReferralBanner from '@/components/ReferralBanner';
 
 export const revalidate = 60;
 
@@ -46,6 +48,7 @@ export default async function CustomWorkPage() {
               <a href="#enquire" className="btn-gold">Tell me what you need</a>
               <Link href="/custom/estimate" className="btn-outline">What will it cost? Find out in 5 taps</Link>
             </div>
+            <ReferralBanner />
           </div>
           <div className="cw-arch">
             <div className="cw-arch-inner">
@@ -99,6 +102,8 @@ export default async function CustomWorkPage() {
         </div>
       </section>
 
+      <FounderStamp />
+
       <section id="enquire" className="cw-sec">
         <div className="container">
           <div className="cw-form-card">
@@ -116,6 +121,7 @@ export default async function CustomWorkPage() {
             <div><strong>Do I own it?</strong><span>Yes. Once the final payment is in, the code and design are yours.</span></div>
             <div><strong>What if I’m not techy?</strong><span>That’s who I build for. Every project comes with a plain-English guide.</span></div>
             <div><strong>What’s included in the price?</strong><span>Everything listed in your quote, plus 2 rounds of changes. Anything extra is quoted first, never added by surprise.</span></div>
+            <div><strong>Do you pay for referrals?</strong><span>Yes. Know someone who needs a website or app? Send them my way: they get 5% off, and you earn 10% once their project is paid. <Link href="/custom/referrals">How referrals work</Link>.</span></div>
             <div><strong>Can I change my mind?</strong><span>Yes. Cancel before work starts and you get a full refund. Once work has started, the deposit covers the time already spent.</span></div>
           </div>
         </div>

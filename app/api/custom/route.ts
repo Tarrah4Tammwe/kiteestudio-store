@@ -6,6 +6,7 @@ import { EMAIL_FROM, SITE_URL, ownerEmail } from '@/lib/mail';
 import { clientIp, consume } from '@/lib/rateLimit';
 import { clean, esc, isEmail } from '@/lib/support';
 import { notifyCustomPayment } from '@/lib/customPaid';
+import { referralFor } from '@/lib/referrals';
 import {
   BUDGETS, KINDS, TIMELINES, balanceAmount, depositAmount, emailButton, emailWrap, getOrder, getSettings,
   idFromProjectToken, newId, projectToken, saveOrder, type CustomFile, type CustomOrder,
@@ -30,6 +31,7 @@ function publicView(o: CustomOrder) {
     name: o.name, kind: o.kind, stage: o.stage, createdAt: o.createdAt,
     messages: o.messages,
     quote: o.quote && { ...o.quote, deposit: depositAmount(o.quote), balance: balanceAmount(o.quote) },
+    referredBy: o.referral ? o.referral.by.split(' ')[0] : null,
     deposit: o.deposit && { amount: o.deposit.amount, paid: !!o.deposit.paidAt },
     balance: o.balance && { amount: o.balance.amount, paid: !!o.balance.paidAt },
   };
@@ -103,11 +105,13 @@ export async function POST(req: NextRequest) {
     messages: [{ from: 'client', text: description, at: now }],
     quote: null, deposit: null, balance: null, note: '',
   };
+  const ref = clean(form.get('ref'), 40);
+  if (ref) { const r = await referralFor(ref, email); if ('referral' in r) o.referral = r.referral; }
   await saveOrder(o, true);
 
   await Promise.allSettled([
     tellOwner(`New custom ${kind.toLowerCase()} enquiry from ${name}`,
-      `<p style="font-size:16px;line-height:1.6"><strong>${esc(name)}</strong> would like a <strong>${esc(kind.toLowerCase())}</strong>.<br>Budget: ${esc(budget)} · Timing: ${esc(timeline)}${files.length ? ` · ${files.length} file${files.length > 1 ? 's' : ''}` : ''}</p>
+      `<p style="font-size:16px;line-height:1.6"><strong>${esc(name)}</strong> would like a <strong>${esc(kind.toLowerCase())}</strong>.<br>Budget: ${esc(budget)} · Timing: ${esc(timeline)}${o.referral ? ` · Referred by ${esc(o.referral.by)} (${o.referral.pct}% off)` : ''}${files.length ? ` · ${files.length} file${files.length > 1 ? 's' : ''}` : ''}</p>
        <blockquote style="border-left:3px solid #B8893B;margin:0;padding:8px 16px;white-space:pre-wrap;font-size:15px">${esc(description)}</blockquote>
        ${emailButton(`${SITE_URL}/admin#/custom/${id}`, 'Open it in your back office')}`),
     resend.emails.send({

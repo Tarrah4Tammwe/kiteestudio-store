@@ -35,6 +35,8 @@ const INTRO = `# KiTee Studio
 - Custom work: websites, online shops and apps made to order, with fixed
   quotes (https://kiteestudio.com/custom). Free cost estimator:
   https://kiteestudio.com/custom/estimate
+- Referral partners: refer a custom work client and earn 10% (they get 5%
+  off): https://kiteestudio.com/custom/referrals
 `;
 
 const FACTS = `## Key facts

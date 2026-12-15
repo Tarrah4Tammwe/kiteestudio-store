@@ -167,7 +167,9 @@ export async function PUT(req: NextRequest) {
     payment_intent_data: { metadata: { source: 'kiteestudio-custom', custom_id: id, part } },
     success_url: `${back}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: back,
-  });
+    // Clients abroad can pay in their own currency (see app/api/checkout).
+    adaptive_pricing: { enabled: true },
+  } as Stripe.Checkout.SessionCreateParams, { apiVersion: '2024-11-20.acacia' as any });
   const first = !p.sessionId;
   p.sessionId = session.id;
   if (part === 'deposit' && first) o.messages.push({ from: 'client', text: 'Accepted the quote and terms, and went to pay the deposit.', at: new Date().toISOString() });

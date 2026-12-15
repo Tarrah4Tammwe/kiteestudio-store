@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import CustomEnquiryForm from '@/components/CustomEnquiryForm';
 import { getSettings } from '@/lib/customOrders';
+import LocalPrice from '@/components/LocalPrice';
 
 export const revalidate = 60;
 
@@ -28,7 +29,7 @@ export default async function CustomWorkPage() {
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Service',
     name: 'Custom websites and apps', provider: { '@type': 'Organization', name: 'KiTee Studio', url: 'https://kiteestudio.com' },
-    areaServed: ['GB', 'US', 'CA', 'AU', 'NZ'],
+    areaServed: 'Worldwide',
     offers: s.tiers.map(t => ({ '@type': 'Offer', name: t.name, priceCurrency: 'GBP', price: t.from, priceSpecification: { '@type': 'PriceSpecification', minPrice: t.from, priceCurrency: 'GBP' } })),
   };
 
@@ -40,7 +41,7 @@ export default async function CustomWorkPage() {
           <div>
             <div className="eyebrow">Custom work</div>
             <h1>Your idea, built properly. <em>Websites and apps made around how you actually work.</em></h1>
-            <p>If nothing in the shop quite fits, I’ll make it for you. A website for your business, an app that runs part of it, or a personal tool that finally works the way your brain does. Plain-English updates, no jargon, and you own what I make.</p>
+            <p>If nothing in the shop quite fits, I’ll make it for you. A website for your business, an app that runs part of it, or a personal tool that finally works the way your brain does. Plain-English updates, no jargon, and you own what I make. I work with clients anywhere in the world, all online.</p>
             <div className="cw-ctas">
               <a href="#enquire" className="btn-gold">Tell me what you need</a>
               <Link href="/custom/estimate" className="btn-outline">What will it cost? Find out in 5 taps</Link>
@@ -64,7 +65,7 @@ export default async function CustomWorkPage() {
               <div key={t.id} className="cw-tier">
                 <h3>{t.name}</h3>
                 <p>{t.blurb}</p>
-                <div className="cw-price">From {pounds(t.from)}</div>
+                <div className="cw-price">From {pounds(t.from)} <LocalPrice gbp={t.from} /></div>
               </div>
             ))}
           </div>
@@ -90,7 +91,7 @@ export default async function CustomWorkPage() {
               <div key={c.id} className="cw-tier">
                 <h3>{c.name}</h3>
                 <p>{c.blurb}</p>
-                <div className="cw-price">{pounds(c.price)} a month</div>
+                <div className="cw-price">{pounds(c.price)} a month <LocalPrice gbp={c.price} /></div>
               </div>
             ))}
           </div>

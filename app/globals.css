@@ -855,3 +855,7 @@ html[data-calm="on"] .calm-banner {
 .product-card-spoons .spoon-text { font-size: 9px; letter-spacing: .1em; }
 .offer-note{font-size:14px;color:var(--cream);border:1px dashed var(--gold);padding:10px 14px;margin:0 0 16px}
 .offer-note span{color:var(--gold)}
+
+/* "≈ $31" next to GBP prices for visitors abroad (components/LocalPrice.tsx) */
+.local-price { font-family: var(--font-body, inherit); font-size: .78em; font-weight: 400; color: var(--cream-muted); white-space: nowrap; letter-spacing: 0; }
+.local-price-lg { font-size: 16px; }

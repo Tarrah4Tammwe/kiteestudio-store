@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Product } from '@/lib/products';
 import HoverMedia from './HoverMedia';
 import SpoonMeter from './SpoonMeter';
+import LocalPrice from './LocalPrice';
 import { spoonsFor } from '@/lib/spoons';
 
 export default function ProductCard({ product: p }: { product: Product }) {
@@ -20,7 +21,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
         <div className="product-card-footer">
           {soon
             ? <span className="soon-label">Coming soon</span>
-            : <span className="product-card-price">£{p.price}</span>}
+            : <span className="product-card-price">£{p.price} <LocalPrice gbp={p.price} /></span>}
           <span className="product-card-cta">View →</span>
         </div>
       </div>

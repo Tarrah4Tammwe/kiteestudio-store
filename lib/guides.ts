@@ -65,7 +65,7 @@ export const GUIDES: Guide[] = [
       { t: 'h2', text: 'Weeks 7 to 12: rebuild around what you’ve learned' },
       { t: 'ul', items: [
         { b: 'Make one change at a time.', text: 'Try noise-cancelling headphones, a body double for boring tasks, or one less commitment a week.' },
-        { b: 'Ask for adjustments at work', text: 'if they would help. In the UK, the Equality Act 2010 means employers must make reasonable adjustments for disabled people, and Access to Work can help pay for support.' },
+        { b: 'Ask for adjustments at work', text: 'if they would help. In the UK, the Equality Act 2010 means employers must make reasonable adjustments for disabled people, and Access to Work can help pay for support. In the US, the Americans with Disabilities Act gives a similar right to reasonable accommodations, and Australia, Canada and New Zealand have their own disability discrimination laws.' },
         { b: 'Build routines that bend.', text: 'Plan a normal-day version and a low-spoon version of the things that matter.' },
       ] },
       { t: 'h2', text: 'A note on support' },

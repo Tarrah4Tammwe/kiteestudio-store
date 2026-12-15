@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import LocalPrice from './LocalPrice';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { readOffer, saveOffer } from '@/lib/readerOfferClient';
@@ -53,7 +54,7 @@ export default function GuideBridge({ guide, product: p, lead, points, percent, 
           {p.live && p.price > 0 ? (
             <>
               <div className="bridge-price">
-                <s>£{fmt(p.price)}</s> <strong>£{fmt(offerPrice)}</strong>
+                <s>£{fmt(p.price)}</s> <strong>£{fmt(offerPrice)}</strong> <LocalPrice gbp={offerPrice} />
                 <span>{percent}% off for guide readers</span>
               </div>
               <button type="button" className="btn-gold" onClick={claim} disabled={busy}>

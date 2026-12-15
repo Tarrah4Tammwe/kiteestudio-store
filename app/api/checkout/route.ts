@@ -104,7 +104,11 @@ export async function POST(req: NextRequest) {
         digital_content_consent: `accepted ${new Date().toISOString()}`,
         ...(discountId ? { discount_code_id: discountId } : {}),
       },
-    });
+      // Buyers abroad can pay in their own currency (Stripe Adaptive Pricing).
+      // The parameter arrived in API version 2024-11-20, so this one call asks
+      // for that version; we only read url back.
+      adaptive_pricing: { enabled: true },
+    } as Stripe.Checkout.SessionCreateParams, { apiVersion: '2024-11-20.acacia' as any });
 
     return NextResponse.json({ url: session.url });
   } catch (err) {

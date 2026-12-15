@@ -5,7 +5,8 @@ import LocalPrice from './LocalPrice';
 type Project = {
   name: string; kind: string; stage: string; createdAt: string;
   messages: { from: 'client' | 'shop'; text: string; at: string }[];
-  quote: null | { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; deposit: number; balance: number };
+  quote: null | { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; deposit: number; balance: number; fullTotal?: number; discountPct?: number };
+  referredBy?: string | null;
   deposit: null | { amount: number; paid: boolean };
   balance: null | { amount: number; paid: boolean };
 };
@@ -81,6 +82,8 @@ export default function CustomProject() {
           <h2>Your quote</h2>
           <div className="cp-items">{q.items}</div>
           <dl className="cp-sum">
+            {q.fullTotal && q.discountPct ? <div><dt>Price</dt><dd>{gbp(q.fullTotal)}</dd></div> : null}
+            {q.fullTotal && q.discountPct ? <div><dt>{p.referredBy ? `${p.referredBy}’s referral discount` : 'Referral discount'} ({q.discountPct}%)</dt><dd>−{gbp(q.fullTotal - q.total)}</dd></div> : null}
             <div><dt>Total</dt><dd>{gbp(q.total)} <LocalPrice gbp={q.total / 100} /></dd></div>
             {q.depositPct < 100 && <div><dt>Deposit to start ({q.depositPct}%)</dt><dd>{gbp(q.deposit)} <LocalPrice gbp={q.deposit / 100} />{p.deposit?.paid ? ' · paid ✓' : ''}</dd></div>}
             {q.depositPct < 100 && <div><dt>Final payment on delivery</dt><dd>{gbp(q.balance)}{p.balance?.paid ? ' · paid ✓' : ''}</dd></div>}

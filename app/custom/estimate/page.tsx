@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import CostEstimator from '@/components/CostEstimator';
 import FounderStamp from '@/components/FounderStamp';
+import ReferralBanner from '@/components/ReferralBanner';
 import { getSettings } from '@/lib/customOrders';
 import { launchOn, pounds } from '@/lib/estimate';
 
@@ -48,6 +49,7 @@ export default async function EstimatePage() {
           <div className="eyebrow">Free, no sign-up</div>
           <h1>What will my website cost? <em>Five taps, an honest answer.</em></h1>
           <p>Tell me roughly what you need and your price range appears straight away, with what’s included. If it feels right, ask for an exact quote. If not, no harm done.</p>
+          <ReferralBanner />
         </div>
       </section>
 

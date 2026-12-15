@@ -20,6 +20,7 @@ type View =
   | { name: 'custom' }
   | { name: 'project'; id: string }
   | { name: 'subscribers' }
+  | { name: 'referrals' }
   | { name: 'settings' };
 
 type Need = { id: string; tone: 'urgent' | 'warn' | 'info'; title: string; detail: string; action: string; target: string };
@@ -99,7 +100,7 @@ function hashToView(h: string): View {
   if (a === 'orders' && b) return { name: 'order', key: decodeURIComponent(b) };
   if (a === 'support' && b) return { name: 'thread', id: b };
   if (a === 'custom' && b) return { name: 'project', id: b };
-  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support' || a === 'custom' || a === 'subscribers') return { name: a } as View;
+  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support' || a === 'custom' || a === 'subscribers' || a === 'referrals') return { name: a } as View;
   return { name: 'today' };
 }
 
@@ -298,6 +299,7 @@ export default function AdminPage() {
     { label: 'Orders', v: { name: 'orders' }, match: ['orders', 'order'] },
     { label: 'Support', v: { name: 'support' }, match: ['support', 'thread'] },
     { label: 'Custom orders', v: { name: 'custom' }, match: ['custom', 'project'] },
+    { label: 'Referrals', v: { name: 'referrals' }, match: ['referrals'] },
     { label: 'Subscribers', v: { name: 'subscribers' }, match: ['subscribers'] },
     { label: 'Discount codes', v: { name: 'codes' }, match: ['codes'] },
     { label: 'Shop settings', v: { name: 'settings' }, match: ['settings'] },
@@ -346,6 +348,7 @@ export default function AdminPage() {
           {view.name === 'custom' && <CustomOrdersView go={go} run={run} />}
           {view.name === 'project' && <CustomOrderView key={view.id} id={view.id} go={go} run={run} say={say} />}
           {view.name === 'subscribers' && <SubscribersView run={run} say={say} />}
+          {view.name === 'referrals' && <ReferralsView go={go} run={run} say={say} />}
           {view.name === 'settings' && <SettingsView run={run} />}
         </main>
       </div>
@@ -1785,8 +1788,9 @@ type CustomOrder = {
   files: { name: string; path: string; size: number; url?: string | null }[];
   stage: CStage; createdAt: string; updatedAt: string; waiting?: boolean;
   messages: { from: 'client' | 'shop'; text: string; at: string }[];
-  quote: { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string } | null;
+  quote: { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string; fullTotal?: number; discountPct?: number } | null;
   deposit: CPayment | null; balance: CPayment | null; note: string;
+  referral?: { code: string; by: string; pct: number; at: string; reward?: { pct: number; amount: number; how: 'cash' | 'credit'; paidAt: string } };
 };
 type CustomSettings = {
   open: boolean; depositPct: number;
@@ -1892,7 +1896,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
     run(() => api<{ order: CustomOrder; link: string }>(`/api/admin/custom?id=${id}`)).then(r => {
       if (!r) return;
       setO(r.order); setLink(r.link); setNote(r.order.note || '');
-      if (r.order.quote) setQ({ items: r.order.quote.items, total: String(r.order.quote.total / 100), depositPct: String(r.order.quote.depositPct), readyBy: r.order.quote.readyBy, carePlan: r.order.quote.carePlan });
+      if (r.order.quote) setQ({ items: r.order.quote.items, total: String((r.order.quote.fullTotal ?? r.order.quote.total) / 100), depositPct: String(r.order.quote.depositPct), readyBy: r.order.quote.readyBy, carePlan: r.order.quote.carePlan });
       else api<{ settings: CustomSettings }>('/api/admin/custom?settings=1').then(x => setQ(v => ({ ...v, depositPct: String(x.settings.depositPct) }))).catch(() => {});
     });
   }, [id, run]);
@@ -1910,7 +1914,9 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
   if (!o) return <div className="bo-empty">Loading…</div>;
   const gbp = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
   const total = Number(String(q.total).replace(/[£,\s]/g, '')) || 0;
-  const dep = Math.round(total * (Number(q.depositPct) || 0)) / 100;
+  const off = o?.referral?.pct || 0;
+  const pays = off ? Math.round(total * (100 - off)) / 100 : total;
+  const dep = Math.round(pays * (Number(q.depositPct) || 0)) / 100;
   const stageLabel = CSTAGES.find(s => s.id === o.stage)?.label || o.stage;
   const first = o.name.split(' ')[0];
 
@@ -1921,6 +1927,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
           <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px', border: 0, background: 'none' }} onClick={() => go({ name: 'custom' })}>← All custom orders</button>
           <h1>{o.name} · {o.kind}</h1>
           <div className="bo-muted">{o.email} · {o.budget} · {o.timeline} · sent {ago(o.createdAt)}</div>
+          {o.referral && <div style={{ marginTop: 6 }}><span className="bo-tag soon">Referred by {o.referral.by} · {o.referral.pct}% off</span></div>}
         </div>
         <div className="bo-row">
           <span className="bo-tag grey" style={{ fontSize: 14, padding: '6px 12px' }}>{stageLabel}</span>
@@ -1966,7 +1973,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
             {o.deposit?.paidAt ? (
               <div className="bo-stack" style={{ gap: 6 }}>
                 <div style={{ whiteSpace: 'pre-wrap' }}>{o.quote?.items}</div>
-                <div><strong>Total {gbp(o.quote!.total)}</strong>{o.quote?.readyBy ? ` · ready by ${o.quote.readyBy}` : ''}</div>
+                <div><strong>Total {gbp(o.quote!.total)}</strong>{o.quote?.discountPct ? ` (after ${o.quote.discountPct}% referral discount)` : ''}{o.quote?.readyBy ? ` · ready by ${o.quote.readyBy}` : ''}</div>
               </div>
             ) : <>
               <Field label="What’s included"><textarea rows={5} value={q.items} onChange={e => setQ({ ...q, items: e.target.value })} placeholder="e.g. 5-page website, booking form, setup guide, 2 rounds of changes" /></Field>
@@ -1976,6 +1983,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
               </div>
               <Field label="Ready by" hint="A date or “3 weeks after the deposit”."><input value={q.readyBy} onChange={e => setQ({ ...q, readyBy: e.target.value })} /></Field>
               <Field label="Care plan (optional)" hint="e.g. Growth, £95 a month after handover."><input value={q.carePlan} onChange={e => setQ({ ...q, carePlan: e.target.value })} /></Field>
+              {total > 0 && off > 0 && <div className="bo-need info">Type your normal price. {o.referral!.by} referred {first}, so {off}% comes off automatically: {first} pays <strong>&nbsp;£{pays.toLocaleString('en-GB')}</strong>.</div>}
               {total > 0 && <div className="bo-need info">{first} gets a quote page with an <strong>&nbsp;Accept and pay £{dep.toLocaleString('en-GB')}&nbsp;</strong> button. When they pay, this moves to Deposit paid by itself.</div>}
               <div><button className="bo-btn primary" disabled={!!busy || !q.items.trim() || total <= 0} onClick={() => act('quote', q, `Quote sent to ${first}.`)}>{busy === 'quote' ? 'Sending…' : o.quote ? 'Send updated quote' : `Send quote to ${first}`}</button></div>
             </>}
@@ -1994,6 +2002,8 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
             </>}
             <div className="bo-small">Their private project page: <button className="bo-btn" style={{ minHeight: 0, padding: '2px 8px' }} onClick={() => { navigator.clipboard?.writeText(link); say('Link copied.'); }}>Copy link</button></div>
           </section>
+
+          <ProjectReferralCard o={o} setO={setO} run={run} say={say} />
 
           <section className="bo-card bo-stack">
             <Field label="Private notes" hint="Only you see these."><textarea rows={4} value={note} onChange={e => setNote(e.target.value)} /></Field>
@@ -2014,6 +2024,151 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── Referrals ───────────────────────────────────────────────────────────────
+type RLine = { orderId: string; client: string; kind: string; stage: CStage; total: number | null; status: 'waiting' | 'window' | 'due' | 'paid' | 'closed'; dueFrom: string | null; pct: number; cash: number; credit: number; reward?: { amount: number; how: 'cash' | 'credit'; paidAt: string } };
+type RPartner = {
+  code: string; name: string; email: string; status: 'pending' | 'active' | 'paused'; createdAt: string; source: string; about?: string; note?: string;
+  link: string; lines: RLine[]; completed: number; partner: boolean; owed: number; soon: number; paidCash: number; credit: number;
+};
+const pence = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+const dayMonth = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+function ProjectReferralCard({ o, setO, run, say }: { o: CustomOrder; setO: (fn: (p: CustomOrder | null) => CustomOrder | null) => void; run: Run; say: (m: string, ok?: boolean) => void }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState('');
+  const first = o.name.split(' ')[0];
+  async function post(json: Record<string, unknown>, ok: string) {
+    setBusy(String(json.action));
+    const r = await run(() => api<{ order?: CustomOrder; warning?: string }>('/api/admin/referrals', { method: 'POST', json }));
+    setBusy('');
+    if (!r) return;
+    if (r.order) setO(prev => ({ ...r.order!, files: prev?.files || r.order!.files }));
+    say(r.warning || ok, !r.warning);
+  }
+  return (
+    <section className="bo-card bo-stack">
+      <h2 style={{ margin: 0 }}>Referral</h2>
+      {o.referral ? <>
+        <div>Referred by <strong>{o.referral.by}</strong> (code {o.referral.code}). {first} gets {o.referral.pct}% off.</div>
+        <div className="bo-small">{o.referral.reward ? `Reward recorded: ${pence(o.referral.reward.amount)} ${o.referral.reward.how} on ${dayMonth(o.referral.reward.paidAt)}.` : 'Their reward shows in Referrals once this is paid in full.'}</div>
+        {!o.quote && !o.referral.reward && <div><button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'detach', orderId: o.id }, 'Referral removed.')}>Remove referral</button></div>}
+      </> : o.quote ? <div className="bo-muted">No referral. (A referral has to be added before the quote, so the discount is in it.)</div> : <>
+        <div className="bo-small">Did someone send {first}? Add their code so {first} gets the discount and they get their reward.</div>
+        <div className="bo-row"><input className="bo-input" style={{ maxWidth: 180 }} placeholder="Code" value={code} onChange={e => setCode(e.target.value.toUpperCase())} />
+          <button className="bo-btn" disabled={!!busy || code.length < 4} onClick={() => post({ action: 'attach', orderId: o.id, code }, 'Referral added.')}>Add</button></div>
+      </>}
+      {(o.deposit?.paidAt || o.stage === 'delivered') && (
+        <div className="bo-stack" style={{ gap: 6, borderTop: '1px solid #EADFD3', paddingTop: 12 }}>
+          <div className="bo-small">Happy clients are your best referrers. Give {first} their own link: friends get {o.referral?.pct || 5}% off and {first} earns 10%.</div>
+          <div><button className="bo-btn primary" disabled={!!busy} onClick={() => post({ action: 'create', orderId: o.id }, `${first}’s referral link is on its way to them.`)}>{busy === 'create' ? 'Sending…' : `Give ${first} a referral link`}</button></div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ReferralsView({ go, run, say }: { go: Go; run: Run; say: (m: string, ok?: boolean) => void }) {
+  const [list, setList] = useState<RPartner[] | null>(null);
+  const [f, setF] = useState({ name: '', email: '', code: '', note: '' });
+  const [busy, setBusy] = useState('');
+  const load = () => run(() => api<{ referrers: RPartner[] }>('/api/admin/referrals')).then(r => r && setList(r.referrers));
+  useEffect(() => { load(); }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function post(json: Record<string, unknown>, ok: string) {
+    setBusy(`${json.action}:${json.code || json.orderId || ''}`);
+    const r = await run(() => api<{ warning?: string; message?: string }>('/api/admin/referrals', { method: 'POST', json }));
+    setBusy('');
+    if (!r) return false;
+    say(r.warning || r.message || ok, !r.warning);
+    await load();
+    return true;
+  }
+  if (!list) return <div className="bo-empty">Loading…</div>;
+  const pending = list.filter(r => r.status === 'pending');
+  const partners = list.filter(r => r.status !== 'pending');
+  const owed = partners.reduce((n, r) => n + r.owed, 0);
+  const soon = partners.reduce((n, r) => n + r.soon, 0);
+  const STATUS: Record<RLine['status'], string> = { waiting: 'Not fully paid yet', window: 'In refund window', due: 'Reward due', paid: 'Reward paid', closed: 'Didn’t go ahead' };
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div className="bo-between">
+        <div><h1>Referrals</h1><div className="bo-muted">People who send clients your way. Their friends get 5% off. You pay them 10% (15% once they’re a KiTee Partner) after the client has paid in full and 30 days have passed.</div></div>
+        <div className="bo-row"><button className="bo-btn" onClick={() => window.open('/custom/referrals', '_blank')}>View partner page ↗</button></div>
+      </div>
+
+      <div className="bo-grid2">
+        <section className="bo-card"><div className="bo-small">To pay now</div><div className="serif" style={{ fontSize: 30 }}>{pence(owed)}</div></section>
+        <section className="bo-card"><div className="bo-small">Due after the refund window</div><div className="serif" style={{ fontSize: 30 }}>{pence(soon)}</div></section>
+        <section className="bo-card"><div className="bo-small">Active partners</div><div className="serif" style={{ fontSize: 30 }}>{partners.filter(p => p.status === 'active').length}</div></section>
+      </div>
+
+      {pending.length > 0 && (
+        <section className="bo-card bo-stack" style={{ border: '1.5px solid #B8893B' }}>
+          <h2 style={{ margin: 0 }}>Waiting for you: {pending.length} application{pending.length > 1 ? 's' : ''}</h2>
+          {pending.map(r => (
+            <div key={r.code} className="bo-stack" style={{ gap: 6, borderTop: '1px solid #EADFD3', paddingTop: 12 }}>
+              <div><strong>{r.name}</strong> <span className="bo-muted">· {r.email} · applied {ago(r.createdAt)}</span></div>
+              {r.about && <div style={{ whiteSpace: 'pre-wrap' }}>{r.about}</div>}
+              <div className="bo-row">
+                <button className="bo-btn primary" disabled={!!busy} onClick={() => post({ action: 'approve', code: r.code }, `Approved. ${r.name.split(' ')[0]}’s link is on its way.`)}>Approve and send their link</button>
+                <button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'decline', code: r.code }, 'Declined. No email is sent.')}>Decline</button>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <form className="bo-card bo-stack" onSubmit={async e => { e.preventDefault(); if (await post({ action: 'create', ...f }, `Added. ${f.name.split(' ')[0]}’s link is on its way.`)) setF({ name: '', email: '', code: '', note: '' }); }}>
+        <h2 style={{ margin: 0 }}>Add a partner</h2>
+        <div className="bo-small">For someone you’ve asked yourself, like a friend or a past client. They get an email with their link and how it works.</div>
+        <div className="bo-grid2">
+          <Field label="Name"><input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
+          <Field label="Email"><input type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></Field>
+          <Field label="Code (optional)" hint="e.g. RENEWED. Left empty, one is made from their name."><input value={f.code} onChange={e => setF({ ...f, code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} /></Field>
+          <Field label="Note (only you see it)"><input value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></Field>
+        </div>
+        <div><button className="bo-btn primary" type="submit" disabled={!!busy || !f.name.trim() || !f.email.trim()}>Add and email their link</button></div>
+      </form>
+
+      {partners.length === 0 ? <section className="bo-card bo-empty">✦ No partners yet. Add your first one above, or share kiteestudio.com/custom/referrals.</section> : partners.map(r => (
+        <section key={r.code} className="bo-card bo-stack">
+          <div className="bo-between" style={{ alignItems: 'center' }}>
+            <div>
+              <h2 style={{ margin: 0 }}>{r.name} {r.partner && <span className="bo-tag ok">KiTee Partner · 15%</span>} {r.status === 'paused' && <span className="bo-tag grey">Paused</span>}</h2>
+              <div className="bo-muted">{r.email} · code <strong>{r.code}</strong> · {r.lines.length} referred · {r.completed} paid in full{r.credit ? ` · credit given ${pence(r.credit)}` : ''}{r.paidCash ? ` · cash paid ${pence(r.paidCash)}` : ''}</div>
+              {r.note && <div className="bo-small">{r.note}</div>}
+            </div>
+            <div className="bo-row">
+              <button className="bo-btn" onClick={() => { navigator.clipboard?.writeText(r.link); say('Link copied.'); }}>Copy link</button>
+              <button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'resend', code: r.code }, 'Link sent again.')}>Email link again</button>
+              <button className="bo-btn" disabled={!!busy} onClick={() => post({ action: r.status === 'paused' ? 'resume' : 'pause', code: r.code }, r.status === 'paused' ? 'Link works again.' : 'Paused. Their link stops giving the discount.')}>{r.status === 'paused' ? 'Resume' : 'Pause'}</button>
+            </div>
+          </div>
+          {r.lines.length > 0 && <div className="bo-stack" style={{ gap: 8 }}>
+            {r.lines.map(l => (
+              <div key={l.orderId} className="bo-between" style={{ alignItems: 'center', borderTop: '1px solid #EADFD3', paddingTop: 10 }}>
+                <div>
+                  <button className="bo-btn" style={{ minHeight: 0, padding: 0, border: 0, background: 'none', fontWeight: 600 }} onClick={() => go({ name: 'project', id: l.orderId })}>{l.client} · {l.kind}</button>
+                  <div className="bo-small">
+                    <span className={`bo-tag ${l.status === 'due' ? 'bad' : l.status === 'paid' ? 'ok' : 'grey'}`}>{STATUS[l.status]}</span>{' '}
+                    {l.total ? `Project ${pence(l.total)} · reward ${l.pct}% = ${pence(l.cash)} cash or ${pence(l.credit)} credit` : 'No quote yet'}
+                    {l.status === 'window' && l.dueFrom ? ` · due ${dayMonth(l.dueFrom)}` : ''}
+                    {l.reward ? ` · ${pence(l.reward.amount)} ${l.reward.how} on ${dayMonth(l.reward.paidAt)}` : ''}
+                  </div>
+                </div>
+                {l.status === 'due' && <div className="bo-row">
+                  <button className="bo-btn primary" disabled={!!busy} onClick={() => post({ action: 'pay', orderId: l.orderId, how: 'cash' }, 'Recorded.')}>I paid {pence(l.cash)}</button>
+                  <button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'pay', orderId: l.orderId, how: 'credit' }, 'Recorded.')}>They chose {pence(l.credit)} credit</button>
+                </div>}
+              </div>
+            ))}
+          </div>}
+        </section>
+      ))}
     </div>
   );
 }

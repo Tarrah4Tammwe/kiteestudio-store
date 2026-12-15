@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { sbAdmin } from './adminData';
 import { esc } from './support';
+import type { Referral } from './referrals';
 
 // Custom work (client websites and apps), kept in the site_settings key/value
 // table like the support inbox, so no database migration is needed:
@@ -18,7 +19,9 @@ export const STAGES: { id: Stage; label: string }[] = [
 ];
 export type CustomMessage = { from: 'client' | 'shop'; text: string; at: string };
 export type CustomFile = { name: string; path: string; size: number };
-export type Quote = { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string };
+// total = what the client pays. With a referral, fullTotal is the price before
+// the referral discount (discountPct).
+export type Quote = { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string; fullTotal?: number; discountPct?: number };
 export type Payment = { amount: number; sessionId: string | null; requestedAt: string; paidAt: string | null };
 export type CustomOrder = {
   id: string; name: string; email: string;
@@ -30,6 +33,7 @@ export type CustomOrder = {
   deposit: Payment | null;
   balance: Payment | null;
   note: string; // Tarrah's private notes
+  referral?: Referral; // who sent them, and the partner's reward once paid
 };
 
 export const KINDS = ['Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Something else'];

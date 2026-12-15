@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLocalCurrency } from './LocalPrice';
+import { useReferral } from './ReferralBanner';
 import {
   CONTENT, EXTRAS, SIZES, TYPES, WHENS, estimate, fitsLaunch, niceDate, normalDays, parseDate, pounds, timeLabel,
   type Answers, type Content, type ExtraId, type ProjectType, type Size, type Tier, type When,
@@ -47,6 +48,7 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
   }, []);
 
   const local = useLocalCurrency();
+  const referral = useReferral();
 
   const toggle = (id: ExtraId) => setExtras(x => (x.includes(id) ? x.filter(y => y !== id) : [...x, id]));
 
@@ -56,7 +58,7 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
     setBusy(action); setErr('');
     const r = await fetch('/api/custom/estimate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, answers, ...f, tips }),
+      body: JSON.stringify({ action, answers, ...f, tips, ref: referral?.code }),
     }).catch(() => null);
     const data = r ? await r.json().catch(() => ({})) : {};
     setBusy('');
@@ -154,6 +156,7 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
             <div className="est-label">Your estimate</div>
             <div className="est-range">{pounds(est.low)} <span>to</span> {pounds(est.high)}</div>
             {local.abroad && local.format(est.low) && <div className="est-local">About {local.format(est.low)} to {local.format(est.high)} in your currency</div>}
+            {referral && <div className="est-ref">✦ With {referral.name}’s {referral.pct}% referral discount: <strong>{pounds(Math.round(est.low * (100 - referral.pct) / 1000) * 10)} to {pounds(Math.round(est.high * (100 - referral.pct) / 1000) * 10)}</strong></div>}
             <p className="est-sub">A fixed quote comes before any work starts, so this is the most it should be unless you add more.</p>
             {showLaunch && (
               <div className="est-launch">
@@ -244,6 +247,7 @@ const css = `
 .est-empty p { text-align: center; color: var(--cream-dim); line-height: 1.6; margin-top: 10px; }
 .est-range { text-align: center; font-family: var(--font-display); font-size: clamp(36px, 4.4vw, 50px); color: var(--cream); line-height: 1.1; }
 .est-range span { font-size: .5em; color: var(--cream-muted); }
+.est-ref { text-align: center; margin-top: 8px; font-size: 15px; color: var(--cream); background: rgba(226,184,103,.14); border-radius: 10px; padding: 8px 12px; }
 .est-local { text-align: center; color: var(--cream-muted); font-size: 14px; margin-top: -4px; }
 .est-sub { text-align: center; color: var(--cream-dim); font-size: 14px; line-height: 1.55; }
 .est-launch { border-radius: 14px; background: var(--tint-bg); border: 1px dashed var(--gold); padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--cream-dim); line-height: 1.5; }

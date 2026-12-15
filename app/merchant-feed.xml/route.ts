@@ -21,7 +21,8 @@ export async function GET() {
   const items = products.map(p => {
     const extra = (p.gallery || []).filter(g => g !== p.image).slice(0, 10)
       .map(g => `<g:additional_image_link>${esc(BASE + g)}</g:additional_image_link>`).join('');
-    const type = p.productType === 'template' ? 'Website Templates' : 'Digital Apps';
+    const type = p.productType === 'template' ? 'Website Templates'
+      : p.productType === 'planner' ? 'Digital Planners & Printables' : 'Digital Apps';
     return `<item>
 <g:id>${esc(p.slug)}</g:id>
 <g:title>${esc((p.seoTitle || p.name).slice(0, 150))}</g:title>

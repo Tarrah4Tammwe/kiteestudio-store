@@ -104,6 +104,7 @@ export async function ensureProductRow(slug: string): Promise<string | null> {
   const p = PRODUCTS.find(x => x.slug === slug);
   if (!p) return null;
   const niche = p.productType === 'template' ? 'website-templates'
+    : p.productType === 'planner' ? 'general'
     : p.category === 'adhd-neurodivergent' ? 'audhd-mini-apps'
     : p.category === 'fitness-wellness' ? 'fitness-wellness' : 'general';
   const { data, error } = await sbAdmin.from('products').insert({
@@ -114,7 +115,7 @@ export async function ensureProductRow(slug: string): Promise<string | null> {
     price: p.price,
     price_gbp: p.price,
     status: p.status,
-    product_type: p.productType === 'template' ? 'website' : 'app',
+    product_type: p.productType === 'template' ? 'website' : p.productType === 'planner' ? 'document' : 'app',
     category_label: p.categoryLabel,
     category_slug: p.categorySlug,
     // The table has older NOT NULL columns too; fill them the same way the

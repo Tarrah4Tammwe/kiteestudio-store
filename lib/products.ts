@@ -1,17 +1,20 @@
 // ─── KiTee Studio — Product Catalogue ───────────────────────────────────────
 // Prices are stored in GBP in Supabase/admin — not hardcoded here.
 // priceId comes from Stripe via env vars (still needed for checkout).
-// productType: 'template' | 'app'
+// productType: 'template' | 'app' | 'planner' (planners, spreadsheets and printables)
 // appCategory: SEO-friendly category slugs for utility apps
 
-export type ProductType = 'template' | 'app';
+import { BATCH3_PRODUCTS } from './productsBatch3';
+
+export type ProductType = 'template' | 'app' | 'planner';
 
 export type AppCategory =
   | 'adhd-neurodivergent'
   | 'fitness-wellness'
   | 'productivity-daily-life'
   | 'business-tools'
-  | 'life-planning';
+  | 'life-planning'
+  | 'streaming-creators';
 
 export type TemplateCategory =
   | 'coaches'
@@ -23,7 +26,13 @@ export type TemplateCategory =
   | 'speakers'
   | 'virtual-assistants';
 
-export type Category = 'all' | 'templates' | 'apps' | AppCategory | TemplateCategory;
+export type PlannerCategory =
+  | 'ipad-planners'
+  | 'eink-planners'
+  | 'spreadsheets'
+  | 'invitations';
+
+export type Category = 'all' | 'templates' | 'apps' | 'planners' | AppCategory | TemplateCategory | PlannerCategory;
 
 export type Product = {
   id: string;
@@ -34,9 +43,9 @@ export type Product = {
   price: number;           // GBP — source of truth, used as fallback
   priceId: string;         // Stripe price ID
   productType: ProductType;
-  category: TemplateCategory | AppCategory;
+  category: TemplateCategory | AppCategory | PlannerCategory;
   categoryLabel: string;
-  categorySlug: AppCategory | TemplateCategory;
+  categorySlug: AppCategory | TemplateCategory | PlannerCategory;
   features: string[];
   badge?: string;
   status: 'live' | 'coming-soon';
@@ -88,6 +97,19 @@ export const APP_CATEGORIES: { id: AppCategory; label: string; description: stri
     label: 'Life Planning',
     description: 'Full-scope planners for the parts of life that need more than one page.',
   },
+  {
+    id: 'streaming-creators',
+    label: 'Streaming & Creators',
+    description: 'Stream overlays and focus widgets for OBS and Streamlabs, as local files.',
+  },
+];
+
+// ─── Planners & printables categories ────────────────────────────────────────
+export const PLANNER_CATEGORIES: { id: PlannerCategory; label: string; description: string }[] = [
+  { id: 'ipad-planners', label: 'iPad & GoodNotes Planners', description: 'Hyperlinked PDF planners for GoodNotes, Notability and any PDF app.' },
+  { id: 'eink-planners', label: 'E-ink Planners', description: 'Undated, tappable planners made for reMarkable, Boox and Kindle Scribe.' },
+  { id: 'spreadsheets', label: 'Spreadsheets', description: 'Excel and Google Sheets systems that do the maths for you.' },
+  { id: 'invitations', label: 'Party Invitations', description: 'Invites you edit in your browser, then send or print. No Canva needed.' },
 ];
 
 // ─── Products ─────────────────────────────────────────────────────────────────
@@ -2510,6 +2532,9 @@ const ALL_PRODUCTS: Product[] = [
     seoTitle: 'Holiday Planner Bundle: Budget App + GoodNotes PDF',
     seoDescription: 'The holiday budget and gift app plus the hyperlinked GoodNotes PDF planner, together for less. Buy once, no subscription.',
   },
+
+  // ── BATCH 3 (Dec 2026): apps, overlays, planners, spreadsheets, invitations, templates ──
+  ...BATCH3_PRODUCTS,
 ];
 
 export const PRODUCTS: Product[] = ALL_PRODUCTS.filter(p => !HIDDEN_SLUGS.includes(p.slug));

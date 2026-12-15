@@ -29,7 +29,13 @@ type Today = {
   needs: Need[];
   tasks: Task[];
   latest: Order[];
-  health: { payments: boolean; emails: boolean; feedCount: number; openSupport?: number; openCustom?: number };
+  health: { payments: boolean; emails: boolean; feedCount: number; openSupport?: number; openCustom?: number; organic?: Organic };
+};
+type Organic = {
+  status: 'good' | 'watch' | 'act'; visits: number; visitsPrev: number; change: number | null; allVisits: number;
+  bySource: { source: string; label: string; visits: number }[]; topPages: { path: string; visits: number }[];
+  daily: { date: string; organic: number }[]; tracking: boolean;
+  guides: number; daysSinceGuide: number | null; nextGuide: string | null; missingSeo: string[]; missingSeoCount: number;
 };
 type Task = {
   id: string; title: string; why: string; steps: string[]; link: string; linkLabel: string; chat: string;
@@ -330,6 +336,7 @@ export default function AdminPage() {
           <div className="bo-health">
             {health && <>
               <div style={{ fontWeight: 600, color: '#F6EEE3', marginBottom: 2 }}>Shop health</div>
+              {health.organic && <div style={{ color: '#F6EEE3' }}>{health.organic.status === 'good' ? '●' : '○'} Organic: {health.organic.visits} visits this week{health.organic.change !== null ? ` (${health.organic.change >= 0 ? '+' : ''}${health.organic.change}%)` : ''}</div>}
               <div>{health.payments ? '● Payments connected' : '○ Stripe webhook needs fixing'}</div>
               <div>{health.emails ? '● Emails sending' : '○ Emails not set up'}</div>
               <div>● Google feed: {health.feedCount} products</div>
@@ -425,6 +432,57 @@ function Login({ onIn }: { onIn: () => void }) {
 }
 
 // ─── Today ───────────────────────────────────────────────────────────────────
+// ─── Organic growth (top priority) ──────────────────────────────────────────
+function OrganicCard({ o }: { o: Organic }) {
+  const STATUS = { good: ['Growing', '#E3F0E0', '#2F5A2A'], watch: ['Keep an eye on it', '#FBF3E2', '#7A5A12'], act: ['Needs action', '#FCE4DA', '#8A3A1A'] } as const;
+  const [label, bg, fg] = STATUS[o.status];
+  const max = Math.max(1, ...o.daily.map(d => d.organic));
+  const next = o.daysSinceGuide === null || o.daysSinceGuide > 7
+    ? `Publish the next guide. The target is one a week${o.nextGuide ? `, and one is scheduled for ${new Date(o.nextGuide + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : ''}.`
+    : o.missingSeoCount > 0 ? `${o.missingSeoCount} live product${o.missingSeoCount === 1 ? ' needs' : 's need'} a search title and description, so Google knows what to show them for.`
+    : o.change !== null && o.change < 0 ? 'Visits dipped this week. Look at which pages fell, and refresh their pins and guides.'
+    : 'Keep the rhythm: a guide a week and fresh pins. That’s what compounds.';
+  return (
+    <section className="bo-card bo-stack" aria-labelledby="organic" style={{ border: '1.5px solid #4A2545', gap: 14 }}>
+      <div className="bo-between" style={{ alignItems: 'flex-start' }}>
+        <div>
+          <h2 id="organic" style={{ margin: 0 }}>Organic growth <span className="bo-small" style={{ fontWeight: 400 }}>· our top priority</span></h2>
+          <div className="bo-muted">Visitors we earn for free from Google, other search engines, AI assistants and Pinterest.</div>
+        </div>
+        <span className="bo-tag" style={{ background: bg, color: fg, fontSize: 13, padding: '4px 12px' }}>{label}</span>
+      </div>
+      <div className="bo-row" style={{ alignItems: 'flex-end', gap: 26 }}>
+        <div>
+          <div className="serif" style={{ fontSize: 40, lineHeight: 1 }}>{o.visits}</div>
+          <div className="bo-small">organic visits in the last 7 days{o.change !== null ? <> · <strong style={{ color: o.change >= 0 ? '#2F5A2A' : '#8A3A1A' }}>{o.change >= 0 ? '+' : ''}{o.change}%</strong> on the week before</> : ''}</div>
+          <div className="bo-small">{o.allVisits} visits from everywhere</div>
+        </div>
+        <div aria-label="Organic visits, last 14 days" role="img" style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 54, flex: '1 1 200px', maxWidth: 360 }}>
+          {o.daily.map(d => <div key={d.date} title={`${d.date}: ${d.organic}`} style={{ flex: 1, height: `${Math.max(4, (d.organic / max) * 100)}%`, background: d.organic ? '#4A2545' : '#EADFD3', borderRadius: 3 }} />)}
+        </div>
+      </div>
+      {!o.tracking && <div className="bo-need info">Counting started today. The numbers build up from here, and by next week you’ll see a real trend.</div>}
+      <div className="bo-grid2">
+        <div>
+          <div className="bo-small" style={{ fontWeight: 600 }}>Where they came from</div>
+          {o.bySource.length ? o.bySource.map(s => <div key={s.source} className="bo-small">{s.label}: <strong>{s.visits}</strong></div>) : <div className="bo-small">No organic visits counted yet.</div>}
+        </div>
+        <div>
+          <div className="bo-small" style={{ fontWeight: 600 }}>Pages they landed on</div>
+          {o.topPages.length ? o.topPages.map(p => <div key={p.path} className="bo-small"><a href={p.path} target="_blank" rel="noreferrer">{p.path}</a> · {p.visits}</div>) : <div className="bo-small">Appears once visits come in.</div>}
+        </div>
+        <div>
+          <div className="bo-small" style={{ fontWeight: 600 }}>What grows it</div>
+          <div className="bo-small">Guides published: <strong>{o.guides}</strong>{o.daysSinceGuide !== null ? ` · last one ${o.daysSinceGuide === 0 ? 'today' : `${o.daysSinceGuide} day${o.daysSinceGuide === 1 ? '' : 's'} ago`}` : ''}</div>
+          <div className="bo-small">Next guide: {o.nextGuide ? new Date(o.nextGuide + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : <strong>none scheduled</strong>}</div>
+          <div className="bo-small">Products described for Google: {o.missingSeoCount === 0 ? <strong>all ✓</strong> : <strong>{o.missingSeoCount} missing</strong>}</div>
+        </div>
+      </div>
+      <div className="bo-need info"><div><strong>Next move:</strong> {next}</div></div>
+    </section>
+  );
+}
+
 function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Today) => void }) {
   const [data, setData] = useState<Today | null>(null);
   const [busy, setBusy] = useState(false);
@@ -480,6 +538,8 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
           <a className="bo-btn" href="/" target="_blank" rel="noreferrer">View shop ↗</a>
         </div>
       </div>
+
+      {data?.health.organic && <OrganicCard o={data.health.organic} />}
 
       <section aria-label="Sales" className="bo-stats">
         {[

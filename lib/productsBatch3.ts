@@ -715,7 +715,6 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/twelve-week-revival-planner/twelve-week-revival-planner-3.jpg',
       '/images/products/twelve-week-revival-planner/twelve-week-revival-planner-4.jpg',
       '/images/products/twelve-week-revival-planner/twelve-week-revival-planner-5.jpg',
-      '/images/products/twelve-week-revival-planner/twelve-week-revival-planner-6.jpg',
     ],
     video: '/videos/twelve-week-revival-planner-demo.mp4',
     features: [
@@ -749,7 +748,6 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/business-life-planner-2026-2027/business-life-planner-2026-2027-3.jpg',
       '/images/products/business-life-planner-2026-2027/business-life-planner-2026-2027-4.jpg',
       '/images/products/business-life-planner-2026-2027/business-life-planner-2026-2027-5.jpg',
-      '/images/products/business-life-planner-2026-2027/business-life-planner-2026-2027-6.jpg',
     ],
     video: '/videos/business-life-planner-2026-2027-demo.mp4',
     features: [
@@ -852,6 +850,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/vision-board-journal/vision-board-journal-4.jpg',
       '/images/products/vision-board-journal/vision-board-journal-5.jpg',
       '/images/products/vision-board-journal/vision-board-journal-6.jpg',
+      '/images/products/vision-board-journal/vision-board-journal-7.jpg',
     ],
     video: '/videos/vision-board-journal-demo.mp4',
     features: [

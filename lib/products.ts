@@ -500,7 +500,10 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/writers-block-focus-timer/writers-block-focus-timer-main.jpg',
     imageWide: '/images/products/writers-block-focus-timer/writers-block-focus-timer-wide.jpg',
-    gallery: ['/images/products/writers-block-focus-timer/writers-block-focus-timer-2.jpg', '/images/products/writers-block-focus-timer/writers-block-focus-timer-3.jpg'],
+    gallery: [
+      '/images/products/writers-block-focus-timer/writers-block-focus-timer-2.jpg',
+      '/images/products/writers-block-focus-timer/writers-block-focus-timer-3.jpg',
+    ],
     video: '/videos/writers-block-focus-timer-demo.mp4',
     features: [
       'Focused writing timer sessions',
@@ -806,7 +809,13 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/body-double-focus-guardian/body-double-focus-guardian-main.jpg',
     imageWide: '/images/products/body-double-focus-guardian/body-double-focus-guardian-wide.jpg',
-    gallery: ['/images/products/body-double-focus-guardian/body-double-focus-guardian-2.jpg', '/images/products/body-double-focus-guardian/body-double-focus-guardian-3.jpg', '/images/products/body-double-focus-guardian/body-double-focus-guardian-4.jpg'],
+    gallery: [
+      '/images/products/body-double-focus-guardian/body-double-focus-guardian-2.jpg',
+      '/images/products/body-double-focus-guardian/body-double-focus-guardian-3.jpg',
+      '/images/products/body-double-focus-guardian/body-double-focus-guardian-4.jpg',
+      '/images/products/body-double-focus-guardian/body-double-focus-guardian-5.jpg',
+      '/images/products/body-double-focus-guardian/body-double-focus-guardian-6.jpg',
+    ],
     video: '/videos/body-double-focus-guardian-demo.mp4',
     features: [
       'Body-doubling focus sessions',
@@ -833,7 +842,10 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/exam-revision-sprint-timer/exam-revision-sprint-timer-main.jpg',
     imageWide: '/images/products/exam-revision-sprint-timer/exam-revision-sprint-timer-wide.jpg',
-    gallery: ['/images/products/exam-revision-sprint-timer/exam-revision-sprint-timer-2.jpg', '/images/products/exam-revision-sprint-timer/exam-revision-sprint-timer-3.jpg'],
+    gallery: [
+      '/images/products/exam-revision-sprint-timer/exam-revision-sprint-timer-2.jpg',
+      '/images/products/exam-revision-sprint-timer/exam-revision-sprint-timer-3.jpg',
+    ],
     video: '/videos/exam-revision-sprint-timer-demo.mp4',
     features: [
       'Sprint-based revision timer',
@@ -1946,7 +1958,10 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/aura-grounding-mixer/aura-grounding-mixer-main.jpg',
     imageWide: '/images/products/aura-grounding-mixer/aura-grounding-mixer-wide.jpg',
-    gallery: ['/images/products/aura-grounding-mixer/aura-grounding-mixer-2.jpg', '/images/products/aura-grounding-mixer/aura-grounding-mixer-3.jpg'],
+    gallery: [
+      '/images/products/aura-grounding-mixer/aura-grounding-mixer-2.jpg',
+      '/images/products/aura-grounding-mixer/aura-grounding-mixer-3.jpg',
+    ],
     video: '/videos/aura-grounding-mixer-demo.mp4',
     features: [
       'Custom ambient sound mixer',

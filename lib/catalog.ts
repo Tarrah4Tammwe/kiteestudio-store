@@ -1,10 +1,11 @@
 // ─── Store structure: departments, categories and collections ───────────────
-// The shop is browsed by department (Apps, Website Templates, Press Kits),
+// The shop is browsed by department (Apps, Planners & Printables, Website
+// Templates, Press Kits),
 // then by category inside each department. Collections are hand-picked groups
 // that cut across departments ("Shop by how today feels").
-import { APP_CATEGORIES, TEMPLATE_CATEGORIES, type Product } from './products';
+import { APP_CATEGORIES, PLANNER_CATEGORIES, TEMPLATE_CATEGORIES, type Product } from './products';
 
-export type DepartmentId = 'apps' | 'templates' | 'press-kits';
+export type DepartmentId = 'apps' | 'planners' | 'templates' | 'press-kits';
 
 export type CategoryDef = { id: string; label: string; description: string };
 
@@ -22,7 +23,7 @@ export type Department = {
 };
 
 export const isPressKit = (p: Product) =>
-  p.productType === 'template' && /press-kit|full-kit-bundle/.test(p.slug);
+  p.productType === 'template' && /press-kit|full-kit-bundle|media-kit/.test(p.slug);
 
 const TEMPLATE_DESCRIPTIONS: Record<string, string> = {
   coaches: 'Book discovery calls with a site that sounds like you.',
@@ -44,6 +45,16 @@ export const DEPARTMENTS: Department[] = [
     image: '/images/products/plate-quest/plate-quest-main.jpg',
     categories: APP_CATEGORIES.map(c => ({ id: c.id, label: c.label, description: c.description })),
     has: p => p.productType === 'app',
+    categoryOf: p => p.category,
+  },
+  {
+    id: 'planners',
+    label: 'Planners & Printables',
+    short: 'Planners',
+    description: 'Digital planners for iPad and e-ink tablets, spreadsheets and party invitations. Download once, use forever.',
+    image: '/images/products/vision-board-journal/vision-board-journal-main.jpg',
+    categories: PLANNER_CATEGORIES.map(c => ({ id: c.id, label: c.label, description: c.description })),
+    has: p => p.productType === 'planner',
     categoryOf: p => p.category,
   },
   {
@@ -106,6 +117,7 @@ export const COLLECTIONS: Collection[] = [
       'burnout-recovery-blueprint', 'grounding-board', 'aura-grounding-mixer', 'social-battery-calculator',
       'heat-wave-survival-trilogy', 'heat-fog-survival-kit', 'heat-shutdown-shield', 'heat-sleep-reset',
       'post-diagnosis-rebuild-kit', 'unmasking-roadmap',
+      'dopamine-daily-low-spoon-day-planner', 'dopamine-daily-burnout-recovery-planner', 'mists-focus-companion',
     ],
   },
   {
@@ -118,6 +130,7 @@ export const COLLECTIONS: Collection[] = [
       'the-executer', 'audhd-week-reset-system', 'the-whole-picture', 'decision-spinner', 'timetrue',
       'body-double-focus-guardian', 'writers-block-focus-timer', 'home-maintenance-tracker',
       'the-empress-full-life-planner', 'bramble-and-ink-wildwood-almanac',
+      'audhd-daily-weekly-planner', 'audhd-all-in-one-spreadsheet', 'dopamine-daily-regulated-planner', 'inkbound',
     ],
   },
   {
@@ -129,6 +142,7 @@ export const COLLECTIONS: Collection[] = [
     slugs: [
       'plate-quest', 'gym-tracker', 'fuel-log', 'exam-revision-sprint-timer', 'debt-payoff-guide-tracker',
       'mindful-money-manager', 'budget-compass',
+      'life-quest-game-master-planner', 'quest-log-planner', 'sidequest-planner', 'kindling-life-quest-ledger',
     ],
   },
   {
@@ -141,6 +155,7 @@ export const COLLECTIONS: Collection[] = [
       'cleaning-starter-kit', 'clientflow-tracker', 'clientflow-tandem', 'pricing-calculator', 'simple-bookkeeping',
       'feast-and-famine-income-tracker', 'business-idea-validator', 'business-launch-checklist',
       'client-onboarding-kit', 'freelance-business-starter', 'content-calendar-generator', 'postplanned',
+      'multi-income-profit-tracker', 'small-business-sop-tracker', 'business-life-planner-2026-2027', 'content-creator-planner',
     ],
   },
 ];

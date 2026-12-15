@@ -1247,7 +1247,7 @@ function ProductView({ slug, go, run, say }: { slug: string; go: Go; run: Run; s
             <Field label="One-line summary" hint="Shows on the product card in the shop."><input value={d.tagline} onChange={e => set('tagline', e.target.value)} /></Field>
             <Field label="Description"><textarea rows={6} value={d.description} onChange={e => set('description', e.target.value)} /></Field>
             <Field label="What’s included" hint="One per line. These show as the bullet list on the product page."><textarea rows={5} value={d.features} onChange={e => set('features', e.target.value)} /></Field>
-            <div className="bo-small">Collection: <strong>{p.categoryLabel}</strong> · Type: <strong>{p.productType === 'template' ? 'Website template' : 'Mini app'}</strong></div>
+            <div className="bo-small">Collection: <strong>{p.categoryLabel}</strong> · Type: <strong>{p.productType === 'template' ? 'Website template' : p.productType === 'planner' ? 'Planner / printable' : 'Mini app'}</strong></div>
           </section>
 
           <section className="bo-card bo-stack">

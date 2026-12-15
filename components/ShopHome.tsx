@@ -14,6 +14,7 @@ export default function ShopHome({ products }: { products: Product[] }) {
     { href: '/shop/apps/adhd-neurodivergent', label: 'AuDHD tools' },
     { href: '/shop/apps/business-tools', label: 'Business tools' },
     { href: '/shop/apps/fitness-wellness', label: 'Fitness' },
+    { href: '/shop/planners', label: 'Planners' },
     { href: '/shop/templates/coaches', label: 'Coach websites' },
     { href: '/shop/press-kits', label: 'Press kits' },
   ];

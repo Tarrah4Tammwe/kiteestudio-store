@@ -23,6 +23,7 @@ export default function Nav() {
   const navLinks = [
     { href: '/shop', label: 'Shop' },
     { href: '/shop/apps', label: 'Apps' },
+    { href: '/shop/planners', label: 'Planners' },
     { href: '/shop/templates', label: 'Website Templates' },
     { href: '/shop/press-kits', label: 'Press Kits' },
     { href: '/custom', label: '✦ Custom work' },

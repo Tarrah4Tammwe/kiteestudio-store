@@ -30,6 +30,7 @@ export default async function HomePage() {
   const chips = [
     { href: '/shop/apps/adhd-neurodivergent', label: 'AuDHD tools' },
     { href: '/shop/apps/business-tools', label: 'Business tools' },
+    { href: '/shop/planners', label: 'Planners & printables' },
     { href: '/shop/templates', label: 'Website templates' },
     { href: '/shop/press-kits', label: 'Press kits' },
   ];

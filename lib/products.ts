@@ -114,7 +114,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'live',
     image: '/images/products/burnout-recovery-blueprint/burnout-recovery-blueprint-main.jpg',
     imageWide: '/images/products/burnout-recovery-blueprint/burnout-recovery-blueprint-wide.jpg',
-    gallery: ['/images/products/burnout-recovery-blueprint/burnout-recovery-blueprint-2.jpg', '/images/products/burnout-recovery-blueprint/burnout-recovery-blueprint-3.jpg', '/images/products/burnout-recovery-blueprint/burnout-recovery-blueprint-4.jpg'],
+    gallery: [
+      '/images/products/burnout-recovery-blueprint/burnout-recovery-blueprint-2.jpg',
+      '/images/products/burnout-recovery-blueprint/burnout-recovery-blueprint-3.jpg',
+      '/images/products/burnout-recovery-blueprint/burnout-recovery-blueprint-4.jpg',
+    ],
     video: '/videos/burnout-recovery-blueprint-demo.mp4',
     features: [
       'Energy tracking across all life areas',
@@ -143,7 +147,12 @@ const ALL_PRODUCTS: Product[] = [
     status: 'live',
     image: '/images/products/post-diagnosis-rebuild-kit/post-diagnosis-rebuild-kit-main.jpg',
     imageWide: '/images/products/post-diagnosis-rebuild-kit/post-diagnosis-rebuild-kit-wide.jpg',
-    gallery: ['/images/products/post-diagnosis-rebuild-kit/post-diagnosis-rebuild-kit-2.jpg', '/images/products/post-diagnosis-rebuild-kit/post-diagnosis-rebuild-kit-3.jpg', '/images/products/post-diagnosis-rebuild-kit/post-diagnosis-rebuild-kit-4.jpg'],
+    gallery: [
+      '/images/products/post-diagnosis-rebuild-kit/post-diagnosis-rebuild-kit-2.jpg',
+      '/images/products/post-diagnosis-rebuild-kit/post-diagnosis-rebuild-kit-3.jpg',
+      '/images/products/post-diagnosis-rebuild-kit/post-diagnosis-rebuild-kit-4.jpg',
+      '/images/products/post-diagnosis-rebuild-kit/post-diagnosis-rebuild-kit-5.jpg',
+    ],
     video: '/videos/post-diagnosis-rebuild-kit-demo.mp4',
     features: [
       'Identity explorer with masked trait mapping',
@@ -194,7 +203,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/audhd-relationships-playbook/audhd-relationships-playbook-main.jpg',
     imageWide: '/images/products/audhd-relationships-playbook/audhd-relationships-playbook-wide.jpg',
-    gallery: ['/images/products/audhd-relationships-playbook/audhd-relationships-playbook-2.jpg', '/images/products/audhd-relationships-playbook/audhd-relationships-playbook-3.jpg', '/images/products/audhd-relationships-playbook/audhd-relationships-playbook-4.jpg'],
+    gallery: [
+      '/images/products/audhd-relationships-playbook/audhd-relationships-playbook-2.jpg',
+      '/images/products/audhd-relationships-playbook/audhd-relationships-playbook-3.jpg',
+      '/images/products/audhd-relationships-playbook/audhd-relationships-playbook-4.jpg',
+    ],
     video: '/videos/audhd-relationships-playbook-demo.mp4',
     features: [],
     seoTitle: 'AuDHD Relationships App — Communication & Connection Tools',
@@ -245,7 +258,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/the-executer/the-executer-main.jpg',
     imageWide: '/images/products/the-executer/the-executer-wide.jpg',
-    gallery: ['/images/products/the-executer/the-executer-2.jpg', '/images/products/the-executer/the-executer-3.jpg', '/images/products/the-executer/the-executer-4.jpg'],
+    gallery: [
+      '/images/products/the-executer/the-executer-2.jpg',
+      '/images/products/the-executer/the-executer-3.jpg',
+      '/images/products/the-executer/the-executer-4.jpg',
+    ],
     video: '/videos/the-executer-demo.mp4',
     features: [
       'Six stuck-state triage paths',
@@ -303,7 +320,12 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/author-launch-kit/author-launch-kit-main.jpg',
     imageWide: '/images/products/author-launch-kit/author-launch-kit-wide.jpg',
-    gallery: ['/images/products/author-launch-kit/author-launch-kit-2.jpg', '/images/products/author-launch-kit/author-launch-kit-3.jpg', '/images/products/author-launch-kit/author-launch-kit-4.jpg', '/images/products/author-launch-kit/author-launch-kit-5.jpg'],
+    gallery: [
+      '/images/products/author-launch-kit/author-launch-kit-2.jpg',
+      '/images/products/author-launch-kit/author-launch-kit-3.jpg',
+      '/images/products/author-launch-kit/author-launch-kit-4.jpg',
+      '/images/products/author-launch-kit/author-launch-kit-5.jpg',
+    ],
     video: '/videos/author-launch-kit-demo.mp4',
     features: [
       'Book launch tracker with milestones',
@@ -331,7 +353,12 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/cleaning-starter-kit/cleaning-starter-kit-main.jpg',
     imageWide: '/images/products/cleaning-starter-kit/cleaning-starter-kit-wide.jpg',
-    gallery: ['/images/products/cleaning-starter-kit/cleaning-starter-kit-2.jpg', '/images/products/cleaning-starter-kit/cleaning-starter-kit-3.jpg', '/images/products/cleaning-starter-kit/cleaning-starter-kit-4.jpg', '/images/products/cleaning-starter-kit/cleaning-starter-kit-5.jpg'],
+    gallery: [
+      '/images/products/cleaning-starter-kit/cleaning-starter-kit-2.jpg',
+      '/images/products/cleaning-starter-kit/cleaning-starter-kit-3.jpg',
+      '/images/products/cleaning-starter-kit/cleaning-starter-kit-4.jpg',
+      '/images/products/cleaning-starter-kit/cleaning-starter-kit-5.jpg',
+    ],
     video: '/videos/cleaning-starter-kit-demo.mp4',
     features: [
       'Job tracker and setup checklist',
@@ -359,7 +386,12 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/home-maintenance-tracker/home-maintenance-tracker-main.jpg',
     imageWide: '/images/products/home-maintenance-tracker/home-maintenance-tracker-wide.jpg',
-    gallery: ['/images/products/home-maintenance-tracker/home-maintenance-tracker-2.jpg', '/images/products/home-maintenance-tracker/home-maintenance-tracker-3.jpg', '/images/products/home-maintenance-tracker/home-maintenance-tracker-4.jpg'],
+    gallery: [
+      '/images/products/home-maintenance-tracker/home-maintenance-tracker-2.jpg',
+      '/images/products/home-maintenance-tracker/home-maintenance-tracker-3.jpg',
+      '/images/products/home-maintenance-tracker/home-maintenance-tracker-4.jpg',
+      '/images/products/home-maintenance-tracker/home-maintenance-tracker-5.jpg',
+    ],
     video: '/videos/home-maintenance-tracker-demo.mp4',
     features: [
       'Repair cost tracking with automatic totals',
@@ -388,7 +420,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/debt-payoff-guide-tracker/debt-payoff-guide-tracker-main.jpg',
     imageWide: '/images/products/debt-payoff-guide-tracker/debt-payoff-guide-tracker-wide.jpg',
-    gallery: ['/images/products/debt-payoff-guide-tracker/debt-payoff-guide-tracker-2.jpg', '/images/products/debt-payoff-guide-tracker/debt-payoff-guide-tracker-3.jpg'],
+    gallery: [
+      '/images/products/debt-payoff-guide-tracker/debt-payoff-guide-tracker-2.jpg',
+      '/images/products/debt-payoff-guide-tracker/debt-payoff-guide-tracker-3.jpg',
+      '/images/products/debt-payoff-guide-tracker/debt-payoff-guide-tracker-4.jpg',
+    ],
     video: '/videos/debt-payoff-guide-tracker-demo.mp4',
     features: [
       'Multi-debt tracker grid',
@@ -416,7 +452,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/mindful-money-manager/mindful-money-manager-main.jpg',
     imageWide: '/images/products/mindful-money-manager/mindful-money-manager-wide.jpg',
-    gallery: ['/images/products/mindful-money-manager/mindful-money-manager-2.jpg', '/images/products/mindful-money-manager/mindful-money-manager-3.jpg', '/images/products/mindful-money-manager/mindful-money-manager-4.jpg'],
+    gallery: [
+      '/images/products/mindful-money-manager/mindful-money-manager-2.jpg',
+      '/images/products/mindful-money-manager/mindful-money-manager-3.jpg',
+      '/images/products/mindful-money-manager/mindful-money-manager-4.jpg',
+    ],
     video: '/videos/mindful-money-manager-demo.mp4',
     features: [
       'Pause practice before spending',
@@ -444,7 +484,12 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/the-whole-picture/the-whole-picture-main.jpg',
     imageWide: '/images/products/the-whole-picture/the-whole-picture-wide.jpg',
-    gallery: ['/images/products/the-whole-picture/the-whole-picture-2.jpg', '/images/products/the-whole-picture/the-whole-picture-3.jpg', '/images/products/the-whole-picture/the-whole-picture-4.jpg'],
+    gallery: [
+      '/images/products/the-whole-picture/the-whole-picture-2.jpg',
+      '/images/products/the-whole-picture/the-whole-picture-3.jpg',
+      '/images/products/the-whole-picture/the-whole-picture-4.jpg',
+      '/images/products/the-whole-picture/the-whole-picture-5.jpg',
+    ],
     video: '/videos/the-whole-picture-demo.mp4',
     features: [
       'Spending breakdown by month',
@@ -530,7 +575,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/content-calendar-generator/content-calendar-generator-main.jpg',
     imageWide: '/images/products/content-calendar-generator/content-calendar-generator-wide.jpg',
-    gallery: ['/images/products/content-calendar-generator/content-calendar-generator-2.jpg', '/images/products/content-calendar-generator/content-calendar-generator-3.jpg'],
+    gallery: [
+      '/images/products/content-calendar-generator/content-calendar-generator-2.jpg',
+      '/images/products/content-calendar-generator/content-calendar-generator-3.jpg',
+      '/images/products/content-calendar-generator/content-calendar-generator-4.jpg',
+    ],
     video: '/videos/content-calendar-generator-demo.mp4',
     features: [
       'Content pillar setup',
@@ -585,7 +634,13 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/wedding-week-planner/wedding-week-planner-main.jpg',
     imageWide: '/images/products/wedding-week-planner/wedding-week-planner-wide.jpg',
-    gallery: ['/images/products/wedding-week-planner/wedding-week-planner-2.jpg', '/images/products/wedding-week-planner/wedding-week-planner-3.jpg', '/images/products/wedding-week-planner/wedding-week-planner-4.jpg', '/images/products/wedding-week-planner/wedding-week-planner-5.jpg'],
+    gallery: [
+      '/images/products/wedding-week-planner/wedding-week-planner-2.jpg',
+      '/images/products/wedding-week-planner/wedding-week-planner-3.jpg',
+      '/images/products/wedding-week-planner/wedding-week-planner-4.jpg',
+      '/images/products/wedding-week-planner/wedding-week-planner-5.jpg',
+      '/images/products/wedding-week-planner/wedding-week-planner-6.jpg',
+    ],
     video: '/videos/wedding-week-planner-demo.mp4',
     features: [
       'Week-by-week task lists',
@@ -613,7 +668,14 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/hen-shower-planner/hen-shower-planner-main.jpg',
     imageWide: '/images/products/hen-shower-planner/hen-shower-planner-wide.jpg',
-    gallery: ['/images/products/hen-shower-planner/hen-shower-planner-2.jpg', '/images/products/hen-shower-planner/hen-shower-planner-3.jpg', '/images/products/hen-shower-planner/hen-shower-planner-4.jpg', '/images/products/hen-shower-planner/hen-shower-planner-5.jpg', '/images/products/hen-shower-planner/hen-shower-planner-6.jpg'],
+    gallery: [
+      '/images/products/hen-shower-planner/hen-shower-planner-2.jpg',
+      '/images/products/hen-shower-planner/hen-shower-planner-3.jpg',
+      '/images/products/hen-shower-planner/hen-shower-planner-4.jpg',
+      '/images/products/hen-shower-planner/hen-shower-planner-5.jpg',
+      '/images/products/hen-shower-planner/hen-shower-planner-6.jpg',
+      '/images/products/hen-shower-planner/hen-shower-planner-7.jpg',
+    ],
     video: '/videos/hen-shower-planner-demo.mp4',
     features: [
       'Guest list',
@@ -641,7 +703,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/clientflow-tracker/clientflow-tracker-main.jpg',
     imageWide: '/images/products/clientflow-tracker/clientflow-tracker-wide.jpg',
-    gallery: ['/images/products/clientflow-tracker/clientflow-tracker-2.jpg', '/images/products/clientflow-tracker/clientflow-tracker-3.jpg', '/images/products/clientflow-tracker/clientflow-tracker-4.jpg'],
+    gallery: [
+      '/images/products/clientflow-tracker/clientflow-tracker-2.jpg',
+      '/images/products/clientflow-tracker/clientflow-tracker-3.jpg',
+      '/images/products/clientflow-tracker/clientflow-tracker-4.jpg',
+    ],
     video: '/videos/clientflow-tracker-demo.mp4',
     features: [
       'Kanban project board',
@@ -670,7 +736,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/clientflow-tandem/clientflow-tandem-main.jpg',
     imageWide: '/images/products/clientflow-tandem/clientflow-tandem-wide.jpg',
-    gallery: ['/images/products/clientflow-tandem/clientflow-tandem-2.jpg', '/images/products/clientflow-tandem/clientflow-tandem-3.jpg', '/images/products/clientflow-tandem/clientflow-tandem-4.jpg'],
+    gallery: [
+      '/images/products/clientflow-tandem/clientflow-tandem-2.jpg',
+      '/images/products/clientflow-tandem/clientflow-tandem-3.jpg',
+      '/images/products/clientflow-tandem/clientflow-tandem-4.jpg',
+    ],
     video: '/videos/clientflow-tandem-demo.mp4',
     badge: 'Premium',
     features: [
@@ -699,7 +769,12 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/postplanned/postplanned-main.jpg',
     imageWide: '/images/products/postplanned/postplanned-wide.jpg',
-    gallery: ['/images/products/postplanned/postplanned-2.jpg', '/images/products/postplanned/postplanned-3.jpg', '/images/products/postplanned/postplanned-4.jpg'],
+    gallery: [
+      '/images/products/postplanned/postplanned-2.jpg',
+      '/images/products/postplanned/postplanned-3.jpg',
+      '/images/products/postplanned/postplanned-4.jpg',
+      '/images/products/postplanned/postplanned-5.jpg',
+    ],
     video: '/videos/postplanned-demo.mp4',
     features: [
       'Month and week calendar views',
@@ -727,7 +802,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/grounding-board/grounding-board-main.jpg',
     imageWide: '/images/products/grounding-board/grounding-board-wide.jpg',
-    gallery: ['/images/products/grounding-board/grounding-board-2.jpg', '/images/products/grounding-board/grounding-board-3.jpg', '/images/products/grounding-board/grounding-board-4.jpg'],
+    gallery: [
+      '/images/products/grounding-board/grounding-board-2.jpg',
+      '/images/products/grounding-board/grounding-board-3.jpg',
+      '/images/products/grounding-board/grounding-board-4.jpg',
+    ],
     video: '/videos/grounding-board-demo.mp4',
     features: [
       'Guided grounding exercises',
@@ -899,7 +978,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/fuel-log/fuel-log-main.jpg',
     imageWide: '/images/products/fuel-log/fuel-log-wide.jpg',
-    gallery: ['/images/products/fuel-log/fuel-log-2.jpg', '/images/products/fuel-log/fuel-log-3.jpg'],
+    gallery: [
+      '/images/products/fuel-log/fuel-log-2.jpg',
+      '/images/products/fuel-log/fuel-log-3.jpg',
+      '/images/products/fuel-log/fuel-log-4.jpg',
+    ],
     video: '/videos/fuel-log-demo.mp4',
     features: [
       'Daily calorie goal with eaten and remaining',
@@ -982,7 +1065,10 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/client-onboarding-kit/client-onboarding-kit-main.jpg',
     imageWide: '/images/products/client-onboarding-kit/client-onboarding-kit-wide.jpg',
-    gallery: ['/images/products/client-onboarding-kit/client-onboarding-kit-2.jpg', '/images/products/client-onboarding-kit/client-onboarding-kit-3.jpg'],
+    gallery: [
+      '/images/products/client-onboarding-kit/client-onboarding-kit-2.jpg',
+      '/images/products/client-onboarding-kit/client-onboarding-kit-3.jpg',
+    ],
     video: '/videos/client-onboarding-kit-demo.mp4',
     features: [
       'Repeatable onboarding workflow',
@@ -1009,7 +1095,10 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/freelance-business-starter/freelance-business-starter-main.jpg',
     imageWide: '/images/products/freelance-business-starter/freelance-business-starter-wide.jpg',
-    gallery: ['/images/products/freelance-business-starter/freelance-business-starter-2.jpg', '/images/products/freelance-business-starter/freelance-business-starter-3.jpg'],
+    gallery: [
+      '/images/products/freelance-business-starter/freelance-business-starter-2.jpg',
+      '/images/products/freelance-business-starter/freelance-business-starter-3.jpg',
+    ],
     video: '/videos/freelance-business-starter-demo.mp4',
     features: [
       'Freelance business setup tracker',
@@ -1036,7 +1125,9 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/pricing-calculator/pricing-calculator-main.jpg',
     imageWide: '/images/products/pricing-calculator/pricing-calculator-wide.jpg',
-    gallery: ['/images/products/pricing-calculator/pricing-calculator-2.jpg'],
+    gallery: [
+      '/images/products/pricing-calculator/pricing-calculator-2.jpg',
+    ],
     video: '/videos/pricing-calculator-demo.mp4',
     features: [
       'Cost-based pricing calculator',
@@ -1063,7 +1154,9 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/simple-bookkeeping/simple-bookkeeping-main.jpg',
     imageWide: '/images/products/simple-bookkeeping/simple-bookkeeping-wide.jpg',
-    gallery: ['/images/products/simple-bookkeeping/simple-bookkeeping-2.jpg'],
+    gallery: [
+      '/images/products/simple-bookkeeping/simple-bookkeeping-2.jpg',
+    ],
     video: '/videos/simple-bookkeeping-demo.mp4',
     features: [
       'Income and expense tracking',
@@ -1090,7 +1183,12 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/the-empress-full-life-planner/the-empress-full-life-planner-main.jpg',
     imageWide: '/images/products/the-empress-full-life-planner/the-empress-full-life-planner-wide.jpg',
-    gallery: ['/images/products/the-empress-full-life-planner/the-empress-full-life-planner-2.jpg', '/images/products/the-empress-full-life-planner/the-empress-full-life-planner-3.jpg', '/images/products/the-empress-full-life-planner/the-empress-full-life-planner-4.jpg', '/images/products/the-empress-full-life-planner/the-empress-full-life-planner-5.jpg'],
+    gallery: [
+      '/images/products/the-empress-full-life-planner/the-empress-full-life-planner-2.jpg',
+      '/images/products/the-empress-full-life-planner/the-empress-full-life-planner-3.jpg',
+      '/images/products/the-empress-full-life-planner/the-empress-full-life-planner-4.jpg',
+      '/images/products/the-empress-full-life-planner/the-empress-full-life-planner-5.jpg',
+    ],
     video: '/videos/the-empress-full-life-planner-demo.mp4',
     badge: 'Premium',
     features: [
@@ -1118,7 +1216,12 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/bramble-and-ink-wildwood-almanac/bramble-and-ink-wildwood-almanac-main.jpg',
     imageWide: '/images/products/bramble-and-ink-wildwood-almanac/bramble-and-ink-wildwood-almanac-wide.jpg',
-    gallery: ['/images/products/bramble-and-ink-wildwood-almanac/bramble-and-ink-wildwood-almanac-2.jpg', '/images/products/bramble-and-ink-wildwood-almanac/bramble-and-ink-wildwood-almanac-3.jpg', '/images/products/bramble-and-ink-wildwood-almanac/bramble-and-ink-wildwood-almanac-4.jpg', '/images/products/bramble-and-ink-wildwood-almanac/bramble-and-ink-wildwood-almanac-5.jpg'],
+    gallery: [
+      '/images/products/bramble-and-ink-wildwood-almanac/bramble-and-ink-wildwood-almanac-2.jpg',
+      '/images/products/bramble-and-ink-wildwood-almanac/bramble-and-ink-wildwood-almanac-3.jpg',
+      '/images/products/bramble-and-ink-wildwood-almanac/bramble-and-ink-wildwood-almanac-4.jpg',
+      '/images/products/bramble-and-ink-wildwood-almanac/bramble-and-ink-wildwood-almanac-5.jpg',
+    ],
     video: '/videos/bramble-and-ink-wildwood-almanac-demo.mp4',
     badge: 'Premium',
     features: [
@@ -2152,7 +2255,13 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/audhd-life-os/audhd-life-os-main.jpg',
     imageWide: '/images/products/audhd-life-os/audhd-life-os-wide.jpg',
-    gallery: ['/images/products/audhd-life-os/audhd-life-os-2.jpg', '/images/products/audhd-life-os/audhd-life-os-3.jpg', '/images/products/audhd-life-os/audhd-life-os-4.jpg', '/images/products/audhd-life-os/audhd-life-os-5.jpg'],
+    gallery: [
+      '/images/products/audhd-life-os/audhd-life-os-2.jpg',
+      '/images/products/audhd-life-os/audhd-life-os-3.jpg',
+      '/images/products/audhd-life-os/audhd-life-os-4.jpg',
+      '/images/products/audhd-life-os/audhd-life-os-5.jpg',
+      '/images/products/audhd-life-os/audhd-life-os-6.jpg',
+    ],
     video: '/videos/audhd-life-os-demo.mp4',
     features: [
       '24 connected tabs, from Today Anchor to Command Center',
@@ -2182,7 +2291,10 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/overthinkers-everything-planner/overthinkers-everything-planner-main.jpg',
     imageWide: '/images/products/overthinkers-everything-planner/overthinkers-everything-planner-wide.jpg',
-    gallery: ['/images/products/overthinkers-everything-planner/overthinkers-everything-planner-2.jpg', '/images/products/overthinkers-everything-planner/overthinkers-everything-planner-3.jpg', '/images/products/overthinkers-everything-planner/overthinkers-everything-planner-4.jpg'],
+    gallery: [
+      '/images/products/overthinkers-everything-planner/overthinkers-everything-planner-2.jpg',
+      '/images/products/overthinkers-everything-planner/overthinkers-everything-planner-3.jpg',
+    ],
     video: '/videos/overthinkers-everything-planner-demo.mp4',
     features: [
       '13 life modules in one app',
@@ -2212,7 +2324,12 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/type-a-ultimate-dream-planner/type-a-ultimate-dream-planner-main.jpg',
     imageWide: '/images/products/type-a-ultimate-dream-planner/type-a-ultimate-dream-planner-wide.jpg',
-    gallery: ['/images/products/type-a-ultimate-dream-planner/type-a-ultimate-dream-planner-2.jpg', '/images/products/type-a-ultimate-dream-planner/type-a-ultimate-dream-planner-3.jpg', '/images/products/type-a-ultimate-dream-planner/type-a-ultimate-dream-planner-4.jpg'],
+    gallery: [
+      '/images/products/type-a-ultimate-dream-planner/type-a-ultimate-dream-planner-2.jpg',
+      '/images/products/type-a-ultimate-dream-planner/type-a-ultimate-dream-planner-3.jpg',
+      '/images/products/type-a-ultimate-dream-planner/type-a-ultimate-dream-planner-4.jpg',
+      '/images/products/type-a-ultimate-dream-planner/type-a-ultimate-dream-planner-5.jpg',
+    ],
     video: '/videos/type-a-ultimate-dream-planner-demo.mp4',
     features: [
       '13 life modules with their own sub-tabs',
@@ -2242,7 +2359,10 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/vision-board-builder/vision-board-builder-main.jpg',
     imageWide: '/images/products/vision-board-builder/vision-board-builder-wide.jpg',
-    gallery: ['/images/products/vision-board-builder/vision-board-builder-2.jpg'],
+    gallery: [
+      '/images/products/vision-board-builder/vision-board-builder-2.jpg',
+      '/images/products/vision-board-builder/vision-board-builder-3.jpg',
+    ],
     video: '/videos/vision-board-builder-demo.mp4',
     features: [
       '8 aesthetics to choose from',
@@ -2272,7 +2392,12 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/haven-journal/haven-journal-main.jpg',
     imageWide: '/images/products/haven-journal/haven-journal-wide.jpg',
-    gallery: ['/images/products/haven-journal/haven-journal-2.jpg', '/images/products/haven-journal/haven-journal-3.jpg', '/images/products/haven-journal/haven-journal-4.jpg'],
+    gallery: [
+      '/images/products/haven-journal/haven-journal-2.jpg',
+      '/images/products/haven-journal/haven-journal-3.jpg',
+      '/images/products/haven-journal/haven-journal-4.jpg',
+      '/images/products/haven-journal/haven-journal-5.jpg',
+    ],
     video: '/videos/haven-journal-demo.mp4',
     features: [
       'Daily check-in: pain, energy, mood, sleep and symptoms',
@@ -2302,7 +2427,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/dog-eared-reading-log/dog-eared-reading-log-main.jpg',
     imageWide: '/images/products/dog-eared-reading-log/dog-eared-reading-log-wide.jpg',
-    gallery: ['/images/products/dog-eared-reading-log/dog-eared-reading-log-2.jpg', '/images/products/dog-eared-reading-log/dog-eared-reading-log-3.jpg', '/images/products/dog-eared-reading-log/dog-eared-reading-log-4.jpg'],
+    gallery: [
+      '/images/products/dog-eared-reading-log/dog-eared-reading-log-2.jpg',
+      '/images/products/dog-eared-reading-log/dog-eared-reading-log-3.jpg',
+      '/images/products/dog-eared-reading-log/dog-eared-reading-log-4.jpg',
+    ],
     video: '/videos/dog-eared-reading-log-demo.mp4',
     features: [
       'The Stack: your library spine to spine, coloured by genre',
@@ -2332,7 +2461,11 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/ex-libris-reading-tracker/ex-libris-reading-tracker-main.jpg',
     imageWide: '/images/products/ex-libris-reading-tracker/ex-libris-reading-tracker-wide.jpg',
-    gallery: ['/images/products/ex-libris-reading-tracker/ex-libris-reading-tracker-2.jpg', '/images/products/ex-libris-reading-tracker/ex-libris-reading-tracker-3.jpg', '/images/products/ex-libris-reading-tracker/ex-libris-reading-tracker-4.jpg'],
+    gallery: [
+      '/images/products/ex-libris-reading-tracker/ex-libris-reading-tracker-2.jpg',
+      '/images/products/ex-libris-reading-tracker/ex-libris-reading-tracker-3.jpg',
+      '/images/products/ex-libris-reading-tracker/ex-libris-reading-tracker-4.jpg',
+    ],
     video: '/videos/ex-libris-reading-tracker-demo.mp4',
     features: [
       'The Shelf: every book on a real-looking bookshelf',
@@ -2362,7 +2495,13 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/bridal-party-coordinator/bridal-party-coordinator-main.jpg',
     imageWide: '/images/products/bridal-party-coordinator/bridal-party-coordinator-wide.jpg',
-    gallery: ['/images/products/bridal-party-coordinator/bridal-party-coordinator-2.jpg', '/images/products/bridal-party-coordinator/bridal-party-coordinator-3.jpg', '/images/products/bridal-party-coordinator/bridal-party-coordinator-4.jpg', '/images/products/bridal-party-coordinator/bridal-party-coordinator-5.jpg'],
+    gallery: [
+      '/images/products/bridal-party-coordinator/bridal-party-coordinator-2.jpg',
+      '/images/products/bridal-party-coordinator/bridal-party-coordinator-3.jpg',
+      '/images/products/bridal-party-coordinator/bridal-party-coordinator-4.jpg',
+      '/images/products/bridal-party-coordinator/bridal-party-coordinator-5.jpg',
+      '/images/products/bridal-party-coordinator/bridal-party-coordinator-6.jpg',
+    ],
     video: '/videos/bridal-party-coordinator-demo.mp4',
     features: [
       'Wedding Party contacts and roles',
@@ -2392,7 +2531,13 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/honeymoon-thank-you-wrap-up/honeymoon-thank-you-wrap-up-main.jpg',
     imageWide: '/images/products/honeymoon-thank-you-wrap-up/honeymoon-thank-you-wrap-up-wide.jpg',
-    gallery: ['/images/products/honeymoon-thank-you-wrap-up/honeymoon-thank-you-wrap-up-2.jpg', '/images/products/honeymoon-thank-you-wrap-up/honeymoon-thank-you-wrap-up-3.jpg', '/images/products/honeymoon-thank-you-wrap-up/honeymoon-thank-you-wrap-up-4.jpg', '/images/products/honeymoon-thank-you-wrap-up/honeymoon-thank-you-wrap-up-5.jpg'],
+    gallery: [
+      '/images/products/honeymoon-thank-you-wrap-up/honeymoon-thank-you-wrap-up-2.jpg',
+      '/images/products/honeymoon-thank-you-wrap-up/honeymoon-thank-you-wrap-up-3.jpg',
+      '/images/products/honeymoon-thank-you-wrap-up/honeymoon-thank-you-wrap-up-4.jpg',
+      '/images/products/honeymoon-thank-you-wrap-up/honeymoon-thank-you-wrap-up-5.jpg',
+      '/images/products/honeymoon-thank-you-wrap-up/honeymoon-thank-you-wrap-up-6.jpg',
+    ],
     video: '/videos/honeymoon-thank-you-wrap-up-demo.mp4',
     features: [
       'Honeymoon itinerary planner',
@@ -2422,7 +2567,13 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/wedding-budget-vendor-tracker/wedding-budget-vendor-tracker-main.jpg',
     imageWide: '/images/products/wedding-budget-vendor-tracker/wedding-budget-vendor-tracker-wide.jpg',
-    gallery: ['/images/products/wedding-budget-vendor-tracker/wedding-budget-vendor-tracker-2.jpg', '/images/products/wedding-budget-vendor-tracker/wedding-budget-vendor-tracker-3.jpg', '/images/products/wedding-budget-vendor-tracker/wedding-budget-vendor-tracker-4.jpg', '/images/products/wedding-budget-vendor-tracker/wedding-budget-vendor-tracker-5.jpg'],
+    gallery: [
+      '/images/products/wedding-budget-vendor-tracker/wedding-budget-vendor-tracker-2.jpg',
+      '/images/products/wedding-budget-vendor-tracker/wedding-budget-vendor-tracker-3.jpg',
+      '/images/products/wedding-budget-vendor-tracker/wedding-budget-vendor-tracker-4.jpg',
+      '/images/products/wedding-budget-vendor-tracker/wedding-budget-vendor-tracker-5.jpg',
+      '/images/products/wedding-budget-vendor-tracker/wedding-budget-vendor-tracker-6.jpg',
+    ],
     video: '/videos/wedding-budget-vendor-tracker-demo.mp4',
     features: [
       'Overview of budget, spent and remaining',
@@ -2452,7 +2603,12 @@ const ALL_PRODUCTS: Product[] = [
     status: 'coming-soon',
     image: '/images/products/holiday-budget-gift-planner/holiday-budget-gift-planner-main.jpg',
     imageWide: '/images/products/holiday-budget-gift-planner/holiday-budget-gift-planner-wide.jpg',
-    gallery: ['/images/products/holiday-budget-gift-planner/holiday-budget-gift-planner-2.jpg', '/images/products/holiday-budget-gift-planner/holiday-budget-gift-planner-3.jpg', '/images/products/holiday-budget-gift-planner/holiday-budget-gift-planner-4.jpg'],
+    gallery: [
+      '/images/products/holiday-budget-gift-planner/holiday-budget-gift-planner-2.jpg',
+      '/images/products/holiday-budget-gift-planner/holiday-budget-gift-planner-3.jpg',
+      '/images/products/holiday-budget-gift-planner/holiday-budget-gift-planner-4.jpg',
+      '/images/products/holiday-budget-gift-planner/holiday-budget-gift-planner-5.jpg',
+    ],
     video: '/videos/holiday-budget-gift-planner-demo.mp4',
     features: [
       'Live budget with spent, remaining and a progress ring',

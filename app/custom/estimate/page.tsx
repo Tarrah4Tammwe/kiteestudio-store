@@ -67,7 +67,7 @@ export default async function EstimatePage() {
           <div className="ce-faq-grid">
             {faqs.map(([q, a]) => <div key={q}><strong>{q}</strong><span>{a}</span></div>)}
           </div>
-          <p className="ce-more">Prefer to explain it in your own words? <Link href="/custom#enquire">Tell me about your idea</Link>, or see <Link href="/custom">everything I make</Link>.</p>
+          <p className="ce-more">Prefer to explain it in your own words? <Link href="/custom#enquire">Tell me about your idea</Link>, or see <Link href="/custom">everything I make</Link>. Comparing prices? Read <Link href="/guides/how-much-does-a-website-cost">how much a website costs in 2027</Link>.</p>
         </div>
       </section>
 

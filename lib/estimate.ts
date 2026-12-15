@@ -97,59 +97,112 @@ export const INCLUDED: Record<ProjectType, string[]> = {
   ],
 };
 
-export type Speed = 'flexible' | 'standard' | 'faster' | 'urgent';
-export type Answers = { type: ProjectType; size: Size; extras: ExtraId[]; content: Content; speed: Speed };
+export type When = 'flexible' | 'month' | 'months' | 'date';
+export type Answers = { type: ProjectType; size: Size; extras: ExtraId[]; content: Content; when: When; date?: string };
 
-// Timing. Normal build time grows with the size of the job, but more slowly
-// than the price (bigger jobs reuse more): 10 working days for a small
-// business site, matching the New Year Launch promise, about 7 weeks for a
-// focused shop and about 12 weeks for a big one. Never under 5 working days.
-// A rush means pausing other bookings and working longer days, so it costs
-// more. Studios commonly add 25–50% for rushed work; the percentage tapers on
-// big projects (Tarrah, 15 Dec: 50% is too much on a massive build), so the
-// extra pounds still grow with size but the share doesn't.
-export const SPEEDS: { id: Speed; label: string; factor: number }[] = [
-  { id: 'flexible', label: 'No rush', factor: 1.3 },
-  { id: 'standard', label: 'Normal timing', factor: 1 },
-  { id: 'faster', label: 'Faster', factor: 0.7 },
-  { id: 'urgent', label: 'Urgent', factor: 0.5 },
+export const WHENS: { id: When; label: string }[] = [
+  { id: 'flexible', label: 'No rush' },
+  { id: 'month', label: 'Within a month' },
+  { id: 'months', label: 'Within 2–3 months' },
+  { id: 'date', label: 'I have a fixed date' },
 ];
+
+// ── Timing ────────────────────────────────────────────────────────────────
+// 1. How long the job normally takes, in working days. It grows with the
+//    size of the job but more slowly than the price: 10 working days for a
+//    small business site (the New Year Launch promise), about 7 weeks for a
+//    focused shop, about 12 weeks for a big one. Never under 5.
+// 2. How many working days the client is really giving: from the day work
+//    could start (quote and deposit take about 3 working days) to their
+//    date. "Within a month" means a month from today; "2–3 months" counts
+//    as 2 months, the safe end.
+// 3. The price follows the squeeze, smoothly, not in steps:
+//    - plenty of time (1.5x the normal time or more): a little cheaper,
+//      5% then 10% at 2x, because the work can be scheduled around others.
+//      Never below the advertised starting price.
+//    - normal time: normal price.
+//    - less than normal: a rush fee that climbs as the time shrinks, from 0
+//      to the Faster rate at 70% of normal time and the Urgent rate at 50%.
+//      Studios commonly charge 25–50%; on big jobs the share tapers (Tarrah,
+//      15 Dec: 50% is too much on a massive build): 25%/50% up to £3,000,
+//      easing to 15%/30% at £10,000+.
+//    - under 50% of normal time: not possible. The estimator says so and
+//      shows the earliest date that would work.
+export const QUOTE_DAYS = 3;
 export const normalDays = (subtotal: number) => Math.max(5, Math.round(10 * Math.pow(Math.max(subtotal, 1) / 850, 0.75)));
-export function daysFor(speed: Speed, subtotal: number) {
-  const f = SPEEDS.find(s => s.id === speed)!.factor;
-  return Math.max(3, Math.round(normalDays(subtotal) * f));
+export const minDays = (subtotal: number) => Math.max(3, Math.ceil(normalDays(subtotal) * 0.5));
+
+const DAY = 86400000;
+const ymd = (d: Date) => d.toISOString().slice(0, 10);
+export const parseDate = (s?: string) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(`${s}T12:00:00Z`) : null);
+// Monday to Friday, and the studio is closed 24 December to 1 January.
+const closed = (d: Date) => (d.getUTCMonth() === 11 && d.getUTCDate() >= 24) || (d.getUTCMonth() === 0 && d.getUTCDate() === 1);
+const isWorkday = (d: Date) => d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && !closed(d);
+// Working days after `from`, up to and including `to`.
+export function workingDaysBetween(from: Date, to: Date) {
+  let n = 0;
+  for (let t = Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()) + DAY; t <= to.getTime(); t += DAY) if (isWorkday(new Date(t))) n++;
+  return n;
 }
-// faster: 25% on jobs up to £3,000, easing to 15% at £10,000 and above.
-// urgent: 50% up to £3,000, easing to 30% at £10,000 and above.
-export function rushPercent(speed: Speed, subtotal: number) {
-  if (speed !== 'faster' && speed !== 'urgent') return 0;
-  const [hi, lo] = speed === 'faster' ? [25, 15] : [50, 30];
-  const t = Math.min(1, Math.max(0, (subtotal - 3000) / 7000));
-  return Math.round(hi - (hi - lo) * t);
+export function addWorkingDays(from: Date, n: number) {
+  let t = Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate(), 12);
+  while (n > 0) { t += DAY; if (isWorkday(new Date(t))) n--; }
+  return new Date(t);
 }
-// A rush is only offered when it really saves time: on a one-week job there
-// is nothing to speed up, so nobody pays a rush fee for the same date.
-export function speedOffered(speed: Speed, subtotal: number): boolean {
-  if (speed === 'faster') return daysFor('faster', subtotal) < normalDays(subtotal);
-  if (speed === 'urgent') return speedOffered('faster', subtotal) && daysFor('urgent', subtotal) < daysFor('faster', subtotal);
-  return true;
+const addMonths = (d: Date, m: number) => { const x = new Date(d); x.setUTCMonth(x.getUTCMonth() + m); return x; };
+export const niceDate = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+// Working days the client is giving us for the build (after quote + deposit).
+export function availableDays(a: Pick<Answers, 'when' | 'date'>, today: Date): number | null {
+  if (a.when === 'flexible') return null;
+  const end = a.when === 'month' ? addMonths(today, 1) : a.when === 'months' ? addMonths(today, 2) : parseDate(a.date);
+  if (!end) return null;
+  return workingDaysBetween(today, end) - QUOTE_DAYS;
 }
-const usableSpeed = (speed: Speed, subtotal: number): Speed =>
-  speedOffered(speed, subtotal) ? speed : speedOffered('faster', subtotal) ? 'faster' : 'standard';
-// Up to 3 weeks in working days, then in weeks.
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.min(1, Math.max(0, t));
+// Positive = rush fee %, negative = flexible-timing saving %.
+export function timingPercent(ratio: number | null, subtotal: number) {
+  if (ratio === null) return -10;
+  if (ratio >= 2) return -10;
+  if (ratio >= 1.5) return -5;
+  if (ratio >= 1) return 0;
+  const taper = Math.min(1, Math.max(0, (subtotal - 3000) / 7000));
+  const faster = lerp(25, 15, taper), urgent = lerp(50, 30, taper);
+  return Math.round(ratio >= 0.7 ? lerp(faster, 0, (ratio - 0.7) / 0.3) : lerp(urgent, faster, (ratio - 0.5) / 0.2));
+}
+
+export type Timing = {
+  ok: boolean;            // false: the date can't work, see earliest
+  pct: number;            // + rush fee, − flexible saving
+  days: number;           // working days we'd build in
+  available: number | null;
+  earliest: string;       // earliest realistic finish date (YYYY-MM-DD)
+  normalBy: string;       // finish date at normal pace
+};
+export function timing(a: Pick<Answers, 'when' | 'date'>, subtotal: number, today: Date): Timing {
+  const normal = normalDays(subtotal);
+  const avail = availableDays(a, today);
+  const earliest = ymd(addWorkingDays(today, QUOTE_DAYS + minDays(subtotal)));
+  const normalBy = ymd(addWorkingDays(today, QUOTE_DAYS + normal));
+  if (avail === null) return { ok: true, pct: timingPercent(null, subtotal), days: normal, available: null, earliest, normalBy };
+  if (avail < minDays(subtotal)) return { ok: false, pct: timingPercent(0.5, subtotal), days: minDays(subtotal), available: avail, earliest, normalBy };
+  return { ok: true, pct: timingPercent(avail / normal, subtotal), days: Math.min(avail, normal), available: avail, earliest, normalBy };
+}
 export const timeLabel = (days: number) => (days <= 15 ? `${days} working days` : `about ${Math.round(days / 5)} weeks`);
+
 export type Tier = { id: string; name: string; from: number };
-export type Estimate = { low: number; high: number; deposit: number; base: number; lines: string[]; care: 'essentials' | 'growth' | 'shop-care'; days: number; rushPct: number; rush: number; subtotal: number; speed: Speed };
+export type Estimate = { low: number; high: number; deposit: number; base: number; lines: string[]; care: 'essentials' | 'growth' | 'shop-care'; days: number; pct: number; adjust: number; subtotal: number; timing: Timing };
 
 const round50 = (n: number) => Math.round(n / 50) * 50;
 
 export function isAnswers(a: any): a is Answers {
   return !!a && TYPES.some(t => t.id === a.type) && ['small', 'medium', 'large'].includes(a.size)
     && Array.isArray(a.extras) && a.extras.every((x: any) => EXTRAS.some(e => e.id === x))
-    && CONTENT.some(c => c.id === a.content) && SPEEDS.some(s => s.id === a.speed);
+    && CONTENT.some(c => c.id === a.content) && WHENS.some(w => w.id === a.when) && (a.when !== 'date' || !!parseDate(a.date));
 }
 
-export function estimate(a: Answers, tiers: Tier[], depositPct: number): Estimate {
+export function estimate(a: Answers, tiers: Tier[], depositPct: number, today = new Date()): Estimate {
   const base = tiers.find(t => t.id === a.type)?.from ?? 0;
   const type = TYPES.find(t => t.id === a.type)!;
   const size = SIZES[a.type].find(s => s.id === a.size)!;
@@ -166,17 +219,21 @@ export function estimate(a: Answers, tiers: Tier[], depositPct: number): Estimat
   if (c.id !== 'ready') lines.push(c.id === 'polish' ? 'Your words and photos, tidied and shaped' : 'Copy written for you');
   // Timing last, on the full job.
   const subtotal = round50(total);
-  const speed = usableSpeed(a.speed, subtotal);
-  const rushPct = rushPercent(speed, subtotal);
-  const rush = round50(subtotal * rushPct / 100);
-  const days = daysFor(speed, subtotal);
-  total = subtotal + rush;
-  lines.push(rush ? `${SPEEDS.find(s => s.id === speed)!.label}: ready in ${timeLabel(days)} (+${rushPct}% rush)` : `Ready in ${timeLabel(days)}`);
+  const t = timing(a, subtotal, today);
+  // A saving never takes the price under the advertised starting price.
+  let adjust = round50(subtotal * t.pct / 100);
+  if (adjust < 0) adjust = Math.max(adjust, Math.min(0, base - subtotal));
+  total = subtotal + adjust;
+  const when = a.when === 'date' && parseDate(a.date) ? `by ${niceDate(parseDate(a.date)!)}` : `in ${timeLabel(t.days)}`;
+  lines.push(!t.ok ? `Earliest finish: ${niceDate(parseDate(t.earliest)!)} (+${t.pct}% rush)`
+    : adjust > 0 ? `Rushed: ready ${when} (+${t.pct}% rush)`
+    : adjust < 0 ? `Ready ${when}, with ${-t.pct}% off for flexible timing`
+    : `Ready ${when}`);
   lines.push('You own it all, with 2 rounds of changes and a plain-English guide');
   const low = round50(total);
   const high = round50(total * 1.3);
   const care = a.type === 'shop' || (a.type === 'app' && a.size !== 'small') ? 'shop-care' : a.type === 'site' && a.size === 'small' ? 'essentials' : 'growth';
-  return { low, high, deposit: Math.round(low * depositPct / 100), base, lines, care, days, rushPct, rush, subtotal, speed };
+  return { low, high, deposit: Math.round(low * depositPct / 100), base, lines, care, days: t.days, pct: t.pct, adjust, subtotal, timing: t };
 }
 
 // The New Year Launch package (January plan, approved 15 Dec 2026): a small
@@ -184,6 +241,7 @@ export function estimate(a: Answers, tiers: Tier[], depositPct: number): Estimat
 // Essentials care included. Shown only while the offer runs.
 export const LAUNCH_ENDS = '2027-01-31';
 export const launchOn = (now = new Date()) => now.toISOString().slice(0, 10) <= LAUNCH_ENDS;
-export const fitsLaunch = (a: Answers) => a.type === 'site' && a.size === 'small' && (a.speed === 'standard' || a.speed === 'flexible');
+// Small sites at normal pace or slower, ready in the promised 10 working days.
+export const fitsLaunch = (a: Answers, e: Estimate) => a.type === 'site' && a.size === 'small' && e.timing.ok && e.adjust <= 0;
 
 export const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;

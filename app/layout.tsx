@@ -50,7 +50,8 @@ const orgJsonLd = {
   description: 'KiTee Studio makes downloadable, offline utility apps and website templates. AuDHD and neurodivergent tools, trackers and planners, plus custom websites and apps. Buy once, own forever. Built by a neurodivergent brain, for every brain.',
   slogan: 'Built by a neurodivergent brain, for every brain.',
   founder: { '@type': 'Person', name: 'Tarrah', sameAs: 'https://www.linkedin.com/in/tarrah-nhari' },
-  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: 'https://kiteestudio.com/contact' },
+  email: 'hello@kiteestudio.com',
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'hello@kiteestudio.com', url: 'https://kiteestudio.com/contact' },
   sameAs: [
     'https://www.linkedin.com/in/tarrah-nhari',
     'https://kiteestudio.substack.com',

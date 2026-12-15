@@ -4,6 +4,10 @@ import { createClient } from '@supabase/supabase-js';
 // domain must be verified in Resend. Override with EMAIL_FROM in Vercel.
 export const EMAIL_FROM = process.env.EMAIL_FROM || 'KiTee Studio <hello@kiteestudio.com>';
 
+// The public contact address shown on the site (contact page, footer, shop
+// data). It forwards to Tarrah's private inbox, which is never shown.
+export const CONTACT_EMAIL = 'hello@kiteestudio.com';
+
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
 // The shop owner's own inbox, for password resets and new-support-message

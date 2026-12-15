@@ -107,7 +107,7 @@ export default function Footer() {
             © {new Date().getFullYear()} KiTee Studio. All rights reserved.
           </span>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--cream-muted)', letterSpacing: '0.08em' }}>
-            Digital downloads, delivered by email.
+            Digital downloads, delivered by email. · <a href="mailto:hello@kiteestudio.com" style={{ color: 'inherit' }}>hello@kiteestudio.com</a>
           </span>
         </div>
       </div>

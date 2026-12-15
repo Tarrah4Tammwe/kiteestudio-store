@@ -1357,7 +1357,7 @@ export const BATCH3_PRODUCTS: Product[] = [
     name: 'Speaker Media Kit, One-Sheet & Bio',
     tagline: 'A media kit, one-sheet and bio set for speakers.',
     description: 'Everything event organisers ask for, ready to fill in: a speaker media kit you edit in your browser, plus a one-sheet and a bio bundle in Word and PDF. Add your photo, topics, stats and past stages, then send a polished kit with your next pitch.',
-    price: 29,
+    price: 19,
     priceId: '',
     productType: 'template',
     category: 'speakers',

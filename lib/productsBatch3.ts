@@ -190,6 +190,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/mists-focus-companion/mists-focus-companion-6.jpg',
     ],
     video: '/videos/mists-focus-companion-demo.mp4',
+    sound: 'Each room has its own weather: dawn chimes, rain and a quiet night',
     features: [
       'Body-doubling companion that works with you',
       'Ten session lengths, from 10 to 50 minutes',

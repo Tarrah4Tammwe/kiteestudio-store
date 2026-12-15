@@ -18,7 +18,14 @@ export const STAGES: { id: Stage; label: string }[] = [
 ];
 export type CustomMessage = { from: 'client' | 'shop'; text: string; at: string };
 export type CustomFile = { name: string; path: string; size: number };
-export type Quote = { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string };
+// Clients can be anywhere, so each quote has its own currency (Stripe charges in it).
+export const CURRENCIES = ['gbp', 'usd', 'cad', 'aud', 'nzd'] as const;
+export type Currency = typeof CURRENCIES[number];
+export const asCurrency = (c: unknown): Currency => (CURRENCIES as readonly string[]).includes(String(c)) ? c as Currency : 'gbp';
+export type Quote = { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string; currency?: Currency; kickoff?: string };
+// The client's acceptance of the Client Agreement, saved when they tick the box
+// and go to pay the deposit, so there is a record of exactly what they agreed to.
+export type Acceptance = { name: string; email: string; buyer: 'business' | 'individual'; at: string; termsVersion: string; quote: string; ip: string };
 export type Payment = { amount: number; sessionId: string | null; requestedAt: string; paidAt: string | null };
 export type CustomOrder = {
   id: string; name: string; email: string;
@@ -29,6 +36,7 @@ export type CustomOrder = {
   quote: Quote | null;
   deposit: Payment | null;
   balance: Payment | null;
+  acceptance?: Acceptance | null;
   note: string; // Tarrah's private notes
 };
 
@@ -134,10 +142,16 @@ export async function countWaiting() {
   return count || 0;
 }
 
-// Payments: amounts are in pence.
+// Payments: amounts are in the smallest unit (pence or cents).
 export const depositAmount = (q: Quote) => Math.round(q.total * q.depositPct / 100);
 export const balanceAmount = (q: Quote) => q.total - depositAmount(q);
-export const gbp = (pence: number) => `£${(pence / 100).toLocaleString('en-GB', { minimumFractionDigits: pence % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+// The non-refundable booking fee inside the deposit: 10% of the price, at least
+// 150 in the quote's currency, never more than the deposit (Client Agreement s.4).
+export const bookingFee = (q: Quote) => Math.min(depositAmount(q), Math.max(Math.round(q.total / 10), 15000));
+const SYMBOL: Record<Currency, string> = { gbp: '£', usd: 'US$', cad: 'CA$', aud: 'A$', nzd: 'NZ$' };
+export const money = (minor: number, currency?: Currency) =>
+  `${SYMBOL[asCurrency(currency)]}${(minor / 100).toLocaleString('en-GB', { minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+export const gbp = (pence: number) => money(pence, 'gbp');
 
 // Called by the Stripe webhook and by the project page when a client returns
 // from paying. Safe to call twice: only the first call changes anything.
@@ -154,7 +168,7 @@ export async function markPaid(id: string, part: 'deposit' | 'balance', sessionI
   p.paidAt = new Date().toISOString();
   if (part === 'deposit' && ['new', 'quoted'].includes(o.stage)) o.stage = 'deposit';
   if (part === 'balance') o.stage = 'delivered';
-  o.messages.push({ from: 'shop', text: part === 'deposit' ? `Deposit of ${gbp(amount)} received. Thank you!` : `Final payment of ${gbp(amount)} received. Thank you!`, at: p.paidAt });
+  o.messages.push({ from: 'shop', text: part === 'deposit' ? `Deposit of ${money(amount, o.quote?.currency)} received. Thank you!` : `Final payment of ${money(amount, o.quote?.currency)} received. Thank you!`, at: p.paidAt });
   await saveOrder(o);
   return { changed: true, order: o };
 }

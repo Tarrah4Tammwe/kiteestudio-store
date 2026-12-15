@@ -5,7 +5,7 @@ import { sbAdmin } from '@/lib/adminData';
 import { EMAIL_FROM, SITE_URL } from '@/lib/mail';
 import { clean, esc } from '@/lib/support';
 import {
-  STAGES, balanceAmount, depositAmount, emailButton, emailWrap, gbp, getOrder, getSettings, listOrders,
+  STAGES, asCurrency, balanceAmount, money, depositAmount, emailButton, emailWrap, getOrder, getSettings, listOrders,
   projectToken, saveOrder, saveSettings, type CustomOrder, type Stage,
 } from '@/lib/customOrders';
 
@@ -63,13 +63,16 @@ export async function POST(req: NextRequest) {
     }
     case 'quote': {
       const items = clean(body.items, 4000);
-      const total = Math.round(Number(String(body.total).replace(/[£,\s]/g, '')) * 100);
+      const total = Math.round(Number(String(body.total).replace(/[£$,\s]/g, '')) * 100);
       const depositPct = Math.round(Number(body.depositPct));
       if (!items) return NextResponse.json({ error: 'Say what’s included first.' }, { status: 400 });
       if (!Number.isFinite(total) || total < 100) return NextResponse.json({ error: 'Add the total price.' }, { status: 400 });
       if (!Number.isFinite(depositPct) || depositPct < 10 || depositPct > 100) return NextResponse.json({ error: 'The deposit needs to be between 10% and 100%.' }, { status: 400 });
       if (o.deposit?.paidAt) return NextResponse.json({ error: 'The deposit is already paid, so the quote can’t change here. Send a message about any extra work instead.' }, { status: 400 });
-      o.quote = { items, total, depositPct, readyBy: clean(body.readyBy, 80), carePlan: clean(body.carePlan, 200), sentAt: now };
+      const currency = asCurrency(body.currency);
+      o.quote = { items, total, depositPct, readyBy: clean(body.readyBy, 80), carePlan: clean(body.carePlan, 200), sentAt: now, currency, kickoff: clean(body.kickoff, 80) };
+      o.acceptance = null; // a changed quote needs accepting again
+      const gbp = (n: number) => money(n, currency);
       o.deposit = { amount: depositAmount(o.quote), sessionId: null, requestedAt: now, paidAt: null };
       o.balance = null;
       if (o.stage === 'new' || o.stage === 'closed') o.stage = 'quoted';
@@ -89,10 +92,10 @@ export async function POST(req: NextRequest) {
       if (o.balance?.paidAt) return NextResponse.json({ error: 'The final payment is already in.' }, { status: 400 });
       o.balance = { amount, sessionId: null, requestedAt: now, paidAt: null };
       const msg = clean(body.text, 4000);
-      o.messages.push({ from: 'shop', text: msg || `Your project is ready! The final payment of ${gbp(amount)} is now due.`, at: now });
+      o.messages.push({ from: 'shop', text: msg || `Your project is ready! The final payment of ${money(amount, o.quote.currency)} is now due.`, at: now });
       await saveOrder(o, false);
       warning = await emailClient(o, 'Your project is ready ✦',
-        `${para(msg || 'Your project is ready!')}<p style="font-size:16px;line-height:1.6">The final payment is <strong>${gbp(amount)}</strong>. You can pay it securely by card on your project page.</p>`,
+        `${para(msg || 'Your project is ready!')}<p style="font-size:16px;line-height:1.6">The final payment is <strong>${money(amount, o.quote.currency)}</strong>. You can pay it securely by card on your project page.</p>`,
         'Pay and get your project');
       break;
     }

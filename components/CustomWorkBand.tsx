@@ -9,7 +9,7 @@ export default function CustomWorkBand() {
           <div className="eyebrow">Custom work</div>
           <h2>Can’t find quite the right fit? <em>I’ll make it for you.</em></h2>
           <p>Custom websites, business apps and personal tools, built around how you actually work. Fixed quotes, plain-English updates, and you own what I make.</p>
-          <Link href="/custom" className="btn-gold">Tell me your idea</Link>
+          <div className="cwb-ctas"><Link href="/custom" className="btn-gold">Tell me your idea</Link><Link href="/custom/estimate" className="btn-outline">What would it cost?</Link></div>
         </div>
       </div>
       <style>{`
@@ -20,7 +20,7 @@ export default function CustomWorkBand() {
         .cwb h2 em { color: var(--gold-pure); }
         [data-theme="light"] .cwb h2 em { color: var(--gold); }
         .cwb p { color: var(--cream-dim); max-width: 560px; margin: 0 auto; line-height: 1.6; }
-        .cwb .btn-gold { margin-top: 22px; }
+        .cwb-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
       `}</style>
     </section>
   );

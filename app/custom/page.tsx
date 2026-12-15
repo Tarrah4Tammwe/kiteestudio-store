@@ -43,7 +43,7 @@ export default async function CustomWorkPage() {
             <p>If nothing in the shop quite fits, I’ll make it for you. A website for your business, an app that runs part of it, or a personal tool that finally works the way your brain does. Plain-English updates, no jargon, and you own what I make.</p>
             <div className="cw-ctas">
               <a href="#enquire" className="btn-gold">Tell me what you need</a>
-              <a href="#how" className="btn-outline">How it works</a>
+              <Link href="/custom/estimate" className="btn-outline">What will it cost? Find out in 5 taps</Link>
             </div>
           </div>
           <div className="cw-arch">
@@ -58,7 +58,7 @@ export default async function CustomWorkPage() {
 
       <section className="cw-sec">
         <div className="container">
-          <div className="section-head"><div><h2>What I can make for you</h2><p>Starting prices. Your quote is fixed before any work starts.</p></div></div>
+          <div className="section-head"><div><h2>What I can make for you</h2><p>Starting prices. Your quote is fixed before any work starts. Want a range for your idea? <Link href="/custom/estimate">Try the cost estimator</Link>.</p></div></div>
           <div className="cw-tiers">
             {s.tiers.map(t => (
               <div key={t.id} className="cw-tier">
@@ -149,6 +149,7 @@ export default async function CustomWorkPage() {
         .cw-steps strong { color: var(--cream); font-size: 17px; }
         .cw-num { font-family: var(--font-display); font-size: 44px; color: var(--gold-pure); line-height: 1; }
         [data-theme="light"] .cw-num { color: var(--gold); }
+        .cw-sec .section-head a { color: var(--gold); }
         .cw-small { color: var(--cream-muted); font-size: 14px; margin-top: 18px; }
         .cw-form-card { max-width: 780px; margin: 0 auto; background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid var(--border); border-radius: 24px; padding: clamp(24px, 4vw, 44px); }
         .cw-form-card h2, .cw-faq h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 4vw, 42px); color: var(--cream); }

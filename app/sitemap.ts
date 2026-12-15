@@ -4,6 +4,10 @@ import { COLLECTIONS, DEPARTMENTS } from '@/lib/catalog';
 import { FREEBIES } from '@/lib/freebies';
 import { publishedGuides } from '@/lib/guides';
 
+// Next.js writes video titles and descriptions into the XML as they are, so
+// escape them here. One "&" in a product name breaks the whole sitemap.
+const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = 'https://kiteestudio.com';
   const products = await getLiveProducts();
@@ -55,9 +59,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       images: [p.image, p.imageWide, ...(p.gallery || [])].filter((i): i is string => !!i).map(i => `${base}${i}`),
       ...(p.video && {
         videos: [{
-          title: `${p.name} demo`,
+          title: xml(`${p.name} demo`),
           thumbnail_loc: `${base}${p.image}`,
-          description: p.seoDescription || p.tagline,
+          description: xml(p.seoDescription || p.tagline || ''),
           content_loc: `${base}${p.video}`,
         }],
       }),

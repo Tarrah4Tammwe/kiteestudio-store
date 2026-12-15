@@ -5,6 +5,8 @@ import { missedSessions, webhookCheck } from '@/lib/payments';
 import { ownerEmail } from '@/lib/mail';
 import { countWaiting } from '@/lib/customOrders';
 import { listTasks } from '@/lib/tasks';
+import { organicSummary } from '@/lib/traffic';
+import { GUIDES, publishedGuides } from '@/lib/guides';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +37,7 @@ export async function GET(req: NextRequest) {
     countWaiting().catch(() => 0),
     listTasks().catch(() => []),
   ]);
+  const traffic = await organicSummary(now).catch(() => null);
 
   const month = (monthOrders || []).filter(paid);
   const today = month.filter((o: any) => o.created_at >= startOfDay);
@@ -140,6 +143,31 @@ export async function GET(req: NextRequest) {
       openSupport: openSupport || 0,
       openCustom: openCustom || 0,
       feedCount: live.filter(p => p.price > 0).length,
+      organic: organicHealth(traffic, live, now),
     },
   });
+}
+
+// Organic growth: the shop's top priority (Tarrah, 15 Dec 2026). Visits we
+// earn from search, AI assistants and Pinterest, plus the two things that
+// grow them: fresh guides and products search engines can understand.
+function organicHealth(t: Awaited<ReturnType<typeof organicSummary>> | null, live: { seoTitle: string; seoDescription: string; name: string; slug: string }[], now: Date) {
+  const guides = publishedGuides();
+  const last = guides[0]?.published || null;
+  const daysSinceGuide = last ? Math.floor((now.getTime() - new Date(`${last}T00:00:00Z`).getTime()) / 864e5) : null;
+  const today = now.toISOString().slice(0, 10);
+  const nextGuide = GUIDES.filter(g => g.published > today).sort((a, b) => a.published.localeCompare(b.published))[0]?.published || null;
+  const missingSeo = live.filter(p => !p.seoTitle || !p.seoDescription).map(p => p.name);
+  const change = t && t.organicPrev > 0 ? Math.round((t.organic - t.organicPrev) / t.organicPrev * 100) : null;
+  // Green: growing, a guide in the last 14 days and every product described.
+  // Amber: one of those slipping. Red: no guide for 3+ weeks or visits falling hard.
+  const guideOk = daysSinceGuide !== null && daysSinceGuide <= 14;
+  const status: 'good' | 'watch' | 'act' =
+    (daysSinceGuide === null || daysSinceGuide > 21 || (change !== null && change <= -30)) ? 'act'
+    : (guideOk && missingSeo.length === 0 && (change === null || change >= 0)) ? 'good' : 'watch';
+  return {
+    status, visits: t?.organic ?? 0, visitsPrev: t?.organicPrev ?? 0, change, allVisits: t?.visits ?? 0,
+    bySource: t?.bySource ?? [], topPages: t?.topPages ?? [], daily: t?.daily ?? [], tracking: !!t?.tracking,
+    guides: guides.length, daysSinceGuide, nextGuide, missingSeo: missingSeo.slice(0, 10), missingSeoCount: missingSeo.length,
+  };
 }

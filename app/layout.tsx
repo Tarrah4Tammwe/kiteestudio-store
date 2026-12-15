@@ -7,6 +7,7 @@ import Footer from '@/components/Footer';
 import SignupPopup from '@/components/SignupPopup';
 import GoogleTagManager from '@/components/GoogleTagManager';
 import { Analytics } from '@vercel/analytics/next';
+import VisitBeacon from '@/components/VisitBeacon';
 
 // Re-checks admin-managed settings (e.g. GTM ID under Settings → Ads & Tracking)
 // at most once a minute, so changes made in the admin panel go live without
@@ -99,6 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </CartProvider>
         {/* Vercel Web Analytics: cookieless page views, served from our own domain. */}
         <Analytics />
+        <VisitBeacon />
       </body>
     </html>
   );

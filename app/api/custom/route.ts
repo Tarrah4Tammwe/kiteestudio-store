@@ -6,8 +6,9 @@ import { EMAIL_FROM, SITE_URL, ownerEmail } from '@/lib/mail';
 import { clientIp, consume } from '@/lib/rateLimit';
 import { clean, esc, isEmail } from '@/lib/support';
 import { notifyCustomPayment } from '@/lib/customPaid';
+import { TERMS_VERSION } from '@/lib/clientTerms';
 import {
-  BUDGETS, KINDS, TIMELINES, balanceAmount, depositAmount, emailButton, emailWrap, getOrder, getSettings,
+  BUDGETS, KINDS, TIMELINES, asCurrency, balanceAmount, bookingFee, depositAmount, emailButton, emailWrap, getOrder, getSettings,
   idFromProjectToken, newId, projectToken, saveOrder, type CustomFile, type CustomOrder,
 } from '@/lib/customOrders';
 
@@ -29,7 +30,8 @@ function publicView(o: CustomOrder) {
   return {
     name: o.name, kind: o.kind, stage: o.stage, createdAt: o.createdAt,
     messages: o.messages,
-    quote: o.quote && { ...o.quote, deposit: depositAmount(o.quote), balance: balanceAmount(o.quote) },
+    quote: o.quote && { ...o.quote, currency: asCurrency(o.quote.currency), deposit: depositAmount(o.quote), balance: balanceAmount(o.quote), bookingFee: bookingFee(o.quote) },
+    accepted: o.acceptance ? { at: o.acceptance.at, termsVersion: o.acceptance.termsVersion } : null,
     deposit: o.deposit && { amount: o.deposit.amount, paid: !!o.deposit.paidAt },
     balance: o.balance && { amount: o.balance.amount, paid: !!o.balance.paidAt },
   };
@@ -151,6 +153,8 @@ export async function PUT(req: NextRequest) {
   if (!p) return NextResponse.json({ error: part === 'balance' ? 'The final payment hasn’t been requested yet.' : 'There’s no deposit to pay.' }, { status: 400 });
   if (p.paidAt) return NextResponse.json({ error: 'That’s already paid. Thank you!' }, { status: 400 });
   if (part === 'deposit' && body.consent !== true) return NextResponse.json({ error: 'Please tick the box to agree to the quote and terms.' }, { status: 400 });
+  const buyer = body.buyer === 'individual' ? 'individual' : body.buyer === 'business' ? 'business' : null;
+  if (part === 'deposit' && !buyer) return NextResponse.json({ error: 'Please say whether you’re buying for a business or for yourself.' }, { status: 400 });
 
   const back = link(id);
   const session = await stripe.checkout.sessions.create({
@@ -159,7 +163,7 @@ export async function PUT(req: NextRequest) {
     line_items: [{
       quantity: 1,
       price_data: {
-        currency: 'gbp', unit_amount: p.amount,
+        currency: asCurrency(o.quote.currency), unit_amount: p.amount,
         product_data: { name: `${part === 'deposit' ? (o.quote.depositPct >= 100 ? 'Payment' : `Deposit (${o.quote.depositPct}%)`) : 'Final payment'}: custom ${o.kind.toLowerCase()}`, description: o.quote.items.slice(0, 300) || undefined },
       },
     }],
@@ -172,7 +176,16 @@ export async function PUT(req: NextRequest) {
   } as Stripe.Checkout.SessionCreateParams, { apiVersion: '2024-11-20.acacia' as any });
   const first = !p.sessionId;
   p.sessionId = session.id;
-  if (part === 'deposit' && first) o.messages.push({ from: 'client', text: 'Accepted the quote and terms, and went to pay the deposit.', at: new Date().toISOString() });
+  if (part === 'deposit' && buyer) {
+    // The record of what the client agreed to: who, when, which terms version
+    // and the exact quote wording they saw. Updated if they accept again.
+    const at = new Date().toISOString();
+    o.acceptance = {
+      name: o.name, email: o.email, buyer, at, termsVersion: TERMS_VERSION, ip: clientIp(req),
+      quote: `${o.quote.items}\n\nTotal ${o.quote.total / 100} ${asCurrency(o.quote.currency).toUpperCase()}, deposit ${o.quote.depositPct}%${o.quote.kickoff ? `, kickoff ${o.quote.kickoff}` : ''}${o.quote.readyBy ? `, ready by ${o.quote.readyBy}` : ''}${o.quote.carePlan ? `, care plan ${o.quote.carePlan}` : ''}`,
+    };
+    if (first) o.messages.push({ from: 'client', text: `Accepted the quote and the Client Agreement (v${TERMS_VERSION}), buying as ${buyer === 'business' ? 'a business' : 'an individual'}, and went to pay the deposit.`, at });
+  }
   await saveOrder(o);
   return NextResponse.json({ url: session.url });
 }

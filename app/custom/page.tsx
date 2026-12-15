@@ -116,7 +116,7 @@ export default async function CustomWorkPage() {
             <div><strong>Do I own it?</strong><span>Yes. Once the final payment is in, the code and design are yours.</span></div>
             <div><strong>What if I’m not techy?</strong><span>That’s who I build for. Every project comes with a plain-English guide.</span></div>
             <div><strong>What’s included in the price?</strong><span>Everything listed in your quote, plus 2 rounds of changes. Anything extra is quoted first, never added by surprise.</span></div>
-            <div><strong>Can I change my mind?</strong><span>Yes. Cancel before work starts and you get a full refund. Once work has started, the deposit covers the time already spent.</span></div>
+            <div><strong>Can I change my mind?</strong><span>Yes. Cancel before our kickoff call and you get your deposit back, minus a small booking fee (10% of the price) that reserves your place. After that, refunds follow clear stages. It’s all in the <Link href="/custom/terms">Client Agreement</Link>.</span></div>
           </div>
         </div>
       </section>

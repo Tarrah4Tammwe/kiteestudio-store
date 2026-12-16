@@ -46,7 +46,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
             {code && (
               <div style={{ border: '1px dashed var(--gold)', padding: '22px 20px', marginBottom: 32 }}>
                 <div style={{ color: 'var(--cream-dim)', marginBottom: 8 }}>Your welcome gift: {percent}% off anything in the shop for 30 days</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 26, letterSpacing: '0.12em', color: 'var(--gold)' }}>{code}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: 26, letterSpacing: '0.12em', color: 'var(--gold)' }}>{code}</div>
                 <div style={{ color: 'var(--cream-muted)', fontSize: 13, marginTop: 8 }}>Add it in your cart at checkout. One use.</div>
               </div>
             )}

@@ -19,7 +19,7 @@ export default function Footer() {
             <p style={{ fontSize: '13px', color: 'var(--cream-dim)', lineHeight: 1.85, maxWidth: '280px', marginBottom: '20px' }}>
               Downloadable utility apps and premium website templates. No subscriptions. Buy once — yours forever.
             </p>
-            <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--gold-dim)', letterSpacing: '0.1em', marginBottom: '20px' }}>
+            <p style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: 'var(--gold-dim)', letterSpacing: '0.1em', marginBottom: '20px' }}>
               Built by a neurodivergent brain. For every brain.
             </p>
             {/* Socials */}
@@ -31,7 +31,7 @@ export default function Footer() {
                 { label: 'Pinterest', href: 'https://www.pinterest.com/KiTeeStudio/' },
               ].map(s => (
                 <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" style={{
-                  fontFamily: 'var(--font-mono)', fontSize: '8px', letterSpacing: '0.14em',
+                  fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.14em',
                   textTransform: 'uppercase', color: 'var(--gold)',
                   border: '1px solid var(--border)', padding: '6px 12px',
                   transition: 'border-color 0.2s',
@@ -42,7 +42,7 @@ export default function Footer() {
             </div>
             {/* Email sign-up */}
             <div style={{ marginTop: '28px' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '8px' }}>Subscriber perks, once a month</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '8px' }}>Subscriber perks, once a month</div>
               <p style={{ fontSize: '13px', color: 'var(--cream-dim)', lineHeight: 1.7, maxWidth: '300px', marginBottom: '12px' }}>10% off your first order, a subscriber-only code every month, and a free guide picked for you.</p>
               <SignupForm source="footer" button="Sign me up" compact />
             </div>
@@ -50,7 +50,7 @@ export default function Footer() {
 
           {/* Apps */}
           <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>Utility Apps</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>Utility Apps</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {[
                 ['/products/burnout-recovery-blueprint', 'Burnout Recovery Blueprint'],
@@ -65,7 +65,7 @@ export default function Footer() {
 
           {/* Templates */}
           <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>SiteFill™ Templates</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>SiteFill™ Templates</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {[
                 ['/products/life-coach-website-template', 'Life Coach'],
@@ -81,7 +81,7 @@ export default function Footer() {
 
           {/* Info */}
           <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>Info</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>Info</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {[
                 ['/', 'Studio'],
@@ -103,10 +103,10 @@ export default function Footer() {
         </div>
 
         <div style={{ paddingTop: '24px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--cream-muted)', letterSpacing: '0.08em' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: 'var(--cream-muted)', letterSpacing: '0.08em' }}>
             © {new Date().getFullYear()} KiTee Studio. All rights reserved.
           </span>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--cream-muted)', letterSpacing: '0.08em' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: 'var(--cream-muted)', letterSpacing: '0.08em' }}>
             Digital downloads, delivered by email. · <a href="mailto:hello@kiteestudio.com" style={{ color: 'inherit' }}>hello@kiteestudio.com</a>
           </span>
         </div>

@@ -5,6 +5,7 @@ import { getSettings } from '@/lib/customOrders';
 import LocalPrice from '@/components/LocalPrice';
 import FounderStamp from '@/components/FounderStamp';
 import ReferralBanner from '@/components/ReferralBanner';
+import { launchOn } from '@/lib/estimate';
 
 export const revalidate = 60;
 
@@ -22,6 +23,8 @@ const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 
 export default async function CustomWorkPage() {
   const s = await getSettings();
+  const launch = s.open && launchOn();
+  const siteFrom = s.tiers.find(t => t.id === 'site')?.from;
   const steps = [
     ['Tell me the idea', 'Fill in the short form below. Rough is fine. I reply within 2 working days.'],
     ['Get a clear quote', 'A fixed price, exactly what’s included and a date. No surprises later.'],
@@ -50,12 +53,22 @@ export default async function CustomWorkPage() {
             </div>
             <ReferralBanner />
           </div>
+          <div className="cw-arch-wrap">
           <div className="cw-arch">
             <div className="cw-arch-inner">
               <Star size={58} />
               <div className="cw-arch-title">{s.open ? 'Now booking' : 'Booking is paused'}</div>
               <div className="cw-arch-text">{s.open ? 'I keep bookings limited each month, so every project gets real attention.' : 'Leave your details below and I’ll be in touch when a spot opens.'}</div>
             </div>
+          </div>
+            {launch && (
+              <div id="new-year-launch" className="cw-offer">
+                <div className="cw-offer-tag">January offer</div>
+                <div className="cw-offer-title">New Year Launch</div>
+                <p>A small business website{siteFrom ? <> from <strong>{pounds(siteFrom)}</strong></> : null}, live in <strong>10 working days</strong>, with your <strong>first month of care included</strong>. Book by 31 January.</p>
+                <a href="/custom?offer=new-year-launch#enquire" className="cw-offer-btn">Claim this offer <span aria-hidden="true">→</span></a>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -141,7 +154,8 @@ export default async function CustomWorkPage() {
         /* The arch is the hero shape, so it reads as a real, sculpted object:
            gold rim, a deep plum body with side shading, a glossy dome, an
            extruded back face for depth and a soft floor shadow. */
-        .cw-arch { position: relative; flex: 0 1 340px; margin: 0 auto 28px; padding: 10px; isolation: isolate;
+        .cw-arch-wrap { flex: 0 1 360px; margin: 0 auto; display: flex; flex-direction: column; }
+        .cw-arch { position: relative; margin: 0 10px 28px; padding: 10px; isolation: isolate;
           border-radius: 999px 999px 26px 26px;
           background: linear-gradient(135deg, #F7E3A6 0%, #D4AF37 28%, #8E6A1C 62%, #E9C76E 100%);
           box-shadow: inset 0 2px 1px rgba(255,255,255,.65), inset 0 -2px 2px rgba(80,50,0,.45),
@@ -163,8 +177,20 @@ export default async function CustomWorkPage() {
           background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0)); transform: rotate(-8deg); pointer-events: none; }
         .cw-arch-inner svg, .cw-arch-inner svg polygon { color: #F2CF86 !important; fill: #F2CF86; filter: drop-shadow(0 0 14px rgba(242,207,134,.75)) drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
         .cw-arch-title { font-family: var(--font-display); font-weight: 700; font-size: 34px; color: #FFF6E6; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
-        .cw-arch-text { color: rgba(255,246,230,.88); font-size: 15px; line-height: 1.55; }
-        @media (max-width: 700px) { .cw-arch { transform: none; flex-basis: 300px; } .cw-arch-inner { min-height: 330px; } }
+        .cw-arch-text { color: rgba(255,246,230,.92); font-size: 16.5px; line-height: 1.55; font-weight: 500; }
+        /* January offer plaque, hung from the arch */
+        .cw-offer { position: relative; z-index: 2; margin: -44px 18px 0; padding: 16px 18px 18px; border-radius: 18px; text-align: center;
+          background: linear-gradient(180deg, #FFFBF1, #F6E6C2); color: #3C0A28; border: 1.5px solid #C9A04A;
+          box-shadow: inset 0 1px 0 #fff, 0 5px 0 #C9A04A, 0 22px 34px -14px rgba(60,10,40,.55); }
+        .cw-offer-tag { display: inline-block; font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: #6B1A4A; padding: 4px 10px; border-radius: 999px; }
+        .cw-offer-title { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.1; margin: 8px 0 6px; }
+        .cw-offer p { font-size: 15px; line-height: 1.5; color: #4A2A3A; margin: 0 0 12px; }
+        .cw-offer p strong { color: #3C0A28; }
+        .cw-offer-btn { display: inline-flex; align-items: center; gap: 6px; padding: 11px 18px; border-radius: 999px; font-weight: 700; font-size: 15px; color: #FFF6E6;
+          background: linear-gradient(180deg, #8A2A60, #5A1440); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 4px 0 #3C0A28, 0 10px 18px -8px rgba(60,10,40,.6); transition: transform .15s; }
+        .cw-offer-btn:hover { transform: translateY(-2px); }
+        .cw-offer-btn:active { transform: translateY(2px); }
+        @media (max-width: 700px) { .cw-arch { transform: none; } .cw-arch-wrap { flex-basis: 320px; } .cw-offer { margin: -44px 6px 0; padding: 14px 14px 16px; } .cw-arch-inner { min-height: 330px; } }
         .cw-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
         .cw-care { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
         .cw-tier { background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid var(--border); border-radius: 120px 120px 16px 16px; padding: 58px 24px 24px; display: flex; flex-direction: column; gap: 10px; }

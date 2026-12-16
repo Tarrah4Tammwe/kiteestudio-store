@@ -25,7 +25,7 @@ export default function FreePage() {
               <div style={{ padding: '18px 20px 22px' }}>
                 <div style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 26, color: 'var(--cream)' }}>{f.title}</div>
                 <div style={{ color: 'var(--cream-dim)', fontSize: 14, marginTop: 6 }}>{f.short}</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)', marginTop: 14 }}>Get it free →</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)', marginTop: 14 }}>Get it free →</div>
               </div>
             </Link>
           ))}

@@ -91,9 +91,9 @@ export default function CartPage() {
                       <Image src={item.product.image} alt={item.product.name} fill style={{ objectFit: 'cover' }} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '3px' }}>{item.product.categoryLabel}</div>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '3px' }}>{item.product.categoryLabel}</div>
                       <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 600, color: 'var(--cream)', marginBottom: '2px' }}>{item.product.name}</div>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: unavailable.includes(item.product.slug) ? 'var(--error)' : 'var(--cream-muted)', letterSpacing: '0.06em' }}>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: unavailable.includes(item.product.slug) ? 'var(--error)' : 'var(--cream-muted)', letterSpacing: '0.06em' }}>
                         {unavailable.includes(item.product.slug) ? 'Not available yet — please remove' : 'Digital product — instant download'}
                       </div>
                     </div>
@@ -107,13 +107,13 @@ export default function CartPage() {
 
               {/* Summary */}
               <div style={{ position: 'sticky', top: 'calc(var(--nav-h) + 20px)', background: 'var(--plum-mid)', border: '1px solid var(--border-mid)', padding: '28px' }}>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>Order Summary</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>Order Summary</div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
                   {items.map(item => (
                     <div key={item.product.slug} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
                       <span style={{ fontSize: '13px', color: 'var(--cream-dim)', flex: 1 }}>{item.product.name}</span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--cream)' }}>£{item.product.price}</span>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '13px', color: 'var(--cream)' }}>£{item.product.price}</span>
                     </div>
                   ))}
                 </div>
@@ -122,7 +122,7 @@ export default function CartPage() {
                 <div style={{ marginBottom: '18px' }}>
                   {discount ? (
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--gold)' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: 'var(--gold)' }}>
                         {discount.code} · {discount.type === 'percent' ? `${discount.value}% off` : `£${fmt(discount.value)} off`}
                       </span>
                       <button onClick={() => setDiscount(null)} className="btn-remove">Remove</button>
@@ -135,23 +135,23 @@ export default function CartPage() {
                         onKeyDown={e => { if (e.key === 'Enter') applyCode(); }}
                         placeholder="Discount code"
                         aria-label="Discount code"
-                        style={{ flex: 1, minWidth: 0, background: 'var(--black)', border: '1px solid var(--border-mid)', color: 'var(--cream)', padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '12px', textTransform: 'uppercase' }}
+                        style={{ flex: 1, minWidth: 0, background: 'var(--black)', border: '1px solid var(--border-mid)', color: 'var(--cream)', padding: '10px 12px', fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', textTransform: 'uppercase' }}
                       />
                       <button onClick={applyCode} className="btn-outline" style={{ padding: '10px 14px' }}>Apply</button>
                     </div>
                   )}
-                  {codeMsg && <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--error)', marginTop: '8px' }}>{codeMsg}</p>}
+                  {codeMsg && <p style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: 'var(--error)', marginTop: '8px' }}>{codeMsg}</p>}
                 </div>
 
                 {discount && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
                     <span style={{ fontSize: '13px', color: 'var(--cream-dim)' }}>Discount</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--gold)' }}>−£{fmt(discountAmount)}</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '13px', color: 'var(--gold)' }}>−£{fmt(discountAmount)}</span>
                   </div>
                 )}
 
                 <div style={{ borderTop: '1px solid var(--border)', paddingTop: '18px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--cream-dim)' }}>Total</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--cream-dim)' }}>Total</span>
                   <span style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 600, color: 'var(--gold)' }}>£{fmt(payable)} <LocalPrice gbp={payable} /></span>
                 </div>
 
@@ -163,13 +163,13 @@ export default function CartPage() {
                   </span>
                 </label>
 
-                {error && <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--error)', marginBottom: '14px' }}>{error}</p>}
+                {error && <p style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: 'var(--error)', marginBottom: '14px' }}>{error}</p>}
 
                 <button onClick={checkout} disabled={loading || !consent} className="btn-gold" style={{ width: '100%', padding: '16px', fontSize: '11px' }}>
                   {loading ? 'Redirecting...' : 'Checkout →'}
                 </button>
 
-                <p style={{ marginTop: '14px', fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.08em', color: 'var(--cream-muted)', textAlign: 'center', lineHeight: 1.6 }}>
+                <p style={{ marginTop: '14px', fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.08em', color: 'var(--cream-muted)', textAlign: 'center', lineHeight: 1.6 }}>
                   Secure checkout via Stripe. Digital products, delivered by email.
                 </p>
 

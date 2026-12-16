@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { readReferral } from './ReferralBanner';
 
 const KINDS = ['Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Something else'];
@@ -20,6 +20,17 @@ export default function CustomEnquiryForm() {
   const [err, setErr] = useState('');
   const [done, setDone] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  // "Claim it" on the New Year Launch offer links here with ?offer=new-year-launch.
+  const [offer, setOffer] = useState(false);
+  useEffect(() => {
+    const onHash = () => {
+      if (new URLSearchParams(location.search).get('offer') === 'new-year-launch' || location.hash === '#new-year-launch') {
+        setOffer(true); setKind('Website'); setBudget(b => (b === 'Not sure yet' ? '£500–£1,000' : b));
+      }
+    };
+    onHash(); window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   function addFiles(list: FileList | null) {
     if (!list) return;
@@ -34,6 +45,7 @@ export default function CustomEnquiryForm() {
     const fd = new FormData();
     fd.set('kind', kind); fd.set('budget', budget); fd.set('timeline', timeline);
     Object.entries(f).forEach(([k, v]) => fd.set(k, v));
+    if (offer) fd.set('description', `[New Year Launch offer] ${f.description}`);
     files.forEach(x => fd.append('files', x));
     const ref = readReferral();
     if (ref) fd.set('ref', ref.code);
@@ -55,6 +67,12 @@ export default function CustomEnquiryForm() {
 
   return (
     <form onSubmit={submit} className="cef">
+      {offer && (
+        <div className="cef-offer" role="status">
+          <strong>✦ New Year Launch claimed</strong>
+          <span>Small business website, live in 10 working days, with your first month of Essentials care included. Book by 31 January. <button type="button" onClick={() => setOffer(false)}>Remove</button></span>
+        </div>
+      )}
       <fieldset>
         <legend>What would you like made?</legend>
         <div className="cef-chips">
@@ -103,6 +121,9 @@ export default function CustomEnquiryForm() {
 
 const css = `
 .cef { display: flex; flex-direction: column; gap: 20px; position: relative; }
+.cef-offer { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, #FFF6E2, #F6E3B4); border: 1.5px solid #C9A04A; color: #3C0A28; font-size: 15px; line-height: 1.5; box-shadow: 0 4px 0 #D9B970; }
+.cef-offer strong { font-family: var(--font-display); font-weight: 700; font-size: 20px; }
+.cef-offer button { background: none; border: 0; padding: 0; color: #6B1A4A; text-decoration: underline; cursor: pointer; font: inherit; }
 .cef fieldset { border: 0; padding: 0; margin: 0; }
 .cef legend, .cef label { font-weight: 600; font-size: 15px; color: var(--cream); }
 .cef legend { margin-bottom: 10px; }

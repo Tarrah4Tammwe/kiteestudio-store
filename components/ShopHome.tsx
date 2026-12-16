@@ -8,8 +8,9 @@ import Star from '@/components/Star';
 import MoodPicker from './MoodPicker';
 import ShopHeroFeature, { type FeatureItem } from './ShopHeroFeature';
 
-// The hero's star products: the boldest, most colourful listing images.
-const FEATURED = ['aura-grounding-mixer', 'the-whole-picture', 'body-double-focus-guardian'];
+// The hero's star products: money tools for the New Year, led by the most
+// colourful one (The Whole Picture, shown on every screen).
+const FEATURED = ['the-whole-picture', 'neurodivergent-budget-tracker', 'multi-income-profit-tracker'];
 
 export default function ShopHome({ products }: { products: Product[] }) {
   const { live } = splitByStatus(products);

@@ -26,7 +26,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    url: 'https://kiteestudio.com',
+    // No url here: pages that don't set their own would otherwise all claim
+    // to be the home page when shared. Public pages use share() from lib/seo.
     siteName: 'KiTee Studio',
     type: 'website',
     images: [{ url: 'https://kiteestudio.com/images/brand/kitee-cover.jpg', width: 1200, height: 1200, alt: 'KiTee Studio logo' }],

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import HeroShowcase from '@/components/HeroShowcase';
 import MoodPicker from '@/components/MoodPicker';
 import ProductCard from '@/components/ProductCard';
@@ -12,13 +13,11 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://kiteestudio.com' },
   title: { absolute: 'Offline Apps & Website Templates | KiTee Studio' },
   description: 'Shop AuDHD-friendly offline apps, planners, business tools and SiteFill™ website templates. Instant download. Buy once, no subscription.',
-  openGraph: {
+  ...share({
     title: 'KiTee Studio — Offline Apps & Website Templates',
     description: 'AuDHD-friendly offline apps, planners and website templates. Instant download. Buy once, no subscription.',
-    url: 'https://kiteestudio.com',
-    siteName: 'KiTee Studio',
-    type: 'website',
-  },
+    path: '/',
+  }),
 };
 
 // Home page, in the order a tired visitor needs it:

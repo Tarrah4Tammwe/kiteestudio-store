@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import Link from 'next/link';
 import ReferralApplyForm from '@/components/ReferralApplyForm';
 import FounderStamp from '@/components/FounderStamp';
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   title: 'Refer a client, earn 10%: referral partners',
   description: `Know someone who needs a website or app? Send them to KiTee Studio. They get ${CLIENT_PCT}% off, and you earn ${REWARD_PCT}% of their project, rising to ${PARTNER_PCT}% as a KiTee Partner.`,
   alternates: { canonical: 'https://kiteestudio.com/custom/referrals' },
-  openGraph: { title: 'Refer a client to KiTee Studio and earn 10%', description: `They get ${CLIENT_PCT}% off their website or app. You earn ${REWARD_PCT}% once it’s paid.`, url: 'https://kiteestudio.com/custom/referrals' },
+  ...share({ title: 'Refer a client to KiTee Studio and earn 10%', description: `They get ${CLIENT_PCT}% off their website or app. You earn ${REWARD_PCT}% once it’s paid.`, path: '/custom/referrals' }),
 };
 
 const pounds = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;

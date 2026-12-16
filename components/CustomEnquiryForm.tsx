@@ -70,7 +70,7 @@ export default function CustomEnquiryForm() {
       {offer && (
         <div className="cef-offer" role="status">
           <strong>✦ New Year Launch claimed</strong>
-          <span>Small business website, live in 10 working days, with your first month of Essentials care included. Book by 31 January. <button type="button" onClick={() => setOffer(false)}>Remove</button></span>
+          <span>Your small business website (up to 5 pages), built in 10 focused working days once I have your words and photos, with your first month of care included. Book by 31 January. <button type="button" onClick={() => setOffer(false)}>Remove</button></span>
         </div>
       )}
       <fieldset>

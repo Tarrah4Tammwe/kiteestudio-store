@@ -63,9 +63,9 @@ export default async function CustomWorkPage() {
           </div>
             {launch && (
               <div id="new-year-launch" className="cw-offer">
-                <div className="cw-offer-tag">January offer</div>
+                <div className="cw-offer-tag">January offer · limited spots</div>
                 <div className="cw-offer-title">New Year Launch</div>
-                <p>A small business website{siteFrom ? <> from <strong>{pounds(siteFrom)}</strong></> : null}, live in <strong>10 working days</strong>, with your <strong>first month of care included</strong>. Book by 31 January.</p>
+                <p>Your small business website, up to 5 pages{siteFrom ? <>, from <strong>{pounds(siteFrom)}</strong></> : null}. Once I have your words and photos, I build it in <strong>10 focused working days</strong>. Your <strong>first month of care is included</strong> (hosting, updates, backups and small changes). Book by 31 January.</p>
                 <a href="/custom?offer=new-year-launch#enquire" className="cw-offer-btn">Claim this offer <span aria-hidden="true">→</span></a>
               </div>
             )}
@@ -175,7 +175,8 @@ export default async function CustomWorkPage() {
           display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px; padding: 40px 30px 34px; text-align: center; }
         .cw-arch-inner::before { content: ""; position: absolute; top: 10px; left: 14%; width: 46%; height: 34%; border-radius: 999px 999px 0 0;
           background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0)); transform: rotate(-8deg); pointer-events: none; }
-        .cw-arch-inner svg, .cw-arch-inner svg polygon { color: #F2CF86 !important; fill: #F2CF86; filter: drop-shadow(0 0 14px rgba(242,207,134,.75)) drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+        .cw-arch-inner svg { overflow: visible; filter: drop-shadow(0 0 14px rgba(242,207,134,.75)) drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+        .cw-arch-inner svg polygon { fill: #F2CF86; }
         .cw-arch-title { font-family: var(--font-display); font-weight: 700; font-size: 34px; color: #FFF6E6; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
         .cw-arch-text { color: rgba(255,246,230,.92); font-size: 16.5px; line-height: 1.55; font-weight: 500; }
         /* January offer plaque, hung from the arch */

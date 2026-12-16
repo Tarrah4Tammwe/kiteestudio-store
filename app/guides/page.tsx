@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import Link from 'next/link';
 import { publishedGuides, GROUP_LABELS, formatGuideDate } from '@/lib/guides';
 import SignupForm from '@/components/SignupForm';
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   title: 'Guides: Practical Help for Neurodivergent Life, Planning and Work',
   description: 'Plain-English guides from KiTee Studio on AuDHD, burnout, low spoon days, planning and running a small business, written from lived experience by a neurodivergent founder.',
   alternates: { canonical: 'https://kiteestudio.com/guides' },
+  ...share({ title: 'Guides: Practical Help for Neurodivergent Life, Planning and Work — KiTee Studio', description: 'Plain-English guides from KiTee Studio on AuDHD, burnout, low spoon days, planning and running a small business, written from lived experience by a neurodivergent founder.', path: '/guides' }),
 };
 
 export default function GuidesPage() {

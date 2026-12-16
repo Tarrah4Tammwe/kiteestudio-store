@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import Link from 'next/link';
 import LegalPage from '@/components/LegalPage';
 import SupportForm from '@/components/SupportForm';
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'Contact',
   description: 'Get help with a KiTee Studio order, download or product question.',
   alternates: { canonical: 'https://kiteestudio.com/contact' },
+  ...share({ title: 'Contact — KiTee Studio', description: 'Get help with a KiTee Studio order, download or product question.', path: '/contact' }),
 };
 
 export default function ContactPage() {

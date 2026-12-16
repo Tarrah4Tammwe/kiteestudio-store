@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
+import { getProductBySlug } from '@/lib/products';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getGuide, publishedGuides, GROUP_LABELS, formatGuideDate, type Block } from '@/lib/guides';
@@ -26,8 +28,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: { absolute: `${g.seoTitle} — KiTee Studio` },
     description: g.description,
     alternates: { canonical: url },
-    openGraph: { title: g.seoTitle, description: g.description, url, type: 'article', publishedTime: g.published, authors: ['Tarrah'] },
+    ...share({ title: g.seoTitle, description: g.description, path: `/guides/${g.slug}`, image: guideImage(g), type: 'article', publishedTime: g.published, modifiedTime: g.updated }),
   };
+}
+
+// A guide's share picture (and Article image, which Google wants for rich
+// results) is the main image of the product it leads into.
+function guideImage(g: { products?: string[] }) {
+  const p = g.products?.map(getProductBySlug).find(Boolean);
+  return p ? `https://kiteestudio.com${p.imageWide || p.image}` : 'https://kiteestudio.com/images/brand/kitee-cover.jpg';
 }
 
 function Rich({ b, text }: { b?: string; text: string }) {
@@ -108,6 +117,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       description: g.description,
       datePublished: g.published,
       dateModified: g.updated || g.published,
+      image: guideImage(g),
       mainEntityOfPage: url,
       url,
       author: { '@type': 'Person', name: 'Tarrah', url: 'https://kiteestudio.com/about' },

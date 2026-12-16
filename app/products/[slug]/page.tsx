@@ -174,10 +174,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {/* Details */}
             <div>
               <div className="eyebrow">{p.categoryLabel}</div>
-              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(36px, 4vw, 60px)', fontWeight: 300, color: 'var(--cream)', lineHeight: 1.05, marginBottom: '12px' }}>
+              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(36px, 4vw, 60px)', fontWeight: 600, color: 'var(--cream)', lineHeight: 1.05, marginBottom: '12px' }}>
                 {p.name}
               </h1>
-              <p style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '20px', color: 'var(--gold)', marginBottom: '24px' }}>
+              <p style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontStyle: 'italic', fontSize: '20px', color: 'var(--gold)', marginBottom: '24px' }}>
                 {p.tagline}
               </p>
               <p style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.85, marginBottom: '36px', maxWidth: '480px' }}>
@@ -241,7 +241,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <section className="related-section" style={{ padding: '64px 0 96px', background: 'var(--purple-deep)', borderTop: '1px solid var(--border)' }}>
           <div className="container">
             <div className="eyebrow" style={{ marginBottom: '12px' }}>More like this</div>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 300, color: 'var(--cream)', marginBottom: '36px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 600, color: 'var(--cream)', marginBottom: '36px' }}>
               You might also like
             </h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '18px' }} className="related-grid">

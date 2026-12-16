@@ -37,7 +37,7 @@ export default async function FreebiePage({ params }: { params: Promise<{ id: st
           </div>
           <div>
             <div className="eyebrow">Free download</div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: 'clamp(38px,4.5vw,60px)', color: 'var(--cream)', lineHeight: 1.05, margin: '10px 0 18px' }}>{f.title}</h1>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(38px,4.5vw,60px)', color: 'var(--cream)', lineHeight: 1.05, margin: '10px 0 18px' }}>{f.title}</h1>
             {f.description.map((p, i) => <p key={i} style={{ color: 'var(--cream-dim)', fontSize: 17, lineHeight: 1.75, marginBottom: 14 }}>{p}</p>)}
             <h2 style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--gold)', margin: '28px 0 12px' }}>What’s inside</h2>
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 32px', display: 'grid', gap: 10 }}>

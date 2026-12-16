@@ -75,14 +75,14 @@ export default async function EstimatePage() {
         .ce-hero { padding: calc(var(--nav-h) + 48px) 0 40px; background: var(--hero-bg); border-bottom: 1px solid var(--border); }
         .ce-crumbs { font-size: 14px; color: var(--cream-muted); margin-bottom: 18px; }
         .ce-crumbs a { color: var(--gold); }
-        .ce-hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; color: var(--cream); margin: 14px 0 16px; max-width: 860px; }
+        .ce-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; color: var(--cream); margin: 14px 0 16px; max-width: 860px; }
         .ce-hero h1 em { color: var(--gold-pure); }
         [data-theme="light"] .ce-hero h1 em { color: var(--gold); }
         .ce-hero p { color: var(--cream-dim); font-size: 17px; line-height: 1.65; max-width: 640px; }
         .ce-sec { padding: 56px 0; }
         .ce-faq-sec { border-top: 1px solid var(--border); }
         .ce-faq { max-width: 960px; }
-        .ce-faq h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 4vw, 42px); color: var(--cream); }
+        .ce-faq h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 4vw, 42px); color: var(--cream); }
         .ce-faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px 36px; margin-top: 18px; }
         .ce-faq-grid > div { display: flex; flex-direction: column; gap: 4px; color: var(--cream-dim); line-height: 1.6; font-size: 15px; }
         .ce-faq-grid strong { color: var(--cream); }

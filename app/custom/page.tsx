@@ -52,7 +52,7 @@ export default async function CustomWorkPage() {
           </div>
           <div className="cw-arch">
             <div className="cw-arch-inner">
-              <Star size={54} color="var(--gold-pure)" />
+              <Star size={58} />
               <div className="cw-arch-title">{s.open ? 'Now booking' : 'Booking is paused'}</div>
               <div className="cw-arch-text">{s.open ? 'I keep bookings limited each month, so every project gets real attention.' : 'Leave your details below and I’ll be in touch when a spot opens.'}</div>
             </div>
@@ -133,15 +133,38 @@ export default async function CustomWorkPage() {
         .cw-hero { padding: calc(var(--nav-h) + 64px) 0 56px; background: var(--hero-bg); border-bottom: 1px solid var(--border); }
         .cw-hero-grid { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
         .cw-hero-grid > div:first-child { flex: 1 1 480px; min-width: 0; }
-        .cw-hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(38px, 5vw, 60px); line-height: 1.06; color: var(--cream); margin: 14px 0 18px; }
+        .cw-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(38px, 5vw, 60px); line-height: 1.06; color: var(--cream); margin: 14px 0 18px; }
         .cw-hero h1 em { color: var(--gold-pure); }
         [data-theme="light"] .cw-hero h1 em { color: var(--gold); }
         .cw-hero p { color: var(--cream-dim); font-size: 17px; line-height: 1.65; max-width: 580px; }
         .cw-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-        .cw-arch { flex: 0 1 340px; margin: 0 auto; padding: 12px; border: 1px solid var(--gold); border-radius: 999px 999px 22px 22px; }
-        .cw-arch-inner { min-height: 380px; border-radius: 999px 999px 14px 14px; background: var(--tint-bg); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px; padding: 36px 30px; text-align: center; }
-        .cw-arch-title { font-family: var(--font-display); font-size: 30px; color: var(--cream); }
-        .cw-arch-text { color: var(--cream-dim); font-size: 15px; line-height: 1.55; }
+        /* The arch is the hero shape, so it reads as a real, sculpted object:
+           gold rim, a deep plum body with side shading, a glossy dome, an
+           extruded back face for depth and a soft floor shadow. */
+        .cw-arch { position: relative; flex: 0 1 340px; margin: 0 auto 28px; padding: 10px; isolation: isolate;
+          border-radius: 999px 999px 26px 26px;
+          background: linear-gradient(135deg, #F7E3A6 0%, #D4AF37 28%, #8E6A1C 62%, #E9C76E 100%);
+          box-shadow: inset 0 2px 1px rgba(255,255,255,.65), inset 0 -2px 2px rgba(80,50,0,.45),
+            14px 18px 0 -2px #5A1440, 14px 18px 0 0 rgba(0,0,0,.08),
+            0 40px 60px -24px rgba(60,10,40,.55), 0 70px 90px -50px rgba(212,175,55,.45);
+          transform: perspective(1200px) rotateY(-6deg);
+        }
+        .cw-arch::after { content: ""; position: absolute; left: 8%; right: -4%; bottom: -34px; height: 26px; z-index: -1;
+          background: radial-gradient(closest-side, rgba(60,10,40,.45), transparent); filter: blur(4px); }
+        .cw-arch-inner { position: relative; overflow: hidden; min-height: 400px; border-radius: 999px 999px 18px 18px;
+          background:
+            radial-gradient(120% 70% at 30% 0%, rgba(255,255,255,.22), transparent 55%),
+            radial-gradient(60% 50% at 50% 42%, rgba(212,175,55,.32), transparent 70%),
+            linear-gradient(90deg, rgba(255,255,255,.10) 0%, transparent 30%, transparent 70%, rgba(0,0,0,.28) 100%),
+            linear-gradient(175deg, #9B2F6E 0%, #6B1A4A 45%, #3C0A28 100%);
+          box-shadow: inset 0 14px 28px rgba(0,0,0,.35), inset 0 -10px 24px rgba(0,0,0,.30), inset 0 0 0 1px rgba(255,255,255,.12);
+          display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px; padding: 40px 30px 34px; text-align: center; }
+        .cw-arch-inner::before { content: ""; position: absolute; top: 10px; left: 14%; width: 46%; height: 34%; border-radius: 999px 999px 0 0;
+          background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0)); transform: rotate(-8deg); pointer-events: none; }
+        .cw-arch-inner svg, .cw-arch-inner svg polygon { color: #F2CF86 !important; fill: #F2CF86; filter: drop-shadow(0 0 14px rgba(242,207,134,.75)) drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+        .cw-arch-title { font-family: var(--font-display); font-weight: 700; font-size: 34px; color: #FFF6E6; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
+        .cw-arch-text { color: rgba(255,246,230,.88); font-size: 15px; line-height: 1.55; }
+        @media (max-width: 700px) { .cw-arch { transform: none; flex-basis: 300px; } .cw-arch-inner { min-height: 330px; } }
         .cw-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
         .cw-care { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
         .cw-tier { background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid var(--border); border-radius: 120px 120px 16px 16px; padding: 58px 24px 24px; display: flex; flex-direction: column; gap: 10px; }
@@ -154,12 +177,12 @@ export default async function CustomWorkPage() {
         .cw-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 26px; }
         .cw-steps li { display: flex; flex-direction: column; gap: 6px; color: var(--cream-dim); line-height: 1.55; }
         .cw-steps strong { color: var(--cream); font-size: 17px; }
-        .cw-num { font-family: var(--font-display); font-size: 44px; color: var(--gold-pure); line-height: 1; }
+        .cw-num { font-family: var(--font-display); font-weight: 600; font-size: 44px; color: var(--gold-pure); line-height: 1; }
         [data-theme="light"] .cw-num { color: var(--gold); }
         .cw-sec .section-head a { color: var(--gold); }
         .cw-small { color: var(--cream-muted); font-size: 14px; margin-top: 18px; }
         .cw-form-card { max-width: 780px; margin: 0 auto; background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid var(--border); border-radius: 24px; padding: clamp(24px, 4vw, 44px); }
-        .cw-form-card h2, .cw-faq h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 4vw, 42px); color: var(--cream); }
+        .cw-form-card h2, .cw-faq h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 4vw, 42px); color: var(--cream); }
         .cw-form-card > p { color: var(--cream-dim); margin: 6px 0 26px; }
         .cw-faq { max-width: 960px; }
         .cw-faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px 36px; margin-top: 18px; }

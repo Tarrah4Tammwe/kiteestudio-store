@@ -53,10 +53,10 @@ function SuccessContent() {
 
         <div className="eyebrow" style={{ justifyContent: 'center', marginBottom: '16px' }}>Order confirmed</div>
 
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(40px, 6vw, 68px)', fontWeight: 300, lineHeight: 0.95, color: 'var(--cream)', marginBottom: '8px' }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(40px, 6vw, 68px)', fontWeight: 600, lineHeight: 0.95, color: 'var(--cream)', marginBottom: '8px' }}>
           You're all set.
         </h1>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 400, color: 'var(--gold)', marginBottom: '28px' }}>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 600, color: 'var(--gold)', marginBottom: '28px' }}>
           Check your inbox.
         </h2>
 

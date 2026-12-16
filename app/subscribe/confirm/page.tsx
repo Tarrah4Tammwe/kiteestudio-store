@@ -36,7 +36,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
         {ok ? (
           <>
             <div className="eyebrow" style={{ justifyContent: 'center' }}>You’re in ✦</div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: 'clamp(34px,5vw,54px)', color: 'var(--cream)', margin: '12px 0 16px' }}>Thank you for confirming</h1>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(34px,5vw,54px)', color: 'var(--cream)', margin: '12px 0 16px' }}>Thank you for confirming</h1>
             <p style={{ color: 'var(--cream-dim)', marginBottom: 28 }}>We’ve emailed you a copy of everything below, so you can find it later.</p>
             {freebie && (
               <p style={{ marginBottom: 32 }}>
@@ -55,7 +55,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
           </>
         ) : (
           <>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: 'clamp(34px,5vw,54px)', color: 'var(--cream)', margin: '12px 0 16px' }}>That link didn’t work</h1>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(34px,5vw,54px)', color: 'var(--cream)', margin: '12px 0 16px' }}>That link didn’t work</h1>
             <p style={{ color: 'var(--cream-dim)' }}>Please use the newest confirm email we sent you, or <Link href="/free" style={{ color: 'var(--gold)' }}>sign up again</Link>.</p>
           </>
         )}

@@ -6,10 +6,17 @@ import ProductCard from './ProductCard';
 import CustomWorkBand from './CustomWorkBand';
 import Star from '@/components/Star';
 import MoodPicker from './MoodPicker';
+import ShopHeroFeature, { type FeatureItem } from './ShopHeroFeature';
+
+// The hero's star products: the boldest, most colourful listing images.
+const FEATURED = ['aura-grounding-mixer', 'the-whole-picture', 'body-double-focus-guardian'];
 
 export default function ShopHome({ products }: { products: Product[] }) {
   const { live } = splitByStatus(products);
-  const heroImage = live.find(p => p.slug === 'burnout-recovery-blueprint')?.image ?? '/images/products/burnout-01.jpg';
+  const featured: FeatureItem[] = FEATURED
+    .map(slug => live.find(p => p.slug === slug) ?? products.find(p => p.slug === slug))
+    .filter((p): p is Product => !!p)
+    .map(p => ({ slug: p.slug, name: p.name, price: p.price, image: p.image, line: p.tagline }));
   const chips = [
     { href: '/shop/apps/adhd-neurodivergent', label: 'AuDHD tools' },
     { href: '/shop/apps/business-tools', label: 'Business tools' },
@@ -36,14 +43,8 @@ export default function ShopHome({ products }: { products: Product[] }) {
               {chips.map(c => <Link key={c.href} href={c.href} className="chip">{c.label}</Link>)}
             </div>
           </div>
-          <div className="shop-hero-art" aria-hidden="true">
-            <div className="arch-frame" style={{ maxWidth: 280, marginLeft: 'auto' }}>
-              <div className="arch">
-                <Image src={heroImage} alt="" fill sizes="340px" style={{ objectFit: 'cover' }} priority />
-              </div>
-              <Star className="spark" size={26} style={{ top: 64, left: -18 }} />
-              <Star className="spark" size={16} style={{ bottom: 40, right: -12 }} />
-            </div>
+          <div className="shop-hero-art">
+            <ShopHeroFeature items={featured} />
           </div>
         </div>
       </section>

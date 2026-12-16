@@ -99,7 +99,7 @@ export default function Nav() {
       {open && (
         <div style={{ position: 'fixed', top: 'var(--nav-h)', inset: '0', background: 'var(--black-2)', zIndex: 99, display: 'flex', flexDirection: 'column', padding: '48px 20px', borderTop: '1px solid var(--border)' }}>
           {[...navLinks, { href: '/cart', label: 'Cart' }].map(l => (
-            <Link key={l.href} href={l.href} style={{ fontFamily: 'var(--font-display)', fontSize: '36px', fontWeight: 300, color: 'var(--cream)', padding: '14px 0', borderBottom: '1px solid var(--border)' }}>
+            <Link key={l.href} href={l.href} style={{ fontFamily: 'var(--font-display)', fontSize: '36px', fontWeight: 600, color: 'var(--cream)', padding: '14px 0', borderBottom: '1px solid var(--border)' }}>
               {l.label}
             </Link>
           ))}

@@ -3,6 +3,8 @@
 // collection. Freebies are made separately: never a cut-down copy of a paid
 // app, so the paid product stays the full tool.
 
+import { STAGES, STAGE_ORDER, planId } from './burnoutCheck';
+
 export type Freebie = {
   id: string;
   title: string;
@@ -14,6 +16,7 @@ export type Freebie = {
   next: { label: string; href: string; line: string };
   seoTitle: string;
   seoDescription: string;
+  hidden?: boolean;         // sent by email only (e.g. a Burnout Stage Check plan): no page of its own, not listed
 };
 
 export const FREEBIES: Freebie[] = [
@@ -56,5 +59,28 @@ export const FREEBIES: Freebie[] = [
     seoDescription: 'A free printable website launch checklist for coaches, authors and small businesses: the pages you need, SEO basics, and a launch week plan.',
   },
 ];
+
+// One emailed plan for each Burnout Stage Check result. Hidden: people get
+// them from the check at /free/burnout-stage-check, not from a page of their own.
+for (const id of STAGE_ORDER) {
+  const st = STAGES[id];
+  const next = st.products[0]
+    ? { label: 'See the Burnout Recovery Blueprint', href: `/products/${st.products[0]}`, line: 'Want the whole recovery plan in one place, with energy tracking and a daily check-in?' }
+    : { label: 'Get the Low Spoon Day Kit', href: '/free/low-spoon-day-kit', line: 'Keep your energy steady with a free spoon check for the harder days.' };
+  FREEBIES.push({
+    id: planId(id),
+    title: `Burnout Plan: ${st.name}`,
+    short: `A one-page plan for the “${st.name}” stage of burnout.`,
+    description: [], includes: [],
+    file: `/freebies/${planId(id)}.pdf`,
+    cover: '/freebies/burnout-stage-check-cover.jpg',
+    next,
+    seoTitle: '', seoDescription: '',
+    hidden: true,
+  });
+}
+
+/** Freebies with a page of their own, listed on /free and in the sitemap. */
+export const LISTED_FREEBIES = FREEBIES.filter(f => !f.hidden);
 
 export const getFreebie = (id: string) => FREEBIES.find(f => f.id === id);

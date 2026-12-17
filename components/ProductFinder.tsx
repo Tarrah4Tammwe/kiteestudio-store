@@ -108,8 +108,10 @@ export default function ProductFinder({ areas, products, bundles }: { areas: Are
     a.format && a.format !== 'any' ? FORMATS.find(f => f.id === a.format)?.label : undefined,
     a.style && a.style !== 'any' ? STYLES.find(s => s.id === a.style)?.label : undefined].filter(Boolean);
   const top = new Set(ranked.map(r => r.slug));
-  const pair = bundles.find(b => b.slugs.every(s => top.has(s)));
-  const [best, ...rest] = ranked;
+  const pair = need?.custom ? undefined : bundles.find(b => b.slugs.every(s => top.has(s)));
+  const custom = need?.custom;
+  const shown = custom ? ranked.slice(0, 2) : ranked;
+  const [best, ...rest] = custom ? [undefined, ...shown] : shown;
   const PLACES = ['Best match', '2nd match', '3rd match'];
 
   const Card = ({ r, i }: { r: (typeof ranked)[number]; i: number }) => {
@@ -145,8 +147,24 @@ export default function ProductFinder({ areas, products, bundles }: { areas: Are
         {said.length > 0 && <p className="pf-said">You said: {said.join(' · ')}. <button type="button" className="pf-link" onClick={back}>Change an answer</button></p>}
       </div>
 
+      {custom && (
+        <article className="pf-match pf-best pf-custom">
+          <div className="pf-body">
+            <span className="pf-place"><span aria-hidden="true">✦ </span>Best match</span>
+            <h3 className="pf-name"><Link href="/custom?from=help-me-choose">{custom === 'website' ? 'A website built for you' : 'An app built around how you work'}</Link></h3>
+            <p className="pf-why"><strong>Why it fits you:</strong> {custom === 'website'
+              ? 'You get a site made for your business, words and style, set up and live, without doing it yourself.'
+              : 'Instead of bending your business to fit someone else’s software, you get a tool that works the way you already do.'}</p>
+            <p className="pf-price">{custom === 'website' ? <>Small sites from £850 <LocalPrice gbp={850} /></> : <>Mini apps from £295 <LocalPrice gbp={295} /></>}</p>
+            <div className="pf-btns">
+              <Link href="/custom?from=help-me-choose" className="btn-gold">See custom work</Link>
+              <Link href="/custom/estimate" className="pf-cart">Get a price range in 5 taps</Link>
+            </div>
+          </div>
+        </article>
+      )}
       {best && <Card r={best} i={0} />}
-      {rest.length > 0 && <div className="pf-rest">{rest.map((r, i) => <Card key={r.slug} r={r} i={i + 1} />)}</div>}
+      {rest.length > 0 && <div className="pf-rest">{rest.map((r, i) => r && <Card key={r.slug} r={r} i={i + 1} />)}</div>}
 
       {pair && (
         <div className="pf-pair">
@@ -157,7 +175,7 @@ export default function ProductFinder({ areas, products, bundles }: { areas: Are
       {a.area === 'energy' && (
         <p className="bc-more">Not sure how low your battery is? Take the free <Link href="/free/burnout-stage-check">Burnout Stage Check</Link>. It takes 2 minutes.</p>
       )}
-      {(a.area === 'online' || a.area === 'business') && (
+      {(a.area === 'online' || a.area === 'business') && !custom && (
         <p className="bc-more">Rather have it built for you? See <Link href="/custom">custom websites and apps</Link>, made around how you work.</p>
       )}
 

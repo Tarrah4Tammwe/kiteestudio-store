@@ -19,7 +19,8 @@ export type FormatId = 'app' | 'pen' | 'sheet' | 'any';
 export type StyleId = 'calm' | 'playful' | 'cosy' | 'any';
 
 export type Match = { slug: string; why: string };
-export type Need = { id: string; label: string; picks: Match[] };
+/** custom: the best match is custom work (a site or app built for them); picks are the do-it-yourself options. */
+export type Need = { id: string; label: string; picks: Match[]; custom?: 'website' | 'app' };
 export type Area = { id: AreaId; label: string; hint: string; needQuestion: string; needs: Need[] };
 
 export const AREA_QUESTION = 'What would you like help with most right now?';
@@ -231,6 +232,10 @@ export const AREAS: Area[] = [
         { slug: 'postplanned', why: 'Plan, queue and track posts without paying for a scheduler.' },
         { slug: 'content-creator-planner', why: 'A one-person content studio you write in with your pen.' },
       ] },
+      { id: 'built-app', label: 'I need a tool made for how my business works', custom: 'app', picks: [
+        { slug: 'clientflow-tracker', why: 'Ready today: clients, projects and invoices on one board.' },
+        { slug: 'simple-bookkeeping', why: 'Ready today: income, expenses and where you stand.' },
+      ] },
       { id: 'systems', label: 'I want it to run without me', picks: [
         { slug: 'small-business-sop-tracker', why: 'Write each process once, so the business can run without you.' },
         { slug: 'client-onboarding-kit', why: 'One repeatable process for every new client.' },
@@ -284,6 +289,10 @@ export const AREAS: Area[] = [
         { slug: 'shop-website-template', why: 'A simple, beautiful storefront for makers and small brands.' },
         { slug: 'pricing-calculator', why: 'Price your products so they really pay you.' },
         { slug: 'simple-bookkeeping', why: 'Keep your shop’s numbers tidy.' },
+      ] },
+      { id: 'built-site', label: 'I’d rather someone built it for me', custom: 'website', picks: [
+        { slug: 'life-coach-website-template', why: 'Want to do it yourself after all? A ready site you fill in and publish.' },
+        { slug: 'shop-website-template', why: 'Want to do it yourself after all? A ready storefront you fill in.' },
       ] },
     ],
   },

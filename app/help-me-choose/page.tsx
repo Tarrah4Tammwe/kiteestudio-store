@@ -10,8 +10,8 @@ import './finder.css';
 
 export const revalidate = 3600;
 
-const TITLE = 'Help Me Choose: Find the Right ADHD-Friendly Planner or App';
-const DESC = 'Not sure what you need? Answer up to 4 quick questions and see your 3 best-matched KiTee tools, ranked, with why each one fits. Planners, budget apps, focus tools and website templates.';
+const TITLE = 'Help Me Choose: Find the Right Planner, App or Website Template';
+const DESC = 'Not sure what you need? Answer up to 4 quick questions and see your 3 best-matched KiTee tools, ranked, with why each one fits. Budget and business apps, planners, focus tools, website templates and custom work.';
 const URL = 'https://kiteestudio.com/help-me-choose';
 
 export const metadata: Metadata = {
@@ -23,6 +23,7 @@ export const metadata: Metadata = {
 
 const FAQ = [
   { q: 'How does it choose?', a: 'Every product in the shop was matched by hand to the situations it really helps with. Your answers pick the situation, then how you like to use your tools and the feel you prefer move the best fits to the top. It only ever shows products you can buy and download today.' },
+  { q: 'Is it only for neurodivergent people?', a: 'No. KiTee tools are built so they work for brains that find most tools hard, which makes them easier for everyone. The finder covers money, business, websites, health, planning and big events, as well as energy and focus.' },
   { q: 'Why only three?', a: 'Because too many choices is exactly the problem. Three is enough to compare, and the best match is marked so you can stop there if you want to.' },
   { q: 'Are my answers saved?', a: 'No. Your answers stay in your browser and are never sent to us. The page address remembers your result, so you can bookmark it or send it to a friend.' },
   { q: 'What if none of them feel right?', a: 'Start again with a different answer, browse the shop by how you feel today, or email hello@kiteestudio.com and Tarrah will point you to the right tool.' },

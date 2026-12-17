@@ -38,3 +38,4 @@
 .pf-foot a{color:var(--gold)}
 @media(max-width:720px){.pf-best{grid-template-columns:1fr;gap:16px;padding:16px}.pf-rest{grid-template-columns:1fr}}
 @media(max-width:600px){.pf-areas,.pf-options{grid-template-columns:1fr}}
+.pf-custom{grid-template-columns:1fr;background:var(--grain),var(--tint-bg)}

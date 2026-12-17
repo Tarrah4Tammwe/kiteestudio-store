@@ -5,9 +5,11 @@ import Image from 'next/image';
 import { useCart } from '@/lib/cartContext';
 import { useEffect, useState } from 'react';
 import { readOffer, clearOffer } from '@/lib/readerOfferClient';
+import { bestOffer, bundlesFor, type PricedItem } from '@/lib/bundles';
+import { PRODUCTS } from '@/lib/products';
 
 export default function CartPage() {
-  const { items, total, removeItem } = useCart();
+  const { items, total: savedTotal, removeItem, addItem, hasItem } = useCart();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [unavailable, setUnavailable] = useState<string[]>([]);
@@ -16,11 +18,37 @@ export default function CartPage() {
   const [codeMsg, setCodeMsg] = useState('');
   const [discount, setDiscount] = useState<{ code: string; type: 'percent' | 'fixed'; value: number } | null>(null);
 
-  const discountAmount = !discount ? 0
-    : discount.type === 'percent' ? Math.round(total * Math.min(discount.value, 100)) / 100
-    : Math.min(discount.value, total);
+  // Today's real prices from the shop (the cart in this browser may be days
+  // old), so the offer shown here is exactly what checkout charges.
+  const [quote, setQuote] = useState<Record<string, PricedItem & { buyable?: boolean }>>({});
+  // Bundle partners are priced too, so "Goes with" only offers ones on sale now.
+  const partnerSlugs = items.flatMap(i => bundlesFor(i.product.slug).flatMap(b => b.slugs)).filter(s => !items.some(i => i.product.slug === s));
+  const slugKey = [...new Set([...items.map(i => i.product.slug), ...partnerSlugs])].join(',');
+  useEffect(() => {
+    if (!slugKey) return;
+    fetch('/api/cart/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slugs: slugKey.split(',') }) })
+      .then(r => r.json())
+      .then(d => setQuote(Object.fromEntries((d.items || []).map((i: PricedItem) => [i.slug, i]))))
+      .catch(() => {});
+  }, [slugKey]);
+
+  const priced: PricedItem[] = items.map(i => quote[i.product.slug] ?? { slug: i.product.slug, name: i.product.name, fullPrice: i.product.fullPrice ?? i.product.price, salePrice: i.product.salePrice ?? null });
+  const total = priced.length ? priced.reduce((s, i) => s + Math.round(i.fullPrice * 100), 0) / 100 : savedTotal;
+  // One offer per order, never stacked: the one that saves the most.
+  const { best, others } = bestOffer(priced, discount);
+  const discountAmount = best.saving;
   const payable = Math.max(0, Math.round((total - discountAmount) * 100) / 100);
+  const codeNotUsed = discount && best.kind !== 'code';
   const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
+  const fullOf = (slug: string, fallback: number) => quote[slug]?.fullPrice ?? fallback;
+
+  // "Goes with": a product in the cart whose bundle partner isn't, yet.
+  const nudges = items.flatMap(i => bundlesFor(i.product.slug).flatMap(b => {
+    const missing = b.slugs.filter(s => !hasItem(s));
+    if (missing.length !== 1) return [];
+    const partner = PRODUCTS.find(p => p.slug === missing[0]);
+    return partner && quote[partner.slug]?.buyable ? [{ bundle: b, partner }] : [];
+  })).filter((n, i, all) => all.findIndex(m => m.partner.slug === n.partner.slug) === i).slice(0, 2);
 
   // A guide reader's saved 10% applies itself, so there's nothing to copy or remember.
   useEffect(() => {
@@ -97,10 +125,22 @@ export default function CartPage() {
                         {unavailable.includes(item.product.slug) ? 'Not available yet — please remove' : 'Digital product — instant download'}
                       </div>
                     </div>
-                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 600, color: 'var(--gold)', flexShrink: 0 }}>£{item.product.price}</div>
+                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 600, color: 'var(--gold)', flexShrink: 0 }}>£{fmt(fullOf(item.product.slug, item.product.price))}</div>
                     <button onClick={() => removeItem(item.product.slug)} className="btn-remove">
                       Remove
                     </button>
+                  </div>
+                ))}
+
+                {nudges.map(({ bundle, partner }) => (
+                  <div key={partner.slug} className="bundle-nudge">
+                    <div className="bundle-nudge-img"><Image src={partner.image} alt={partner.name} fill style={{ objectFit: 'cover' }} /></div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="bundle-nudge-eyebrow">Goes with your order · {bundle.percent}% off both</div>
+                      <div className="bundle-nudge-name"><Link href={`/products/${partner.slug}`}>{partner.name}</Link></div>
+                      <p className="bundle-nudge-why">{bundle.why}</p>
+                    </div>
+                    <button onClick={() => addItem(partner)} className="btn-outline" style={{ flexShrink: 0 }}>Add and save {bundle.percent}%</button>
                   </div>
                 ))}
               </div>
@@ -113,7 +153,7 @@ export default function CartPage() {
                   {items.map(item => (
                     <div key={item.product.slug} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
                       <span style={{ fontSize: '13px', color: 'var(--cream-dim)', flex: 1 }}>{item.product.name}</span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '13px', color: 'var(--cream)' }}>£{item.product.price}</span>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '13px', color: 'var(--cream)' }}>£{fmt(fullOf(item.product.slug, item.product.price))}</span>
                     </div>
                   ))}
                 </div>
@@ -143,11 +183,19 @@ export default function CartPage() {
                   {codeMsg && <p style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: 'var(--error)', marginTop: '8px' }}>{codeMsg}</p>}
                 </div>
 
-                {discount && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                    <span style={{ fontSize: '13px', color: 'var(--cream-dim)' }}>Discount</span>
+                {best.kind !== 'none' && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', marginBottom: '10px' }}>
+                    <span style={{ fontSize: '13px', color: 'var(--cream-dim)' }}>{best.kind === 'code' ? 'Discount' : best.label}</span>
                     <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '13px', color: 'var(--gold)' }}>−£{fmt(discountAmount)}</span>
                   </div>
+                )}
+                {(codeNotUsed || others.length > 0) && (
+                  <p className="one-offer-note">
+                    {codeNotUsed
+                      ? <>Your code would save £{fmt(others.find(o => o.kind === 'code')?.saving ?? 0)}. {best.label.split(':')[0]} saves you more, so we’ve used that instead and kept your code for next time.</>
+                      : <>We’ve applied the offer that saves you the most.</>}
+                    {' '}One offer per order.
+                  </p>
                 )}
 
                 <div style={{ borderTop: '1px solid var(--border)', paddingTop: '18px', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -184,7 +232,14 @@ export default function CartPage() {
         </div>
       </div>
 
-      <style>{`@media (max-width: 900px) { .cart-layout { grid-template-columns: 1fr !important; } }`}</style>
+      <style>{`@media (max-width: 900px) { .cart-layout { grid-template-columns: 1fr !important; } }
+        .bundle-nudge { display: flex; gap: 18px; align-items: center; margin-top: 24px; padding: 18px; background: var(--plum-mid); border: 1px solid var(--border-mid); border-radius: 14px; }
+        .bundle-nudge-img { width: 64px; height: 64px; position: relative; flex-shrink: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+        .bundle-nudge-eyebrow { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+        .bundle-nudge-name { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--cream); }
+        .bundle-nudge-why { font-size: 14px; color: var(--cream-dim); line-height: 1.6; margin-top: 4px; }
+        .one-offer-note { font-size: 12px; color: var(--cream-muted); line-height: 1.6; margin: 0 0 12px; }
+        @media (max-width: 600px) { .bundle-nudge { flex-wrap: wrap; } .bundle-nudge .btn-outline { width: 100%; } }`}</style>
     </>
   );
 }

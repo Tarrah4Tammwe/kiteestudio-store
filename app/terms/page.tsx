@@ -18,6 +18,7 @@ export default function TermsPage() {
 
       <h2>Prices and payment</h2>
       <p>Prices are shown in pounds sterling (GBP) and are what you pay. Payment is handled securely by Stripe; we never see or store your card details. Your contract with us starts when payment goes through.</p>
+      <p>Offers don’t combine: each order gets one offer (a sale price, a bundle saving or a discount code). If more than one could apply, we automatically give you the one that saves you the most.</p>
 
       <h2>Delivery</h2>
       <p>Straight after payment, we email a personal download link to the address you gave at checkout. The link works for 12 months and up to 10 downloads, so keep the email somewhere safe. If it does not arrive within an hour, check your spam folder, then message us through the <Link href="/contact">contact page</Link>.</p>

@@ -11,6 +11,8 @@ import OfferNote from '@/components/OfferNote';
 import Star from '@/components/Star';
 import SpoonMeter from '@/components/SpoonMeter';
 import { SPOON_LEVELS, spoonsFor } from '@/lib/spoons';
+import { bundlesFor } from '@/lib/bundles';
+import BundleOfferCard from '@/components/BundleOfferCard';
 
 // Countries the store sells to (Merchant Center targets). No EU until VAT OSS.
 const SELLING_COUNTRIES = ['GB', 'US', 'CA', 'AU', 'NZ'];
@@ -56,6 +58,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const allProducts = await getLiveProducts();
   const spoons = spoonsFor(p);
   const related = allProducts.filter(r => r.category === p.category && r.slug !== p.slug).slice(0, 3);
+  // "Better together" bundles, only when every product in them can be bought now.
+  const buyable = (x?: (typeof allProducts)[number]) => !!x && x.status === 'live' && x.price > 0;
+  const bundles = buyable(p) ? bundlesFor(p.slug).flatMap(b => {
+    const items = b.slugs.map(s => allProducts.find(x => x.slug === s));
+    return items.every(buyable) ? [{ bundle: b, items: items as typeof allProducts }] : [];
+  }).slice(0, 2) : [];
 
   const url = `https://kiteestudio.com/products/${p.slug}`;
   const images = [p.image, p.imageWide, ...(p.gallery || []).filter(g => g !== p.image)].filter((i): i is string => !!i).map(i => `https://kiteestudio.com${i}`);
@@ -235,6 +243,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </section>
+
+      {/* Better together */}
+      {bundles.length > 0 && (
+        <section style={{ padding: '0 0 80px', background: 'var(--black)' }}>
+          <div className="container" style={{ display: 'grid', gap: '24px', maxWidth: '980px' }}>
+            {bundles.map(({ bundle, items }) => <BundleOfferCard key={bundle.id} bundle={bundle} products={items} />)}
+          </div>
+        </section>
+      )}
 
       {/* Related */}
       {related.length > 0 && (

@@ -71,7 +71,7 @@ export async function GET() {
     INTRO,
     ...sections,
     `## Guides\n\nPlain-English guides written from lived experience: ${BASE}/guides\n\n${publishedGuides().map(g => `- [${g.title}](${BASE}/guides/${g.slug}): ${oneLine(g.description)}`).join('\n')}\n`,
-    `## Free tools\n\n- [Burnout Stage Check](${BASE}/free/burnout-stage-check): a free 2-minute self-check for autistic, ADHD and AuDHD burnout. 10 questions, an instant stage (Steady, Running low, Pushing through, Burnt out or Recovering) and a free one-page plan by email. Answers stay in the browser.\n- [Website cost estimator](${BASE}/custom/estimate): a free price range for a custom website, shop or app in 5 taps.\n`,
+    `## Free tools\n\n- [Help me choose](${BASE}/help-me-choose): a product finder for people who don't know what they need. Up to 4 quick questions (money, energy, focus, planning, business, website, health, events), then the 3 best-matched live products, ranked, each with one line on why it fits.\n- [Burnout Stage Check](${BASE}/free/burnout-stage-check): a free 2-minute self-check for autistic, ADHD and AuDHD burnout. 10 questions, an instant stage (Steady, Running low, Pushing through, Burnt out or Recovering) and a free one-page plan by email. Answers stay in the browser.\n- [Website cost estimator](${BASE}/custom/estimate): a free price range for a custom website, shop or app in 5 taps.\n`,
     collections.length ? `## Collections (shop by how today feels)\n\n${collections.join('\n')}\n` : '',
     FACTS,
   ].filter(Boolean).join('\n');

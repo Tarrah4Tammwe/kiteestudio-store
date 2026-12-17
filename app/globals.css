@@ -926,3 +926,11 @@ html[data-calm="on"] .calm-banner {
   .feat-tag { padding: 9px 14px; gap: 8px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .feat-card { transition: none; } }
+
+/* ─── "Help me choose" entry band (home + shop) ─── */
+.finder-band{padding:26px 0 6px}
+.finder-cta{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;border:1.5px solid var(--gold);border-radius:22px;background:var(--grain),var(--tint-bg);box-shadow:var(--card-shadow);padding:22px 28px}
+.finder-cta h2{font-family:var(--font-display);font-weight:600;font-size:clamp(26px,3.2vw,36px);line-height:1.1;color:var(--cream);margin:0 0 6px}
+.finder-cta p{color:var(--cream-dim);font-size:17px;line-height:1.55;margin:0;max-width:560px}
+.finder-cta .btn-gold{white-space:nowrap}
+.end-band-copy p a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}

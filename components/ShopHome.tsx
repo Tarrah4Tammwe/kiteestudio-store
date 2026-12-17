@@ -6,6 +6,7 @@ import ProductCard from './ProductCard';
 import CustomWorkBand from './CustomWorkBand';
 import Star from '@/components/Star';
 import MoodPicker from './MoodPicker';
+import FinderBand from './FinderBand';
 import ShopHeroFeature, { type FeatureItem } from './ShopHeroFeature';
 
 // The hero's star products: money tools for the New Year, led by the most
@@ -51,6 +52,7 @@ export default function ShopHome({ products }: { products: Product[] }) {
       </section>
 
       <MoodPicker products={products} />
+      <FinderBand />
 
       <section className="shop-section" style={{ paddingTop: 40 }}>
         <div className="container">

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import Link from 'next/link';
 import CustomEnquiryForm from '@/components/CustomEnquiryForm';
 import { getSettings } from '@/lib/customOrders';
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   title: 'Custom websites and apps',
   description: 'Custom websites, business apps and personal apps, made around how you actually work. Fixed quotes, plain-English updates, and you own what I make.',
   alternates: { canonical: 'https://kiteestudio.com/custom' },
+  ...share({ title: 'Custom websites and apps — KiTee Studio', description: 'Custom websites, business apps and personal apps, made around how you actually work. Fixed quotes, plain-English updates, and you own what I make.', path: '/custom' }),
 };
 
 const Star = ({ size = 22, color = 'var(--gold)' }: { size?: number; color?: string }) => (

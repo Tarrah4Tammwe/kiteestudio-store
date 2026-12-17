@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import Image from 'next/image';
 import Link from 'next/link';
 import { FREEBIES } from '@/lib/freebies';
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
   title: 'Free Downloads for Neurodivergent Brains',
   description: 'Free printables and tools from KiTee Studio, made by a neurodivergent founder for autistic and ADHD brains. Download them free by email.',
   alternates: { canonical: 'https://kiteestudio.com/free' },
+  ...share({ title: 'Free Downloads for Neurodivergent Brains — KiTee Studio', description: 'Free printables and tools from KiTee Studio, made by a neurodivergent founder for autistic and ADHD brains. Download them free by email.', path: '/free' }),
 };
 
 export default function FreePage() {

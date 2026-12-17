@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import Link from 'next/link';
 import SpoonMeter from '@/components/SpoonMeter';
 import CalmToggle from '@/components/CalmToggle';
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'Spoon Ratings & Low Spoon Mode: Shopping That Respects Your Energy',
   description: 'Every KiTee Studio tool has a spoon rating, so you know how much energy it takes before you buy. Plus Low Spoon Mode: a calmer, simpler store for ADHD, autistic and tired brains.',
   alternates: { canonical: 'https://kiteestudio.com/spoons' },
+  ...share({ title: 'Spoon Ratings & Low Spoon Mode: Shopping That Respects Your Energy — KiTee Studio', description: 'Every KiTee Studio tool has a spoon rating, so you know how much energy it takes before you buy. Plus Low Spoon Mode: a calmer, simpler store for ADHD, autistic and tired brains.', path: '/spoons' }),
 };
 
 const faq = [

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -13,7 +14,8 @@ type Props = { params: Promise<{ dept: string }>; searchParams: Promise<{ sort?:
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { dept } = await params;
   if (dept === 'collections') {
-    return { title: 'Collections', description: 'KiTee Studio collections: tools grouped by how today feels.', alternates: { canonical: 'https://kiteestudio.com/shop/collections' } };
+    const description = 'KiTee Studio collections: tools grouped by how today feels.';
+    return { title: 'Collections', description, alternates: { canonical: 'https://kiteestudio.com/shop/collections' }, ...share({ title: 'Shop by how today feels — KiTee Studio', description, path: '/shop/collections', image: COLLECTIONS[0]?.image }) };
   }
   const d = getDepartment(dept);
   if (!d) return {};
@@ -22,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${d.label} — Shop`,
     description: `${d.description} Browse ${d.label.toLowerCase()} from KiTee Studio by category.`,
     alternates: { canonical: url },
-    openGraph: { title: `${d.label} — KiTee Studio`, description: d.description, url, type: 'website' },
+    ...share({ title: `${d.label} — KiTee Studio`, description: d.description, path: `/shop/${d.id}`, image: d.image }),
   };
 }
 

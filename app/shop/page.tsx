@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import { getLiveProducts } from '@/lib/db';
 import ShopHome from '@/components/ShopHome';
 import ShopBrowse, { parseSort } from '@/components/ShopBrowse';
@@ -15,12 +16,11 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     title: 'Shop — Apps, Website Templates & Press Kits',
     description: 'Shop offline apps, SiteFill™ website templates and press kits from KiTee Studio. Browse by category or by how today feels. Buy once, own forever, no subscription.',
     alternates: { canonical: 'https://kiteestudio.com/shop' },
-    openGraph: {
+    ...share({
       title: 'KiTee Studio Shop — Apps, Website Templates & Press Kits',
       description: 'Offline apps, website templates and press kits. Buy once, own forever, no subscription.',
-      url: 'https://kiteestudio.com/shop',
-      type: 'website',
-    },
+      path: '/shop',
+    }),
   };
 }
 

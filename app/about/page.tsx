@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import Link from 'next/link';
 import { publishedGuides } from '@/lib/guides';
 import '../guides/guides.css';
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
   title: { absolute: 'About KiTee Studio: Tools Built by a Neurodivergent Brain, for Every Brain' },
   description: 'Meet Tarrah, the AuDHD founder behind KiTee Studio: offline apps, planners and website templates you buy once and keep forever. Why the studio exists and what it promises.',
   alternates: { canonical: 'https://kiteestudio.com/about' },
+  ...share({ title: 'About KiTee Studio: Tools Built by a Neurodivergent Brain, for Every Brain', description: 'Meet Tarrah, the AuDHD founder behind KiTee Studio: offline apps, planners and website templates you buy once and keep forever. Why the studio exists and what it promises.', path: '/about', image: '/images/tarrah-nhari.jpg', imageAlt: 'Tarrah, founder of KiTee Studio' }),
 };
 
 const MAKES = [

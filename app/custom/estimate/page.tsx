@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import Link from 'next/link';
 import CostEstimator from '@/components/CostEstimator';
 import FounderStamp from '@/components/FounderStamp';
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   title: 'What will my website cost? Free website cost calculator',
   description: 'Five quick taps and you get an honest price range for a small business website, online shop or app, with what’s included and no sign-up needed.',
   alternates: { canonical: 'https://kiteestudio.com/custom/estimate' },
-  openGraph: { title: 'What will my website cost?', description: 'Five quick taps, an honest price range straight away. Websites, shops and apps.', url: 'https://kiteestudio.com/custom/estimate' },
+  ...share({ title: 'What will my website cost?', description: 'Five quick taps, an honest price range straight away. Websites, shops and apps.', path: '/custom/estimate' }),
 };
 
 export default async function EstimatePage() {

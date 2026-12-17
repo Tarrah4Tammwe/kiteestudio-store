@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { getLiveProducts } from '@/lib/db';
 import { getCollection, getDepartment } from '@/lib/catalog';
@@ -23,14 +24,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!r) return {};
   const url = `https://kiteestudio.com/shop/${dept}/${category}`;
   if (r.kind === 'collection') {
-    return { title: `${r.c.label} — Collections`, description: r.c.line, alternates: { canonical: url } };
+    return { title: `${r.c.label} — Collections`, description: r.c.line, alternates: { canonical: url }, ...share({ title: `${r.c.label} — KiTee Studio`, description: r.c.line, path: `/shop/${dept}/${category}`, image: r.c.image }) };
   }
   const name = r.d.id === 'templates' ? `Website templates for ${r.cat.label.toLowerCase()}` : r.cat.label;
   return {
     title: `${name} — ${r.d.label}`,
     description: `${r.cat.description} Shop ${name.toLowerCase()} from KiTee Studio. Buy once, own forever, no subscription.`,
     alternates: { canonical: url },
-    openGraph: { title: `${name} — KiTee Studio`, description: r.cat.description, url, type: 'website' },
+    ...share({ title: `${name} — KiTee Studio`, description: r.cat.description, path: `/shop/${dept}/${category}`, image: r.d.image }),
   };
 }
 

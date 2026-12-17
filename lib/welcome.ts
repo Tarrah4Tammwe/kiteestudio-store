@@ -46,6 +46,21 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
     steps: [app('the Author Launch Kit'), 'Read the Setup Guide first. It takes about 10 minutes.', 'Add your book and launch date, then log your first royalty or sale.'],
     tip: 'The Copy Prompt Guide has ready-made prompts for your launch posts and emails.',
   },
+  'author-launch-kit-midnight-romantasy': {
+    greeting: 'Congratulations on the book. Let’s get your launch organised.',
+    steps: [app('the Author Launch Kit (Midnight Romantasy Edition)'), 'Pick where your kit saves, or look around the sample launch first.', 'Add your book and launch day. Your launch plan fills in its own dates.'],
+    tip: 'Content calendar › Fill my launch posts schedules 13 launch posts for you in one tap.',
+  },
+  'author-launch-kit-cosy-paper': {
+    greeting: 'Congratulations on the book. Let’s get your launch organised.',
+    steps: [app('the Author Launch Kit (Cosy Paper Edition)'), 'Pick where your kit saves, or look around the sample launch first.', 'Add your book and launch day. Your launch plan fills in its own dates.'],
+    tip: 'Content calendar › Fill my launch posts schedules 13 launch posts for you in one tap.',
+  },
+  'author-launch-kit-bold-booktok': {
+    greeting: 'Congratulations on the book. Let’s get your launch organised.',
+    steps: [app('the Author Launch Kit (Bold BookTok Edition)'), 'Pick where your kit saves, or look around the sample launch first.', 'Add your book and launch day. Your launch plan fills in its own dates.'],
+    tip: 'Content calendar › Fill my launch posts schedules 13 launch posts for you in one tap.',
+  },
   'cleaning-starter-kit': {
     greeting: 'Welcome. Let’s get the business side of your cleaning work under control.',
     steps: [app('the Cleaning Starter Kit'), 'Read the Quick Start guide (5 minutes).', 'Add your first client, then use the quote calculator for your next enquiry.'],

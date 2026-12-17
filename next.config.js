@@ -40,8 +40,10 @@ const securityHeaders = [
 const nextConfig = {
   // Product photos uploaded from Admin are served from Supabase Storage.
   poweredByHeader: false,
-  // AVIF first (smallest), WebP fallback; next/image picks per browser.
-  images: { formats: ['image/avif', 'image/webp'], minimumCacheTTL: 2678400, remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' }] },
+  // Pictures are served from our own files (small WebP thumbnails for cards,
+  // originals for big views) by lib/imageLoader.ts, not Vercel's paid image
+  // optimiser, whose free allowance ran out and broke images store-wide.
+  images: { loader: 'custom', loaderFile: './lib/imageLoader.ts', remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' }] },
   async headers() {
     return [
       {

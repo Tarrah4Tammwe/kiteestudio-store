@@ -33,14 +33,19 @@ export default function ShopHeroFeature({ items }: { items: FeatureItem[] }) {
         {items.map((it, i) => {
           const pos = (i - front + n) % n; // 0 = front, 1 = back right, 2 = back left
           const cls = pos === 0 ? 'feat-card is-front' : pos === 1 ? 'feat-card is-right' : 'feat-card is-left';
-          return pos === 0 ? (
-            <Link key={it.slug} href={`/products/${it.slug}`} className={cls} aria-label={`${it.name}: see the product`}>
-              <Image src={it.image} alt={`${it.name}: ${it.line}`} fill sizes="(max-width:700px) 80vw, 440px" priority={i === 0} style={{ objectFit: 'contain' }} />
+          // Same element and same image settings in every position, so moving
+          // a card to the front never reloads (or loses) its picture. All three
+          // load straight away: they're above the fold.
+          return (
+            <Link
+              key={it.slug}
+              href={`/products/${it.slug}`}
+              className={cls}
+              aria-label={pos === 0 ? `${it.name}: see the product` : `Show ${it.name}`}
+              onClick={e => { if (pos !== 0) { e.preventDefault(); setFront(i); } }}
+            >
+              <Image src={it.image} alt={pos === 0 ? `${it.name}: ${it.line}` : ''} fill sizes="(max-width:700px) 80vw, 440px" priority style={{ objectFit: 'contain' }} />
             </Link>
-          ) : (
-            <button key={it.slug} type="button" className={cls} onClick={() => setFront(i)} aria-label={`Show ${it.name}`}>
-              <Image src={it.image} alt="" fill sizes="260px" style={{ objectFit: 'contain' }} />
-            </button>
           );
         })}
       </div>

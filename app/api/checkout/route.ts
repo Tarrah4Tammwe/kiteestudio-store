@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
-import { getLiveProducts } from '@/lib/db';
+import { getLiveProducts, pricedItem } from '@/lib/db';
 import { findDiscountCode } from '@/lib/discounts';
+import { bestOffer, type CodeOffer } from '@/lib/bundles';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-06-20' });
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
@@ -15,7 +16,7 @@ type CheckoutBody = { slugs?: unknown; code?: unknown; consent?: unknown };
 // tampered request can't swap in a cheaper price or buy a coming-soon item.
 export async function POST(req: NextRequest) {
   try {
-    const { slugs, code, consent } = (await req.json()) as CheckoutBody;
+    const { slugs, code: rawCode, consent } = (await req.json()) as CheckoutBody;
 
     if (!Array.isArray(slugs) || slugs.length === 0) {
       return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 });
@@ -38,13 +39,33 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Some items in your cart are not available to buy yet. Please remove them and try again.', unavailable }, { status: 400 });
     }
 
-    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
-    for (const p of products as NonNullable<(typeof products)[number]>[]) {
-      const pence = Math.round(p.price * 100);
+    const live = products as NonNullable<(typeof products)[number]>[];
 
-      // Use the product's own Stripe price when it matches the shop price —
-      // keeps Stripe reports tidy and the webhook looks the product up by it.
-      if (p.priceId) {
+    // Discount codes created in Admin → Discounts (welcome, guide reader...).
+    let code: { id: string; offer: CodeOffer } | undefined;
+    if (typeof rawCode === 'string' && rawCode.trim()) {
+      const result = await findDiscountCode(sb, rawCode);
+      if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
+      const d = result.code;
+      code = { id: String(d.id), offer: { code: d.code, type: d.type === 'percent' ? 'percent' : 'fixed', value: Number(d.value) } };
+    }
+
+    // ONE offer per order, never stacked (Tarrah's rule): sale prices, a
+    // bundle, or the code, whichever saves the customer most. Same rule the
+    // cart shows (lib/bundles.ts).
+    const { best } = bestOffer(live.map(pricedItem), code?.offer);
+    const useCode = best.kind === 'code' && code;
+    const bundleOf = new Map(best.bundles.flatMap(b => b.slugs.map(s => [s, b] as const)));
+
+    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
+    for (const p of live) {
+      const pence = Math.round((best.unit[p.slug] ?? p.fullPrice ?? p.price) * 100);
+      const bundle = bundleOf.get(p.slug);
+
+      // Use the product's own Stripe price when it matches what we're
+      // charging — keeps Stripe reports tidy and the webhook looks the
+      // product up by it.
+      if (p.priceId && !bundle) {
         try {
           const sp = await stripe.prices.retrieve(p.priceId);
           if (sp.active && sp.currency === 'gbp' && sp.unit_amount === pence) {
@@ -56,7 +77,7 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      // Sale price, or no matching Stripe price: charge the shop price inline.
+      // Bundle or sale price, or no matching Stripe price: charge inline.
       // The slug travels in product metadata so the webhook can still find
       // the right file to deliver.
       lineItems.push({
@@ -64,30 +85,31 @@ export async function POST(req: NextRequest) {
         price_data: {
           currency: 'gbp',
           unit_amount: pence,
-          product_data: { name: p.name, metadata: { slug: p.slug } },
+          product_data: {
+            name: p.name,
+            ...(bundle ? { description: `${bundle.name}: ${bundle.percent}% off when bought together` } : {}),
+            metadata: { slug: p.slug, ...(bundle ? { bundle: bundle.id } : {}) },
+          },
         },
       });
     }
 
-    // Discount codes created in Admin → Discounts.
     let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
-    let discountId: string | undefined;
-    if (typeof code === 'string' && code.trim()) {
-      const result = await findDiscountCode(sb, code);
-      if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
-      const d = result.code;
+    if (useCode) {
+      const o = code!.offer;
       const coupon = await stripe.coupons.create({
-        name: d.code,
+        name: o.code,
         duration: 'once',
         max_redemptions: 1,
-        ...(d.type === 'percent'
-          ? { percent_off: Math.min(100, Number(d.value)) }
-          : { amount_off: Math.round(Number(d.value) * 100), currency: 'gbp' }),
-        metadata: { discount_code_id: String(d.id) },
+        ...(o.type === 'percent'
+          ? { percent_off: Math.min(100, o.value) }
+          : { amount_off: Math.round(o.value * 100), currency: 'gbp' }),
+        metadata: { discount_code_id: code!.id },
       });
       discounts = [{ coupon: coupon.id }];
-      discountId = String(d.id);
     }
+    // Only count a use of the code when it was the offer actually applied.
+    const discountId = useCode ? code!.id : undefined;
 
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
@@ -103,6 +125,8 @@ export async function POST(req: NextRequest) {
         slugs: uniqueSlugs.join(',').slice(0, 500),
         digital_content_consent: `accepted ${new Date().toISOString()}`,
         ...(discountId ? { discount_code_id: discountId } : {}),
+        offer: best.kind,
+        ...(best.bundles.length ? { bundles: best.bundles.map(b => b.id).join(',') } : {}),
       },
       // Buyers abroad can pay in their own currency (Stripe Adaptive Pricing).
       // The parameter arrived in API version 2024-11-20, so this one call asks

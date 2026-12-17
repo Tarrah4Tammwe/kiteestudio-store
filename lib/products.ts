@@ -57,6 +57,8 @@ export type Product = {
   mockupCount?: number;
   seoTitle?: string;
   seoDescription?: string;
+  fullPrice?: number;      // normal price from Admin (set by getLiveProducts); `price` is the sale price while on sale
+  salePrice?: number | null;
 };
 
 // ─── Template categories ─────────────────────────────────────────────────────

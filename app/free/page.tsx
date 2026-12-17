@@ -16,7 +16,7 @@ export default function FreePage() {
     <section style={{ paddingTop: 'calc(var(--nav-h) + 64px)', paddingBottom: 96 }}>
       <div className="container">
         <div className="eyebrow">Free downloads</div>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: 'clamp(38px,5vw,64px)', color: 'var(--cream)', margin: '10px 0 14px' }}>Something free, to start</h1>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(38px,5vw,64px)', color: 'var(--cream)', margin: '10px 0 14px' }}>Something free, to start</h1>
         <p style={{ color: 'var(--cream-dim)', maxWidth: 560, marginBottom: 44 }}>Small, genuinely useful things, made the same way as everything in the shop: built by a neurodivergent brain, for every brain.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 28 }}>
           {FREEBIES.map(f => (
@@ -25,9 +25,9 @@ export default function FreePage() {
                 <Image src={f.cover} alt={`${f.title} preview`} fill sizes="(max-width:700px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
               </div>
               <div style={{ padding: '18px 20px 22px' }}>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: 26, color: 'var(--cream)' }}>{f.title}</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 26, color: 'var(--cream)' }}>{f.title}</div>
                 <div style={{ color: 'var(--cream-dim)', fontSize: 14, marginTop: 6 }}>{f.short}</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)', marginTop: 14 }}>Get it free →</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)', marginTop: 14 }}>Get it free →</div>
               </div>
             </Link>
           ))}

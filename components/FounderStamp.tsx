@@ -39,7 +39,7 @@ export default function FounderStamp() {
         .fs { max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: center; padding: 22px 26px; border: 1px solid var(--border); border-radius: 20px; background: var(--card-bg); box-shadow: var(--card-shadow); }
         .fs-face { flex: 0 0 88px; width: 88px; height: 88px; border-radius: 50%; overflow: hidden; border: 2px solid var(--gold); display: grid; place-items: center; background: var(--tint-bg); }
         .fs-face img { width: 100%; height: 100%; object-fit: cover; }
-        .fs-face span { font-family: var(--font-display); font-size: 30px; color: var(--cream); }
+        .fs-face span { font-family: var(--font-display); font-weight: 600; font-size: 30px; color: var(--cream); }
         .fs-text { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 6px; color: var(--cream-dim); font-size: 15px; line-height: 1.6; }
         .fs-text strong { color: var(--cream); font-size: 16px; }
         .fs-links { display: flex; flex-wrap: wrap; gap: 16px; }

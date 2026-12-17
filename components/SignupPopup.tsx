@@ -85,7 +85,7 @@ export default function SignupPopup() {
           font-size: 26px; line-height: 1; cursor: pointer;
         }
         .kt-pop-close:hover { color: var(--cream); }
-        .kt-pop-title { font-family: var(--font-display); font-weight: 300; font-size: 36px; color: var(--cream); line-height: 1.1; margin: 10px 44px 10px 0; }
+        .kt-pop-title { font-family: var(--font-display); font-weight: 600; font-size: 36px; color: var(--cream); line-height: 1.1; margin: 10px 44px 10px 0; }
         .kt-pop-lead { color: var(--cream-dim); font-size: 15px; line-height: 1.6; margin: 0 0 8px; }
         .kt-pop-perks { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 6px; color: var(--cream); font-size: 15px; }
         .kt-pop-perks li { display: flex; gap: 10px; }

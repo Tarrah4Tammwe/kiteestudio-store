@@ -152,7 +152,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {/* Breadcrumb */}
       <div style={{ paddingTop: 'var(--nav-h)', background: 'var(--purple-deep)', borderBottom: '1px solid var(--border)' }}>
         <div className="container" style={{ padding: '14px 48px' }}>
-          <nav style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--cream-muted)', display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <nav style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--cream-muted)', display: 'flex', gap: '8px', alignItems: 'center' }}>
             <Link href="/shop">Shop</Link><span>›</span>
             <Link href={`/shop/${departmentOf(p).id}`}>{departmentOf(p).label}</Link><span>›</span>
             <Link href={categoryHref(p)}>{p.categoryLabel}</Link><span>›</span>
@@ -174,10 +174,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {/* Details */}
             <div>
               <div className="eyebrow">{p.categoryLabel}</div>
-              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(36px, 4vw, 60px)', fontWeight: 300, color: 'var(--cream)', lineHeight: 1.05, marginBottom: '12px' }}>
+              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(36px, 4vw, 60px)', fontWeight: 600, color: 'var(--cream)', lineHeight: 1.05, marginBottom: '12px' }}>
                 {p.name}
               </h1>
-              <p style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '20px', color: 'var(--gold)', marginBottom: '24px' }}>
+              <p style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontStyle: 'italic', fontSize: '20px', color: 'var(--gold)', marginBottom: '24px' }}>
                 {p.tagline}
               </p>
               <p style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.85, marginBottom: '36px', maxWidth: '480px' }}>
@@ -191,7 +191,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
               {/* Features */}
               <div style={{ background: 'var(--plum-mid)', border: '1px solid var(--border)', padding: '28px', marginBottom: '32px' }}>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>
+                <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>
                   What's included
                 </div>
                 {p.features.map((f, i) => (
@@ -217,7 +217,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </span>
                 {p.price > 0 && <LocalPrice gbp={p.price} className="local-price local-price-lg" />}
                 {p.price > 0 && (
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', color: 'var(--cream-muted)', textTransform: 'uppercase' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.12em', color: 'var(--cream-muted)', textTransform: 'uppercase' }}>
                     One-time · Yours forever
                   </span>
                 )}
@@ -226,7 +226,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <OfferNote price={p.status === 'live' ? p.price : 0} />
               <AddToCartSection product={p} />
 
-              <p style={{ marginTop: '14px', fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.08em', color: 'var(--cream-muted)' }}>
+              <p style={{ marginTop: '14px', fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.08em', color: 'var(--cream-muted)' }}>
                 {p.status === 'live'
                   ? <>Digital product — instant download after purchase. <Link href="/refunds" style={{ textDecoration: 'underline' }}>Refund policy</Link></>
                   : 'Not available to buy yet — check back soon.'}
@@ -241,7 +241,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <section className="related-section" style={{ padding: '64px 0 96px', background: 'var(--purple-deep)', borderTop: '1px solid var(--border)' }}>
           <div className="container">
             <div className="eyebrow" style={{ marginBottom: '12px' }}>More like this</div>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 300, color: 'var(--cream)', marginBottom: '36px' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 600, color: 'var(--cream)', marginBottom: '36px' }}>
               You might also like
             </h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '18px' }} className="related-grid">

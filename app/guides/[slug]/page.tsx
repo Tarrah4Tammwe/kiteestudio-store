@@ -158,7 +158,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <div className="guide-end">
               <div className="eyebrow">More guides</div>
               <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 0', display: 'grid', gap: 10 }}>
-                {more.map(m => <li key={m.slug}><Link href={`/guides/${m.slug}`} style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: 'var(--cream)' }}>{m.title} →</Link></li>)}
+                {more.map(m => <li key={m.slug}><Link href={`/guides/${m.slug}`} style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 22, color: 'var(--cream)' }}>{m.title} →</Link></li>)}
               </ul>
             </div>
           )}

@@ -39,7 +39,7 @@ export default function SpoonsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }} />
       <div className="container" style={{ maxWidth: 820 }}>
         <div className="eyebrow">Shopping that respects your energy</div>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: 'clamp(38px,5vw,64px)', color: 'var(--cream)', margin: '10px 0 14px', lineHeight: 1.05 }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(38px,5vw,64px)', color: 'var(--cream)', margin: '10px 0 14px', lineHeight: 1.05 }}>
           Spoon ratings and Low Spoon Mode
         </h1>
         <p style={{ color: 'var(--cream-dim)', fontSize: 17, lineHeight: 1.8, marginBottom: 40 }}>
@@ -47,7 +47,7 @@ export default function SpoonsPage() {
           and one switch makes the whole store calmer.
         </p>
 
-        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 400, fontSize: 32, color: 'var(--cream)', marginBottom: 18 }}>What the spoons mean</h2>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 32, color: 'var(--cream)', marginBottom: 18 }}>What the spoons mean</h2>
         <div style={{ display: 'grid', gap: 14, marginBottom: 48 }}>
           {([1, 2, 3] as Spoons[]).map(n => (
             <div key={n} className="spoon-box" style={{ maxWidth: 'none', marginBottom: 0 }}>
@@ -60,14 +60,14 @@ export default function SpoonsPage() {
           ))}
         </div>
 
-        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 400, fontSize: 32, color: 'var(--cream)', marginBottom: 12 }}>Low Spoon Mode</h2>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 32, color: 'var(--cream)', marginBottom: 12 }}>Low Spoon Mode</h2>
         <p style={{ color: 'var(--cream-dim)', lineHeight: 1.8, marginBottom: 18 }}>
           Having a hard day? Switch it on and the store gets quieter: bigger text, fewer things to look at, nothing moving, nothing popping up.
           You’ll find the switch at the top of every page.
         </p>
         <div style={{ marginBottom: 48 }}><CalmToggle /></div>
 
-        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 400, fontSize: 32, color: 'var(--cream)', marginBottom: 18 }}>Questions</h2>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 32, color: 'var(--cream)', marginBottom: 18 }}>Questions</h2>
         {faq.map(f => (
           <div key={f.q} style={{ marginBottom: 22 }}>
             <h3 style={{ color: 'var(--cream)', fontSize: 17, marginBottom: 6 }}>{f.q}</h3>

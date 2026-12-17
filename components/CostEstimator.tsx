@@ -219,7 +219,7 @@ const css = `
 .est-wait { opacity: .45; }
 .est fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .est legend { font-weight: 600; font-size: 17px; color: var(--cream); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
-.est legend span { font-family: var(--font-display); font-size: 26px; color: var(--gold-pure); line-height: 1; }
+.est legend span { font-family: var(--font-display); font-weight: 600; font-size: 26px; color: var(--gold-pure); line-height: 1; }
 [data-theme="light"] .est legend span { color: var(--gold); }
 .est legend em { font-style: normal; font-weight: 400; color: var(--cream-muted); font-size: 14px; }
 .est-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
@@ -245,7 +245,7 @@ const css = `
 @media (max-width: 900px) { .est { padding-bottom: 72px; } .est-bar { display: flex; position: fixed; z-index: 40; left: 12px; right: 12px; bottom: 12px; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; border-radius: 999px; background: var(--btn-bg); color: var(--btn-text); text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 14px; } .est-bar strong { font-size: 17px; } }
 .est-label { text-align: center; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: var(--cream-muted); }
 .est-empty p { text-align: center; color: var(--cream-dim); line-height: 1.6; margin-top: 10px; }
-.est-range { text-align: center; font-family: var(--font-display); font-size: clamp(36px, 4.4vw, 50px); color: var(--cream); line-height: 1.1; }
+.est-range { text-align: center; font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 4.4vw, 50px); color: var(--cream); line-height: 1.1; }
 .est-range span { font-size: .5em; color: var(--cream-muted); }
 .est-ref { text-align: center; margin-top: 8px; font-size: 15px; color: var(--cream); background: rgba(226,184,103,.14); border-radius: 10px; padding: 8px 12px; }
 .est-local { text-align: center; color: var(--cream-muted); font-size: 14px; margin-top: -4px; }

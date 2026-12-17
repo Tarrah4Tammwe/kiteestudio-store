@@ -129,11 +129,11 @@ export default function CustomProject() {
 
 const css = `
 .cp { display: flex; flex-direction: column; gap: 20px; }
-.cp-h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(34px, 5vw, 50px); color: var(--cream); margin: 6px 0 0; }
+.cp-h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(34px, 5vw, 50px); color: var(--cream); margin: 6px 0 0; }
 .cp-stage { display: inline-block; align-self: flex-start; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--gold); color: var(--cream); font-size: 14px; }
 .cp-ok { padding: 14px 16px; border-radius: 12px; background: var(--gold-glow-strong); color: var(--cream); }
 .cp-card { background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid var(--border); border-radius: 20px; padding: clamp(20px, 4vw, 32px); display: flex; flex-direction: column; gap: 16px; color: var(--cream-dim); }
-.cp-card h2 { font-family: var(--font-display); font-weight: 400; font-size: 30px; color: var(--cream); margin: 0; }
+.cp-card h2 { font-family: var(--font-display); font-weight: 600; font-size: 30px; color: var(--cream); margin: 0; }
 .cp-card a { color: var(--gold); }
 .cp-items { white-space: pre-wrap; line-height: 1.65; color: var(--cream); }
 .cp-sum { margin: 0; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 14px; }

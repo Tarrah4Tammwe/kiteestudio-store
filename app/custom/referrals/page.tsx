@@ -119,14 +119,14 @@ export default async function ReferralsPage() {
         .rp-hero { padding: calc(var(--nav-h) + 48px) 0 52px; background: var(--hero-bg); border-bottom: 1px solid var(--border); }
         .rp-crumbs { font-size: 14px; color: var(--cream-muted); margin-bottom: 18px; }
         .rp-crumbs a { color: var(--gold); }
-        .rp-hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; color: var(--cream); margin: 0 0 16px; max-width: 900px; }
+        .rp-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; color: var(--cream); margin: 0 0 16px; max-width: 900px; }
         .rp-hero h1 em { color: var(--gold-pure); }
         [data-theme="light"] .rp-hero h1 em { color: var(--gold); }
         .rp-hero p { color: var(--cream-dim); font-size: 18px; line-height: 1.6; max-width: 680px; }
         .rp-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
         .rp-sec { padding: 64px 0; }
         .rp-alt { background: var(--surface, transparent); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-        .rp h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 4vw, 42px); color: var(--cream); margin: 0 0 18px; }
+        .rp h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 4vw, 42px); color: var(--cream); margin: 0 0 18px; }
         .rp-lead { color: var(--cream-dim); margin: -6px 0 20px; }
         .rp-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
         .rp-steps li { display: flex; flex-direction: column; gap: 6px; color: var(--cream-dim); line-height: 1.55; border: 1px solid var(--border); border-radius: 16px; padding: 20px; }

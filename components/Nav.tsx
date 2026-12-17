@@ -54,10 +54,10 @@ export default function Nav() {
         </Link>
 
         {/* Desktop nav */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }} className="nav-desktop">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }} className="nav-desktop">
           {navLinks.map(l => (
             <Link key={l.href} href={l.href} style={{
-              fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '0.14em',
+              fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: '14px', letterSpacing: '0.07em',
               textTransform: 'uppercase',
               color: isActive(l.href) ? 'var(--gold)' : 'var(--cream-dim)',
               transition: 'color 0.2s',
@@ -68,7 +68,7 @@ export default function Nav() {
 
           <Link href="/cart" style={{
             display: 'flex', alignItems: 'center', gap: '7px',
-            fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '0.14em',
+            fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: '14px', letterSpacing: '0.07em',
             textTransform: 'uppercase', color: pathname === '/cart' ? 'var(--gold)' : 'var(--cream-dim)',
             transition: 'color 0.2s',
           }}>
@@ -86,7 +86,7 @@ export default function Nav() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }} className="nav-mobile">
           <CalmToggle iconOnly />
           <ThemeToggle />
-          <Link href="/cart" style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--cream-dim)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+          <Link href="/cart" style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--cream-dim)', display: 'flex', alignItems: 'center', gap: '5px' }}>
             Cart {count > 0 && <span style={{ background: 'var(--gold)', color: 'var(--black)', width: '15px', height: '15px', borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '8px', fontWeight: 700 }}>{count}</span>}
           </Link>
           <button onClick={() => setOpen(o => !o)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '5px', padding: '12px 4px' }}>
@@ -99,7 +99,7 @@ export default function Nav() {
       {open && (
         <div style={{ position: 'fixed', top: 'var(--nav-h)', inset: '0', background: 'var(--black-2)', zIndex: 99, display: 'flex', flexDirection: 'column', padding: '48px 20px', borderTop: '1px solid var(--border)' }}>
           {[...navLinks, { href: '/cart', label: 'Cart' }].map(l => (
-            <Link key={l.href} href={l.href} style={{ fontFamily: 'var(--font-display)', fontSize: '36px', fontWeight: 300, color: 'var(--cream)', padding: '14px 0', borderBottom: '1px solid var(--border)' }}>
+            <Link key={l.href} href={l.href} style={{ fontFamily: 'var(--font-display)', fontSize: '36px', fontWeight: 600, color: 'var(--cream)', padding: '14px 0', borderBottom: '1px solid var(--border)' }}>
               {l.label}
             </Link>
           ))}

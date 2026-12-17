@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import SignupForm from './SignupForm';
 import LocalPrice from './LocalPrice';
+import BundleOfferCard from './BundleOfferCard';
+import type { Bundle } from '@/lib/bundles';
+import type { Product } from '@/lib/products';
 import {
   ANSWERS, QUESTIONS, BETTER_QUESTION, BETTER_ANSWERS, NUMB_QUESTION, STAGES, SAFETY, CRISIS_LINES,
   stageFor, planId, type StageId,
@@ -12,7 +15,9 @@ export type CheckProduct = { slug: string; name: string; image: string; price: n
 
 // One question at a time, big tap targets, a visible way back. Nothing is
 // sent anywhere: the answers and the result stay in this browser tab.
-export default function BurnoutCheck({ products }: { products: CheckProduct[] }) {
+// pair: the bundle for a stage that recommends two products (both live), shown
+// instead of two separate cards so the 25% saving is one tap away.
+export default function BurnoutCheck({ products, pair }: { products: CheckProduct[]; pair?: { bundle: Bundle; products: Product[] } }) {
   const total = QUESTIONS.length + 1; // 10 scored + "feeling better"
   const [step, setStep] = useState(-1); // -1 = intro
   const [answers, setAnswers] = useState<number[]>([]);
@@ -96,7 +101,9 @@ export default function BurnoutCheck({ products }: { products: CheckProduct[] })
 
       <div className="bc-card">
         <div className="eyebrow">Your next step</div>
-        {recs.length ? (
+        {recs.length > 1 && pair && st.products.every(s => pair.bundle.slugs.includes(s)) ? (
+          <BundleOfferCard bundle={pair.bundle} products={pair.products} heading="Two tools for this stage" />
+        ) : recs.length ? (
           <>
             <h3 className="bc-h3">{recs.length > 1 ? 'Two tools for this stage' : 'A tool for this stage'}</h3>
             <div className="bc-recs">

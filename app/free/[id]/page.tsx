@@ -3,15 +3,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import SignupForm from '@/components/SignupForm';
-import { FREEBIES, getFreebie } from '@/lib/freebies';
+import { LISTED_FREEBIES, getFreebie } from '@/lib/freebies';
 
 export function generateStaticParams() {
-  return FREEBIES.map(f => ({ id: f.id }));
+  return LISTED_FREEBIES.map(f => ({ id: f.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const f = getFreebie((await params).id);
-  if (!f) return { title: 'Not found', robots: { index: false } };
+  if (!f || f.hidden) return { title: 'Not found', robots: { index: false } };
   const url = `https://kiteestudio.com/free/${f.id}`;
   return {
     title: { absolute: `${f.seoTitle} — KiTee Studio` },
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function FreebiePage({ params }: { params: Promise<{ id: string }> }) {
   const f = getFreebie((await params).id);
-  if (!f) notFound();
+  if (!f || f.hidden) notFound();
   return (
     <section style={{ paddingTop: 'calc(var(--nav-h) + 56px)', paddingBottom: 96 }}>
       <div className="container">

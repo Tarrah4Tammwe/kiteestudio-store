@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getLiveProducts } from '@/lib/db';
 import { COLLECTIONS, DEPARTMENTS } from '@/lib/catalog';
-import { FREEBIES } from '@/lib/freebies';
+import { LISTED_FREEBIES } from '@/lib/freebies';
 import { publishedGuides } from '@/lib/guides';
 
 // Next.js writes video titles and descriptions into the XML as they are, so
@@ -19,11 +19,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/custom/estimate`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/custom/referrals`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     { url: `${base}/free`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${base}/free/burnout-stage-check`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/spoons`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/guides`, changeFrequency: 'weekly', priority: 0.8 },
     ...publishedGuides().map(g => ({ url: `${base}/guides/${g.slug}`, lastModified: new Date(g.updated || g.published), changeFrequency: 'monthly' as const, priority: 0.7 })),
-    ...FREEBIES.map(f => ({ url: `${base}/free/${f.id}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
+    ...LISTED_FREEBIES.map(f => ({ url: `${base}/free/${f.id}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...['contact', 'refunds', 'terms', 'privacy'].map(path => ({
       url: `${base}/${path}`,
       changeFrequency: 'yearly' as const,

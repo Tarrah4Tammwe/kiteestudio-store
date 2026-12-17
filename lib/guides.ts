@@ -21,6 +21,7 @@ export type Block =
   | { t: 'nudge'; text: string } // a soft, one-line pointer mid-guide to the next step at the end
   | { t: 'bridge'; slug: string; lead: string; points: string[] } // the guide's next step: why this tool, then the reader offer
   | { t: 'table'; caption: string; head: string[]; rows: string[][] }
+  | { t: 'tool'; href: string; label: string; title: string; text: string } // a free tool to try right now, mid-guide
   | { t: 'sources'; items: { label: string; href: string }[] } // where the numbers come from
   | { t: 'custom'; lead: string; points: string[] }; // next step for business guides: the custom-work cost estimator, with live starting prices
 
@@ -184,6 +185,7 @@ export const GUIDES: Guide[] = [
         { text: 'You have more shutdowns or meltdowns.' },
         { text: 'You feel flat, foggy or far away from yourself.' },
       ] },
+      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Which stage of burnout are you in?', text: 'Answer 10 quick questions and see your stage straight away, with a free one-page plan for it. Private: your answers never leave your device.' },
       { t: 'h2', text: 'Recovery happens in stages' },
       { t: 'ol', items: [
         { b: 'Stop the drain.', text: 'Cut every demand you can for now: plans, extra tasks, masking where it’s safe not to.' },

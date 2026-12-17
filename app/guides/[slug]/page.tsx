@@ -61,6 +61,14 @@ function render(block: Block, i: number, products: Product[], guideSlug: string,
         </table>
       </div>
     );
+    case 'tool': return (
+      <Link key={i} href={block.href} className="guide-tool">
+        <span className="lbl">{block.label}</span>
+        <span className="ttl">{block.title}</span>
+        <span className="txt">{block.text}</span>
+        <span className="go">Take the check →</span>
+      </Link>
+    );
     case 'sources': return (
       <p key={i} className="guide-sources">Where these numbers come from: {block.items.map((x, j) => <span key={x.href}>{j > 0 && '; '}<a href={x.href} target="_blank" rel="noopener">{x.label}</a></span>)}. Prices change, so treat them as a guide, not a quote.</p>
     );

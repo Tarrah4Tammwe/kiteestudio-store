@@ -79,6 +79,27 @@ export const BUNDLES: Bundle[] = [
     percent: BUNDLE_PERCENT,
     why: 'Keep the budget and suppliers in hand, then sail through the week itself.',
   },
+  {
+    id: 'midnight-author-pair',
+    name: 'Midnight author pair',
+    slugs: ['author-launch-kit-midnight-romantasy', 'author-press-kit-midnight-plum-template'],
+    percent: BUNDLE_PERCENT,
+    why: 'Plan the launch, then send out a press kit in the same plum and gold look.',
+  },
+  {
+    id: 'cosy-author-pair',
+    name: 'Cosy author pair',
+    slugs: ['author-launch-kit-cosy-paper', 'author-press-kit-warm-paper-template'],
+    percent: BUNDLE_PERCENT,
+    why: 'Plan the launch in your cosy notebook, then send out a press kit with the same warm paper feel.',
+  },
+  {
+    id: 'booktok-author-pair',
+    name: 'BookTok author pair',
+    slugs: ['author-launch-kit-bold-booktok', 'author-press-kit-zine-collage-template'],
+    percent: BUNDLE_PERCENT,
+    why: 'Plan a loud, bright launch, then send out a press kit with the same bold collage energy.',
+  },
 ];
 
 export function getBundle(id: string): Bundle | undefined {

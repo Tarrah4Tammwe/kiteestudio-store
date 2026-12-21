@@ -10,7 +10,10 @@ type Props = { searchParams: Promise<{ q?: string | string[]; sort?: string | st
 const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v)?.trim() ?? '';
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const q = first((await searchParams).q);
+  const sp = await searchParams;
+  const q = first(sp.q);
+  // Energy views are a filtered copy of the shop: keep them out of search.
+  if (!q && parseSpoons(sp.spoons)) return { title: 'Shop by energy', robots: { index: false, follow: true }, alternates: { canonical: 'https://kiteestudio.com/shop' } };
   if (q) return { title: `Search: ${q}`, robots: { index: false, follow: true }, alternates: { canonical: 'https://kiteestudio.com/shop' } };
   return {
     title: 'Shop — Apps, Website Templates & Press Kits',
@@ -29,6 +32,27 @@ export default async function ShopPage({ searchParams }: Props) {
   const products = await getLiveProducts();
   const q = first(params.q).slice(0, 80);
 
+  const spoons = parseSpoons(params.spoons);
+
+  // Smart store: "how much energy have you got?" across the whole shop.
+  if (!q && spoons) {
+    return (
+      <ShopBrowse
+        all={products}
+        products={products}
+        title={spoons === 1 ? 'Tools for a low-spoon day' : 'Tools for a gentle day'}
+        description={spoons === 1
+          ? 'Everything here opens and works straight away. Tools built around spoons come first.'
+          : 'Open-and-go tools plus ones with a short first setup. Tools built around spoons come first.'}
+        crumbs={[{ href: '/shop', label: 'Shop' }, { label: 'By energy' }]}
+        activeHref=""
+        basePath="/shop"
+        sort={parseSort(params.sort)}
+        spoons={spoons}
+      />
+    );
+  }
+
   if (!q) return <ShopHome products={products} />;
 
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -46,7 +70,7 @@ export default async function ShopPage({ searchParams }: Props) {
       activeHref=""
       basePath="/shop"
       sort={parseSort(params.sort)}
-      spoons={parseSpoons(params.spoons)}
+      spoons={spoons}
       query={q}
     />
   );

@@ -105,6 +105,27 @@ const DRAFT: Record<string, Spoons> = {
   'stargazer-stream-overlay-pack': 2,
 };
 
+// ─── Products built around spoons ───────────────────────────────────────────
+// Tools whose own features work with energy the spoon way (a spoon or energy
+// gauge, a low-spoon mode, energy check-ins). Shown first on /spoons and
+// whenever someone filters by energy. One plain line each says how.
+export const SPOON_METHOD: Record<string, string> = {
+  'audhd-life-os': 'Daily spoon-theory check-in, and every task carries an energy cost',
+  'the-whole-picture': 'Low-spoon mode: one number and one button on hard days',
+  'dopamine-daily-low-spoon-day-planner': 'A whole planner made for low-spoon days',
+  'audhd-daily-weekly-planner': 'Sorts your tasks for low-spoon and high-spoon days',
+  'social-battery-calculator': 'Budgets your social energy before you say yes',
+  'burnout-recovery-blueprint': 'A daily energy check-in that paces your recovery',
+  'haven-journal': 'Logs energy beside pain, mood and sleep, so patterns show',
+};
+
+export const usesSpoonMethod = (slug: string) => slug in SPOON_METHOD;
+
+/** Spoon-method products first, keeping everything else in its order. */
+export function spoonMethodFirst<T extends { slug: string }>(list: T[]): T[] {
+  return [...list.filter(p => usesSpoonMethod(p.slug)), ...list.filter(p => !usesSpoonMethod(p.slug))];
+}
+
 /** Draft rating for a product: the list above, else a rule by type. */
 export function spoonsFor(p: Pick<Product, 'slug' | 'productType' | 'name'>): Spoons {
   const set = DRAFT[p.slug];

@@ -93,6 +93,13 @@ export const BUNDLES: Bundle[] = [
     percent: BUNDLE_PERCENT,
     why: 'Plan the launch in your cosy notebook, then send out a press kit with the same warm paper feel.',
   },
+  {
+    id: 'booktok-author-pair',
+    name: 'BookTok author pair',
+    slugs: ['author-launch-kit-bold-booktok', 'author-press-kit-zine-collage-template'],
+    percent: BUNDLE_PERCENT,
+    why: 'Plan a loud, bright launch, then send out a press kit with the same bold collage energy.',
+  },
 ];
 
 export function getBundle(id: string): Bundle | undefined {

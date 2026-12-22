@@ -114,10 +114,12 @@ export const COLLECTIONS: Collection[] = [
     feel: "I’m running on empty",
     image: '/images/products/grounding-board/grounding-board-main.jpg',
     slugs: [
-      'burnout-recovery-blueprint', 'grounding-board', 'aura-grounding-mixer', 'social-battery-calculator',
+      // Built around spoons first, then the other gentle tools.
+      'dopamine-daily-low-spoon-day-planner', 'social-battery-calculator', 'burnout-recovery-blueprint',
+      'grounding-board', 'aura-grounding-mixer',
       'heat-wave-survival-trilogy', 'heat-fog-survival-kit', 'heat-shutdown-shield', 'heat-sleep-reset',
       'post-diagnosis-rebuild-kit', 'unmasking-roadmap',
-      'dopamine-daily-low-spoon-day-planner', 'dopamine-daily-burnout-recovery-planner', 'mists-focus-companion',
+      'dopamine-daily-burnout-recovery-planner', 'mists-focus-companion',
     ],
   },
   {

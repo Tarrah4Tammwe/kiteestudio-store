@@ -147,7 +147,7 @@ export default async function CustomWorkPage() {
       <section className="cw-refer" aria-labelledby="refer-title">
         <div className="container">
           <div className="cw-refer-card">
-            <div className="eyebrow">KiTee Partners</div>
+            <div className="eyebrow">Refer &amp; earn</div>
             <h2 id="refer-title">Not after a project yourself?</h2>
             <p>You might know someone who is. Send them my way: they get {CLIENT_PCT}% off, and you earn {REWARD_PCT}% once their project is paid.</p>
             <Link href="/custom/referrals" className="btn-gold">Refer someone</Link>

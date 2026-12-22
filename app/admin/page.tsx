@@ -2245,7 +2245,7 @@ function ReferralsView({ go, run, say }: { go: Go; run: Run; say: (m: string, ok
   return (
     <div className="bo-stack" style={{ gap: 20 }}>
       <div className="bo-between">
-        <div><h1>Referrals</h1><div className="bo-muted">People who send clients your way. Their friends get 5% off. You pay them 10% (15% once they’re a KiTee Partner) after the client has paid in full and 30 days have passed.</div></div>
+        <div><h1>Referrals</h1><div className="bo-muted">People who send clients your way. Their friends get 5% off. You pay them 10% (15% once they’re a Gold Partner) after the client has paid in full and 30 days have passed.</div></div>
         <div className="bo-row"><button className="bo-btn" onClick={() => window.open('/custom/referrals', '_blank')}>View partner page ↗</button></div>
       </div>
 
@@ -2283,11 +2283,11 @@ function ReferralsView({ go, run, say }: { go: Go; run: Run; say: (m: string, ok
         <div><button className="bo-btn primary" type="submit" disabled={!!busy || !f.name.trim() || !f.email.trim()}>Add and email their link</button></div>
       </form>
 
-      {partners.length === 0 ? <section className="bo-card bo-empty">✦ No partners yet. Add your first one above, or share kiteestudio.com/custom/referrals.</section> : partners.map(r => (
+      {partners.length === 0 ? <section className="bo-card bo-empty">✦ No partners yet. Add your first one above, or share kiteestudio.com/partners.</section> : partners.map(r => (
         <section key={r.code} className="bo-card bo-stack">
           <div className="bo-between" style={{ alignItems: 'center' }}>
             <div>
-              <h2 style={{ margin: 0 }}>{r.name} {r.partner && <span className="bo-tag ok">KiTee Partner · 15%</span>} {r.status === 'paused' && <span className="bo-tag grey">Paused</span>}</h2>
+              <h2 style={{ margin: 0 }}>{r.name} {r.partner && <span className="bo-tag ok">Gold Partner · 15%</span>} {r.status === 'paused' && <span className="bo-tag grey">Paused</span>}</h2>
               <div className="bo-muted">{r.email} · code <strong>{r.code}</strong> · {r.lines.length} referred · {r.completed} paid in full{r.credit ? ` · credit given ${pence(r.credit)}` : ''}{r.paidCash ? ` · cash paid ${pence(r.paidCash)}` : ''}</div>
               {r.note && <div className="bo-small">{r.note}</div>}
             </div>

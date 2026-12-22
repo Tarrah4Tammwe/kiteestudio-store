@@ -44,6 +44,11 @@ const nextConfig = {
   // originals for big views) by lib/imageLoader.ts, not Vercel's paid image
   // optimiser, whose free allowance ran out and broke images store-wide.
   images: { loader: 'custom', loaderFile: './lib/imageLoader.ts', remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' }] },
+  // kiteestudio.com/partners: the short address for the referral programme,
+  // easy to say and send. The page itself stays at /custom/referrals.
+  async redirects() {
+    return [{ source: '/partners', destination: '/custom/referrals', permanent: true }];
+  },
   async headers() {
     return [
       {

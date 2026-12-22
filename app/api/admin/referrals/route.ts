@@ -24,7 +24,7 @@ async function sendLink(r: Referrer) {
       <p style="font-size:15px;line-height:1.7"><strong>How it works</strong><br>
       • Anyone who uses your link gets <strong>${CLIENT_PCT}% off</strong> their first website or app with me. The link is remembered for 60 days. They can also just mention your code: <strong>${esc(r.code)}</strong>.<br>
       • You earn <strong>${REWARD_PCT}%</strong> of what they pay, once they’ve paid in full and ${REFUND_DAYS} days have passed. Take it as cash, or as ${REWARD_PCT * CREDIT_MULTIPLIER}% in credit towards your own work or care plan.<br>
-      • After ${PARTNER_AFTER} successful referrals you become a <strong>KiTee Partner</strong> and earn ${PARTNER_PCT}% on every referral after that.<br>
+      • After ${PARTNER_AFTER} successful referrals you become a <strong>Gold Partner</strong> and earn ${PARTNER_PCT}% on every referral after that.<br>
       • When you share the link, please say you get a reward if they go ahead (a simple “I get a thank-you if you book” is enough). Advertising rules in most countries ask for this.<br>
       • No referring yourself, and I only take on projects I’m right for, so a referral isn’t a promise of a booking.</p>
       ${emailButton(`${SITE_URL}/custom/referrals`, 'Read the full partner terms')}

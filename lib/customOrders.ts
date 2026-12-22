@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { sbAdmin } from './adminData';
 import { esc } from './support';
+import type { Referral } from './referrals';
 
 // Custom work (client websites and apps), kept in the site_settings key/value
 // table like the support inbox, so no database migration is needed:
@@ -22,7 +23,9 @@ export type CustomFile = { name: string; path: string; size: number };
 export const CURRENCIES = ['gbp', 'usd', 'cad', 'aud', 'nzd'] as const;
 export type Currency = typeof CURRENCIES[number];
 export const asCurrency = (c: unknown): Currency => (CURRENCIES as readonly string[]).includes(String(c)) ? c as Currency : 'gbp';
-export type Quote = { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string; currency?: Currency; kickoff?: string };
+// total = what the client pays. With a referral, fullTotal is the price before
+// the referral discount (discountPct).
+export type Quote = { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string; currency?: Currency; kickoff?: string; fullTotal?: number; discountPct?: number };
 // The client's acceptance of the Client Agreement, saved when they tick the box
 // and go to pay the deposit, so there is a record of exactly what they agreed to.
 export type Acceptance = { name: string; email: string; buyer: 'business' | 'individual'; at: string; termsVersion: string; quote: string; ip: string };
@@ -38,9 +41,10 @@ export type CustomOrder = {
   balance: Payment | null;
   acceptance?: Acceptance | null;
   note: string; // Tarrah's private notes
+  referral?: Referral; // who sent them, and the partner's reward once paid
 };
 
-export const KINDS = ['Website', 'Online shop', 'Business app', 'Personal app', 'Something else'];
+export const KINDS = ['Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Something else'];
 export const BUDGETS = ['Under £500', '£500–£1,000', '£1,000–£2,500', '£2,500–£5,000', '£5,000+', 'Not sure yet'];
 export const TIMELINES = ['No rush', 'Within a month', 'Within 2–3 months', 'I have a fixed date'];
 
@@ -59,6 +63,7 @@ export const DEFAULT_SETTINGS: CustomSettings = {
     { id: 'site-plus', name: 'Website with booking, blog or shop', from: 1800, blurb: '5–12 pages plus the parts that do the work: bookings, a blog, a few products, sign-ups.' },
     { id: 'app', name: 'Custom app with logins', from: 1500, blurb: 'Client trackers, booking systems, dashboards. The spreadsheet you keep fighting, turned into a proper app.' },
     { id: 'shop', name: 'Full online shop', from: 4500, blurb: 'Payments, instant downloads, discount codes and your own back office, like the KiTee Studio shop.' },
+    { id: 'ai', name: 'AI features', from: 750, blurb: 'An assistant that knows your business, or AI built into your site or app to draft, summarise and sort. Runs on your own AI account, so it stays yours.' },
   ],
   care: [
     { id: 'essentials', name: 'Essentials', price: 45, blurb: 'Hosting kept running, security updates, backups, uptime checks and 30 minutes of small changes a month.' },

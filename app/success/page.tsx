@@ -53,10 +53,10 @@ function SuccessContent() {
 
         <div className="eyebrow" style={{ justifyContent: 'center', marginBottom: '16px' }}>Order confirmed</div>
 
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(40px, 6vw, 68px)', fontWeight: 300, lineHeight: 0.95, color: 'var(--cream)', marginBottom: '8px' }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(40px, 6vw, 68px)', fontWeight: 600, lineHeight: 0.95, color: 'var(--cream)', marginBottom: '8px' }}>
           You're all set.
         </h1>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 400, color: 'var(--gold)', marginBottom: '28px' }}>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 600, color: 'var(--gold)', marginBottom: '28px' }}>
           Check your inbox.
         </h2>
 
@@ -69,11 +69,11 @@ function SuccessContent() {
           steps: ['Open the download link in your email', 'Unzip the download if it’s a .zip file', 'Open the guide first, then open your product in your browser'],
         }]).map((box, b) => (
           <div key={b} style={{ background: 'var(--plum-mid)', border: '1px solid var(--border)', padding: '28px', marginBottom: '24px', textAlign: 'left' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '18px' }}>{box.title}</div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '18px' }}>{box.title}</div>
             {box.greeting && <p style={{ fontSize: '15px', color: 'var(--cream)', lineHeight: 1.7, margin: '0 0 16px' }}>{box.greeting}</p>}
             {box.steps.map((s, i) => (
               <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', marginBottom: i < box.steps.length - 1 ? '12px' : 0 }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--gold)', flexShrink: 0, marginTop: '2px', letterSpacing: '0.08em' }}>0{i + 1}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: 'var(--gold)', flexShrink: 0, marginTop: '2px', letterSpacing: '0.08em' }}>0{i + 1}</span>
                 <span style={{ fontSize: '14px', color: 'var(--cream-dim)', lineHeight: 1.65 }}>{s}</span>
               </div>
             ))}

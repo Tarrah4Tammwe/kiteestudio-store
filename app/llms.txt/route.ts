@@ -13,8 +13,8 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 const INTRO = `# KiTee Studio
 
-> KiTee Studio is a UK digital products studio that builds downloadable
-> utility apps and website templates. Every product is a single
+> KiTee Studio is a digital products studio, based in the UK and selling
+> worldwide, that builds downloadable utility apps and website templates. Every product is a single
 > self-contained file: buy once, download, and own it forever. No
 > subscriptions, no accounts, no hosting required. Built by a neurodivergent
 > brain, for every brain: tools designed for AuDHD and neurodivergent adults
@@ -35,12 +35,14 @@ const INTRO = `# KiTee Studio
 - Custom work: websites, online shops and apps made to order, with fixed
   quotes (https://kiteestudio.com/custom). Free cost estimator:
   https://kiteestudio.com/custom/estimate
+- Referral partners: refer a custom work client and earn 10% (they get 5%
+  off): https://kiteestudio.com/custom/referrals (short link: https://kiteestudio.com/partners)
 `;
 
 const FACTS = `## Key facts
 
 - One-time purchases. No subscriptions, ever.
-- Prices are in GBP. Sold to the UK, US, Canada, Australia and New Zealand.
+- Prices are in GBP, with an approximate price in the visitor's own currency. Sold worldwide.
 - Instant digital download after purchase. Nothing is shipped.
 - Refund policy: ${BASE}/refunds
 - Contact and support: ${BASE}/contact
@@ -69,6 +71,7 @@ export async function GET() {
     INTRO,
     ...sections,
     `## Guides\n\nPlain-English guides written from lived experience: ${BASE}/guides\n\n${publishedGuides().map(g => `- [${g.title}](${BASE}/guides/${g.slug}): ${oneLine(g.description)}`).join('\n')}\n`,
+    `## Free tools\n\n- [Help me choose](${BASE}/help-me-choose): a product finder for people who don't know what they need. Up to 4 quick questions (money, energy, focus, planning, business, website, health, events), then the 3 best-matched live products, ranked, each with one line on why it fits.\n- [Burnout Stage Check](${BASE}/free/burnout-stage-check): a free 2-minute self-check for autistic, ADHD and AuDHD burnout. 10 questions, an instant stage (Steady, Running low, Pushing through, Burnt out or Recovering) and a free one-page plan by email. Answers stay in the browser.\n- [Website cost estimator](${BASE}/custom/estimate): a free price range for a custom website, shop or app in 5 taps.\n`,
     collections.length ? `## Collections (shop by how today feels)\n\n${collections.join('\n')}\n` : '',
     FACTS,
   ].filter(Boolean).join('\n');

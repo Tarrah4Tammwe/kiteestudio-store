@@ -60,6 +60,9 @@ export const PRICE_LIST: Record<string, number> = {
   'client-onboarding-kit': 29,
   'simple-bookkeeping': 29,
   'author-launch-kit': 35,
+  'author-launch-kit-midnight-romantasy': 45, // approved by Tarrah 18 Dec
+  'author-launch-kit-cosy-paper': 45,
+  'author-launch-kit-bold-booktok': 45,
   'freelance-business-starter': 35,
   'cleaning-starter-kit': 39,
   'postplanned': 39,

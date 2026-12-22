@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { COLLECTIONS } from '@/lib/catalog';
 import type { Product } from '@/lib/products';
 
-// Big, at-a-glance "how are you today?" picker. Built for low-energy visits:
+// Compact, at-a-glance "how are you today?" picker. Built for low-energy visits:
 // one feeling per tile, a clear icon, one tap to the right collection.
 const ICONS: Record<string, JSX.Element> = {
   // A spoon with a low battery: low spoon days
@@ -39,7 +39,6 @@ export default function MoodPicker({ products }: { products: Product[] }) {
               <Link key={c.id} href={`/shop/collections/${c.id}`} className={`mood-tile mood-${c.id}`}>
                 <span className="mood-icon">{ICONS[c.id]}</span>
                 <span className="mood-feel">{c.feel}</span>
-                <span className="mood-name">{c.label}</span>
                 <span className="mood-go">{n} tools <span aria-hidden="true">→</span></span>
               </Link>
             );

@@ -1,18 +1,21 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import Link from 'next/link';
 import LegalPage from '@/components/LegalPage';
 import SupportForm from '@/components/SupportForm';
+import { CONTACT_EMAIL } from '@/lib/mail';
 
 export const metadata: Metadata = {
   title: 'Contact',
   description: 'Get help with a KiTee Studio order, download or product question.',
   alternates: { canonical: 'https://kiteestudio.com/contact' },
+  ...share({ title: 'Contact — KiTee Studio', description: 'Get help with a KiTee Studio order, download or product question.', path: '/contact' }),
 };
 
 export default function ContactPage() {
   return (
     <LegalPage eyebrow="Help" title="Contact">
-      <p>Send us a message below. A real person reads every one, and we reply by email within 2 working days.</p>
+      <p>Send us a message below, or email <a href={`mailto:${CONTACT_EMAIL}`}><strong>{CONTACT_EMAIL}</strong></a>. A real person reads every one, and we reply within 2 working days.</p>
       <SupportForm />
 
       <h2>Help with an order</h2>

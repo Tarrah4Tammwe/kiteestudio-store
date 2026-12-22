@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import Link from 'next/link';
 import { publishedGuides, GROUP_LABELS, formatGuideDate } from '@/lib/guides';
 import SignupForm from '@/components/SignupForm';
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   title: 'Guides: Practical Help for Neurodivergent Life, Planning and Work',
   description: 'Plain-English guides from KiTee Studio on AuDHD, burnout, low spoon days, planning and running a small business, written from lived experience by a neurodivergent founder.',
   alternates: { canonical: 'https://kiteestudio.com/guides' },
+  ...share({ title: 'Guides: Practical Help for Neurodivergent Life, Planning and Work — KiTee Studio', description: 'Plain-English guides from KiTee Studio on AuDHD, burnout, low spoon days, planning and running a small business, written from lived experience by a neurodivergent founder.', path: '/guides' }),
 };
 
 export default function GuidesPage() {
@@ -27,7 +29,7 @@ export default function GuidesPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <div className="container">
         <div className="eyebrow">Guides</div>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 300, fontSize: 'clamp(38px,5vw,64px)', color: 'var(--cream)', margin: '10px 0 14px' }}>Guides for real life</h1>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(38px,5vw,64px)', color: 'var(--cream)', margin: '10px 0 14px' }}>Guides for real life</h1>
         <p style={{ color: 'var(--cream-dim)', maxWidth: 600, marginBottom: 44 }}>Practical, plain-English help for neurodivergent life, everyday planning, big moments and small business. Written from lived experience, with a new guide every fortnight. Each guide ends with the tool that helps most, and guide readers get {READER_PERCENT}% off it.</p>
         <div className="guide-list">
           {guides.map(g => (
@@ -40,7 +42,7 @@ export default function GuidesPage() {
           ))}
         </div>
         <div className="guide-end" style={{ maxWidth: 560 }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 400, fontSize: 30, color: 'var(--cream)', margin: '0 0 8px' }}>Get the next guide by email</h2>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 30, color: 'var(--cream)', margin: '0 0 8px' }}>Get the next guide by email</h2>
           <p style={{ color: 'var(--cream-dim)', margin: '0 0 18px' }}>One email a month with a guide picked for you, a subscriber-only code, and 10% off your first order.</p>
           <SignupForm source="guides" />
         </div>

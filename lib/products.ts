@@ -53,9 +53,12 @@ export type Product = {
   imageWide?: string;      // 16:9 copy of the main image (social cards, Product schema)
   gallery?: string[];      // additional real screenshots — product page shows these alongside `image`
   video?: string;          // muted looping demo clip — plays on hover on cards, autoplays on the product page
+  sound?: string;          // the demo video has the product's real sound; short line on what you'll hear (shows a "Hear it" button)
   mockupCount?: number;
   seoTitle?: string;
   seoDescription?: string;
+  fullPrice?: number;      // normal price from Admin (set by getLiveProducts); `price` is the sale price while on sale
+  salePrice?: number | null;
 };
 
 // ─── Template categories ─────────────────────────────────────────────────────
@@ -358,6 +361,102 @@ const ALL_PRODUCTS: Product[] = [
     ],
     seoTitle: 'Author Launch Kit — Book Launch & Royalty Tracker',
     seoDescription: 'A downloadable app for authors to track a book launch and royalty income in one place. Offline, no subscription, no spreadsheet required.',
+  },
+
+  {
+    id: 'author-launch-kit-midnight-romantasy',
+    slug: 'author-launch-kit-midnight-romantasy',
+    name: 'Author Launch Kit: Midnight Romantasy Edition',
+    tagline: 'Your launch, in candlelight and gold.',
+    description: 'The Author Launch Kit in a dark plum and gold look, made for romantasy and fantasy authors. Plan the whole launch day by day, keep your ARC team on track, and see what every store, ad and newsletter swap really pays, all in one beautiful app that works offline.',
+    price: 45,
+    priceId: '',
+    productType: 'app',
+    category: 'productivity-daily-life',
+    categoryLabel: 'Productivity & Daily Life',
+    categorySlug: 'productivity-daily-life',
+    status: 'coming-soon',
+    badge: 'Premium',
+    image: '/images/products/author-launch-kit-midnight-romantasy/author-launch-kit-midnight-romantasy-main.jpg',
+    imageWide: '/images/products/author-launch-kit-midnight-romantasy/author-launch-kit-midnight-romantasy-wide.jpg',
+    gallery: ['/images/products/author-launch-kit-midnight-romantasy/author-launch-kit-midnight-romantasy-2.jpg', '/images/products/author-launch-kit-midnight-romantasy/author-launch-kit-midnight-romantasy-3.jpg', '/images/products/author-launch-kit-midnight-romantasy/author-launch-kit-midnight-romantasy-4.jpg', '/images/products/author-launch-kit-midnight-romantasy/author-launch-kit-midnight-romantasy-5.jpg', '/images/products/author-launch-kit-midnight-romantasy/author-launch-kit-midnight-romantasy-6.jpg', '/images/products/author-launch-kit-midnight-romantasy/author-launch-kit-midnight-romantasy-7.jpg'],
+    video: '/videos/author-launch-kit-midnight-romantasy-demo.mp4',
+    features: [
+      'Launch HQ: countdown to launch day, today\'s next step and every number at a glance',
+      '29-step launch plan, each step dated from your launch day (add your own, print it)',
+      'ARC team tracker: invited, sent, reading, reviewed, plus a reminder you can copy in one tap',
+      'Royalties by month and by store, in any currency',
+      'Ads & newsletter: what each ad or swap cost, what it earned back, and subscriber growth',
+      'Content calendar with Fill my launch posts (13 launch posts in one tap) and 12 copy prompts',
+      'Add your own covers, explore a sample launch first, bring in data from the Classic kit',
+      'Works offline, saves to a file or your browser, no account, no subscription',
+    ],
+    seoTitle: 'Author Launch Kit: Midnight Romantasy Edition, Book Launch Planner & Royalty Tracker',
+    seoDescription: 'A dark plum and gold book launch planner for romantasy and fantasy authors: dated launch plan, ARC tracker, royalties, ads and content calendar. Offline, no subscription.',
+  },
+
+  {
+    id: 'author-launch-kit-cosy-paper',
+    slug: 'author-launch-kit-cosy-paper',
+    name: 'Author Launch Kit: Cosy Paper Edition',
+    tagline: 'Your launch notebook, with tabs, washi tape and a little handwriting.',
+    description: 'The Author Launch Kit as a cosy paper notebook, made for cosy mystery, book club and women’s fiction authors. Plan the whole launch day by day, keep your ARC team on track, and see what every store, ad and newsletter swap really pays, all in one warm, friendly app that works offline.',
+    price: 45,
+    priceId: '',
+    productType: 'app',
+    category: 'productivity-daily-life',
+    categoryLabel: 'Productivity & Daily Life',
+    categorySlug: 'productivity-daily-life',
+    status: 'coming-soon',
+    badge: 'Premium',
+    image: '/images/products/author-launch-kit-cosy-paper/author-launch-kit-cosy-paper-main.jpg',
+    imageWide: '/images/products/author-launch-kit-cosy-paper/author-launch-kit-cosy-paper-wide.jpg',
+    gallery: ['/images/products/author-launch-kit-cosy-paper/author-launch-kit-cosy-paper-2.jpg', '/images/products/author-launch-kit-cosy-paper/author-launch-kit-cosy-paper-3.jpg', '/images/products/author-launch-kit-cosy-paper/author-launch-kit-cosy-paper-4.jpg', '/images/products/author-launch-kit-cosy-paper/author-launch-kit-cosy-paper-5.jpg', '/images/products/author-launch-kit-cosy-paper/author-launch-kit-cosy-paper-6.jpg', '/images/products/author-launch-kit-cosy-paper/author-launch-kit-cosy-paper-7.jpg'],
+    video: '/videos/author-launch-kit-cosy-paper-demo.mp4',
+    features: [
+      'Launch HQ: countdown to launch day, today\'s next step and every number at a glance',
+      '29-step launch plan, each step dated from your launch day (add your own, print it)',
+      'ARC team tracker: invited, sent, reading, reviewed, plus a reminder you can copy in one tap',
+      'Royalties by month and by store, in any currency',
+      'Ads & newsletter: what each ad or swap cost, what it earned back, and subscriber growth',
+      'Content calendar with Fill my launch posts (13 launch posts in one tap) and 12 copy prompts',
+      'Add your own covers, explore a sample launch first, bring in data from the Classic kit',
+      'Works offline, saves to a file or your browser, no account, no subscription',
+    ],
+    seoTitle: 'Author Launch Kit: Cosy Paper Edition, Book Launch Planner & Royalty Tracker',
+    seoDescription: 'A cosy notebook-style book launch planner for authors: dated launch plan, ARC tracker, royalties, ads and content calendar. Works offline, no subscription.',
+  },
+
+  {
+    id: 'author-launch-kit-bold-booktok',
+    slug: 'author-launch-kit-bold-booktok',
+    name: 'Author Launch Kit: Bold BookTok Edition',
+    tagline: 'Launch mode: on. Loud, bright and built for BookTok.',
+    description: 'The Author Launch Kit in hot pink and lime, made for rom-com, YA and BookTok authors. Plan the whole launch day by day, keep your ARC team on track, schedule your launch posts in one tap, and see what every store, ad and newsletter swap really pays, all in one app that works offline.',
+    price: 45,
+    priceId: '',
+    productType: 'app',
+    category: 'productivity-daily-life',
+    categoryLabel: 'Productivity & Daily Life',
+    categorySlug: 'productivity-daily-life',
+    status: 'coming-soon',
+    badge: 'Premium',
+    image: '/images/products/author-launch-kit-bold-booktok/author-launch-kit-bold-booktok-main.jpg',
+    imageWide: '/images/products/author-launch-kit-bold-booktok/author-launch-kit-bold-booktok-wide.jpg',
+    gallery: ['/images/products/author-launch-kit-bold-booktok/author-launch-kit-bold-booktok-2.jpg', '/images/products/author-launch-kit-bold-booktok/author-launch-kit-bold-booktok-3.jpg', '/images/products/author-launch-kit-bold-booktok/author-launch-kit-bold-booktok-4.jpg', '/images/products/author-launch-kit-bold-booktok/author-launch-kit-bold-booktok-5.jpg', '/images/products/author-launch-kit-bold-booktok/author-launch-kit-bold-booktok-6.jpg', '/images/products/author-launch-kit-bold-booktok/author-launch-kit-bold-booktok-7.jpg'],
+    video: '/videos/author-launch-kit-bold-booktok-demo.mp4',
+    features: [
+      'Launch HQ: countdown to launch day, today\'s next step and every number at a glance',
+      '29-step launch plan, each step dated from your launch day (add your own, print it)',
+      'ARC team tracker: invited, sent, reading, reviewed, plus a reminder you can copy in one tap',
+      'Royalties by month and by store, in any currency',
+      'Ads & newsletter: what each ad or swap cost, what it earned back, and subscriber growth',
+      'Content calendar with Fill my launch posts (13 launch posts in one tap) and 12 copy prompts',
+      'Add your own covers, explore a sample launch first, bring in data from the Classic kit',
+      'Works offline, saves to a file or your browser, no account, no subscription',
+    ],
+    seoTitle: 'Author Launch Kit: Bold BookTok Edition, Book Launch Planner & Royalty Tracker',
+    seoDescription: 'A bright, bold book launch planner for rom-com, YA and BookTok authors: dated launch plan, ARC tracker, launch post calendar, royalties and ads. Offline, no subscription.',
   },
 
   {
@@ -830,6 +929,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/grounding-board/grounding-board-4.jpg',
     ],
     video: '/videos/grounding-board-demo.mp4',
+    sound: 'Rain, ocean swell, brown noise and a focus tone',
     features: [
       'Guided grounding exercises',
       'Sensory check-in',
@@ -918,6 +1018,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/body-double-focus-guardian/body-double-focus-guardian-6.jpg',
     ],
     video: '/videos/body-double-focus-guardian-demo.mp4',
+    sound: 'Rain, café murmur, forest birds and lo-fi hum, layered live',
     features: [
       'Body-doubling focus sessions',
       'Task-based timer',
@@ -2088,6 +2189,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/aura-grounding-mixer/aura-grounding-mixer-3.jpg',
     ],
     video: '/videos/aura-grounding-mixer-demo.mp4',
+    sound: 'Brown noise, a cosmic hum and binaural tones, mixed live',
     features: [
       'Custom ambient sound mixer',
       'How-to-use guide included',

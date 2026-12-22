@@ -20,6 +20,7 @@ type View =
   | { name: 'custom' }
   | { name: 'project'; id: string }
   | { name: 'subscribers' }
+  | { name: 'referrals' }
   | { name: 'settings' };
 
 type Need = { id: string; tone: 'urgent' | 'warn' | 'info'; title: string; detail: string; action: string; target: string };
@@ -28,13 +29,20 @@ type Today = {
   needs: Need[];
   tasks: Task[];
   latest: Order[];
-  health: { payments: boolean; emails: boolean; feedCount: number; openSupport?: number; openCustom?: number };
+  health: { payments: boolean; emails: boolean; feedCount: number; openSupport?: number; openCustom?: number; organic?: Organic };
+};
+type Organic = {
+  status: 'good' | 'watch' | 'act'; visits: number; visitsPrev: number; change: number | null; allVisits: number;
+  bySource: { source: string; label: string; visits: number }[]; topPages: { path: string; visits: number }[];
+  daily: { date: string; organic: number }[]; tracking: boolean;
+  guides: number; daysSinceGuide: number | null; nextGuide: string | null; missingSeo: string[]; missingSeoCount: number;
 };
 type Task = {
   id: string; title: string; why: string; steps: string[]; link: string; linkLabel: string; chat: string;
   due: string; dueTime: string; area: string; kind: 'do' | 'review'; from: string;
   status: 'todo' | 'checking' | 'done' | 'cancelled'; answer: '' | 'approved' | 'changes';
   tarrahNote: string; sentBack: string; doneAt: string | null; confirmedAt: string | null;
+  proofs?: { path: string; name: string; at: string }[];
 };
 type AdminProduct = {
   slug: string; dbId: string | null; name: string; tagline: string; description: string;
@@ -99,7 +107,7 @@ function hashToView(h: string): View {
   if (a === 'orders' && b) return { name: 'order', key: decodeURIComponent(b) };
   if (a === 'support' && b) return { name: 'thread', id: b };
   if (a === 'custom' && b) return { name: 'project', id: b };
-  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support' || a === 'custom' || a === 'subscribers') return { name: a } as View;
+  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support' || a === 'custom' || a === 'subscribers' || a === 'referrals') return { name: a } as View;
   return { name: 'today' };
 }
 
@@ -149,6 +157,13 @@ const CSS = `
 .bo-task .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#6E5B6B}
 .bo-due{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#F0EBE5;color:#4A3F45}
 .bo-due.late{background:#9A2A2A;color:#fff}.bo-due.today{background:#C9782F;color:#fff}.bo-due.soon{background:#FBE7C8;color:#6B4510}
+.bo-task.over,.bo-wait.over{outline:2px dashed #4A2545;outline-offset:2px}
+.bo-shots{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.bo-shot{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid #D9CBBE;background:#F3E9DF;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.bo-shot img{width:100%;height:100%;object-fit:cover;display:block}
+.bo-shot a{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
+.bo-shot button{all:unset;cursor:pointer;position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:99px;background:rgba(255,255,255,.95);text-align:center;line-height:24px;font-weight:700;color:#2B1F2A}
+.bo-shot button:focus-visible{outline:2px solid #4A2545}
 .bo-back{background:#FCEFE2;border-radius:10px;padding:10px 12px;font-size:14px}
 .bo-sec{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6E5B6B;margin:18px 0 8px}
 .bo-sum{cursor:pointer;font-weight:600;color:#4A2545;padding:8px 0}
@@ -298,6 +313,7 @@ export default function AdminPage() {
     { label: 'Orders', v: { name: 'orders' }, match: ['orders', 'order'] },
     { label: 'Support', v: { name: 'support' }, match: ['support', 'thread'] },
     { label: 'Custom orders', v: { name: 'custom' }, match: ['custom', 'project'] },
+    { label: 'Referrals', v: { name: 'referrals' }, match: ['referrals'] },
     { label: 'Subscribers', v: { name: 'subscribers' }, match: ['subscribers'] },
     { label: 'Discount codes', v: { name: 'codes' }, match: ['codes'] },
     { label: 'Shop settings', v: { name: 'settings' }, match: ['settings'] },
@@ -328,6 +344,7 @@ export default function AdminPage() {
           <div className="bo-health">
             {health && <>
               <div style={{ fontWeight: 600, color: '#F6EEE3', marginBottom: 2 }}>Shop health</div>
+              {health.organic && <div style={{ color: '#F6EEE3' }}>{health.organic.status === 'good' ? '●' : '○'} Organic: {health.organic.visits} visits this week{health.organic.change !== null ? ` (${health.organic.change >= 0 ? '+' : ''}${health.organic.change}%)` : ''}</div>}
               <div>{health.payments ? '● Payments connected' : '○ Stripe webhook needs fixing'}</div>
               <div>{health.emails ? '● Emails sending' : '○ Emails not set up'}</div>
               <div>● Google feed: {health.feedCount} products</div>
@@ -346,6 +363,7 @@ export default function AdminPage() {
           {view.name === 'custom' && <CustomOrdersView go={go} run={run} />}
           {view.name === 'project' && <CustomOrderView key={view.id} id={view.id} go={go} run={run} say={say} />}
           {view.name === 'subscribers' && <SubscribersView run={run} say={say} />}
+          {view.name === 'referrals' && <ReferralsView go={go} run={run} say={say} />}
           {view.name === 'settings' && <SettingsView run={run} />}
         </main>
       </div>
@@ -422,6 +440,57 @@ function Login({ onIn }: { onIn: () => void }) {
 }
 
 // ─── Today ───────────────────────────────────────────────────────────────────
+// ─── Organic growth (top priority) ──────────────────────────────────────────
+function OrganicCard({ o }: { o: Organic }) {
+  const STATUS = { good: ['Growing', '#E3F0E0', '#2F5A2A'], watch: ['Keep an eye on it', '#FBF3E2', '#7A5A12'], act: ['Needs action', '#FCE4DA', '#8A3A1A'] } as const;
+  const [label, bg, fg] = STATUS[o.status];
+  const max = Math.max(1, ...o.daily.map(d => d.organic));
+  const next = o.daysSinceGuide === null || o.daysSinceGuide > 7
+    ? `Publish the next guide. The target is one a week${o.nextGuide ? `, and one is scheduled for ${new Date(o.nextGuide + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : ''}.`
+    : o.missingSeoCount > 0 ? `${o.missingSeoCount} live product${o.missingSeoCount === 1 ? ' needs' : 's need'} a search title and description, so Google knows what to show them for.`
+    : o.change !== null && o.change < 0 ? 'Visits dipped this week. Look at which pages fell, and refresh their pins and guides.'
+    : 'Keep the rhythm: a guide a week and fresh pins. That’s what compounds.';
+  return (
+    <section className="bo-card bo-stack" aria-labelledby="organic" style={{ border: '1.5px solid #4A2545', gap: 14 }}>
+      <div className="bo-between" style={{ alignItems: 'flex-start' }}>
+        <div>
+          <h2 id="organic" style={{ margin: 0 }}>Organic growth <span className="bo-small" style={{ fontWeight: 400 }}>· our top priority</span></h2>
+          <div className="bo-muted">Visitors we earn for free from Google, other search engines, AI assistants and Pinterest.</div>
+        </div>
+        <span className="bo-tag" style={{ background: bg, color: fg, fontSize: 13, padding: '4px 12px' }}>{label}</span>
+      </div>
+      <div className="bo-row" style={{ alignItems: 'flex-end', gap: 26 }}>
+        <div>
+          <div className="serif" style={{ fontSize: 40, lineHeight: 1 }}>{o.visits}</div>
+          <div className="bo-small">organic visits in the last 7 days{o.change !== null ? <> · <strong style={{ color: o.change >= 0 ? '#2F5A2A' : '#8A3A1A' }}>{o.change >= 0 ? '+' : ''}{o.change}%</strong> on the week before</> : ''}</div>
+          <div className="bo-small">{o.allVisits} visits from everywhere</div>
+        </div>
+        <div aria-label="Organic visits, last 14 days" role="img" style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 54, flex: '1 1 200px', maxWidth: 360 }}>
+          {o.daily.map(d => <div key={d.date} title={`${d.date}: ${d.organic}`} style={{ flex: 1, height: `${Math.max(4, (d.organic / max) * 100)}%`, background: d.organic ? '#4A2545' : '#EADFD3', borderRadius: 3 }} />)}
+        </div>
+      </div>
+      {!o.tracking && <div className="bo-need info">Counting started today. The numbers build up from here, and by next week you’ll see a real trend.</div>}
+      <div className="bo-grid2">
+        <div>
+          <div className="bo-small" style={{ fontWeight: 600 }}>Where they came from</div>
+          {o.bySource.length ? o.bySource.map(s => <div key={s.source} className="bo-small">{s.label}: <strong>{s.visits}</strong></div>) : <div className="bo-small">No organic visits counted yet.</div>}
+        </div>
+        <div>
+          <div className="bo-small" style={{ fontWeight: 600 }}>Pages they landed on</div>
+          {o.topPages.length ? o.topPages.map(p => <div key={p.path} className="bo-small"><a href={p.path} target="_blank" rel="noreferrer">{p.path}</a> · {p.visits}</div>) : <div className="bo-small">Appears once visits come in.</div>}
+        </div>
+        <div>
+          <div className="bo-small" style={{ fontWeight: 600 }}>What grows it</div>
+          <div className="bo-small">Guides published: <strong>{o.guides}</strong>{o.daysSinceGuide !== null ? ` · last one ${o.daysSinceGuide === 0 ? 'today' : `${o.daysSinceGuide} day${o.daysSinceGuide === 1 ? '' : 's'} ago`}` : ''}</div>
+          <div className="bo-small">Next guide: {o.nextGuide ? new Date(o.nextGuide + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : <strong>none scheduled</strong>}</div>
+          <div className="bo-small">Products described for Google: {o.missingSeoCount === 0 ? <strong>all ✓</strong> : <strong>{o.missingSeoCount} missing</strong>}</div>
+        </div>
+      </div>
+      <div className="bo-need info"><div><strong>Next move:</strong> {next}</div></div>
+    </section>
+  );
+}
+
 function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Today) => void }) {
   const [data, setData] = useState<Today | null>(null);
   const [busy, setBusy] = useState(false);
@@ -478,6 +547,8 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
         </div>
       </div>
 
+      {data?.health.organic && <OrganicCard o={data.health.organic} />}
+
       <section aria-label="Sales" className="bo-stats">
         {[
           ['Sales today', data ? money(data.stats.today) : '…'],
@@ -490,7 +561,7 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
       <div className="bo-cols">
         <section className="bo-card wide" aria-labelledby="needs">
           <h2 id="needs" style={{ marginBottom: 4 }}>Needs you</h2>
-          <p className="bo-muted" style={{ margin: '0 0 14px' }}>Everything the shop needs from you, most urgent first. Tick <b>Done</b> when you’ve finished. Claude checks it and confirms it, or sends it back saying what’s missing.</p>
+          <p className="bo-muted" style={{ margin: '0 0 14px' }}>Everything the shop needs from you, most urgent first. Tick <b>Done</b> when you’ve finished. Claude checks it and confirms it, or sends it back saying what’s missing. To show proof, press <b>📎 Add screenshot</b> on the task. It’s saved here even if Claude is offline.</p>
           {report && <div role="status" className="bo-need info" style={{ marginBottom: 10 }}>{report}</div>}
           {!data && <div className="bo-empty">Checking the shop…</div>}
           <div className="bo-stack" style={{ gap: 10 }}>
@@ -557,14 +628,80 @@ function openLink(link: string, go: Go) {
   window.open(link, '_blank', 'noopener');
 }
 
-function TaskCard({ t, go, act, busy }: { t: Task; go: Go; act: (t: Task, action: string, note?: string) => Promise<boolean>; busy: boolean }) {
+// Screenshot proof on a task: choose, drag onto the task, or paste. Saved in
+// Admin straight away, so it works even when Claude isn't around to see it.
+type Proofs = { add: (t: Task, files: File[]) => Promise<void>; remove: (t: Task, path: string) => Promise<void>; uploading: string | null };
+
+function Shots({ t, proofs, locked }: { t: Task; proofs: Proofs; locked?: boolean }) {
+  const list = t.proofs || [];
+  const mine = proofs.uploading === t.id;
+  return (
+    <>
+      {list.length > 0 && (
+        <div className="bo-shots">
+          {list.map((p, i) => {
+            const href = `/api/admin/tasks?id=${encodeURIComponent(t.id)}&proof=${i}`;
+            return (
+              <div key={p.path} className="bo-shot">
+                <a href={href} target="_blank" rel="noreferrer" title={p.name}>
+                  {/\.pdf$/i.test(p.path) ? 'PDF' : <img src={href} alt={p.name} />}
+                </a>
+                <button type="button" aria-label={`Remove ${p.name}`} disabled={!!proofs.uploading} onClick={() => proofs.remove(t, p.path)}>×</button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {!locked && (
+        <label className="bo-btn" aria-disabled={!!proofs.uploading} role="button" tabIndex={0}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.querySelector('input')?.click(); } }}>
+          {mine ? 'Uploading…' : list.length ? '📎 Add another' : '📎 Add screenshot'}
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" multiple hidden disabled={!!proofs.uploading}
+            onChange={e => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) proofs.add(t, f); }} />
+        </label>
+      )}
+    </>
+  );
+}
+
+// Lets a screenshot be dragged onto a task, or pasted while it's selected.
+function dropProps(t: Task, proofs: Proofs, setOver: (v: boolean) => void) {
+  const hasFiles = (e: React.DragEvent) => e.dataTransfer.types.includes('Files');
+  return {
+    tabIndex: -1,
+    onDragOver: (e: React.DragEvent) => { if (hasFiles(e)) { e.preventDefault(); setOver(true); } },
+    onDragLeave: (e: React.DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); },
+    onDrop: (e: React.DragEvent) => { if (hasFiles(e)) { e.preventDefault(); setOver(false); proofs.add(t, Array.from(e.dataTransfer.files)); } },
+    onPaste: (e: React.ClipboardEvent) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); proofs.add(t, f); } },
+  };
+}
+
+function WaitingRow({ t, proofs, busy, act }: { t: Task; proofs: Proofs; busy: boolean; act: (t: Task, action: string) => void }) {
+  const [over, setOver] = useState(false);
+  return (
+    <div className={`bo-wait${over ? ' over' : ''}`} {...dropProps(t, proofs, setOver)}>
+      <div style={{ flex: 1, minWidth: 180 }}>
+        <div style={{ fontWeight: 600 }}>{t.title}</div>
+        <div className="bo-small">
+          {t.answer === 'changes' ? 'You asked for changes' : t.answer === 'approved' ? 'You said it looks good' : 'You ticked it'} {t.doneAt ? ago(t.doneAt) : ''}. {t.from} will check it.
+          {t.tarrahNote ? <> Your note: “{t.tarrahNote}”</> : null}
+        </div>
+      </div>
+      <Shots t={t} proofs={proofs} />
+      <button className="bo-btn" disabled={busy} onClick={() => act(t, 'undo')}>Undo</button>
+    </div>
+  );
+}
+
+function TaskCard({ t, go, act, busy, proofs }: { t: Task; go: Go; act: (t: Task, action: string, note?: string) => Promise<boolean>; busy: boolean; proofs: Proofs }) {
+  const [over, setOver] = useState(false);
   const [note, setNote] = useState('');
   const [mode, setMode] = useState<'' | 'note' | 'changes'>('');
   const late = !!t.due && daysTo(t.due) < 0;
   const review = t.kind === 'review';
   const external = !!t.link && !t.link.startsWith('#/');
   return (
-    <article className={`bo-task${t.sentBack ? ' back' : late ? ' late' : ''}`} aria-label={t.title}>
+    <article className={`bo-task${t.sentBack ? ' back' : late ? ' late' : ''}${over ? ' over' : ''}`} aria-label={t.title} {...dropProps(t, proofs, setOver)}>
       <div className="meta">
         <DueBadge t={t} />
         <span className="bo-tag grey">{AREA_LABEL[t.area] || 'Other'}</span>
@@ -599,6 +736,7 @@ function TaskCard({ t, go, act, busy }: { t: Task; go: Go; act: (t: Task, action
             {!mode && <button className="bo-link" onClick={() => setMode('note')}>+ Add a note</button>}
           </>
         )}
+        <Shots t={t} proofs={proofs} />
         {t.chat && <a className="bo-link" href={t.chat} target="_blank" rel="noreferrer">Talk to Claude about it ↗</a>}
       </div>
     </article>
@@ -615,6 +753,31 @@ function TaskList({ tasks, noAlerts, go, run, onChange }: { tasks: Task[]; noAle
     if (r) { onChange(r.tasks); return true; }
     return false;
   }
+  const [uploading, setUploading] = useState<string | null>(null);
+  const patch = <T,>(json: Record<string, unknown>) => api<T>('/api/admin/tasks', { method: 'PATCH', json });
+  const proofs: Proofs = {
+    uploading,
+    async add(t, files) {
+      if (uploading) return;
+      setUploading(t.id);
+      for (const file of files) {
+        // Pasted screenshots can arrive without a file name.
+        const filename = /\.\w+$/.test(file.name) ? file.name : `screenshot.${file.type.split('/')[1] || 'png'}`;
+        const r = await run(async () => {
+          const s = await patch<{ uploadUrl: string; path: string; name: string }>({ id: t.id, action: 'upload', filename });
+          await uploadWithProgress(s.uploadUrl, file, () => {});
+          return patch<{ tasks: Task[] }>({ id: t.id, action: 'attach', path: s.path, name: s.name });
+        }, 'Screenshot saved on the task.');
+        if (!r) break;
+        onChange(r.tasks);
+      }
+      setUploading(null);
+    },
+    async remove(t, path) {
+      const r = await run(() => patch<{ tasks: Task[] }>({ id: t.id, action: 'detach', path }), 'Screenshot removed.');
+      if (r) onChange(r.tasks);
+    },
+  };
   const todo = tasks.filter(t => t.status === 'todo');
   const now = todo.filter(t => !t.due || daysTo(t.due) <= 7);
   const later = todo.filter(t => t.due && daysTo(t.due) > 7);
@@ -626,29 +789,18 @@ function TaskList({ tasks, noAlerts, go, run, onChange }: { tasks: Task[]; noAle
       {now.length === 0 && noAlerts && <div className="bo-empty">{later.length ? '✦ Nothing due this week.' : '✦ All clear. Nothing needs you right now.'}</div>}
       {now.length > 0 && <>
         <div className="bo-sec">Your tasks ({now.length})</div>
-        <div className="bo-stack" style={{ gap: 12 }}>{now.map(t => <TaskCard key={t.id} t={t} go={go} act={act} busy={busy} />)}</div>
+        <div className="bo-stack" style={{ gap: 12 }}>{now.map(t => <TaskCard key={t.id} t={t} go={go} act={act} busy={busy} proofs={proofs} />)}</div>
       </>}
       {later.length > 0 && (
         <details style={{ marginTop: 14 }}>
           <summary className="bo-sum">Coming up later ({later.length})</summary>
-          <div className="bo-stack" style={{ gap: 12, marginTop: 8 }}>{later.map(t => <TaskCard key={t.id} t={t} go={go} act={act} busy={busy} />)}</div>
+          <div className="bo-stack" style={{ gap: 12, marginTop: 8 }}>{later.map(t => <TaskCard key={t.id} t={t} go={go} act={act} busy={busy} proofs={proofs} />)}</div>
         </details>
       )}
       {checking.length > 0 && <>
         <div className="bo-sec">Waiting for Claude to check ({checking.length})</div>
         <div className="bo-stack" style={{ gap: 8 }}>
-          {checking.map(t => (
-            <div key={t.id} className="bo-wait">
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 600 }}>{t.title}</div>
-                <div className="bo-small">
-                  {t.answer === 'changes' ? 'You asked for changes' : t.answer === 'approved' ? 'You said it looks good' : 'You ticked it'} {t.doneAt ? ago(t.doneAt) : ''}. {t.from} will check it.
-                  {t.tarrahNote ? <> Your note: “{t.tarrahNote}”</> : null}
-                </div>
-              </div>
-              <button className="bo-btn" disabled={busy} onClick={() => act(t, 'undo')}>Undo</button>
-            </div>
-          ))}
+          {checking.map(t => <WaitingRow key={t.id} t={t} proofs={proofs} busy={busy} act={act} />)}
         </div>
       </>}
       {done.length > 0 && (
@@ -1785,9 +1937,10 @@ type CustomOrder = {
   files: { name: string; path: string; size: number; url?: string | null }[];
   stage: CStage; createdAt: string; updatedAt: string; waiting?: boolean;
   messages: { from: 'client' | 'shop'; text: string; at: string }[];
-  quote: { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string; currency?: string; kickoff?: string } | null;
+  quote: { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string; currency?: string; kickoff?: string; fullTotal?: number; discountPct?: number } | null;
   deposit: CPayment | null; balance: CPayment | null; note: string;
   acceptance?: { name: string; email: string; buyer: 'business' | 'individual'; at: string; termsVersion: string; quote: string; ip: string } | null;
+  referral?: { code: string; by: string; pct: number; at: string; reward?: { pct: number; amount: number; how: 'cash' | 'credit'; paidAt: string } };
 };
 const CUR_SYMBOL: Record<string, string> = { gbp: '£', usd: 'US$', cad: 'CA$', aud: 'A$', nzd: 'NZ$' };
 const cmoney = (minor: number, cur?: string) => `${CUR_SYMBOL[cur || 'gbp'] || '£'}${(minor / 100).toLocaleString('en-GB', { minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
@@ -1895,7 +2048,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
     run(() => api<{ order: CustomOrder; link: string }>(`/api/admin/custom?id=${id}`)).then(r => {
       if (!r) return;
       setO(r.order); setLink(r.link); setNote(r.order.note || '');
-      if (r.order.quote) setQ({ items: r.order.quote.items, total: String(r.order.quote.total / 100), depositPct: String(r.order.quote.depositPct), readyBy: r.order.quote.readyBy, carePlan: r.order.quote.carePlan, currency: r.order.quote.currency || 'gbp', kickoff: r.order.quote.kickoff || '' });
+      if (r.order.quote) setQ({ items: r.order.quote.items, total: String((r.order.quote.fullTotal ?? r.order.quote.total) / 100), depositPct: String(r.order.quote.depositPct), readyBy: r.order.quote.readyBy, carePlan: r.order.quote.carePlan, currency: r.order.quote.currency || 'gbp', kickoff: r.order.quote.kickoff || '' });
       else api<{ settings: CustomSettings }>('/api/admin/custom?settings=1').then(x => setQ(v => ({ ...v, depositPct: String(x.settings.depositPct) }))).catch(() => {});
     });
   }, [id, run]);
@@ -1914,7 +2067,9 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
   const gbp = (p: number) => cmoney(p, o.quote?.currency);
   const sym = CUR_SYMBOL[q.currency] || '£';
   const total = Number(String(q.total).replace(/[£$,\s]/g, '')) || 0;
-  const dep = Math.round(total * (Number(q.depositPct) || 0)) / 100;
+  const off = o?.referral?.pct || 0;
+  const pays = off ? Math.round(total * (100 - off)) / 100 : total;
+  const dep = Math.round(pays * (Number(q.depositPct) || 0)) / 100;
   const stageLabel = CSTAGES.find(s => s.id === o.stage)?.label || o.stage;
   const first = o.name.split(' ')[0];
 
@@ -1925,6 +2080,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
           <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px', border: 0, background: 'none' }} onClick={() => go({ name: 'custom' })}>← All custom orders</button>
           <h1>{o.name} · {o.kind}</h1>
           <div className="bo-muted">{o.email} · {o.budget} · {o.timeline} · sent {ago(o.createdAt)}</div>
+          {o.referral && <div style={{ marginTop: 6 }}><span className="bo-tag soon">Referred by {o.referral.by} · {o.referral.pct}% off</span></div>}
         </div>
         <div className="bo-row">
           <span className="bo-tag grey" style={{ fontSize: 14, padding: '6px 12px' }}>{stageLabel}</span>
@@ -1970,7 +2126,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
             {o.deposit?.paidAt ? (
               <div className="bo-stack" style={{ gap: 6 }}>
                 <div style={{ whiteSpace: 'pre-wrap' }}>{o.quote?.items}</div>
-                <div><strong>Total {gbp(o.quote!.total)}</strong>{o.quote?.readyBy ? ` · ready by ${o.quote.readyBy}` : ''}</div>
+                <div><strong>Total {gbp(o.quote!.total)}</strong>{o.quote?.discountPct ? ` (after ${o.quote.discountPct}% referral discount)` : ''}{o.quote?.readyBy ? ` · ready by ${o.quote.readyBy}` : ''}</div>
               </div>
             ) : <>
               <Field label="What’s included"><textarea rows={5} value={q.items} onChange={e => setQ({ ...q, items: e.target.value })} placeholder="e.g. 5-page website, booking form, setup guide, 2 rounds of changes" /></Field>
@@ -1982,6 +2138,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
               <Field label="Kickoff call" hint="The date work starts. Refunds after this follow the Client Agreement."><input value={q.kickoff} onChange={e => setQ({ ...q, kickoff: e.target.value })} placeholder="e.g. Mon 12 January" /></Field>
               <Field label="Ready by" hint="A date or “3 weeks after the deposit”."><input value={q.readyBy} onChange={e => setQ({ ...q, readyBy: e.target.value })} /></Field>
               <Field label="Care plan (optional)" hint="e.g. Growth, £95 a month after handover."><input value={q.carePlan} onChange={e => setQ({ ...q, carePlan: e.target.value })} /></Field>
+              {total > 0 && off > 0 && <div className="bo-need info">Type your normal price. {o.referral!.by} referred {first}, so {off}% comes off automatically: {first} pays <strong>&nbsp;{sym}{pays.toLocaleString('en-GB')}</strong>.</div>}
               {total > 0 && <div className="bo-need info">{first} gets a quote page with an <strong>&nbsp;Accept and pay {sym}{dep.toLocaleString('en-GB')}&nbsp;</strong> button. They tick to accept the Client Agreement first. When they pay, this moves to Deposit paid by itself.</div>}
               <div><button className="bo-btn primary" disabled={!!busy || !q.items.trim() || total <= 0} onClick={() => act('quote', q, `Quote sent to ${first}.`)}>{busy === 'quote' ? 'Sending…' : o.quote ? 'Send updated quote' : `Send quote to ${first}`}</button></div>
             </>}
@@ -2007,6 +2164,8 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
             <div className="bo-small">Their private project page: <button className="bo-btn" style={{ minHeight: 0, padding: '2px 8px' }} onClick={() => { navigator.clipboard?.writeText(link); say('Link copied.'); }}>Copy link</button></div>
           </section>
 
+          <ProjectReferralCard o={o} setO={setO} run={run} say={say} />
+
           <section className="bo-card bo-stack">
             <Field label="Private notes" hint="Only you see these."><textarea rows={4} value={note} onChange={e => setNote(e.target.value)} /></Field>
             <div><button className="bo-btn" disabled={!!busy || note === (o.note || '')} onClick={() => act('note', { text: note }, 'Notes saved.')}>Save notes</button></div>
@@ -2026,6 +2185,151 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── Referrals ───────────────────────────────────────────────────────────────
+type RLine = { orderId: string; client: string; kind: string; stage: CStage; total: number | null; currency?: string; status: 'waiting' | 'window' | 'due' | 'paid' | 'closed'; dueFrom: string | null; pct: number; cash: number; credit: number; reward?: { amount: number; how: 'cash' | 'credit'; paidAt: string } };
+type RPartner = {
+  code: string; name: string; email: string; status: 'pending' | 'active' | 'paused'; createdAt: string; source: string; about?: string; note?: string;
+  link: string; lines: RLine[]; completed: number; partner: boolean; owed: number; soon: number; paidCash: number; credit: number;
+};
+const pence = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+const dayMonth = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+function ProjectReferralCard({ o, setO, run, say }: { o: CustomOrder; setO: (fn: (p: CustomOrder | null) => CustomOrder | null) => void; run: Run; say: (m: string, ok?: boolean) => void }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState('');
+  const first = o.name.split(' ')[0];
+  async function post(json: Record<string, unknown>, ok: string) {
+    setBusy(String(json.action));
+    const r = await run(() => api<{ order?: CustomOrder; warning?: string }>('/api/admin/referrals', { method: 'POST', json }));
+    setBusy('');
+    if (!r) return;
+    if (r.order) setO(prev => ({ ...r.order!, files: prev?.files || r.order!.files }));
+    say(r.warning || ok, !r.warning);
+  }
+  return (
+    <section className="bo-card bo-stack">
+      <h2 style={{ margin: 0 }}>Referral</h2>
+      {o.referral ? <>
+        <div>Referred by <strong>{o.referral.by}</strong> (code {o.referral.code}). {first} gets {o.referral.pct}% off.</div>
+        <div className="bo-small">{o.referral.reward ? `Reward recorded: ${pence(o.referral.reward.amount)} ${o.referral.reward.how} on ${dayMonth(o.referral.reward.paidAt)}.` : 'Their reward shows in Referrals once this is paid in full.'}</div>
+        {!o.quote && !o.referral.reward && <div><button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'detach', orderId: o.id }, 'Referral removed.')}>Remove referral</button></div>}
+      </> : o.quote ? <div className="bo-muted">No referral. (A referral has to be added before the quote, so the discount is in it.)</div> : <>
+        <div className="bo-small">Did someone send {first}? Add their code so {first} gets the discount and they get their reward.</div>
+        <div className="bo-row"><input className="bo-input" style={{ maxWidth: 180 }} placeholder="Code" value={code} onChange={e => setCode(e.target.value.toUpperCase())} />
+          <button className="bo-btn" disabled={!!busy || code.length < 4} onClick={() => post({ action: 'attach', orderId: o.id, code }, 'Referral added.')}>Add</button></div>
+      </>}
+      {(o.deposit?.paidAt || o.stage === 'delivered') && (
+        <div className="bo-stack" style={{ gap: 6, borderTop: '1px solid #EADFD3', paddingTop: 12 }}>
+          <div className="bo-small">Happy clients are your best referrers. Give {first} their own link: friends get {o.referral?.pct || 5}% off and {first} earns 10%.</div>
+          <div><button className="bo-btn primary" disabled={!!busy} onClick={() => post({ action: 'create', orderId: o.id }, `${first}’s referral link is on its way to them.`)}>{busy === 'create' ? 'Sending…' : `Give ${first} a referral link`}</button></div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ReferralsView({ go, run, say }: { go: Go; run: Run; say: (m: string, ok?: boolean) => void }) {
+  const [list, setList] = useState<RPartner[] | null>(null);
+  const [f, setF] = useState({ name: '', email: '', code: '', note: '' });
+  const [busy, setBusy] = useState('');
+  const load = () => run(() => api<{ referrers: RPartner[] }>('/api/admin/referrals')).then(r => r && setList(r.referrers));
+  useEffect(() => { load(); }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function post(json: Record<string, unknown>, ok: string) {
+    setBusy(`${json.action}:${json.code || json.orderId || ''}`);
+    const r = await run(() => api<{ warning?: string; message?: string }>('/api/admin/referrals', { method: 'POST', json }));
+    setBusy('');
+    if (!r) return false;
+    say(r.warning || r.message || ok, !r.warning);
+    await load();
+    return true;
+  }
+  if (!list) return <div className="bo-empty">Loading…</div>;
+  const pending = list.filter(r => r.status === 'pending');
+  const partners = list.filter(r => r.status !== 'pending');
+  const owed = partners.reduce((n, r) => n + r.owed, 0);
+  const soon = partners.reduce((n, r) => n + r.soon, 0);
+  const STATUS: Record<RLine['status'], string> = { waiting: 'Not fully paid yet', window: 'In refund window', due: 'Reward due', paid: 'Reward paid', closed: 'Didn’t go ahead' };
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div className="bo-between">
+        <div><h1>Referrals</h1><div className="bo-muted">People who send clients your way. Their friends get 5% off. You pay them 10% (15% once they’re a KiTee Partner) after the client has paid in full and 30 days have passed.</div></div>
+        <div className="bo-row"><button className="bo-btn" onClick={() => window.open('/custom/referrals', '_blank')}>View partner page ↗</button></div>
+      </div>
+
+      <div className="bo-grid2">
+        <section className="bo-card"><div className="bo-small">To pay now (pound projects)</div><div className="serif" style={{ fontSize: 30 }}>{pence(owed)}</div></section>
+        <section className="bo-card"><div className="bo-small">Due after the refund window</div><div className="serif" style={{ fontSize: 30 }}>{pence(soon)}</div></section>
+        <section className="bo-card"><div className="bo-small">Active partners</div><div className="serif" style={{ fontSize: 30 }}>{partners.filter(p => p.status === 'active').length}</div></section>
+      </div>
+
+      {pending.length > 0 && (
+        <section className="bo-card bo-stack" style={{ border: '1.5px solid #B8893B' }}>
+          <h2 style={{ margin: 0 }}>Waiting for you: {pending.length} application{pending.length > 1 ? 's' : ''}</h2>
+          {pending.map(r => (
+            <div key={r.code} className="bo-stack" style={{ gap: 6, borderTop: '1px solid #EADFD3', paddingTop: 12 }}>
+              <div><strong>{r.name}</strong> <span className="bo-muted">· {r.email} · applied {ago(r.createdAt)}</span></div>
+              {r.about && <div style={{ whiteSpace: 'pre-wrap' }}>{r.about}</div>}
+              <div className="bo-row">
+                <button className="bo-btn primary" disabled={!!busy} onClick={() => post({ action: 'approve', code: r.code }, `Approved. ${r.name.split(' ')[0]}’s link is on its way.`)}>Approve and send their link</button>
+                <button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'decline', code: r.code }, 'Declined. No email is sent.')}>Decline</button>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <form className="bo-card bo-stack" onSubmit={async e => { e.preventDefault(); if (await post({ action: 'create', ...f }, `Added. ${f.name.split(' ')[0]}’s link is on its way.`)) setF({ name: '', email: '', code: '', note: '' }); }}>
+        <h2 style={{ margin: 0 }}>Add a partner</h2>
+        <div className="bo-small">For someone you’ve asked yourself, like a friend or a past client. They get an email with their link and how it works.</div>
+        <div className="bo-grid2">
+          <Field label="Name"><input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
+          <Field label="Email"><input type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></Field>
+          <Field label="Code (optional)" hint="e.g. RENEWED. Left empty, one is made from their name."><input value={f.code} onChange={e => setF({ ...f, code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} /></Field>
+          <Field label="Note (only you see it)"><input value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></Field>
+        </div>
+        <div><button className="bo-btn primary" type="submit" disabled={!!busy || !f.name.trim() || !f.email.trim()}>Add and email their link</button></div>
+      </form>
+
+      {partners.length === 0 ? <section className="bo-card bo-empty">✦ No partners yet. Add your first one above, or share kiteestudio.com/partners.</section> : partners.map(r => (
+        <section key={r.code} className="bo-card bo-stack">
+          <div className="bo-between" style={{ alignItems: 'center' }}>
+            <div>
+              <h2 style={{ margin: 0 }}>{r.name} {r.partner && <span className="bo-tag ok">KiTee Partner · 15%</span>} {r.status === 'paused' && <span className="bo-tag grey">Paused</span>}</h2>
+              <div className="bo-muted">{r.email} · code <strong>{r.code}</strong> · {r.lines.length} referred · {r.completed} paid in full{r.credit ? ` · credit given ${pence(r.credit)}` : ''}{r.paidCash ? ` · cash paid ${pence(r.paidCash)}` : ''}</div>
+              {r.note && <div className="bo-small">{r.note}</div>}
+            </div>
+            <div className="bo-row">
+              <button className="bo-btn" onClick={() => { navigator.clipboard?.writeText(r.link); say('Link copied.'); }}>Copy link</button>
+              <button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'resend', code: r.code }, 'Link sent again.')}>Email link again</button>
+              <button className="bo-btn" disabled={!!busy} onClick={() => post({ action: r.status === 'paused' ? 'resume' : 'pause', code: r.code }, r.status === 'paused' ? 'Link works again.' : 'Paused. Their link stops giving the discount.')}>{r.status === 'paused' ? 'Resume' : 'Pause'}</button>
+            </div>
+          </div>
+          {r.lines.length > 0 && <div className="bo-stack" style={{ gap: 8 }}>
+            {r.lines.map(l => (
+              <div key={l.orderId} className="bo-between" style={{ alignItems: 'center', borderTop: '1px solid #EADFD3', paddingTop: 10 }}>
+                <div>
+                  <button className="bo-btn" style={{ minHeight: 0, padding: 0, border: 0, background: 'none', fontWeight: 600 }} onClick={() => go({ name: 'project', id: l.orderId })}>{l.client} · {l.kind}</button>
+                  <div className="bo-small">
+                    <span className={`bo-tag ${l.status === 'due' ? 'bad' : l.status === 'paid' ? 'ok' : 'grey'}`}>{STATUS[l.status]}</span>{' '}
+                    {l.total ? `Project ${cmoney(l.total, l.currency)} · reward ${l.pct}% = ${cmoney(l.cash, l.currency)} cash or ${cmoney(l.credit, l.currency)} credit` : 'No quote yet'}
+                    {l.status === 'window' && l.dueFrom ? ` · due ${dayMonth(l.dueFrom)}` : ''}
+                    {l.reward ? ` · ${cmoney(l.reward.amount, l.currency)} ${l.reward.how} on ${dayMonth(l.reward.paidAt)}` : ''}
+                  </div>
+                </div>
+                {l.status === 'due' && <div className="bo-row">
+                  <button className="bo-btn primary" disabled={!!busy} onClick={() => post({ action: 'pay', orderId: l.orderId, how: 'cash' }, 'Recorded.')}>I paid {cmoney(l.cash, l.currency)}</button>
+                  <button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'pay', orderId: l.orderId, how: 'credit' }, 'Recorded.')}>They chose {cmoney(l.credit, l.currency)} credit</button>
+                </div>}
+              </div>
+            ))}
+          </div>}
+        </section>
+      ))}
     </div>
   );
 }

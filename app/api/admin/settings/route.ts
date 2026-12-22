@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   const settings: Record<string, string> = {};
   // Only the simple settings: not stored records (support messages, product
   // edits, order locks) or secrets.
-  const hidden = /^(support:|support_open:|custom:|custom_open:|custom_work$|fulfilled:|product_content:|ratelimit:|admin_password_hash$|admin_reset_nonce$|stripe_webhook_secret$|welcome:|sub:|newsletter_last$)/;
+  const hidden = /^(support:|support_open:|custom:|custom_open:|custom_work$|referrer:|traffic:|fulfilled:|product_content:|ratelimit:|admin_password_hash$|admin_reset_nonce$|stripe_webhook_secret$|welcome:|sub:|newsletter_last$)/;
   (data || []).forEach((row: any) => { if (!hidden.test(row.key)) settings[row.key] = row.value; });
   return NextResponse.json({ settings });
 }

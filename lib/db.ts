@@ -41,6 +41,8 @@ export async function getLiveProducts(): Promise<Product[]> {
       return {
         ...p,
         price: row.sale_price_gbp ?? row.price_gbp ?? p.price,
+        fullPrice: row.price_gbp ?? p.price,
+        salePrice: row.sale_price_gbp,
         priceId: row.stripe_price_id || p.priceId,
         status: (row.status === 'live' || row.status === 'coming-soon') ? row.status : p.status,
       };
@@ -53,4 +55,9 @@ export async function getLiveProducts(): Promise<Product[]> {
 export async function getLiveProductBySlug(slug: string): Promise<Product | undefined> {
   const products = await getLiveProducts();
   return products.find(p => p.slug === slug);
+}
+
+// What the pricing rules in lib/bundles.ts need to know about a product.
+export function pricedItem(p: Product) {
+  return { slug: p.slug, name: p.name, fullPrice: p.fullPrice ?? p.price, salePrice: p.salePrice ?? null };
 }

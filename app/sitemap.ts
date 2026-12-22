@@ -1,8 +1,12 @@
 import type { MetadataRoute } from 'next';
 import { getLiveProducts } from '@/lib/db';
 import { COLLECTIONS, DEPARTMENTS } from '@/lib/catalog';
-import { FREEBIES } from '@/lib/freebies';
+import { LISTED_FREEBIES } from '@/lib/freebies';
 import { publishedGuides } from '@/lib/guides';
+
+// Next.js writes video titles and descriptions into the XML as they are, so
+// escape them here. One "&" in a product name breaks the whole sitemap.
+const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = 'https://kiteestudio.com';
@@ -11,14 +15,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: base, lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },
     { url: `${base}/shop`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${base}/help-me-choose`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/custom`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/custom/estimate`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${base}/custom/referrals`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     { url: `${base}/free`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${base}/free/burnout-stage-check`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/spoons`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/guides`, changeFrequency: 'weekly', priority: 0.8 },
     ...publishedGuides().map(g => ({ url: `${base}/guides/${g.slug}`, lastModified: new Date(g.updated || g.published), changeFrequency: 'monthly' as const, priority: 0.7 })),
-    ...FREEBIES.map(f => ({ url: `${base}/free/${f.id}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
+    ...LISTED_FREEBIES.map(f => ({ url: `${base}/free/${f.id}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...['contact', 'refunds', 'terms', 'privacy', 'custom/terms'].map(path => ({
       url: `${base}/${path}`,
       changeFrequency: 'yearly' as const,
@@ -54,9 +61,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       images: [p.image, p.imageWide, ...(p.gallery || [])].filter((i): i is string => !!i).map(i => `${base}${i}`),
       ...(p.video && {
         videos: [{
-          title: `${p.name} demo`,
+          title: xml(`${p.name} demo`),
           thumbnail_loc: `${base}${p.image}`,
-          description: p.seoDescription || p.tagline,
+          description: xml(p.seoDescription || p.tagline || ''),
           content_loc: `${base}${p.video}`,
         }],
       }),

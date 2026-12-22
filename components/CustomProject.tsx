@@ -1,11 +1,13 @@
 'use client';
 import { useEffect, useState, type FormEvent } from 'react';
+import LocalPrice from './LocalPrice';
 
 type Project = {
   name: string; kind: string; stage: string; createdAt: string;
   messages: { from: 'client' | 'shop'; text: string; at: string }[];
-  quote: null | { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; deposit: number; balance: number; bookingFee: number; currency: string; kickoff?: string };
+  quote: null | { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; deposit: number; balance: number; bookingFee: number; currency: string; kickoff?: string; fullTotal?: number; discountPct?: number };
   accepted: null | { at: string; termsVersion: string };
+  referredBy?: string | null;
   deposit: null | { amount: number; paid: boolean };
   balance: null | { amount: number; paid: boolean };
 };
@@ -83,8 +85,10 @@ export default function CustomProject() {
           <h2>Your quote</h2>
           <div className="cp-items">{q.items}</div>
           <dl className="cp-sum">
-            <div><dt>Total</dt><dd>{gbp(q.total)}</dd></div>
-            {q.depositPct < 100 && <div><dt>Deposit to start ({q.depositPct}%)</dt><dd>{gbp(q.deposit)}{p.deposit?.paid ? ' · paid ✓' : ''}</dd></div>}
+            {q.fullTotal && q.discountPct ? <div><dt>Price</dt><dd>{gbp(q.fullTotal)}</dd></div> : null}
+            {q.fullTotal && q.discountPct ? <div><dt>{p.referredBy ? `${p.referredBy}’s referral discount` : 'Referral discount'} ({q.discountPct}%)</dt><dd>−{gbp(q.fullTotal - q.total)}</dd></div> : null}
+            <div><dt>Total</dt><dd>{gbp(q.total)} <LocalPrice gbp={q.total / 100} /></dd></div>
+            {q.depositPct < 100 && <div><dt>Deposit to start ({q.depositPct}%)</dt><dd>{gbp(q.deposit)} <LocalPrice gbp={q.deposit / 100} />{p.deposit?.paid ? ' · paid ✓' : ''}</dd></div>}
             {q.depositPct < 100 && <div><dt>Final payment on delivery</dt><dd>{gbp(q.balance)}{p.balance?.paid ? ' · paid ✓' : ''}</dd></div>}
             {q.kickoff && <div><dt>Kickoff call</dt><dd>{q.kickoff}</dd></div>}
             {q.readyBy && <div><dt>Ready by</dt><dd>{q.readyBy}</dd></div>}
@@ -142,11 +146,11 @@ export default function CustomProject() {
 
 const css = `
 .cp { display: flex; flex-direction: column; gap: 20px; }
-.cp-h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(34px, 5vw, 50px); color: var(--cream); margin: 6px 0 0; }
+.cp-h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(34px, 5vw, 50px); color: var(--cream); margin: 6px 0 0; }
 .cp-stage { display: inline-block; align-self: flex-start; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--gold); color: var(--cream); font-size: 14px; }
 .cp-ok { padding: 14px 16px; border-radius: 12px; background: var(--gold-glow-strong); color: var(--cream); }
 .cp-card { background: var(--card-bg); box-shadow: var(--card-shadow); border: 1px solid var(--border); border-radius: 20px; padding: clamp(20px, 4vw, 32px); display: flex; flex-direction: column; gap: 16px; color: var(--cream-dim); }
-.cp-card h2 { font-family: var(--font-display); font-weight: 400; font-size: 30px; color: var(--cream); margin: 0; }
+.cp-card h2 { font-family: var(--font-display); font-weight: 600; font-size: 30px; color: var(--cream); margin: 0; }
 .cp-card a { color: var(--gold); }
 .cp-items { white-space: pre-wrap; line-height: 1.65; color: var(--cream); }
 .cp-sum { margin: 0; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 14px; }

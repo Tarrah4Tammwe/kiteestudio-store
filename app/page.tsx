@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Metadata } from 'next';
+import { share } from '@/lib/seo';
 import HeroShowcase from '@/components/HeroShowcase';
 import MoodPicker from '@/components/MoodPicker';
+import FinderBand from '@/components/FinderBand';
 import ProductCard from '@/components/ProductCard';
 import Star from '@/components/Star';
 import { getLiveProducts } from '@/lib/db';
@@ -12,13 +14,11 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://kiteestudio.com' },
   title: { absolute: 'Offline Apps & Website Templates | KiTee Studio' },
   description: 'Shop AuDHD-friendly offline apps, planners, business tools and SiteFill™ website templates. Instant download. Buy once, no subscription.',
-  openGraph: {
+  ...share({
     title: 'KiTee Studio — Offline Apps & Website Templates',
     description: 'AuDHD-friendly offline apps, planners and website templates. Instant download. Buy once, no subscription.',
-    url: 'https://kiteestudio.com',
-    siteName: 'KiTee Studio',
-    type: 'website',
-  },
+    path: '/',
+  }),
 };
 
 // Home page, in the order a tired visitor needs it:
@@ -61,6 +61,9 @@ export default async function HomePage() {
 
       {/* 2 ── HOW ARE YOU TODAY? ── */}
       <MoodPicker products={products} />
+
+      {/* 2b ── NOT SURE? LET US HELP YOU CHOOSE ── */}
+      <FinderBand />
 
       {/* 3 ── SHOP BY SHELF ── */}
       <section className="shop-section" aria-labelledby="shelves" style={{ paddingTop: 56 }}>
@@ -141,7 +144,7 @@ export default async function HomePage() {
           <div className="end-band-copy">
             <div className="eyebrow">Ready?</div>
             <h2>Find your tool.</h2>
-            <p>Pick how you feel, or jump straight to a shelf.</p>
+            <p>Pick how you feel, <Link href="/help-me-choose">let us help you choose</Link>, or jump straight to a shelf.</p>
             <div className="end-band-links">
               {COLLECTIONS.map(c => (
                 <Link key={c.id} href={`/shop/collections/${c.id}`} className={`end-mood mood-${c.id}`}>{c.feel}</Link>

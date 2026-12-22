@@ -16,7 +16,7 @@ export default function CustomWorkBand() {
         .cwb { padding: 64px 0; }
         .cwb-inner { display: flex; justify-content: center; }
         .cwb-inner > div { flex: 0 1 860px; min-width: 0; padding: 64px clamp(20px, 5vw, 64px) 36px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1px solid var(--gold); border-radius: 160px 160px 18px 18px; text-align: center; background: var(--card-bg); box-shadow: var(--card-shadow); }
-        .cwb h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; color: var(--cream); margin: 10px 0; }
+        .cwb h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; color: var(--cream); margin: 10px 0; }
         .cwb h2 em { color: var(--gold-pure); }
         [data-theme="light"] .cwb h2 em { color: var(--gold); }
         .cwb p { color: var(--cream-dim); max-width: 560px; margin: 0 auto; line-height: 1.6; }

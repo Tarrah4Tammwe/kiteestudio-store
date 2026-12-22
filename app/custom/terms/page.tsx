@@ -30,12 +30,29 @@ export default function ClientTermsPage() {
 
       <h2>3. What you will do</h2>
       <ul>
-        <li>Give us the content (words, photos, logos, product details), logins and decisions we ask for, by the dates in the SOW.</li>
+        <li>Give us the content (words, photos, logos, product details), logins and decisions we ask for, by the dates in the SOW, unless the SOW says we are creating it for you (section 3a).</li>
         <li>Set up and pay for your own accounts (section 7) and invite us as a collaborator.</li>
         <li>Reply to questions and review work within 5 working days.</li>
         <li>Make sure you have the right to use everything you give us, and that your business, products and content are legal.</li>
       </ul>
       <p>If you are late with any of these, the timeline moves back by at least the same amount. If you pause a project for more than 30 days, we may close it under the cancellation rules in section 4.</p>
+
+      <h2>3a. If we create content, branding or launch setup for you</h2>
+      <p>You do not need to arrive with everything ready. Some clients bring a finished brand and just need it built. Others bring only an idea. If you choose it, we can also provide any of these, listed and priced on your SOW:</p>
+      <ul>
+        <li>business name ideas, logo, colours and overall look</li>
+        <li>website and product wording</li>
+        <li>images: stock photos, graphics or AI-generated pictures</li>
+        <li>launch setup, such as getting listed on Google and Google Merchant Center, and a go-to-market plan</li>
+      </ul>
+      <p>How this works:</p>
+      <ul>
+        <li>You approve names, designs and wording before they go live. You check that facts, prices and claims about your business are true and legal.</li>
+        <li>We do not check or promise that a name or logo is free to use or can be trademarked. Search the trademark register in the countries you sell in before you spend money on it.</li>
+        <li>Stock images, fonts and similar items keep their own licences. AI-generated images and text may not be protected by copyright.</li>
+        <li>Once you have paid in full, what we made for you is yours, as in section 9.</li>
+        <li>Launch and marketing help has no guaranteed result. We cannot promise search rankings, sales, traffic, or that Google or any other platform will approve your listing or account.</li>
+      </ul>
 
       <h2>4. Price, deposit, cancellation and refunds</h2>
       <ul>
@@ -145,7 +162,7 @@ export default function ClientTermsPage() {
         <li>Changes to this agreement only apply to new projects or care plans, unless we both agree in writing. The version you accepted is saved on your project page.</li>
         <li>We may use trusted freelancers on parts of the work; we stay responsible for their work.</li>
         <li>Neither of us can pass this agreement to someone else without the other’s written consent, except that we may pass it to a company we set up to run KiTee Studio.</li>
-        <li>This agreement is governed by the law of England and Wales, because that is where KiTee is based, and one law for every client keeps things clear. Disputes go to the courts of England and Wales. If you are an individual, you keep the protections of your own country’s consumer law and can bring a claim in your local courts where that law allows.</li>
+        <li>This agreement is governed by the law of England and Wales, because that is where KiTee Studio is based, and one law for every client keeps things clear. Disputes go to the courts of England and Wales. If you are an individual, you keep the protections of your own country’s consumer law and can bring a claim in your local courts where that law allows.</li>
       </ul>
 
       <h2 id="care-plans">Care Plan terms</h2>

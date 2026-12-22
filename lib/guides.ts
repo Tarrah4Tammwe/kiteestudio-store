@@ -19,7 +19,11 @@ export type Block =
   | { t: 'quote'; label: string; text: string }
   | { t: 'note'; text: string }
   | { t: 'nudge'; text: string } // a soft, one-line pointer mid-guide to the next step at the end
-  | { t: 'bridge'; slug: string; lead: string; points: string[] }; // the guide's next step: why this tool, then the reader offer
+  | { t: 'bridge'; slug: string; lead: string; points: string[] } // the guide's next step: why this tool, then the reader offer
+  | { t: 'table'; caption: string; head: string[]; rows: string[][] }
+  | { t: 'tool'; href: string; label: string; title: string; text: string } // a free tool to try right now, mid-guide
+  | { t: 'sources'; items: { label: string; href: string }[] } // where the numbers come from
+  | { t: 'custom'; lead: string; points: string[] }; // next step for business guides: the custom-work cost estimator, with live starting prices
 
 export interface Guide {
   slug: string;
@@ -33,9 +37,90 @@ export interface Guide {
   products: string[]; // product slugs this guide leads to
   freebie?: string; // freebie id, if one fits
   blocks: Block[];
+  faq?: { q: string; a: string }[]; // short answers at the end, also sent to search engines as FAQ data
 }
 
 export const GUIDES: Guide[] = [
+  {
+    slug: 'how-much-does-a-website-cost',
+    title: 'How much does a website cost in 2027? An honest price guide',
+    seoTitle: 'How Much Does a Website Cost in 2027? Honest Price Guide',
+    description: 'Real website prices for 2027: DIY builders, freelancers, studios and agencies, plus the yearly running costs nobody mentions. With a free 2-minute price calculator.',
+    published: '2026-12-15',
+    group: 'business',
+    minutes: 7,
+    products: [],
+    freebie: 'website-launch-checklist',
+    blocks: [
+      { t: 'p', text: 'The short answer: a simple small business website costs anything from almost nothing, if you build it yourself, to about $1,000 to $5,000 with a freelancer or small studio (roughly £1,000 to £3,000 in the UK), and $5,000 to $30,000 or more with an agency. An online shop or a custom app costs more than a brochure site. Then there are running costs every year, which most price lists leave out.' },
+      { t: 'p', text: 'Prices vary from country to country, but the shape is the same everywhere: the more of the work someone else does for you, and the more your website has to do, the more it costs. This guide shows you where your project fits, so you can budget with confidence and spot a quote that doesn’t add up.' },
+      { t: 'h2', text: 'The ways to get a website, and what each one costs' },
+      { t: 'table', caption: 'Typical upfront prices. UK figures are from UK price surveys; dollar figures are global averages.', head: ['Route', 'Upfront cost', 'Good fit if'], rows: [
+        ['Build it yourself (Wix, Squarespace, Shopify and similar)', '$0 to $500, then a monthly plan', 'You’re testing an idea, the budget is very tight, and you enjoy tinkering'],
+        ['Freelancer or small studio', '$1,000 to $5,000. In the UK, about £1,000 to £3,000 for a small business site', 'You want it designed and built for you, with one person who knows your project'],
+        ['Agency', '$5,000 to $30,000+. In the UK, about £2,000 to £7,000 for a small business site', 'You need a team: strategy, copywriting, design and development'],
+        ['Online shop', 'UK freelancers about £2,000 to £5,000; agencies about £5,000 to £15,000', 'You sell products and need payments, stock or downloads'],
+        ['Custom app or client portal', 'Usually $5,000 and up', 'You need logins, saved data, bookings or a back office made around how you work'],
+      ] },
+      { t: 'h2', text: 'What actually changes the price' },
+      { t: 'ul', items: [
+        { b: 'What the website has to do.', text: 'A few pages that explain what you offer is the cheapest kind of site. Bookings, payments, member logins, client portals and automations are where the cost (and the value) goes up.' },
+        { b: 'Designed for you, or a template.', text: 'A template restyled with your colours is quicker. A design made around your brand and your customers takes longer and usually converts better.' },
+        { b: 'Words and photos.', text: 'If you write your own copy and supply photos, you save money. Professional copywriting adds to the bill, but it’s often what turns visitors into enquiries.' },
+        { b: 'How big it is.', text: 'More pages and more products mean more design, more content and more testing.' },
+        { b: 'Your deadline.', text: 'Needing it live next week costs more than a normal timeline, because other work has to move.' },
+        { b: 'Who owns it afterwards.', text: 'Some cheap deals keep your site on the seller’s account, so leaving means starting again. Owning your domain, hosting and code is worth paying for.' },
+      ] },
+      { t: 'nudge', text: 'Want a number for your own project instead of a range? There’s a free 2-minute price calculator at the end of this guide.' },
+      { t: 'h2', text: 'The running costs nobody mentions' },
+      { t: 'p', text: 'Your website isn’t a one-off cost. Budget for these every year, whichever route you choose:' },
+      { t: 'ul', items: [
+        { b: 'Domain name:', text: 'about $10 to $20 a year for a .com (country domains such as .co.uk are similar).' },
+        { b: 'Hosting or a builder plan:', text: 'from a few dollars a month for basic hosting to around $50 a month for bigger builder plans. Shop plans cost the most.' },
+        { b: 'Payment fees:', text: 'card payments usually cost around 1.5% to 3% of each sale, and some platforms add their own fee on top.' },
+        { b: 'Business email:', text: 'a few dollars per person per month, unless you use a free forwarding service.' },
+        { b: 'Care and updates:', text: 'professional maintenance usually runs about $50 to $300 a month, depending on how much help you want. Or it’s your own time.' },
+      ] },
+      { t: 'h2', text: 'What should you budget in 2027?' },
+      { t: 'ol', items: [
+        { b: 'Testing an idea:', text: 'build it yourself on a builder and keep your first year under about $500 all in. Spend money once you know people want what you sell.' },
+        { b: 'A service business that needs enquiries or bookings:', text: 'budget roughly $1,500 to $5,000 (about £1,200 to £4,000) with a freelancer or small studio, plus a small monthly amount for care.' },
+        { b: 'Selling products online:', text: 'roughly $3,000 to $15,000, depending on how many products you sell and how much of the back office you want done for you.' },
+        { b: 'An app or portal for your clients:', text: 'from about $5,000. It’s often the best value of all, because it replaces hours of admin every week.' },
+      ] },
+      { t: 'h2', text: 'Cheap, fair or overpriced? How to tell' },
+      { t: 'p', text: 'A low price isn’t a bargain if you can’t leave, and a high price isn’t a rip-off if it pays for itself. Look for these signs in any quote:' },
+      { t: 'ul', items: [
+        { b: 'Good signs:', text: 'a written list of what’s included, a fixed number of change rounds, a deposit and a balance (not everything upfront), a period after launch for free fixes, and you own every account.' },
+        { b: 'Warning signs:', text: 'no breakdown, “unlimited revisions” for a tiny price, a monthly contract you can’t leave, your site living on someone else’s account, and no mention of mobile, speed or being found on Google.' },
+      ] },
+      { t: 'h2', text: 'Five questions to ask before you pay a deposit' },
+      { t: 'ol', items: [
+        { text: 'Who will own the domain, the hosting and the code when it’s finished?' },
+        { text: 'What exactly is included, and how many rounds of changes do I get?' },
+        { text: 'What happens after launch? Can I edit it myself, and what does help cost?' },
+        { text: 'How will people find it? Is basic search engine setup (SEO) included?' },
+        { text: 'What’s the payment schedule, and what happens to my deposit if plans change?' },
+      ] },
+      { t: 'sources', items: [
+        { label: 'Hostinger: How much does it cost to build a website in 2026?', href: 'https://www.hostinger.com/tutorials/website-cost' },
+        { label: 'Bark: Web design price guide (UK)', href: 'https://www.bark.com/en/gb/web-design/web-design-price-guide' },
+      ] },
+      { t: 'custom', lead: 'If you’d rather have it done for you, this is what I do. I build websites, shops and apps for small businesses and creators, wherever you are. You own everything when it’s finished: your domain, your hosting and your code, with no platform taking a cut of every sale.', points: [
+        'Answer 5 quick questions and see an honest price range straight away',
+        'Free, about 2 minutes, no call or sales pitch needed',
+        'Your quote is fixed in writing before any work starts',
+        'Limited bookings each month, so every project gets proper attention',
+      ] },
+    ],
+    faq: [
+      { q: 'How much does a basic website cost?', a: 'Building it yourself on a website builder costs from $0 to about $500 to set up, plus a monthly plan. A freelancer or small studio usually charges about $1,000 to $5,000 for a small business website (roughly £1,000 to £3,000 in the UK).' },
+      { q: 'How much does a website cost per month?', a: 'Usually somewhere between a few dollars and $50 a month for hosting or a builder plan, plus about $10 to $20 a year for the domain. Professional care and updates add about $50 to $300 a month if you want them.' },
+      { q: 'Is it cheaper to build a website yourself?', a: 'Upfront, yes. But it costs your time, and many DIY sites are rebuilt within a year or two. If your website needs to bring in enquiries or sales, a professional build often pays for itself.' },
+      { q: 'How much does an online shop cost?', a: 'UK freelancers typically charge about £2,000 to £5,000 and agencies about £5,000 to £15,000. On top of that you pay card fees on each sale, and some platforms add their own fees.' },
+      { q: 'Do I have to pay for a website every year?', a: 'Yes, at least for the domain name and hosting. Budget for those whichever route you choose, plus care and updates if you don’t want to do them yourself.' },
+    ],
+  },
   {
     slug: 'audhd-diagnosis-as-an-adult-first-90-days',
     title: 'Diagnosed with AuDHD as an adult? What to do in the first 90 days',
@@ -65,7 +150,7 @@ export const GUIDES: Guide[] = [
       { t: 'h2', text: 'Weeks 7 to 12: rebuild around what you’ve learned' },
       { t: 'ul', items: [
         { b: 'Make one change at a time.', text: 'Try noise-cancelling headphones, a body double for boring tasks, or one less commitment a week.' },
-        { b: 'Ask for adjustments at work', text: 'if they would help. In the UK, the Equality Act 2010 means employers must make reasonable adjustments for disabled people, and Access to Work can help pay for support.' },
+        { b: 'Ask for adjustments at work', text: 'if they would help. In the UK, the Equality Act 2010 means employers must make reasonable adjustments for disabled people, and Access to Work can help pay for support. In the US, the Americans with Disabilities Act gives a similar right to reasonable accommodations, and Australia, Canada and New Zealand have their own disability discrimination laws.' },
         { b: 'Build routines that bend.', text: 'Plan a normal-day version and a low-spoon version of the things that matter.' },
       ] },
       { t: 'h2', text: 'A note on support' },
@@ -100,6 +185,7 @@ export const GUIDES: Guide[] = [
         { text: 'You have more shutdowns or meltdowns.' },
         { text: 'You feel flat, foggy or far away from yourself.' },
       ] },
+      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Which stage of burnout are you in?', text: 'Answer 10 quick questions and see your stage straight away, with a free one-page plan for it. Private: your answers never leave your device.' },
       { t: 'h2', text: 'Recovery happens in stages' },
       { t: 'ol', items: [
         { b: 'Stop the drain.', text: 'Cut every demand you can for now: plans, extra tasks, masking where it’s safe not to.' },

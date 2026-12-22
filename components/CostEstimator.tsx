@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useLocalCurrency } from './LocalPrice';
+import { useReferral } from './ReferralBanner';
 import {
-  CONTENT, EXTRAS, SIZES, TYPES, estimate, fitsLaunch, pounds,
-  type Answers, type Content, type ExtraId, type ProjectType, type Size, type Tier,
+  CONTENT, EXTRAS, SIZES, TYPES, WHENS, estimate, fitsLaunch, niceDate, normalDays, parseDate, pounds, timeLabel,
+  type Answers, type Content, type ExtraId, type ProjectType, type Size, type Tier, type When,
 } from '@/lib/estimate';
 
-const TIMELINES = ['No rush', 'Within a month', 'Within 2–3 months', 'I have a fixed date'];
 const CARE_NAMES = { essentials: 'Essentials', growth: 'Growth', 'shop-care': 'Shop & app care' } as const;
 
 type Props = { tiers: Tier[]; care: { id: string; price: number }[]; depositPct: number; open: boolean; launch: boolean };
@@ -18,17 +19,21 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
   const [size, setSize] = useState<Size>('small');
   const [extras, setExtras] = useState<ExtraId[]>([]);
   const [content, setContent] = useState<Content>('ready');
-  const [timeline, setTimeline] = useState('Within a month');
+  const [when, setWhen] = useState<When>('month');
+  const [date, setDate] = useState('');
   const [f, setF] = useState({ name: '', email: '', note: '', website: '' });
   const [tips, setTips] = useState(false);
   const [busy, setBusy] = useState<'' | 'quote' | 'email'>('');
   const [err, setErr] = useState('');
   const [done, setDone] = useState<null | { action: 'quote' | 'email'; t?: string }>(null);
 
-  const answers: Answers | null = type ? { type, size, extras, content, timeline } : null;
-  const est = useMemo(() => (answers ? estimate(answers, tiers, depositPct) : null), [type, size, extras, content, timeline, tiers, depositPct]); // eslint-disable-line react-hooks/exhaustive-deps
+  const answers: Answers | null = type ? { type, size, extras, content, when, ...(when === 'date' ? { date } : {}) } : null;
+  const est = useMemo(() => (answers ? estimate(answers, tiers, depositPct) : null), [type, size, extras, content, when, date, tiers, depositPct]); // eslint-disable-line react-hooks/exhaustive-deps
   const carePrice = est ? care.find(c => c.id === est.care)?.price : undefined;
-  const showLaunch = launch && answers && fitsLaunch(answers);
+  const showLaunch = launch && answers && est && fitsLaunch(answers, est);
+  const needDate = when === 'date' && !parseDate(date);
+  const tooSoon = !!est && !est.timing.ok;
+  const today = new Date().toISOString().slice(0, 10);
 
   // Phones: the result sits below the questions, so a small bar keeps the
   // range in sight until the result itself scrolls into view.
@@ -42,6 +47,9 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
     return () => io.disconnect();
   }, []);
 
+  const local = useLocalCurrency();
+  const referral = useReferral();
+
   const toggle = (id: ExtraId) => setExtras(x => (x.includes(id) ? x.filter(y => y !== id) : [...x, id]));
 
   async function send(action: 'quote' | 'email', e?: FormEvent) {
@@ -50,7 +58,7 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
     setBusy(action); setErr('');
     const r = await fetch('/api/custom/estimate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, answers, ...f, tips }),
+      body: JSON.stringify({ action, answers, ...f, tips, ref: referral?.code }),
     }).catch(() => null);
     const data = r ? await r.json().catch(() => ({})) : {};
     setBusy('');
@@ -112,8 +120,24 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
           <fieldset disabled={!type}>
             <legend><span>5</span> When do you need it?</legend>
             <div className="est-chips">
-              {TIMELINES.map(t => <button type="button" key={t} aria-pressed={timeline === t} onClick={() => setTimeline(t)}>{t}</button>)}
+              {WHENS.map(w => <button type="button" key={w.id} aria-pressed={when === w.id} onClick={() => setWhen(w.id)}>{w.label}</button>)}
             </div>
+            {when === 'date' && (
+              <label className="est-date">Your date
+                <input type="date" min={today} value={date} onChange={e => setDate(e.target.value)} />
+              </label>
+            )}
+            {est && !needDate && (
+              <p className={`est-when${tooSoon ? ' est-warn' : ''}`}>
+                {tooSoon ? (<>
+                  That’s too soon for this project. Quoting and booking take about 3 working days, and the build needs {timeLabel(Math.ceil(normalDays(est.subtotal) * 0.5))} at the very fastest.
+                  Working days skip weekends and my 24 December to 1 January break. The earliest realistic finish is <strong>{niceDate(parseDate(est.timing.earliest)!)}</strong>.{' '}
+                  <button type="button" onClick={() => { setWhen('date'); setDate(est.timing.earliest); }}>Use that date</button>
+                </>) : est.adjust > 0 ? (<>That’s a tight timeline: {timeLabel(est.timing.available ?? est.days)} for a job that normally takes {timeLabel(normalDays(est.subtotal))}, so a {est.pct}% rush fee applies. Finishing by {niceDate(parseDate(est.timing.normalBy)!)} would avoid it.</>)
+                  : est.adjust < 0 ? (<>Plenty of time: you save {-est.pct}% because I can fit the work around other bookings.</>)
+                  : (<>Comfortable timing. This normally takes {timeLabel(normalDays(est.subtotal))}{when !== 'flexible' ? `, ready by ${niceDate(parseDate(est.timing.normalBy)!)}` : ''}.</>)}
+              </p>
+            )}
           </fieldset>
         </div>
       </div>
@@ -131,6 +155,8 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
           <>
             <div className="est-label">Your estimate</div>
             <div className="est-range">{pounds(est.low)} <span>to</span> {pounds(est.high)}</div>
+            {local.abroad && local.format(est.low) && <div className="est-local">About {local.format(est.low)} to {local.format(est.high)} in your currency</div>}
+            {referral && <div className="est-ref">✦ With {referral.name}’s {referral.pct}% referral discount: <strong>{pounds(Math.round(est.low * (100 - referral.pct) / 1000) * 10)} to {pounds(Math.round(est.high * (100 - referral.pct) / 1000) * 10)}</strong></div>}
             <p className="est-sub">A fixed quote comes before any work starts, so this is the most it should be unless you add more.</p>
             {showLaunch && (
               <div className="est-launch">
@@ -157,6 +183,7 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
                 </>)}
               </div>
             ) : (
+              (tooSoon || needDate) ? <p className="est-when est-warn">{needDate ? 'Pick your date above to see your estimate.' : `Your date is too soon. This price is for the earliest realistic finish, ${niceDate(parseDate(est!.timing.earliest)!)}. Pick that date or later to get your quote.`}</p> :
               <form className="est-form" onSubmit={e => send(open ? 'quote' : 'email', e)}>
                 <div className="est-row">
                   <label>Your name<input required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} autoComplete="name" /></label>
@@ -192,12 +219,19 @@ const css = `
 .est-wait { opacity: .45; }
 .est fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .est legend { font-weight: 600; font-size: 17px; color: var(--cream); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
-.est legend span { font-family: var(--font-display); font-size: 26px; color: var(--gold-pure); line-height: 1; }
+.est legend span { font-family: var(--font-display); font-weight: 600; font-size: 26px; color: var(--gold-pure); line-height: 1; }
 [data-theme="light"] .est legend span { color: var(--gold); }
 .est legend em { font-style: normal; font-weight: 400; color: var(--cream-muted); font-size: 14px; }
 .est-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
 .est-cards button { font: inherit; text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; min-height: 44px; border-radius: 14px; border: 1px solid var(--border-mid); background: var(--card-bg); color: var(--cream); cursor: pointer; }
 .est-cards button small { color: var(--cream-dim); font-size: 13.5px; line-height: 1.4; }
+.est-date { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-weight: 600; font-size: 14px; color: var(--cream); max-width: 240px; }
+.est-date input { font: inherit; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border-mid); background: transparent; color: var(--cream); }
+.est-when { margin-top: 12px; font-size: 14px; line-height: 1.55; color: var(--cream-dim); }
+.est-warn { color: var(--cream); border-left: 3px solid #d9534f; padding-left: 12px; }
+.est-when button { font: inherit; background: none; border: 0; color: var(--gold); text-decoration: underline; cursor: pointer; padding: 0; }
+.est-four { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.est-cards button:disabled { opacity: .45; cursor: not-allowed; }
 .est-cards button[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; }
 .est-chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .est-chips button { font: inherit; font-size: 15px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border-mid); background: transparent; color: var(--cream); cursor: pointer; }
@@ -211,8 +245,10 @@ const css = `
 @media (max-width: 900px) { .est { padding-bottom: 72px; } .est-bar { display: flex; position: fixed; z-index: 40; left: 12px; right: 12px; bottom: 12px; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; border-radius: 999px; background: var(--btn-bg); color: var(--btn-text); text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 14px; } .est-bar strong { font-size: 17px; } }
 .est-label { text-align: center; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: var(--cream-muted); }
 .est-empty p { text-align: center; color: var(--cream-dim); line-height: 1.6; margin-top: 10px; }
-.est-range { text-align: center; font-family: var(--font-display); font-size: clamp(36px, 4.4vw, 50px); color: var(--cream); line-height: 1.1; }
+.est-range { text-align: center; font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 4.4vw, 50px); color: var(--cream); line-height: 1.1; }
 .est-range span { font-size: .5em; color: var(--cream-muted); }
+.est-ref { text-align: center; margin-top: 8px; font-size: 15px; color: var(--cream); background: rgba(226,184,103,.14); border-radius: 10px; padding: 8px 12px; }
+.est-local { text-align: center; color: var(--cream-muted); font-size: 14px; margin-top: -4px; }
 .est-sub { text-align: center; color: var(--cream-dim); font-size: 14px; line-height: 1.55; }
 .est-launch { border-radius: 14px; background: var(--tint-bg); border: 1px dashed var(--gold); padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--cream-dim); line-height: 1.5; }
 .est-launch strong { color: var(--cream); }

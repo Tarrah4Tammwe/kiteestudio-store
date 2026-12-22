@@ -7,6 +7,7 @@ import Footer from '@/components/Footer';
 import SignupPopup from '@/components/SignupPopup';
 import GoogleTagManager from '@/components/GoogleTagManager';
 import { Analytics } from '@vercel/analytics/next';
+import VisitBeacon from '@/components/VisitBeacon';
 
 // Re-checks admin-managed settings (e.g. GTM ID under Settings → Ads & Tracking)
 // at most once a minute, so changes made in the admin panel go live without
@@ -25,7 +26,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
-    url: 'https://kiteestudio.com',
+    // No url here: pages that don't set their own would otherwise all claim
+    // to be the home page when shared. Public pages use share() from lib/seo.
     siteName: 'KiTee Studio',
     type: 'website',
     images: [{ url: 'https://kiteestudio.com/images/brand/kitee-cover.jpg', width: 1200, height: 1200, alt: 'KiTee Studio logo' }],
@@ -50,7 +52,8 @@ const orgJsonLd = {
   description: 'KiTee Studio makes downloadable, offline utility apps and website templates. AuDHD and neurodivergent tools, trackers and planners, plus custom websites and apps. Buy once, own forever. Built by a neurodivergent brain, for every brain.',
   slogan: 'Built by a neurodivergent brain, for every brain.',
   founder: { '@type': 'Person', name: 'Tarrah', sameAs: 'https://www.linkedin.com/in/tarrah-nhari' },
-  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: 'https://kiteestudio.com/contact' },
+  email: 'hello@kiteestudio.com',
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'hello@kiteestudio.com', url: 'https://kiteestudio.com/contact' },
   sameAs: [
     'https://www.linkedin.com/in/tarrah-nhari',
     'https://kiteestudio.substack.com',
@@ -98,6 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </CartProvider>
         {/* Vercel Web Analytics: cookieless page views, served from our own domain. */}
         <Analytics />
+        <VisitBeacon />
       </body>
     </html>
   );

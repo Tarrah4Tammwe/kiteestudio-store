@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { actOnTask, addTask, getTask, listTasks, updateTask, ukToday, type Task, type TaskInput } from '@/lib/tasks';
+import { actOnTask, addTask, getTask, listTasks, proofUrl, updateTask, ukToday, type Task, type TaskInput } from '@/lib/tasks';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 //
 //   ?key=…&do=list                    open tasks + ones waiting for a check
 //   ?key=…&do=list&status=checking    only the ones Tarrah ticked
-//   ?key=…&do=get&id=…
+//   ?key=…&do=get&id=…                (screenshots come with 1-hour links)
 //   ?key=…&do=add&id=…&title=…&why=…&due=YYYY-MM-DD&link=…&linkLabel=…&area=…&from=…&kind=do|review&step=…&step=…
 //   ?key=…&do=update&id=…&(any add field)
 //   ?key=…&do=confirm&id=…&by=…            it's done, well done
@@ -33,6 +33,7 @@ function brief(t: Task) {
     id: t.id, status: t.status, kind: t.kind, title: t.title, due: t.due, dueTime: t.dueTime,
     from: t.from, area: t.area, link: t.link, answer: t.answer || undefined,
     tarrahNote: t.tarrahNote || undefined, sentBack: t.sentBack || undefined,
+    screenshots: t.proofs?.length || undefined,
     doneAt: t.doneAt || undefined, confirmedAt: t.confirmedAt || undefined,
   };
 }
@@ -62,7 +63,10 @@ async function handle(p: Record<string, any>, keyHeader: string) {
     }
     if (action === 'get') {
       const t = await getTask(String(p.id || ''));
-      return t ? NextResponse.json({ task: t }) : NextResponse.json({ error: 'Task not found' }, { status: 404 });
+      if (!t) return NextResponse.json({ error: 'Task not found' }, { status: 404 });
+      // Screenshots come with links that work for an hour.
+      const proofs = await Promise.all((t.proofs || []).map(async x => ({ name: x.name, at: x.at, url: await proofUrl(x.path) })));
+      return NextResponse.json({ task: { ...t, proofs } });
     }
     if (action === 'add') return NextResponse.json({ task: brief(await addTask(input)) });
     if (action === 'update') return NextResponse.json({ task: brief(await updateTask(String(p.id || ''), input)) });

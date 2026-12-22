@@ -42,6 +42,7 @@ type Task = {
   due: string; dueTime: string; area: string; kind: 'do' | 'review'; from: string;
   status: 'todo' | 'checking' | 'done' | 'cancelled'; answer: '' | 'approved' | 'changes';
   tarrahNote: string; sentBack: string; doneAt: string | null; confirmedAt: string | null;
+  proofs?: { path: string; name: string; at: string }[];
 };
 type AdminProduct = {
   slug: string; dbId: string | null; name: string; tagline: string; description: string;
@@ -156,6 +157,13 @@ const CSS = `
 .bo-task .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#6E5B6B}
 .bo-due{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#F0EBE5;color:#4A3F45}
 .bo-due.late{background:#9A2A2A;color:#fff}.bo-due.today{background:#C9782F;color:#fff}.bo-due.soon{background:#FBE7C8;color:#6B4510}
+.bo-task.over,.bo-wait.over{outline:2px dashed #4A2545;outline-offset:2px}
+.bo-shots{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.bo-shot{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid #D9CBBE;background:#F3E9DF;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.bo-shot img{width:100%;height:100%;object-fit:cover;display:block}
+.bo-shot a{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
+.bo-shot button{all:unset;cursor:pointer;position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:99px;background:rgba(255,255,255,.95);text-align:center;line-height:24px;font-weight:700;color:#2B1F2A}
+.bo-shot button:focus-visible{outline:2px solid #4A2545}
 .bo-back{background:#FCEFE2;border-radius:10px;padding:10px 12px;font-size:14px}
 .bo-sec{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6E5B6B;margin:18px 0 8px}
 .bo-sum{cursor:pointer;font-weight:600;color:#4A2545;padding:8px 0}
@@ -553,7 +561,7 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
       <div className="bo-cols">
         <section className="bo-card wide" aria-labelledby="needs">
           <h2 id="needs" style={{ marginBottom: 4 }}>Needs you</h2>
-          <p className="bo-muted" style={{ margin: '0 0 14px' }}>Everything the shop needs from you, most urgent first. Tick <b>Done</b> when you’ve finished. Claude checks it and confirms it, or sends it back saying what’s missing.</p>
+          <p className="bo-muted" style={{ margin: '0 0 14px' }}>Everything the shop needs from you, most urgent first. Tick <b>Done</b> when you’ve finished. Claude checks it and confirms it, or sends it back saying what’s missing. To show proof, press <b>📎 Add screenshot</b> on the task. It’s saved here even if Claude is offline.</p>
           {report && <div role="status" className="bo-need info" style={{ marginBottom: 10 }}>{report}</div>}
           {!data && <div className="bo-empty">Checking the shop…</div>}
           <div className="bo-stack" style={{ gap: 10 }}>
@@ -620,14 +628,80 @@ function openLink(link: string, go: Go) {
   window.open(link, '_blank', 'noopener');
 }
 
-function TaskCard({ t, go, act, busy }: { t: Task; go: Go; act: (t: Task, action: string, note?: string) => Promise<boolean>; busy: boolean }) {
+// Screenshot proof on a task: choose, drag onto the task, or paste. Saved in
+// Admin straight away, so it works even when Claude isn't around to see it.
+type Proofs = { add: (t: Task, files: File[]) => Promise<void>; remove: (t: Task, path: string) => Promise<void>; uploading: string | null };
+
+function Shots({ t, proofs, locked }: { t: Task; proofs: Proofs; locked?: boolean }) {
+  const list = t.proofs || [];
+  const mine = proofs.uploading === t.id;
+  return (
+    <>
+      {list.length > 0 && (
+        <div className="bo-shots">
+          {list.map((p, i) => {
+            const href = `/api/admin/tasks?id=${encodeURIComponent(t.id)}&proof=${i}`;
+            return (
+              <div key={p.path} className="bo-shot">
+                <a href={href} target="_blank" rel="noreferrer" title={p.name}>
+                  {/\.pdf$/i.test(p.path) ? 'PDF' : <img src={href} alt={p.name} />}
+                </a>
+                <button type="button" aria-label={`Remove ${p.name}`} disabled={!!proofs.uploading} onClick={() => proofs.remove(t, p.path)}>×</button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {!locked && (
+        <label className="bo-btn" aria-disabled={!!proofs.uploading} role="button" tabIndex={0}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.querySelector('input')?.click(); } }}>
+          {mine ? 'Uploading…' : list.length ? '📎 Add another' : '📎 Add screenshot'}
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" multiple hidden disabled={!!proofs.uploading}
+            onChange={e => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) proofs.add(t, f); }} />
+        </label>
+      )}
+    </>
+  );
+}
+
+// Lets a screenshot be dragged onto a task, or pasted while it's selected.
+function dropProps(t: Task, proofs: Proofs, setOver: (v: boolean) => void) {
+  const hasFiles = (e: React.DragEvent) => e.dataTransfer.types.includes('Files');
+  return {
+    tabIndex: -1,
+    onDragOver: (e: React.DragEvent) => { if (hasFiles(e)) { e.preventDefault(); setOver(true); } },
+    onDragLeave: (e: React.DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); },
+    onDrop: (e: React.DragEvent) => { if (hasFiles(e)) { e.preventDefault(); setOver(false); proofs.add(t, Array.from(e.dataTransfer.files)); } },
+    onPaste: (e: React.ClipboardEvent) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); proofs.add(t, f); } },
+  };
+}
+
+function WaitingRow({ t, proofs, busy, act }: { t: Task; proofs: Proofs; busy: boolean; act: (t: Task, action: string) => void }) {
+  const [over, setOver] = useState(false);
+  return (
+    <div className={`bo-wait${over ? ' over' : ''}`} {...dropProps(t, proofs, setOver)}>
+      <div style={{ flex: 1, minWidth: 180 }}>
+        <div style={{ fontWeight: 600 }}>{t.title}</div>
+        <div className="bo-small">
+          {t.answer === 'changes' ? 'You asked for changes' : t.answer === 'approved' ? 'You said it looks good' : 'You ticked it'} {t.doneAt ? ago(t.doneAt) : ''}. {t.from} will check it.
+          {t.tarrahNote ? <> Your note: “{t.tarrahNote}”</> : null}
+        </div>
+      </div>
+      <Shots t={t} proofs={proofs} />
+      <button className="bo-btn" disabled={busy} onClick={() => act(t, 'undo')}>Undo</button>
+    </div>
+  );
+}
+
+function TaskCard({ t, go, act, busy, proofs }: { t: Task; go: Go; act: (t: Task, action: string, note?: string) => Promise<boolean>; busy: boolean; proofs: Proofs }) {
+  const [over, setOver] = useState(false);
   const [note, setNote] = useState('');
   const [mode, setMode] = useState<'' | 'note' | 'changes'>('');
   const late = !!t.due && daysTo(t.due) < 0;
   const review = t.kind === 'review';
   const external = !!t.link && !t.link.startsWith('#/');
   return (
-    <article className={`bo-task${t.sentBack ? ' back' : late ? ' late' : ''}`} aria-label={t.title}>
+    <article className={`bo-task${t.sentBack ? ' back' : late ? ' late' : ''}${over ? ' over' : ''}`} aria-label={t.title} {...dropProps(t, proofs, setOver)}>
       <div className="meta">
         <DueBadge t={t} />
         <span className="bo-tag grey">{AREA_LABEL[t.area] || 'Other'}</span>
@@ -662,6 +736,7 @@ function TaskCard({ t, go, act, busy }: { t: Task; go: Go; act: (t: Task, action
             {!mode && <button className="bo-link" onClick={() => setMode('note')}>+ Add a note</button>}
           </>
         )}
+        <Shots t={t} proofs={proofs} />
         {t.chat && <a className="bo-link" href={t.chat} target="_blank" rel="noreferrer">Talk to Claude about it ↗</a>}
       </div>
     </article>
@@ -678,6 +753,31 @@ function TaskList({ tasks, noAlerts, go, run, onChange }: { tasks: Task[]; noAle
     if (r) { onChange(r.tasks); return true; }
     return false;
   }
+  const [uploading, setUploading] = useState<string | null>(null);
+  const patch = <T,>(json: Record<string, unknown>) => api<T>('/api/admin/tasks', { method: 'PATCH', json });
+  const proofs: Proofs = {
+    uploading,
+    async add(t, files) {
+      if (uploading) return;
+      setUploading(t.id);
+      for (const file of files) {
+        // Pasted screenshots can arrive without a file name.
+        const filename = /\.\w+$/.test(file.name) ? file.name : `screenshot.${file.type.split('/')[1] || 'png'}`;
+        const r = await run(async () => {
+          const s = await patch<{ uploadUrl: string; path: string; name: string }>({ id: t.id, action: 'upload', filename });
+          await uploadWithProgress(s.uploadUrl, file, () => {});
+          return patch<{ tasks: Task[] }>({ id: t.id, action: 'attach', path: s.path, name: s.name });
+        }, 'Screenshot saved on the task.');
+        if (!r) break;
+        onChange(r.tasks);
+      }
+      setUploading(null);
+    },
+    async remove(t, path) {
+      const r = await run(() => patch<{ tasks: Task[] }>({ id: t.id, action: 'detach', path }), 'Screenshot removed.');
+      if (r) onChange(r.tasks);
+    },
+  };
   const todo = tasks.filter(t => t.status === 'todo');
   const now = todo.filter(t => !t.due || daysTo(t.due) <= 7);
   const later = todo.filter(t => t.due && daysTo(t.due) > 7);
@@ -689,29 +789,18 @@ function TaskList({ tasks, noAlerts, go, run, onChange }: { tasks: Task[]; noAle
       {now.length === 0 && noAlerts && <div className="bo-empty">{later.length ? '✦ Nothing due this week.' : '✦ All clear. Nothing needs you right now.'}</div>}
       {now.length > 0 && <>
         <div className="bo-sec">Your tasks ({now.length})</div>
-        <div className="bo-stack" style={{ gap: 12 }}>{now.map(t => <TaskCard key={t.id} t={t} go={go} act={act} busy={busy} />)}</div>
+        <div className="bo-stack" style={{ gap: 12 }}>{now.map(t => <TaskCard key={t.id} t={t} go={go} act={act} busy={busy} proofs={proofs} />)}</div>
       </>}
       {later.length > 0 && (
         <details style={{ marginTop: 14 }}>
           <summary className="bo-sum">Coming up later ({later.length})</summary>
-          <div className="bo-stack" style={{ gap: 12, marginTop: 8 }}>{later.map(t => <TaskCard key={t.id} t={t} go={go} act={act} busy={busy} />)}</div>
+          <div className="bo-stack" style={{ gap: 12, marginTop: 8 }}>{later.map(t => <TaskCard key={t.id} t={t} go={go} act={act} busy={busy} proofs={proofs} />)}</div>
         </details>
       )}
       {checking.length > 0 && <>
         <div className="bo-sec">Waiting for Claude to check ({checking.length})</div>
         <div className="bo-stack" style={{ gap: 8 }}>
-          {checking.map(t => (
-            <div key={t.id} className="bo-wait">
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 600 }}>{t.title}</div>
-                <div className="bo-small">
-                  {t.answer === 'changes' ? 'You asked for changes' : t.answer === 'approved' ? 'You said it looks good' : 'You ticked it'} {t.doneAt ? ago(t.doneAt) : ''}. {t.from} will check it.
-                  {t.tarrahNote ? <> Your note: “{t.tarrahNote}”</> : null}
-                </div>
-              </div>
-              <button className="bo-btn" disabled={busy} onClick={() => act(t, 'undo')}>Undo</button>
-            </div>
-          ))}
+          {checking.map(t => <WaitingRow key={t.id} t={t} proofs={proofs} busy={busy} act={act} />)}
         </div>
       </>}
       {done.length > 0 && (

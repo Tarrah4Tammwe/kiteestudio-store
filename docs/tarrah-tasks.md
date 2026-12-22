@@ -76,7 +76,7 @@ Confirm only with evidence. Good sources, by kind of task:
 | --- | --- |
 | Prices, products, feed | Live `/merchant-feed.xml` against `lib/priceList.ts`, or Admin › Products |
 | Sign-ups, emails, welcome codes | Admin › Subscribers (confirmed + code issued means the emails arrived) |
-| Photos, screenshots, files | The project thread where Tarrah uploaded them, project files, Google Drive |
+| Photos, screenshots, files | Screenshots on the task itself (see below), the project thread where Tarrah uploaded them, project files, Google Drive |
 | Things on the site | The live page (`web_fetch_vercel_url`), and the commit that shipped it |
 | Pinterest, Search Console, Merchant Center | Tarrah's signed-in browser (Claude in Chrome), or a screenshot from Tarrah |
 | Review tasks (Looks good) | The answer on the task, plus the thing being live if it was meant to ship |
@@ -88,3 +88,15 @@ Tarrah's note) so nobody asks them to redo a step already done.
 If checking turns up a new problem that isn't a missing step (for example, a
 file was uploaded twice), confirm the task and raise the new problem
 separately.
+
+## Screenshots as proof
+
+Every open or waiting task has **📎 Add screenshot** (or drag a picture onto the
+task, or click the task and paste). Files go to the private `task-proof`
+storage bucket, so they're saved even when no Claude is running.
+
+When checking a task, `do=list` shows how many `screenshots` it has and
+`do=get&id=…` returns a 1-hour `url` for each. Download it and look at it:
+`curl -o /tmp/proof/1.png "<url>"`. This needs the shop's Supabase host
+(`znfmrbpdgofyfyrxcrhw.supabase.co`) allowed in the cloud environment's network
+settings. Don't confirm from the file name alone.

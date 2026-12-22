@@ -7,6 +7,7 @@ import LocalPrice from '@/components/LocalPrice';
 import FounderStamp from '@/components/FounderStamp';
 import ReferralBanner from '@/components/ReferralBanner';
 import { launchOn } from '@/lib/estimate';
+import { CLIENT_PCT, REWARD_PCT } from '@/lib/referrals';
 
 export const revalidate = 60;
 
@@ -136,13 +137,31 @@ export default async function CustomWorkPage() {
             <div><strong>Do I own it?</strong><span>Yes. Once the final payment is in, the code and design are yours.</span></div>
             <div><strong>What if I’m not techy?</strong><span>That’s who I build for. Every project comes with a plain-English guide.</span></div>
             <div><strong>What’s included in the price?</strong><span>Everything listed in your quote, plus 2 rounds of changes. Anything extra is quoted first, never added by surprise.</span></div>
-            <div><strong>Do you pay for referrals?</strong><span>Yes. Know someone who needs a website or app? Send them my way: they get 5% off, and you earn 10% once their project is paid. <Link href="/custom/referrals">How referrals work</Link>.</span></div>
+            <div><strong>Do you pay for referrals?</strong><span>Yes. Know someone who needs a website or app? Send them my way: they get {CLIENT_PCT}% off, and you earn {REWARD_PCT}% once their project is paid. <Link href="/custom/referrals">How referrals work</Link>.</span></div>
             <div><strong>Can I change my mind?</strong><span>Yes. Cancel before work starts and you get a full refund. Once work has started, the deposit covers the time already spent.</span></div>
           </div>
         </div>
       </section>
 
+      {/* For visitors who aren't buying: the way in to the referral programme. */}
+      <section className="cw-refer" aria-labelledby="refer-title">
+        <div className="container">
+          <div className="cw-refer-card">
+            <div className="eyebrow">KiTee Partners</div>
+            <h2 id="refer-title">Not after a project yourself?</h2>
+            <p>You might know someone who is. Send them my way: they get {CLIENT_PCT}% off, and you earn {REWARD_PCT}% once their project is paid.</p>
+            <Link href="/custom/referrals" className="btn-gold">Refer someone</Link>
+          </div>
+        </div>
+      </section>
+
       <style>{`
+        .cw-refer { padding: 0 0 72px; }
+        .cw-refer-card { max-width: 780px; margin: 0 auto; text-align: center; padding: clamp(28px, 4vw, 44px); border-radius: 160px 160px 24px 24px; background: var(--tint-bg); border: 1px solid var(--border); box-shadow: var(--card-shadow); }
+        .cw-refer .eyebrow { justify-content: center; }
+        .cw-refer h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 4vw, 38px); line-height: 1.15; color: var(--cream); margin: 10px 0 8px; }
+        .cw-refer p { color: var(--cream-dim); font-size: 16px; line-height: 1.6; max-width: 480px; margin: 0 auto 20px; }
+        @media (max-width: 700px) { .cw-refer { padding-bottom: 52px; } .cw-refer-card { border-radius: 90px 90px 22px 22px; padding-top: 40px; } }
         .cw-sec { padding: 72px 0; }
         @media (max-width: 700px) { .cw-sec { padding: 52px 0; } }
         .cw-hero { padding: calc(var(--nav-h) + 64px) 0 56px; background: var(--hero-bg); border-bottom: 1px solid var(--border); }

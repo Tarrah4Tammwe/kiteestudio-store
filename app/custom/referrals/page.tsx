@@ -10,8 +10,8 @@ import { CLIENT_PCT, CREDIT_MULTIPLIER, LINK_DAYS, PARTNER_AFTER, PARTNER_PCT, R
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: 'Refer a client, earn 10%: referral partners',
-  description: `Know someone who needs a website or app? Send them to KiTee Studio. They get ${CLIENT_PCT}% off, and you earn ${REWARD_PCT}% of their project, rising to ${PARTNER_PCT}% as a KiTee Partner.`,
+  title: 'KiTee Partners: refer a client, earn 10%',
+  description: `Know someone who needs a website or app? Send them to KiTee Studio. They get ${CLIENT_PCT}% off, and you earn ${REWARD_PCT}% of their project, rising to ${PARTNER_PCT}% as a Gold Partner.`,
   alternates: { canonical: 'https://kiteestudio.com/custom/referrals' },
   ...share({ title: 'Refer a client to KiTee Studio and earn 10%', description: `They get ${CLIENT_PCT}% off their website or app. You earn ${REWARD_PCT}% once it’s paid.`, path: '/custom/referrals' }),
 };
@@ -30,14 +30,14 @@ export default async function ReferralsPage() {
     ['When do I get paid?', `Once the person you referred has paid for their project in full and the ${REFUND_DAYS}-day refund window has passed. Cash goes by bank transfer. Or take ${CREDIT_PCT}% as credit towards your own website, app or care plan.`],
     ['How do people use my link?', `They click it and I remember it on their device for ${LINK_DAYS} days, so they can come back later. They can also mention your code when they get in touch.`],
     ['What should I say when I share it?', 'Be honest that you get a thank-you if they book, for example “I get a referral reward if you go ahead”. Advertising rules in the UK, US and most countries ask for this, and people trust it more.'],
-    ['Is there a limit?', `No limit on how many people you refer. After ${PARTNER_AFTER} successful referrals you become a KiTee Partner and earn ${PARTNER_PCT}% on every referral after that. I keep bookings limited, so I only take on projects I’m right for, and a referral isn’t a promise of a booking.`],
+    ['Is there a limit?', `No limit on how many people you refer. After ${PARTNER_AFTER} successful referrals you become a Gold Partner and earn ${PARTNER_PCT}% on every referral after that. I keep bookings limited, so I only take on projects I’m right for, and a referral isn’t a promise of a booking.`],
     ['Do you work worldwide?', 'Yes. I work with clients anywhere, all online, so you can refer anyone, wherever they are. Rewards are worked out in pounds and paid in your currency where possible.'],
   ];
   const jsonLd = [
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Custom work', item: 'https://kiteestudio.com/custom' },
-      { '@type': 'ListItem', position: 2, name: 'Referral partners', item: 'https://kiteestudio.com/custom/referrals' },
+      { '@type': 'ListItem', position: 2, name: 'KiTee Partners', item: 'https://kiteestudio.com/custom/referrals' },
     ] },
   ];
 
@@ -46,7 +46,7 @@ export default async function ReferralsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="rp-hero">
         <div className="container">
-          <div className="rp-crumbs"><Link href="/custom">Custom work</Link> › Referral partners</div>
+          <div className="rp-crumbs"><Link href="/custom">Custom work</Link> › KiTee Partners</div>
           <h1>Know someone who needs a website? <em>Send them my way and earn {REWARD_PCT}%.</em></h1>
           <p>They get {CLIENT_PCT}% off a website or app made properly, around how they work. You get {REWARD_PCT}% of what they pay, as cash or credit. No selling and no admin: just share your link.</p>
           <div className="rp-ctas"><a href="#apply" className="btn-gold">Get my referral link</a><a href="#how" className="btn-outline">How it works</a></div>
@@ -60,7 +60,7 @@ export default async function ReferralsPage() {
             <li><span>1</span><strong>Get your link</strong>Apply below. I read every application and email your personal link within 2 working days.</li>
             <li><span>2</span><strong>Share it</strong>With a friend, a client or your group. They get {CLIENT_PCT}% off their first project, and the link is remembered for {LINK_DAYS} days.</li>
             <li><span>3</span><strong>Get paid</strong>Once they’ve paid in full and {REFUND_DAYS} days have passed, you get {REWARD_PCT}% in cash, or {CREDIT_PCT}% as credit with me.</li>
-            <li><span>4</span><strong>Become a KiTee Partner</strong>After {PARTNER_AFTER} successful referrals, you earn {PARTNER_PCT}% on every one after that.</li>
+            <li><span>4</span><strong>Become a Gold Partner</strong>After {PARTNER_AFTER} successful referrals, you earn {PARTNER_PCT}% on every one after that.</li>
           </ol>
         </div>
       </section>
@@ -70,7 +70,7 @@ export default async function ReferralsPage() {
           <h2>What one referral is worth</h2>
           <p className="rp-lead">Based on my starting prices. Bigger projects mean bigger rewards.</p>
           <div className="rp-table" role="table">
-            <div role="row" className="rp-th"><span role="columnheader">Project</span><span role="columnheader">They save</span><span role="columnheader">You earn</span><span role="columnheader">As a KiTee Partner</span></div>
+            <div role="row" className="rp-th"><span role="columnheader">Project</span><span role="columnheader">They save</span><span role="columnheader">You earn</span><span role="columnheader">As a Gold Partner</span></div>
             {examples.map(x => (
               <div role="row" key={x.name}>
                 <span role="cell"><strong>{x.name}</strong><small>from {pounds(x.price)}</small></span>

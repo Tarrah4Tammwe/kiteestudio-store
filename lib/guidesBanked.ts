@@ -63,7 +63,6 @@ export const BANKED_GUIDES: Guide[] = [
     products: ['the-whole-picture'],
     blocks: [
       { t: 'p', text: 'Traditional budgets ask you to remember, categorise and keep up every day. If you’re AuDHD (autistic and ADHD) or ADHD, that’s three hard things at once, which is why the beautiful spreadsheet lasts nine days. A budget that works needs fewer decisions, not more discipline.' },
-      { t: 'quote', label: 'From Tarrah', text: 'Phone apps worked for a while, until the subscriptions added up. The biggest problem was how scattered everything was.' },
       { t: 'h2', text: 'Start with what already leaves your account' },
       { t: 'p', text: 'Open your last bank statement and list the bills and subscriptions that go out every month, with their dates. Don’t judge any of it yet. Just seeing it in one place removes a lot of the dread.' },
       { t: 'h2', text: 'Find your one number' },
@@ -82,6 +81,8 @@ export const BANKED_GUIDES: Guide[] = [
         { b: 'Cancel one unused subscription', text: 'today, while you’re looking.' },
       ] },
       { t: 'nudge', text: 'Want bills and spending in one view? See the end of this guide.' },
+      { t: 'quote', label: 'What works for me', text: 'I have separate bank accounts, and even within them I have different pockets: one for an allowance, one for bills, one for groceries, one for investments. It really helps me keep track of everything. I know where my money is. And when I was working on the impulse to spend, I started buying small stocks instead of spending on things that never gave me money back. It got the same part of my brain.' },
+      { t: 'p', text: 'If you try investing as a swap for impulse buys, start tiny. Investments can fall as well as rise, so only use money you can afford to leave there.' },
       { t: 'h2', text: 'A ten-minute weekly check-in' },
       { t: 'p', text: 'Same day, same place, with something nice to drink. Look at what’s due this week and what you spent last week. That’s the whole job. If you missed a month, start from today. There’s no back-filling.' },
       { t: 'note', text: 'This is general information, not financial advice. If debt is building up or you’re missing essential bills, contact a free, non-profit debt advice service in your country. It’s much easier to fix early.' },
@@ -331,6 +332,7 @@ export const BANKED_GUIDES: Guide[] = [
         { b: 'Separate facts from story.', text: 'Fact: “They wrote ‘ok’.” Story: “They’re angry with me.”' },
         { b: 'Offer two other explanations.', text: 'Busy, tired, distracted, or simply brief.' },
       ] },
+      { t: 'quote', label: 'What helps me', text: 'Sometimes it’s allowing myself to feel it. Oh, okay, that’s a thing that happened. Life is full of things you can have and things you can’t, and the best way to deal with it is to move past it. The object impermanence thing helps too. It stings in the moment, but give it a day or two and most of the time you’ll have forgotten about it.' },
       { t: 'h2', text: 'Checking without spiralling' },
       { t: 'p', text: 'Once you’re calmer, ask one clear question: “I read that as annoyed. Did you mean it that way?” Asking once is checking. Asking again and again tends to feed the worry.' },
       { t: 'nudge', text: 'Hard to find the words? There’s help for those conversations at the end of this guide.' },
@@ -463,6 +465,7 @@ export const BANKED_GUIDES: Guide[] = [
         { text: 'Breathe out for longer than you breathe in.' },
         { text: 'Do one simple, predictable task before going back to anything complex.' },
       ] },
+      { t: 'quote', label: 'What I do when it gets too much', text: 'It really depends on where I am and what I’m feeling. A lot of the time I’ll listen to music in my headphones, and the cadence depends on the feeling. Walks are what I do the most: I just let my brain take in the things around me. I also work out, cook, paint, read or watch documentaries. And one of my favourites is sitting in a dark, quiet, cool room, with no headphones and no phone, just silence.' },
       { t: 'bridge', slug: 'grounding-board', lead: 'When you’re overloaded, remembering what helps is the hard part. The Grounding Board puts it in front of you.', points: [
         'Guided grounding exercises',
         'A sensory check-in',

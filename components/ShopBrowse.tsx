@@ -4,7 +4,8 @@ import { COLLECTIONS, DEPARTMENTS, SORTS, splitByStatus, type SortKey } from '@/
 import ProductCard from './ProductCard';
 import Star from '@/components/Star';
 import SpoonMeter from './SpoonMeter';
-import { spoonsFor, type Spoons } from '@/lib/spoons';
+import { spoonsFor, spoonMethodFirst, type Spoons } from '@/lib/spoons';
+import EnergyMemory from './EnergyMemory';
 
 type Crumb = { href?: string; label: string };
 
@@ -29,7 +30,11 @@ export default function ShopBrowse({
 }) {
   // Energy filter: only show products that take at most this many spoons.
   const products = spoons ? allHere.filter(p => spoonsFor(p) <= spoons) : allHere;
-  const { live, soon } = splitByStatus(products, sort);
+  const split = splitByStatus(products, sort);
+  // Smart order: when someone tells us their energy, tools built around
+  // spoons come first (unless they picked a price or name sort).
+  const live = spoons && sort === 'featured' ? spoonMethodFirst(split.live) : split.live;
+  const soon = split.soon;
   const href = (next: { sort?: SortKey; spoons?: Spoons | 0 }) => {
     const params = new URLSearchParams();
     if (query) params.set('q', query);
@@ -118,7 +123,7 @@ export default function ShopBrowse({
               {energy.map(e => {
                 const on = (spoons || 0) === e.v;
                 return (
-                  <Link key={e.v} href={href({ spoons: e.v })} className={`spoon-filter${on ? ' on' : ''}`} aria-current={on ? 'true' : undefined} scroll={false}>
+                  <Link key={e.v} href={href({ spoons: e.v })} className={`spoon-filter${on ? ' on' : ''}`} aria-current={on ? 'true' : undefined} scroll={false} data-spoons={e.v}>
                     {e.meter && <SpoonMeter spoons={e.meter} />}
                     <span>{e.label}</span>
                   </Link>
@@ -126,6 +131,7 @@ export default function ShopBrowse({
               })}
               <Link href="/spoons" className="energy-help">What are spoons?</Link>
             </nav>
+            <EnergyMemory current={spoons || 0} basePath={basePath} query={query} sort={sort} />
 
             <div className="toolbar">
               <div className="found">

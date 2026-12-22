@@ -49,7 +49,7 @@ export default async function EstimatePage() {
           <nav className="ce-crumbs" aria-label="Breadcrumb"><Link href="/custom">Custom work</Link> <span aria-hidden="true">›</span> Cost estimate</nav>
           <div className="eyebrow">Free, no sign-up</div>
           <h1>What will my website cost? <em>Five taps, an honest answer.</em></h1>
-          <p>Tell me roughly what you need and your price range appears straight away, with what’s included. If it feels right, ask for an exact quote. If not, no harm done.</p>
+          <p>Tell me roughly what you need and your price range appears straight away, with what’s included. If it feels right, ask for an exact quote. If not, no harm done. Only have an idea so far? <Link href="/custom/kickstart">Start with Business Kickstart</Link>.</p>
           <ReferralBanner />
         </div>
       </section>
@@ -80,6 +80,7 @@ export default async function EstimatePage() {
         .ce-hero h1 em { color: var(--gold-pure); }
         [data-theme="light"] .ce-hero h1 em { color: var(--gold); }
         .ce-hero p { color: var(--cream-dim); font-size: 17px; line-height: 1.65; max-width: 640px; }
+        .ce-hero p a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
         .ce-sec { padding: 56px 0; }
         .ce-faq-sec { border-top: 1px solid var(--border); }
         .ce-faq { max-width: 960px; }

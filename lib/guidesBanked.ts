@@ -8,8 +8,8 @@ export const BANKED_GUIDES: Guide[] = [
   {
     slug: 'new-year-plan-that-lasts',
     title: 'How to make a New Year plan that survives February',
-    seoTitle: 'A New Year Plan That Survives February (ADHD-Friendly)',
-    description: 'Most New Year plans fall apart by February. A gentle, ADHD-friendly way to plan around your energy, not willpower, with a low-spoon backup plan.',
+    seoTitle: 'A New Year Plan That Lasts (AuDHD & ADHD-Friendly)',
+    description: 'Most New Year plans fall apart by February. A gentle, AuDHD and ADHD-friendly way to plan around your energy, not willpower, with a low-spoon backup plan.',
     published: '2026-12-22',
     group: 'moments',
     minutes: 4,
@@ -20,7 +20,7 @@ export const BANKED_GUIDES: Guide[] = [
       { t: 'quote', label: 'From Tarrah', text: 'Going with my rhythms instead of against them. We can’t all do nine to five. Sometimes you need to batch your work, and sometimes you need to forgive yourself for not fitting a “normie” schedule.' },
       { t: 'h2', text: 'Why resolutions break (and it isn’t willpower)' },
       { t: 'ul', items: [
-        { b: 'They rely on novelty.', text: 'January feels new and exciting. When the shine wears off a few weeks in, motivation often drops with it, especially with ADHD.' },
+        { b: 'They rely on novelty.', text: 'January feels new and exciting. When the shine wears off a few weeks in, motivation often drops with it, especially if you’re AuDHD or ADHD.' },
         { b: 'They’re all-or-nothing.', text: 'Miss one day of “every day” and the whole thing feels failed.' },
         { b: 'They ignore energy.', text: 'A plan that needs a good day every day will break the first time you have a low one.' },
         { b: 'There are too many.', text: 'Five goals means five things competing for the same small pool of attention.' },
@@ -47,22 +47,22 @@ export const BANKED_GUIDES: Guide[] = [
       ] },
     ],
     faq: [
-      { q: 'Do New Year’s resolutions work for ADHD?', a: 'Big all-or-nothing ones often don’t. Small goals with a low-energy version and a weekly check-in are much easier to keep.' },
+      { q: 'Do New Year’s resolutions work for AuDHD and ADHD brains?', a: 'Big all-or-nothing ones often don’t. Small goals with a low-energy version and a weekly check-in are much easier to keep.' },
       { q: 'How many goals should I set?', a: 'One theme and up to three small goals. Fewer goals means more attention for each.' },
       { q: 'What if I fall behind in January?', a: 'Do a weekly reset and pick one thing for next week. You never need to restart the year.' },
     ],
   },
   {
     slug: 'how-to-budget-with-adhd',
-    title: 'How to budget with ADHD, without a spreadsheet you’ll abandon',
-    seoTitle: 'How to Budget With ADHD: A Simple System That Sticks',
-    description: 'A low-effort budgeting method for ADHD brains: see your bills, keep one safe-to-spend number and check in for ten minutes a week.',
+    title: 'How to budget with AuDHD or ADHD, without a spreadsheet you’ll abandon',
+    seoTitle: 'Budgeting With AuDHD or ADHD: A System That Sticks',
+    description: 'A low-effort budgeting method for AuDHD and ADHD brains: see your bills, keep one safe-to-spend number and check in for ten minutes a week.',
     published: '2026-12-29',
     group: 'everyday',
     minutes: 3,
     products: ['the-whole-picture'],
     blocks: [
-      { t: 'p', text: 'Traditional budgets ask you to remember, categorise and keep up every day. If you have ADHD, that’s three hard things at once, which is why the beautiful spreadsheet lasts nine days. A budget that works needs fewer decisions, not more discipline.' },
+      { t: 'p', text: 'Traditional budgets ask you to remember, categorise and keep up every day. If you’re AuDHD (autistic and ADHD) or ADHD, that’s three hard things at once, which is why the beautiful spreadsheet lasts nine days. A budget that works needs fewer decisions, not more discipline.' },
       { t: 'quote', label: 'From Tarrah', text: 'Phone apps worked for a while, until the subscriptions added up. The biggest problem was how scattered everything was.' },
       { t: 'h2', text: 'Start with what already leaves your account' },
       { t: 'p', text: 'Open your last bank statement and list the bills and subscriptions that go out every month, with their dates. Don’t judge any of it yet. Just seeing it in one place removes a lot of the dread.' },
@@ -93,15 +93,15 @@ export const BANKED_GUIDES: Guide[] = [
       ] },
     ],
     faq: [
-      { q: 'Why is budgeting hard with ADHD?', a: 'Budgeting leans on memory, planning and consistency, which ADHD often makes harder. Fewer categories, automatic payments and a short weekly check-in reduce how much you have to hold in your head.' },
+      { q: 'Why is budgeting hard with AuDHD or ADHD?', a: 'Budgeting leans on memory, planning and consistency, which ADHD and AuDHD often make harder. Fewer categories, automatic payments and a short weekly check-in reduce how much you have to hold in your head.' },
       { q: 'What is the simplest budget to start with?', a: 'Take your bills and a small buffer away from your income, then divide what is left by the weeks until payday. That gives you one weekly spending number.' },
     ],
   },
   {
     slug: 'how-to-choose-an-adhd-planner',
-    title: 'How to choose an ADHD planner you’ll actually use',
-    seoTitle: 'How to Choose an ADHD Planner You’ll Actually Use',
-    description: 'What to look for in a planner if you’re ADHD or autistic: no dates to fall behind on, space for low-energy days and fewer decisions.',
+    title: 'How to choose an AuDHD or ADHD planner you’ll actually use',
+    seoTitle: 'How to Choose an AuDHD or ADHD Planner You’ll Use',
+    description: 'What to look for in a planner if you’re AuDHD, ADHD or autistic: no dates to fall behind on, space for low-energy days and fewer decisions.',
     published: '2027-01-05',
     group: 'everyday',
     minutes: 3,
@@ -125,7 +125,7 @@ export const BANKED_GUIDES: Guide[] = [
       ] },
       { t: 'nudge', text: 'Want a planner built around energy? See the end of this guide.' },
       { t: 'h2', text: 'When you stop using it' },
-      { t: 'p', text: 'Interest fades. That’s normal, especially with ADHD. Change the pen, the theme or the time of day, and come back without catching up.' },
+      { t: 'p', text: 'Interest fades. That’s normal, especially if you’re AuDHD or ADHD. Change the pen, the theme or the time of day, and come back without catching up.' },
       { t: 'bridge', slug: 'audhd-daily-weekly-planner', lead: 'The Ultimate AuDHD Daily & Weekly Planner is an undated digital planner that starts with how much you have in you today.', points: [
         'Undated, so there are no missed pages',
         'Daily capacity pages and energy-based task sorting',
@@ -134,8 +134,8 @@ export const BANKED_GUIDES: Guide[] = [
       ] },
     ],
     faq: [
-      { q: 'What kind of planner is best for ADHD?', a: 'Usually an undated one that is quick to fill in, has room for a brain dump and lets you plan around your energy. The right one is the one you will actually open.' },
-      { q: 'Are digital or paper planners better for ADHD?', a: 'Either can work. A tablet planner with handwriting gives you the feel of writing without a stack of notebooks.' },
+      { q: 'What kind of planner is best for AuDHD or ADHD?', a: 'Usually an undated one that is quick to fill in, has room for a brain dump and lets you plan around your energy. The right one is the one you will actually open.' },
+      { q: 'Are digital or paper planners better for AuDHD or ADHD?', a: 'Either can work. A tablet planner with handwriting gives you the feel of writing without a stack of notebooks.' },
     ],
   },
   {
@@ -225,8 +225,8 @@ export const BANKED_GUIDES: Guide[] = [
   },
   {
     slug: 'what-is-body-doubling-adhd',
-    title: 'What is body doubling? Why it helps ADHD brains get started',
-    seoTitle: 'Body Doubling for ADHD: What It Is and How to Try It',
+    title: 'What is body doubling? Why it helps AuDHD and ADHD brains get started',
+    seoTitle: 'Body Doubling for AuDHD & ADHD: What It Is and How to Try It',
     description: 'Body doubling means doing a task alongside someone else. Why it can help you start, four ways to try it, and what to do if it doesn’t work.',
     published: '2027-01-26',
     group: 'nd',
@@ -234,7 +234,7 @@ export const BANKED_GUIDES: Guide[] = [
     products: ['body-double-focus-guardian'],
     blocks: [
       { t: 'p', text: 'Body doubling is doing a task while someone else is there. They don’t help with it or check your work. They might be folding laundry while you answer emails. Their presence is the point.' },
-      { t: 'p', text: 'Many people with ADHD, and many autistic people, find it makes starting easier. Formal research is still limited, so treat it as a strategy to test rather than a proven treatment.' },
+      { t: 'p', text: 'Many AuDHD, ADHD and autistic people find it makes starting easier. Formal research is still limited, so treat it as a strategy to test rather than a proven treatment.' },
       { t: 'quote', label: 'From Tarrah', text: 'Get a body double, real or an app, and make it cute or make it a robot. Whatever itches your brain is the right thing.' },
       { t: 'h2', text: 'Why it might work' },
       { t: 'ul', items: [
@@ -268,7 +268,7 @@ export const BANKED_GUIDES: Guide[] = [
     ],
     faq: [
       { q: 'What is body doubling?', a: 'Doing a task while another person, in the room or online, is present. They do not need to help. Many people find it makes starting and staying on task easier.' },
-      { q: 'Does body doubling only work for ADHD?', a: 'No. Anyone who finds it hard to start alone can try it, including autistic people and people who work from home.' },
+      { q: 'Does body doubling only work for AuDHD or ADHD?', a: 'No. Anyone who finds it hard to start alone can try it, including autistic people and people who work from home.' },
     ],
   },
   {
@@ -321,7 +321,7 @@ export const BANKED_GUIDES: Guide[] = [
     minutes: 3,
     products: ['audhd-relationships-playbook'],
     blocks: [
-      { t: 'p', text: 'A short reply, a change of tone or a plan cancelled, and suddenly it feels as if everyone is disappointed in you. Many people with ADHD use the term rejection sensitive dysphoria (RSD) for this intense pain around real or imagined rejection.' },
+      { t: 'p', text: 'A short reply, a change of tone or a plan cancelled, and suddenly it feels as if everyone is disappointed in you. Many ADHD and AuDHD people use the term rejection sensitive dysphoria (RSD) for this intense pain around real or imagined rejection.' },
       { t: 'p', text: 'RSD is not a formal diagnosis, and researchers are still studying it. The experience is still real for the people living it, and it can be worked with.' },
       { t: 'h2', text: 'The first ten minutes' },
       { t: 'ol', items: [
@@ -345,7 +345,7 @@ export const BANKED_GUIDES: Guide[] = [
       ] },
     ],
     faq: [
-      { q: 'Is rejection sensitive dysphoria a diagnosis?', a: 'No. It is not listed as a formal diagnosis. It is a widely used description of intense emotional pain around real or perceived rejection, often discussed alongside ADHD.' },
+      { q: 'Is rejection sensitive dysphoria a diagnosis?', a: 'No. It is not listed as a formal diagnosis. It is a widely used description of intense emotional pain around real or perceived rejection, often discussed alongside ADHD and AuDHD.' },
       { q: 'What helps in the moment?', a: 'Name the feeling, delay your reply, do something physical, then separate what actually happened from what you are assuming.' },
     ],
   },

@@ -91,6 +91,20 @@ export default async function CustomWorkPage() {
         </div>
       </section>
 
+      {/* For visitors who don't know what they want built yet, only what they want to do. */}
+      <section className="cw-kick" aria-labelledby="kick-title">
+        <div className="container">
+          <div className="cw-kick-card">
+            <div>
+              <div className="eyebrow">Business Kickstart</div>
+              <h2 id="kick-title">Only have an idea? <em>That’s enough.</em></h2>
+              <p>No name, no logo, no photos, no clue where to start? You bring the idea and I’ll build the business around it, then hand you the keys. Think Shopify, but you own it outright.</p>
+            </div>
+            <Link href="/custom/kickstart" className="btn-gold">See Business Kickstart</Link>
+          </div>
+        </div>
+      </section>
+
       <section id="how" className="cw-how">
         <div className="container">
           <div className="section-head"><h2>How it works</h2></div>
@@ -156,6 +170,14 @@ export default async function CustomWorkPage() {
       </section>
 
       <style>{`
+        .cw-kick { padding: 0 0 72px; }
+        .cw-kick-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; padding: clamp(26px, 4vw, 44px); border-radius: 24px; background: var(--tint-bg); border: 1.5px solid var(--gold); box-shadow: var(--card-shadow); }
+        .cw-kick-card > div { flex: 1 1 420px; min-width: 0; }
+        .cw-kick h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; color: var(--cream); margin: 10px 0 10px; }
+        .cw-kick h2 em { color: var(--gold-pure); }
+        [data-theme="light"] .cw-kick h2 em { color: var(--gold); }
+        .cw-kick p { color: var(--cream-dim); font-size: 16px; line-height: 1.6; max-width: 620px; }
+        @media (max-width: 700px) { .cw-kick { padding-bottom: 52px; } .cw-kick-card > div { flex-basis: 100%; } }
         .cw-refer { padding: 0 0 72px; }
         .cw-refer-card { max-width: 780px; margin: 0 auto; text-align: center; padding: clamp(28px, 4vw, 44px); border-radius: 160px 160px 24px 24px; background: var(--tint-bg); border: 1px solid var(--border); box-shadow: var(--card-shadow); }
         .cw-refer .eyebrow { justify-content: center; }

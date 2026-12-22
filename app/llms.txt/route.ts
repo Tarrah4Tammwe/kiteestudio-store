@@ -35,6 +35,11 @@ const INTRO = `# KiTee Studio
 - Custom work: websites, online shops and apps made to order, with fixed
   quotes (https://kiteestudio.com/custom). Free cost estimator:
   https://kiteestudio.com/custom/estimate
+- Business Kickstart: for people who only have an idea. KiTee Studio builds the
+  whole business around it (plan, name, look, words, website or online shop,
+  Google setup, launch plan) and hands it over, owned by the client. No shop
+  platform subscription. Plan £195, builds from £895. Worldwide:
+  https://kiteestudio.com/custom/kickstart
 - Referral partners: refer a custom work client and earn 10% (they get 5%
   off): https://kiteestudio.com/custom/referrals (short link: https://kiteestudio.com/partners)
 `;

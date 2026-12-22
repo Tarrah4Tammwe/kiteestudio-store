@@ -87,6 +87,7 @@ export default function Footer() {
                 ['/', 'Studio'],
                 ['/shop', 'Shop All'],
                 ['/custom', 'Custom websites & apps'],
+                ['/custom/kickstart', 'Business Kickstart'],
                 ['/custom/referrals', 'Refer a client & earn'],
                 ['/about', 'About KiTee Studio'],
                 ['/guides', 'Guides'],

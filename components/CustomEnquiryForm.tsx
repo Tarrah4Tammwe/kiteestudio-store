@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { readReferral } from './ReferralBanner';
+import { kickstartPack } from '@/lib/kickstart';
 
-const KINDS = ['Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Something else'];
+const KINDS = ['Business Kickstart', 'Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Something else'];
 const BUDGETS = ['Under £500', '£500–£1,000', '£1,000–£2,500', '£2,500–£5,000', '£5,000+', 'Not sure yet'];
 const TIMELINES = ['No rush', 'Within a month', 'Within 2–3 months', 'I have a fixed date'];
 const MAX_FILES = 3;
@@ -10,8 +11,9 @@ const MAX_TOTAL = 4 * 1024 * 1024;
 
 // The Custom work enquiry form. Enquiries land in Admin › Custom orders, and
 // the client gets an email with a private link to their project page.
-export default function CustomEnquiryForm() {
-  const [kind, setKind] = useState('Website');
+// kickstart: the form on /custom/kickstart, for people who only have an idea.
+export default function CustomEnquiryForm({ kickstart = false }: { kickstart?: boolean }) {
+  const [kind, setKind] = useState(kickstart ? 'Business Kickstart' : 'Website');
   const [budget, setBudget] = useState('Not sure yet');
   const [timeline, setTimeline] = useState('No rush');
   const [f, setF] = useState({ name: '', email: '', link: '', description: '', website: '' });
@@ -22,6 +24,9 @@ export default function CustomEnquiryForm() {
   const fileInput = useRef<HTMLInputElement>(null);
   // "Claim it" on the New Year Launch offer links here with ?offer=new-year-launch.
   const [offer, setOffer] = useState(false);
+  // "Start here" on a Kickstart package links here with ?pack=<id>.
+  const [pack, setPack] = useState('');
+  useEffect(() => { if (kickstart) setPack(kickstartPack(new URLSearchParams(location.search).get('pack'))?.name || ''); }, [kickstart]);
   useEffect(() => {
     const onHash = () => {
       if (new URLSearchParams(location.search).get('offer') === 'new-year-launch' || location.hash === '#new-year-launch') {
@@ -46,6 +51,7 @@ export default function CustomEnquiryForm() {
     fd.set('kind', kind); fd.set('budget', budget); fd.set('timeline', timeline);
     Object.entries(f).forEach(([k, v]) => fd.set(k, v));
     if (offer) fd.set('description', `[New Year Launch offer] ${f.description}`);
+    else if (pack && kind === 'Business Kickstart') fd.set('description', `[Kickstart: ${pack}] ${f.description}`);
     files.forEach(x => fd.append('files', x));
     const ref = readReferral();
     if (ref) fd.set('ref', ref.code);
@@ -73,6 +79,12 @@ export default function CustomEnquiryForm() {
           <span>Your small business website (up to 5 pages), built in 10 focused working days once I have your words and photos, with your first month of care included. Book by 31 January. <button type="button" onClick={() => setOffer(false)}>Remove</button></span>
         </div>
       )}
+      {pack && kind === 'Business Kickstart' && (
+        <div className="cef-offer" role="status">
+          <strong>✦ Kickstart: {pack}</strong>
+          <span>Just a starting point. We can change it once I’ve heard your idea. <button type="button" onClick={() => setPack('')}>Remove</button></span>
+        </div>
+      )}
       <fieldset>
         <legend>What would you like made?</legend>
         <div className="cef-chips">
@@ -94,7 +106,7 @@ export default function CustomEnquiryForm() {
         </label>
       </div>
       <label>Describe your idea
-        <textarea required minLength={10} rows={6} value={f.description} onChange={e => setF({ ...f, description: e.target.value })} placeholder="What should it do? Who is it for? What’s frustrating you about how it works now?" />
+        <textarea required minLength={10} rows={6} value={f.description} onChange={e => setF({ ...f, description: e.target.value })} placeholder={kickstart ? 'What do you want to sell or do? What have you got so far? “Nothing yet” is a fine answer.' : 'What should it do? Who is it for? What’s frustrating you about how it works now?'} />
       </label>
       <div>
         <button type="button" className="cef-drop" onClick={() => fileInput.current?.click()}

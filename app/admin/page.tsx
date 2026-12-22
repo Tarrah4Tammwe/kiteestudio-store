@@ -1,6 +1,7 @@
 'use client';
 import { zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { OWNER_KEY } from '@/components/VisitBeacon';
 
 // ─── KiTee Studio back office ────────────────────────────────────────────────
 // One place to run the shop: Today (what needs you), Products (everything
@@ -459,6 +460,7 @@ function OrganicCard({ o }: { o: Organic }) {
         <div>
           <h2 id="organic" style={{ margin: 0 }}>Organic growth <span className="bo-small" style={{ fontWeight: 400 }}>· our top priority</span></h2>
           <div className="bo-muted">Visitors we earn for free from Google, other search engines, AI assistants and Pinterest.</div>
+          <div className="bo-small">Your own visits from this device aren’t counted.</div>
         </div>
         <span className="bo-tag" style={{ background: bg, color: fg, fontSize: 13, padding: '4px 12px' }}>{label}</span>
       </div>
@@ -502,7 +504,11 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const load = useCallback(async () => {
     const t = await run(() => api<Today>('/api/admin/today'));
-    if (t) { setData(t); setTasks(null); onLoaded(t); }
+    if (t) {
+      // Only a signed-in Admin gets this far, so stop counting this device's visits.
+      try { localStorage.setItem(OWNER_KEY, '1'); } catch { /* storage blocked */ }
+      setData(t); setTasks(null); onLoaded(t);
+    }
   }, [run, onLoaded]);
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

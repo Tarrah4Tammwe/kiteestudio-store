@@ -1,6 +1,7 @@
 'use client';
 import { zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { OWNER_KEY } from '@/components/VisitBeacon';
 
 // ─── KiTee Studio back office ────────────────────────────────────────────────
 // One place to run the shop: Today (what needs you), Products (everything
@@ -445,6 +446,9 @@ function OrganicCard({ o }: { o: Organic }) {
   const STATUS = { good: ['Growing', '#E3F0E0', '#2F5A2A'], watch: ['Keep an eye on it', '#FBF3E2', '#7A5A12'], act: ['Needs action', '#FCE4DA', '#8A3A1A'] } as const;
   const [label, bg, fg] = STATUS[o.status];
   const max = Math.max(1, ...o.daily.map(d => d.organic));
+  // Days are counted in UTC and listed oldest first, so the last one is today.
+  const lastSeen = o.daily.map(d => d.organic > 0).lastIndexOf(true);
+  const daysQuiet = lastSeen < 0 ? null : o.daily.length - 1 - lastSeen;
   const next = o.daysSinceGuide === null || o.daysSinceGuide > 7
     ? `Publish the next guide. The target is one a week${o.nextGuide ? `, and one is scheduled for ${new Date(o.nextGuide + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : ''}.`
     : o.missingSeoCount > 0 ? `${o.missingSeoCount} live product${o.missingSeoCount === 1 ? ' needs' : 's need'} a search title and description, so Google knows what to show them for.`
@@ -456,6 +460,7 @@ function OrganicCard({ o }: { o: Organic }) {
         <div>
           <h2 id="organic" style={{ margin: 0 }}>Organic growth <span className="bo-small" style={{ fontWeight: 400 }}>· our top priority</span></h2>
           <div className="bo-muted">Visitors we earn for free from Google, other search engines, AI assistants and Pinterest.</div>
+          <div className="bo-small">Your own visits from this device aren’t counted.</div>
         </div>
         <span className="bo-tag" style={{ background: bg, color: fg, fontSize: 13, padding: '4px 12px' }}>{label}</span>
       </div>
@@ -464,6 +469,7 @@ function OrganicCard({ o }: { o: Organic }) {
           <div className="serif" style={{ fontSize: 40, lineHeight: 1 }}>{o.visits}</div>
           <div className="bo-small">organic visits in the last 7 days{o.change !== null ? <> · <strong style={{ color: o.change >= 0 ? '#2F5A2A' : '#8A3A1A' }}>{o.change >= 0 ? '+' : ''}{o.change}%</strong> on the week before</> : ''}</div>
           <div className="bo-small">{o.allVisits} visits from everywhere</div>
+          {daysQuiet !== null && <div className="bo-small">Latest organic visit: <strong>{daysQuiet === 0 ? 'today' : daysQuiet === 1 ? 'yesterday' : `${daysQuiet} days ago`}</strong></div>}
         </div>
         <div aria-label="Organic visits, last 14 days" role="img" style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 54, flex: '1 1 200px', maxWidth: 360 }}>
           {o.daily.map(d => <div key={d.date} title={`${d.date}: ${d.organic}`} style={{ flex: 1, height: `${Math.max(4, (d.organic / max) * 100)}%`, background: d.organic ? '#4A2545' : '#EADFD3', borderRadius: 3 }} />)}
@@ -477,7 +483,7 @@ function OrganicCard({ o }: { o: Organic }) {
         </div>
         <div>
           <div className="bo-small" style={{ fontWeight: 600 }}>Pages they landed on</div>
-          {o.topPages.length ? o.topPages.map(p => <div key={p.path} className="bo-small"><a href={p.path} target="_blank" rel="noreferrer">{p.path}</a> · {p.visits}</div>) : <div className="bo-small">Appears once visits come in.</div>}
+          {o.topPages.length ? o.topPages.map(p => <div key={p.path} className="bo-small"><a href={p.path} target="_blank" rel="noreferrer">{p.path === '/' ? 'Home page' : p.path}</a> · {p.visits}</div>) : <div className="bo-small">Appears once visits come in.</div>}
         </div>
         <div>
           <div className="bo-small" style={{ fontWeight: 600 }}>What grows it</div>
@@ -498,7 +504,11 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const load = useCallback(async () => {
     const t = await run(() => api<Today>('/api/admin/today'));
-    if (t) { setData(t); setTasks(null); onLoaded(t); }
+    if (t) {
+      // Only a signed-in Admin gets this far, so stop counting this device's visits.
+      try { localStorage.setItem(OWNER_KEY, '1'); } catch { /* storage blocked */ }
+      setData(t); setTasks(null); onLoaded(t);
+    }
   }, [run, onLoaded]);
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -11,7 +11,7 @@ import { listOrders, type CustomOrder } from './customOrders';
 // - The partner earns 10% of what the client paid, once the client has paid
 //   in full AND the refund window has passed. Cash, or 1.5x that as credit
 //   towards their own work or care plan.
-// - After 3 completed referrals a partner becomes a "Gold Partner" and
+// - After 3 completed referrals a partner becomes a "KiTee Partner" and
 //   earns 15% on every referral after that.
 // - No referring yourself. Links are remembered for 60 days.
 export const CLIENT_PCT = 5;

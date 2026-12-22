@@ -3,6 +3,8 @@
 // `published` date has passed, so drafts can be banked ahead and go live on
 // schedule (pages revalidate hourly).
 
+import { BANKED_GUIDES } from './guidesBanked';
+
 export type GuideGroup = 'nd' | 'everyday' | 'moments' | 'business';
 
 export const GROUP_LABELS: Record<GuideGroup, string> = {
@@ -208,6 +210,7 @@ export const GUIDES: Guide[] = [
       ] },
     ],
   },
+  ...BANKED_GUIDES,
 ];
 
 const today = () => new Date().toISOString().slice(0, 10);

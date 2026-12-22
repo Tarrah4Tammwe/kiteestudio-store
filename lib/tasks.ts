@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { sbAdmin } from './adminData';
+import { safeFileName, sbAdmin } from './adminData';
 import { SEED_TASKS } from './taskSeed';
 
 // Tarrah's task list: everything the store needs from Tarrah, shown in
@@ -25,6 +25,11 @@ export type TaskKind = 'do' | 'review';
 export type TaskArea = 'marketing' | 'products' | 'shop' | 'custom' | 'settings' | 'other';
 export const AREAS: TaskArea[] = ['marketing', 'products', 'shop', 'custom', 'settings', 'other'];
 
+export type Proof = { path: string; name: string; at: string };
+export const PROOF_BUCKET = 'task-proof'; // private: screenshots Tarrah attaches as proof
+export const PROOF_MAX = 10;
+export const PROOF_TYPES = /\.(png|jpe?g|webp|gif|pdf)$/i;
+
 export type TaskEvent = { at: string; by: string; what: string; note?: string };
 export type Task = {
   id: string;
@@ -46,6 +51,7 @@ export type Task = {
   createdAt: string; updatedAt: string;
   doneAt: string | null;  // when Tarrah last ticked it
   confirmedAt: string | null;
+  proofs?: Proof[];       // screenshots Tarrah attached
   history: TaskEvent[];
 };
 
@@ -126,7 +132,7 @@ export async function addTask(input: TaskInput) {
   applyInput(t, input);
   if (!existing) t.history.push({ at: now, by: t.from, what: 'added' });
   else if (t.status === 'done' || t.status === 'cancelled') {
-    t.status = 'todo'; t.answer = ''; t.tarrahNote = ''; t.sentBack = ''; t.doneAt = null; t.confirmedAt = null;
+    t.status = 'todo'; t.answer = ''; t.tarrahNote = ''; t.sentBack = ''; t.doneAt = null; t.confirmedAt = null; t.proofs = [];
     t.history.push({ at: now, by: t.from, what: 'added again' });
   } else t.history.push({ at: now, by: t.from, what: 'updated' });
   return save(t);
@@ -173,6 +179,50 @@ export async function actOnTask(id: string, action: TaskAction, by: Who, note = 
   }
   t.history.push({ at: now, by, what: action, ...(note ? { note } : {}) });
   return save(t);
+}
+
+// A one-time address the browser uploads a screenshot to (straight to storage,
+// so size isn't limited by Vercel's 4.5 MB request cap).
+export async function startProofUpload(id: string, filename: string) {
+  const t = await getTask(id);
+  if (!t) throw new Error('Task not found');
+  if ((t.proofs || []).length >= PROOF_MAX) throw new Error(`That task already has ${PROOF_MAX} screenshots. Remove one first.`);
+  const name = safeFileName(filename);
+  if (!PROOF_TYPES.test(name)) throw new Error('Use a screenshot or photo (PNG, JPG, WebP or GIF) or a PDF.');
+  const { data: buckets } = await sbAdmin.storage.listBuckets();
+  if (!(buckets || []).some(b => b.name === PROOF_BUCKET)) {
+    await sbAdmin.storage.createBucket(PROOF_BUCKET, { public: false, fileSizeLimit: 15 * 1024 * 1024 });
+  }
+  const path = `${t.id}/${Date.now()}-${name}`;
+  const { data, error } = await sbAdmin.storage.from(PROOF_BUCKET).createSignedUploadUrl(path);
+  if (error || !data) throw new Error(error?.message || 'Could not start the upload');
+  return { uploadUrl: data.signedUrl, path, name };
+}
+
+export async function attachProof(id: string, path: string, name: string) {
+  const t = await getTask(id);
+  if (!t) throw new Error('Task not found');
+  if (!path.startsWith(`${t.id}/`) || path.includes('..') || !PROOF_TYPES.test(path)) throw new Error('That file doesn’t belong to this task.');
+  const at = new Date().toISOString();
+  t.proofs = [...(t.proofs || []).filter(x => x.path !== path), { path, name: clip(name, 120) || 'screenshot', at }].slice(-PROOF_MAX);
+  t.history.push({ at, by: 'Tarrah', what: 'added a screenshot' });
+  return save(t);
+}
+
+export async function removeProof(id: string, path: string) {
+  const t = await getTask(id);
+  if (!t) throw new Error('Task not found');
+  if (!(t.proofs || []).some(x => x.path === path)) return t;
+  t.proofs = (t.proofs || []).filter(x => x.path !== path);
+  await sbAdmin.storage.from(PROOF_BUCKET).remove([path]);
+  t.history.push({ at: new Date().toISOString(), by: 'Tarrah', what: 'removed a screenshot' });
+  return save(t);
+}
+
+// A temporary private link to one screenshot.
+export async function proofUrl(path: string, seconds = 3600) {
+  const { data } = await sbAdmin.storage.from(PROOF_BUCKET).createSignedUrl(path, seconds);
+  return data?.signedUrl || null;
 }
 
 async function seedOnce() {

@@ -42,3 +42,15 @@ Fields: `area` is marketing, products, shop, custom, settings or other.
 (`/free`) or a full `https://` URL. `chat` is an optional link to the Claude
 conversation. Use a stable `id` (e.g. `monthly-data-2027-01`) so re-adding
 updates instead of duplicating.
+
+## Screenshots as proof
+
+Every open or waiting task has **📎 Add screenshot** (or drag a picture onto the
+task, or click the task and paste). Files go to the private `task-proof`
+storage bucket, so they're saved even when no Claude is running.
+
+When checking a task, `do=list` shows how many `screenshots` it has and
+`do=get&id=…` returns a 1-hour `url` for each. Download it and look at it:
+`curl -o /tmp/proof/1.png "<url>"`. This needs the shop's Supabase host
+(`znfmrbpdgofyfyrxcrhw.supabase.co`) allowed in the cloud environment's network
+settings. Don't confirm from the file name alone.

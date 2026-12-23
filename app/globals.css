@@ -950,12 +950,12 @@ html[data-calm="on"] .calm-banner {
 .finder-pill {
   display: inline-flex; align-items: center; gap: 14px; max-width: 100%;
   padding: 8px 10px 8px 8px; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,0) 50%), linear-gradient(135deg, #2E1040, #180A22);
-  border: 1px solid rgba(212,175,55,.5);
-  box-shadow: inset 0 1px 0 rgba(255,228,170,.18), 0 12px 26px -10px rgba(0,0,0,.6);
-  transition: transform .18s, border-color .18s, box-shadow .18s;
+  background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,0) 50%), linear-gradient(135deg, #5A2272, #34104A);
+  border: 1.5px solid #E8C87A;
+  box-shadow: inset 0 1px 0 rgba(255,228,170,.3), 0 0 0 4px rgba(212,175,55,.16), 0 0 34px rgba(212,175,55,.42);
+  transition: transform .18s, box-shadow .18s;
 }
-.finder-pill:hover { transform: translateY(-2px); border-color: var(--gold-pure); box-shadow: inset 0 1px 0 rgba(255,228,170,.22), 0 16px 30px -10px rgba(212,175,55,.3); }
+.finder-pill:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,228,170,.34), 0 0 0 5px rgba(212,175,55,.24), 0 0 44px rgba(212,175,55,.58); }
 .finder-pill:active { transform: translateY(1px); }
 .finder-pill:focus-visible { outline: 3px solid var(--gold-pure); outline-offset: 4px; }
 .finder-star {
@@ -973,10 +973,11 @@ html[data-calm="on"] .calm-banner {
 }
 .finder-pill:hover .finder-go { background: var(--btn-bg-hover); }
 [data-theme="light"] .finder-pill {
-  background: linear-gradient(180deg, #fff, rgba(255,255,255,0) 60%), linear-gradient(135deg, #F8EAF2, #FBF1E2);
-  border-color: rgba(166,124,26,.55);
-  box-shadow: inset 0 1px 0 #fff, 0 12px 24px -10px rgba(77,16,53,.28);
+  background: linear-gradient(180deg, #fff, rgba(255,255,255,0) 60%), linear-gradient(135deg, #FFF0C4, #FBE2A0);
+  border-color: #C2902A;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 4px rgba(212,175,55,.24), 0 6px 30px rgba(194,144,42,.45);
 }
+[data-theme="light"] .finder-pill:hover { box-shadow: inset 0 1px 0 #fff, 0 0 0 5px rgba(212,175,55,.34), 0 8px 38px rgba(194,144,42,.6); }
 @media (max-width: 640px) {
   .finder-pill { width: 100%; gap: 11px; }
   .finder-star { width: 40px; height: 40px; }

@@ -945,11 +945,49 @@ html[data-calm="on"] .calm-banner {
 @media (prefers-reduced-motion: reduce) { .feat-card { transition: none; } }
 
 /* ─── "Help me choose" entry band (home + shop) ─── */
-.finder-band{padding:26px 0 6px}
-.finder-cta{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;border:1.5px solid var(--gold);border-radius:22px;background:var(--grain),var(--tint-bg);box-shadow:var(--card-shadow);padding:22px 28px}
-.finder-cta h2{font-family:var(--font-display);font-weight:600;font-size:clamp(26px,3.2vw,36px);line-height:1.1;color:var(--cream);margin:0 0 6px}
-.finder-cta p{color:var(--cream-dim);font-size:17px;line-height:1.55;margin:0;max-width:560px}
-.finder-cta .btn-gold{white-space:nowrap}
+.finder-band { padding: 22px 0 6px; }
+.finder-band .container { display: flex; justify-content: center; }
+.finder-pill {
+  display: inline-flex; align-items: center; gap: 14px; max-width: 100%;
+  padding: 8px 10px 8px 8px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,0) 50%), linear-gradient(135deg, #5A2272, #34104A);
+  border: 1.5px solid #E8C87A;
+  box-shadow: inset 0 1px 0 rgba(255,228,170,.3), 0 0 0 4px rgba(212,175,55,.16), 0 0 34px rgba(212,175,55,.42);
+  transition: transform .18s, box-shadow .18s;
+}
+.finder-pill:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,228,170,.34), 0 0 0 5px rgba(212,175,55,.24), 0 0 44px rgba(212,175,55,.58); }
+.finder-pill:active { transform: translateY(1px); }
+.finder-pill:focus-visible { outline: 3px solid var(--gold-pure); outline-offset: 4px; }
+.finder-star {
+  flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; color: #2E1040;
+  background: radial-gradient(circle at 34% 28%, #F6E3A8 0%, #D4AF37 50%, #94731F 100%);
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.2);
+}
+.finder-copy { min-width: 0; }
+.finder-copy h2 { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.1; color: var(--cream); margin: 0; }
+.finder-sub { display: block; margin-top: 2px; font-size: 14px; line-height: 1.35; color: var(--cream-dim); }
+.finder-go {
+  flex: none; margin-left: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 20px; border-radius: 999px;
+  background: var(--btn-bg); color: var(--btn-text); box-shadow: inset 0 1px 0 rgba(255,255,255,.32);
+  font-size: 14px; font-weight: 600; white-space: nowrap; transition: background .2s;
+}
+.finder-pill:hover .finder-go { background: var(--btn-bg-hover); }
+[data-theme="light"] .finder-pill {
+  background: linear-gradient(180deg, #fff, rgba(255,255,255,0) 60%), linear-gradient(135deg, #FFF0C4, #FBE2A0);
+  border-color: #C2902A;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 4px rgba(212,175,55,.24), 0 6px 30px rgba(194,144,42,.45);
+}
+[data-theme="light"] .finder-pill:hover { box-shadow: inset 0 1px 0 #fff, 0 0 0 5px rgba(212,175,55,.34), 0 8px 38px rgba(194,144,42,.6); }
+@media (max-width: 640px) {
+  .finder-pill { width: 100%; gap: 11px; }
+  .finder-star { width: 40px; height: 40px; }
+  .finder-copy { flex: 1; }
+  .finder-copy h2 { font-size: 19px; }
+  .finder-sub { font-size: 13px; }
+  .finder-go { margin-left: 0; width: 40px; min-height: 40px; padding: 0; font-size: 17px; }
+  .finder-go-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (prefers-reduced-motion: reduce) { .finder-pill { transition: none; } .finder-pill:hover, .finder-pill:active { transform: none; } }
 .end-band-copy p a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 
 /* Sale strip above the menu (components/SaleBanner.tsx). --nav-h grows to

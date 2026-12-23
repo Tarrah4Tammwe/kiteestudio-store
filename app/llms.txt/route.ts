@@ -40,6 +40,11 @@ const INTRO = `# KiTee Studio
   Google setup, launch plan) and hands it over, owned by the client. No shop
   platform subscription. Plan £195, builds from £895. Worldwide:
   https://kiteestudio.com/custom/kickstart
+- Add-on services for any existing website, whoever built it, booked one at a
+  time: SEO for Google, Bing and AI search (check £195, full SEO from £595:
+  https://kiteestudio.com/services/seo), website copywriting (from £150:
+  https://kiteestudio.com/services/copywriting), logos, pictures, booking,
+  payments and more: https://kiteestudio.com/services
 - Referral partners: refer a custom work client and earn 10% (they get 5%
   off): https://kiteestudio.com/custom/referrals (short link: https://kiteestudio.com/partners)
 `;

@@ -8,6 +8,8 @@ import SignupPopup from '@/components/SignupPopup';
 import GoogleTagManager from '@/components/GoogleTagManager';
 import { Analytics } from '@vercel/analytics/next';
 import VisitBeacon from '@/components/VisitBeacon';
+import SaleBanner from '@/components/SaleBanner';
+import { saleIsOn } from '@/lib/sale';
 
 // Re-checks admin-managed settings (e.g. GTM ID under Settings → Ads & Tracking)
 // at most once a minute, so changes made in the admin panel go live without
@@ -76,13 +78,15 @@ const websiteJsonLd = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const sale = saleIsOn();
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         {/* Applies the visitor's saved light/dark choice before the page paints. With no saved choice it follows the visitor's system setting, falling back to light. */}
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('kt-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}if(t==='light')document.documentElement.dataset.theme='light'}catch(e){document.documentElement.dataset.theme='light'}try{if(localStorage.getItem('kt-calm')==='on')document.documentElement.dataset.calm='on'}catch(e){}" }} />
       </head>
-      <body>
+      <body className={sale ? 'has-sale' : undefined}>
+        {sale && <SaleBanner />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, '\\u003c') }}

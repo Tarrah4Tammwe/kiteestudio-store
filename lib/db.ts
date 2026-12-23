@@ -2,6 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { PRODUCTS, type Product } from './products';
 import { loadAllContent } from './productContent';
 import { loadEarly, stillEarly } from './early';
+import { saleIsOn } from './sale';
+import { seasonalSalePrice } from './salePricing';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -31,7 +33,7 @@ export async function getLiveProducts(): Promise<Product[]> {
       loadAllContent(supabase),
       loadEarly(supabase).catch((): Record<string, string> => ({})),
     ]);
-    if (error || !data) return PRODUCTS;
+    if (error || !data) return PRODUCTS.map(applySale);
 
     const bySlug = new Map<string, DbProductRow>(data.map((row: DbProductRow) => [row.slug, row]));
 
@@ -39,11 +41,11 @@ export async function getLiveProducts(): Promise<Product[]> {
       // Words and pictures edited in Admin (only the fields actually edited).
       const p = { ...base, ...(content.get(base.slug) || {}) };
       const row = bySlug.get(p.slug);
-      if (!row) return p;
+      if (!row) return applySale(p);
       const status = (row.status === 'live' || row.status === 'coming-soon') ? row.status : p.status;
       // In its subscriber week: not on sale to everyone yet.
       const earlyUntil = status === 'live' ? stillEarly(early[p.slug]) : undefined;
-      return {
+      return applySale({
         ...p,
         price: row.sale_price_gbp ?? row.price_gbp ?? p.price,
         fullPrice: row.price_gbp ?? p.price,
@@ -51,11 +53,20 @@ export async function getLiveProducts(): Promise<Product[]> {
         priceId: row.stripe_price_id || p.priceId,
         status: earlyUntil ? 'coming-soon' : status,
         earlyUntil,
-      };
+      });
     });
   } catch {
-    return PRODUCTS;
+    return PRODUCTS.map(applySale);
   }
+}
+
+// While the sale runs, `price` is the sale price everywhere it is read: shop,
+// feed, search data, cart and checkout.
+function applySale(p: Product): Product {
+  if (!saleIsOn()) return p;
+  const fullPrice = p.fullPrice ?? p.price;
+  const salePrice = seasonalSalePrice(p.slug, fullPrice, p.salePrice ?? null);
+  return salePrice == null ? p : { ...p, fullPrice, salePrice, price: salePrice };
 }
 
 export async function getLiveProductBySlug(slug: string): Promise<Product | undefined> {
@@ -68,5 +79,7 @@ export const canBuy = (p: Product, subscriber: boolean) => p.price > 0 && (p.sta
 
 // What the pricing rules in lib/bundles.ts need to know about a product.
 export function pricedItem(p: Product) {
-  return { slug: p.slug, name: p.name, fullPrice: p.fullPrice ?? p.price, salePrice: p.salePrice ?? null };
+  const fullPrice = p.fullPrice ?? p.price;
+  const salePrice = p.salePrice ?? null;
+  return { slug: p.slug, name: p.name, fullPrice, salePrice, seasonal: saleIsOn() && salePrice != null };
 }

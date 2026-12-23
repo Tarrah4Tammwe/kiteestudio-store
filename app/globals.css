@@ -951,3 +951,11 @@ html[data-calm="on"] .calm-banner {
 .finder-cta p{color:var(--cream-dim);font-size:17px;line-height:1.55;margin:0;max-width:560px}
 .finder-cta .btn-gold{white-space:nowrap}
 .end-band-copy p a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+
+/* Sale strip above the menu (components/SaleBanner.tsx). --nav-h grows to
+   include it, so every page's top spacing stays right. */
+body.has-sale { --sale-h: 48px; --nav-h: 118px; }
+.sale-banner { position: fixed; top: 0; left: 0; right: 0; height: var(--sale-h); z-index: 101; display: flex; align-items: center; justify-content: center; padding: 0 14px; background: #4A2545; color: #FFF8EF; text-align: center; }
+.sale-banner p { margin: 0; font-size: 15px; line-height: 1.35; }
+.sale-banner a { color: #F0D58A; font-weight: 600; text-decoration: underline; white-space: nowrap; }
+@media (max-width: 560px) { .sale-banner p { font-size: 13px; } }

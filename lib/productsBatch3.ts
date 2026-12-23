@@ -524,7 +524,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       'Standard and Paper Pro Move sizes included',
     ],
     seoTitle: 'Dark Mode Brain ADHD E-Ink Planner for reMarkable, Boox & Kindle Scribe',
-    seoDescription: 'An undated, hyperlinked ADHD and AuDHD planner for e-ink tablets: 778 tappable pages for night owls days. reMarkable, Boox and Kindle Scribe.',
+    seoDescription: 'An undated, hyperlinked ADHD and AuDHD planner for e-ink tablets: 778 tappable pages for night owls. reMarkable, Boox and Kindle Scribe.',
   },
   {
     id: 'dopamine-daily-burnout-recovery-planner',

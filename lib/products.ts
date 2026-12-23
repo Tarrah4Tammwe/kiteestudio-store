@@ -335,7 +335,7 @@ const ALL_PRODUCTS: Product[] = [
     slug: 'author-launch-kit',
     name: 'Author Launch Kit',
     tagline: 'Track your launch. Track your royalties. All in one place.',
-    description: 'A book launch tracker and royalty & income tracker in one self-contained app, built for authors juggling release timelines and money across multiple platforms without a spreadsheet held together with hope.',
+    description: 'An author launch kit in one offline app: a book launch tracker with milestones, plus a royalty and income tracker across platforms. For authors juggling release dates and money without a spreadsheet held together with hope.',
     price: 35,
     priceId: '',
     productType: 'app',
@@ -359,8 +359,8 @@ const ALL_PRODUCTS: Product[] = [
       'No account, no subscription',
       'Download once, yours forever',
     ],
-    seoTitle: 'Author Launch Kit — Book Launch & Royalty Tracker',
-    seoDescription: 'A downloadable app for authors to track a book launch and royalty income in one place. Offline, no subscription, no spreadsheet required.',
+    seoTitle: 'Author Launch Kit: Book Launch Planner & Royalty Tracker',
+    seoDescription: 'An author launch kit app for your book launch: track milestones and royalties from every platform in one place. Works offline, one payment, no subscription.',
   },
 
   {
@@ -1385,8 +1385,8 @@ const ALL_PRODUCTS: Product[] = [
       'Newsletter opt-in',
       'One-click download — no hosting needed',
     ],
-    seoTitle: 'Life Coach Website Template — SiteFill™ by KiTee Studio',
-    seoDescription: 'A premium one-page life coach website template with a built-in editor. Edit live, download, publish anywhere. No code, no subscription.',
+    seoTitle: 'Life Coach Website Template, No Code | KiTee Studio',
+    seoDescription: 'Life coach website template with services, testimonials and a booking button. Edit it in your browser, publish anywhere. No code, one payment, no subscription.',
   },
 
   {

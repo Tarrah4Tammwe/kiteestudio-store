@@ -28,7 +28,7 @@ export default async function FreebiePage({ params }: { params: Promise<{ id: st
     <section style={{ paddingTop: 'calc(var(--nav-h) + 56px)', paddingBottom: 96 }}>
       <div className="container">
         <nav style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--cream-muted)', marginBottom: 28 }}>
-          <Link href="/free">Free downloads</Link> <span>›</span> <span style={{ color: 'var(--cream-dim)' }}>{f.title}</span>
+          <Link href="/shelf">The Shelf</Link> <span>›</span> <span style={{ color: 'var(--cream-dim)' }}>{f.title}</span>
         </nav>
         <style>{`.free-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}@media(max-width:900px){.free-grid{grid-template-columns:1fr;gap:32px}}`}</style>
         <div className="free-grid">

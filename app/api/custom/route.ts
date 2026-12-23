@@ -7,6 +7,7 @@ import { clientIp, consume } from '@/lib/rateLimit';
 import { clean, esc, isEmail } from '@/lib/support';
 import { notifyCustomPayment } from '@/lib/customPaid';
 import { referralFor } from '@/lib/referrals';
+import { SERVICE_KIND } from '@/lib/services';
 import {
   BUDGETS, KINDS, TIMELINES, balanceAmount, depositAmount, emailButton, emailWrap, getOrder, getSettings,
   idFromProjectToken, newId, projectToken, saveOrder, type CustomFile, type CustomOrder,
@@ -77,6 +78,7 @@ export async function POST(req: NextRequest) {
   const email = clean(form.get('email'), 200).toLowerCase();
   const description = clean(form.get('description'), 6000);
   const kind = KINDS.includes(String(form.get('kind'))) ? String(form.get('kind')) : 'Something else';
+  const isService = kind === SERVICE_KIND;
   const budget = BUDGETS.includes(String(form.get('budget'))) ? String(form.get('budget')) : 'Not sure yet';
   const timeline = TIMELINES.includes(String(form.get('timeline'))) ? String(form.get('timeline')) : 'No rush';
   const linkText = clean(form.get('link'), 300);
@@ -115,8 +117,8 @@ export async function POST(req: NextRequest) {
        <blockquote style="border-left:3px solid #B8893B;margin:0;padding:8px 16px;white-space:pre-wrap;font-size:15px">${esc(description)}</blockquote>
        ${emailButton(`${SITE_URL}/admin#/custom/${id}`, 'Open it in your back office')}`),
     resend.emails.send({
-      from: EMAIL_FROM, to: email, subject: 'I’ve got your project idea ✦',
-      html: emailWrap(`<p style="font-size:16px;line-height:1.6">Hi ${esc(name.split(' ')[0])},<br><br>Thank you for telling me about your ${esc(kind.toLowerCase())}. I read every enquiry myself and I’ll reply within 2 working days, usually with a couple of questions or a quote.<br><br>Everything about your project, including my replies and any quote, lives on your private project page:</p>
+      from: EMAIL_FROM, to: email, subject: isService ? 'I’ve got your request ✦' : 'I’ve got your project idea ✦',
+      html: emailWrap(`<p style="font-size:16px;line-height:1.6">Hi ${esc(name.split(' ')[0])},<br><br>Thank you for ${isService ? 'asking for my help with your website' : `telling me about your ${esc(kind.toLowerCase())}`}. I read every enquiry myself and I’ll reply within 2 working days, usually with a couple of questions or a quote.<br><br>Everything about your project, including my replies and any quote, lives on your private project page:</p>
         ${emailButton(link(id), 'Open your project page')}
         <p style="font-size:15px;line-height:1.6">Tarrah, KiTee Studio</p>`),
     }),

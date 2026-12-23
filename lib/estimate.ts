@@ -77,14 +77,14 @@ export const CONTENT: { id: Content; label: string; hint: string; price: number 
 export const INCLUDED: Record<ProjectType, string[]> = {
   site: [
     'Designed around your brand, not a template',
-    'Set up to be found on Google',
+    'The Google basics: page titles, descriptions and a sitemap',
     'Fast and beautiful on phones',
     'Enquiries straight to your inbox',
   ],
   'site-plus': [
     'Designed around your brand, not a template',
     'Bookings, blog and sign-ups that run themselves',
-    'Set up to be found on Google',
+    'The Google basics: page titles, descriptions and a sitemap',
     'Easy for you to update',
   ],
   shop: [

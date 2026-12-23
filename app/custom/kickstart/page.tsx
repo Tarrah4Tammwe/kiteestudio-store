@@ -134,7 +134,7 @@ export default async function KickstartPage() {
         <div className="container ks-extras">
           <div>
             <h2>Already have some of it?</h2>
-            <p>Then only pay for the missing pieces. Tell me what you’ve got and I’ll quote for the rest.</p>
+            <p>Then only pay for the missing pieces. Tell me what you’ve got and I’ll quote for the rest. Already trading? See <Link href="/services">everything I can add to a business you’re running</Link>.</p>
             <p>Know exactly what you want built? <Link href="/custom">Custom work</Link> is the better place, and the <Link href="/custom/estimate">cost estimator</Link> gives you a price in 5 taps.</p>
           </div>
           <ul>{KICKSTART_EXTRAS.map(x => <li key={x.name}><span>{x.name}</span><strong>{x.price}</strong></li>)}</ul>

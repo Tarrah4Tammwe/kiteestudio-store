@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Product } from '@/lib/products';
-import { COLLECTIONS, DEPARTMENTS, splitByStatus } from '@/lib/catalog';
+import { DEPARTMENTS, countLive, numberWord, plural, splitByStatus } from '@/lib/catalog';
 import ProductCard from './ProductCard';
 import CustomWorkBand from './CustomWorkBand';
 import Star from '@/components/Star';
@@ -70,18 +70,18 @@ export default function ShopHome({ products }: { products: Product[] }) {
           <div className="section-head">
             <div>
               <h2 id="depts"><Star className="sparkle" />Browse the shop</h2>
-              <p>Three departments. Pick one, then narrow it down by category.</p>
+              <p>{numberWord(DEPARTMENTS.length)} departments. Pick one, then narrow it down by category.</p>
             </div>
           </div>
           <div className="dept-grid">
             {DEPARTMENTS.map(d => {
-              const n = products.filter(d.has).length;
+              const n = countLive(products.filter(d.has));
               return (
                 <Link key={d.id} href={`/shop/${d.id}`} className="dept-tile">
                   <div>
                     <h3>{d.label}</h3>
                     <p>{d.description}</p>
-                    <div className="count">{n} products →</div>
+                    <div className="count">{plural(n, 'product')} →</div>
                   </div>
                   <div className="thumb"><Image src={d.image} alt={`${d.label} from KiTee Studio`} fill sizes="112px" style={{ objectFit: 'cover' }} /></div>
                 </Link>

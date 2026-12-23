@@ -7,6 +7,13 @@
 export const PRICE_LIST_NAME = 'December 2026 price list (per product, 15 Dec)';
 export const PRICE_LIST: Record<string, number> = {
   // AuDHD & Neurodivergent
+  'gentle-home-reset': 25,
+  'life-on-pause': 19,
+  'reduced-service': 19,
+  'do-not-disturb': 19,
+  'dopamine-menu': 12,
+  'rabbit-hole': 12,
+  'fidget-tin': 25,
   'burnout-recovery-blueprint': 35,
   'post-diagnosis-rebuild-kit': 35,
   'unmasking-roadmap': 35,

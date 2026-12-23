@@ -3,6 +3,7 @@ import Image from 'next/image';
 import ShelfBrowse, { type ShelfRow } from '@/components/ShelfBrowse';
 import ShelfWish from '@/components/ShelfWish';
 import SignupForm from '@/components/SignupForm';
+import { WELCOME_PERCENT } from '@/lib/offers';
 import { getFreebie } from '@/lib/freebies';
 import { publishedGuides } from '@/lib/guides';
 import { OFFICIAL_STARTS, SHELVES, TOOLS } from '@/lib/shelf';
@@ -79,7 +80,7 @@ export default async function ShelfPage() {
       <section className="sh-join"><div className="container sh-two">
         <div>
           <h2>Hear what’s new</h2>
-          <p className="sh-lead">One email a month: what’s new on the shelf, a first look at new tools, and a code just for subscribers. You also get 10% off your first order.</p>
+          <p className="sh-lead">One email a month: what’s new on the shelf, a first look at new tools, and a code just for subscribers. You also get {WELCOME_PERCENT}% off your first order.</p>
         </div>
         <SignupForm source="shelf" button="Sign me up" ask={false} />
       </div></section>

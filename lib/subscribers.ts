@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { sbAdmin } from './adminData';
 import { INTEREST_OPTIONS } from './interestOptions';
+import { FREEBIE_WELCOME_PERCENT, WELCOME_PERCENT } from './offers';
 
 // Email subscribers (freebies + the monthly email), kept in the site_settings
 // key/value table like Support and Custom orders (no migration needed):
@@ -47,8 +48,7 @@ export const CONSENT_TEXT = "Send me the freebie and KiTee Studio's monthly emai
 export const CONSENT_TEXT_NO_FREEBIE = "Send me KiTee Studio's monthly email. I can unsubscribe any time.";
 // Tarrah's rule (13 Dec): 15% off the first order for people who came in
 // through a freebie (lead magnet), 10% for the site pop-up and footer.
-export const WELCOME_PERCENT = 10;
-export const FREEBIE_WELCOME_PERCENT = 15;
+export { WELCOME_PERCENT, FREEBIE_WELCOME_PERCENT };
 export const welcomePercent = (s: { freebies: string[]; percent?: number }) =>
   s.percent ?? (s.freebies.length ? FREEBIE_WELCOME_PERCENT : WELCOME_PERCENT);
 export const WELCOME_DAYS = 30;

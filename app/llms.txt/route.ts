@@ -1,5 +1,8 @@
 import { getLiveProducts } from '@/lib/db';
-import { COLLECTIONS, DEPARTMENTS, categoryHref } from '@/lib/catalog';
+import { COLLECTIONS, DEPARTMENTS, categoryHref, inCollection } from '@/lib/catalog';
+import { KICKSTART_PACKS } from '@/lib/kickstart';
+import { CLIENT_PCT, REWARD_PCT } from '@/lib/referrals';
+import { service } from '@/lib/services';
 import { publishedGuides } from '@/lib/guides';
 
 // llms.txt (https://llmstxt.org): a plain-text guide to the studio for AI
@@ -10,6 +13,9 @@ export const revalidate = 3600;
 
 const BASE = 'https://kiteestudio.com';
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+// The one-off plan, or the cheapest full build.
+const packPrice = (plan: boolean) => Math.min(...KICKSTART_PACKS.filter(k => (k.id === 'plan') === plan).map(k => k.price)).toLocaleString('en-GB');
 
 const INTRO = `# KiTee Studio
 
@@ -38,14 +44,14 @@ const INTRO = `# KiTee Studio
 - Business Kickstart: for people who only have an idea. KiTee Studio builds the
   whole business around it (plan, name, look, words, website or online shop,
   Google setup, launch plan) and hands it over, owned by the client. No shop
-  platform subscription. Plan £195, builds from £895. Worldwide:
+  platform subscription. Plan £${packPrice(true)}, builds from £${packPrice(false)}. Worldwide:
   https://kiteestudio.com/custom/kickstart
 - Add-on services for any existing website, whoever built it, booked one at a
-  time: SEO for Google, Bing and AI search (check £195, full SEO from £595:
-  https://kiteestudio.com/services/seo), website copywriting (from £150:
+  time: SEO for Google, Bing and AI search (check £${service('seo-check')!.price}, full SEO from £${service('seo-full')!.price}:
+  https://kiteestudio.com/services/seo), website copywriting (from £${service('words-polish')!.price}:
   https://kiteestudio.com/services/copywriting), logos, pictures, booking,
   payments and more: https://kiteestudio.com/services
-- Referral partners: refer a custom work client and earn 10% (they get 5%
+- Referral partners: refer a custom work client and earn ${REWARD_PCT}% (they get ${CLIENT_PCT}%
   off): https://kiteestudio.com/custom/referrals (short link: https://kiteestudio.com/partners)
 `;
 
@@ -72,9 +78,8 @@ export async function GET() {
     return `## ${d.label}\n\n${oneLine(d.description)}\n\n${lines.join('\n')}\n`;
   }).filter(Boolean);
 
-  const liveSlugs = new Set(live.map(p => p.slug));
   const collections = COLLECTIONS
-    .filter(c => c.slugs.some(s => liveSlugs.has(s)))
+    .filter(c => inCollection(c, live).length > 0)
     .map(c => `- [${c.label}](${BASE}/shop/collections/${c.id}): ${c.line}`);
 
   const body = [

@@ -444,7 +444,7 @@ html:not([data-theme="light"]) .product-card-price { color: var(--gold-pure); }
 [data-theme="light"] .arch-frame .spark { color: var(--gold); }
 
 /* Departments */
-.dept-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.dept-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
 .dept-tile {
   display: grid; grid-template-columns: 1fr 112px; gap: 18px; align-items: center;
   padding: 22px; border-radius: 16px; border: 1px solid var(--border);
@@ -817,7 +817,8 @@ html:not([data-theme="light"]) .gallery-thumb { border-color: rgba(240,232,216,.
 /* ─── Spoon ratings ─── */
 .product-card-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .product-card-meta .product-card-cat { margin-bottom: 0; }
-.spoon-meter { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.spoon-meter { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.product-card .spoon-text { letter-spacing: .04em; }
 .spoons { display: inline-flex; gap: 3px; }
 .spoon { fill: transparent; stroke: var(--gold); stroke-width: 1.2; opacity: .55; }
 .spoon.on { fill: var(--gold); opacity: 1; }

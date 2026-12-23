@@ -3,6 +3,7 @@ import Link from 'next/link';
 import LocalPrice from './LocalPrice';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { FREEBIE_WELCOME_PERCENT } from '@/lib/offers';
 import { readOffer, saveOffer } from '@/lib/readerOfferClient';
 
 type Props = {
@@ -79,7 +80,7 @@ export default function GuideBridge({ guide, product: p, lead, points, percent, 
         </div>
       </div>
       {freebie && (
-        <p className="bridge-free">Not ready to buy? Start with the free <Link href={`/free/${freebie.id}`}>{freebie.title}</Link>. It’s yours by email, with 15% off your first order.</p>
+        <p className="bridge-free">Not ready to buy? Start with the free <Link href={`/free/${freebie.id}`}>{freebie.title}</Link>. It’s yours by email, with {FREEBIE_WELCOME_PERCENT}% off your first order.</p>
       )}
     </section>
   );

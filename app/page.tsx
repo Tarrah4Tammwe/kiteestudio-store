@@ -8,7 +8,7 @@ import FinderBand from '@/components/FinderBand';
 import ProductCard from '@/components/ProductCard';
 import Star from '@/components/Star';
 import { getLiveProducts } from '@/lib/db';
-import { COLLECTIONS, DEPARTMENTS, splitByStatus } from '@/lib/catalog';
+import { COLLECTIONS, DEPARTMENTS, countLive, numberWord, plural, splitByStatus } from '@/lib/catalog';
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://kiteestudio.com' },
@@ -21,12 +21,22 @@ export const metadata: Metadata = {
   }),
 };
 
+// Hero pictures, newest first. Only the ones on sale are shown.
+const SHOWCASE = [
+  'life-on-pause', 'fidget-tin', 'the-whole-picture', 'do-not-disturb', 'coach-bold-editorial-website-template',
+  'dopamine-menu', 'quest-log-planner', 'gentle-home-reset', 'author-launch-kit-cosy-paper', 'shop-website-template',
+];
+
 // Home page, in the order a tired visitor needs it:
 // 1 what this is (+ best-looking products), 2 how are you today?, 3 shelves,
 // 4 ready to download now, 5 why KiTee (story + promises), 6 short closing band.
 export default async function HomePage() {
   const products = await getLiveProducts();
   const { live } = splitByStatus(products);
+  const showcase = SHOWCASE.flatMap(slug => {
+    const p = live.find(p => p.slug === slug);
+    return p ? [{ slug, label: p.name, image: p.imageWide ?? p.image }] : [];
+  });
   const chips = [
     { href: '/shop/apps/adhd-neurodivergent', label: 'AuDHD tools' },
     { href: '/shop/apps/business-tools', label: 'Business tools' },
@@ -54,7 +64,7 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="home-hero-show">
-            <HeroShowcase />
+            <HeroShowcase items={showcase} />
           </div>
         </div>
       </section>
@@ -71,18 +81,18 @@ export default async function HomePage() {
           <div className="section-head">
             <div>
               <h2 id="shelves"><Star className="sparkle" />Or shop by shelf</h2>
-              <p>Three shelves. Pick one, then narrow it down.</p>
+              <p>{numberWord(DEPARTMENTS.length)} shelves. Pick one, then narrow it down.</p>
             </div>
           </div>
           <div className="dept-grid">
             {DEPARTMENTS.map(d => {
-              const n = products.filter(d.has).length;
+              const n = countLive(products.filter(d.has));
               return (
                 <Link key={d.id} href={`/shop/${d.id}`} className="dept-tile">
                   <div>
                     <h3>{d.label}</h3>
                     <p>{d.description}</p>
-                    <div className="count">{n} products →</div>
+                    <div className="count">{plural(n, 'product')} →</div>
                   </div>
                   <div className="thumb"><Image src={d.image} alt={`${d.label} from KiTee Studio`} fill sizes="112px" style={{ objectFit: 'cover' }} /></div>
                 </Link>
@@ -160,7 +170,7 @@ export default async function HomePage() {
           <div className="end-band-pics">
             {['the-empress-full-life-planner', 'aura-grounding-mixer', 'shop-website-template', 'fuel-log'].map(slug => (
               <Link key={slug} href={`/products/${slug}`}>
-                <Image src={`/images/products/${slug}/01.jpg`} alt={products.find(p => p.slug === slug)?.name ?? ''} fill sizes="220px" style={{ objectFit: 'cover' }} />
+                <Image src={products.find(p => p.slug === slug)?.image ?? `/images/products/${slug}/${slug}-main.jpg`} alt={products.find(p => p.slug === slug)?.name ?? ''} fill sizes="220px" style={{ objectFit: 'cover' }} />
               </Link>
             ))}
           </div>

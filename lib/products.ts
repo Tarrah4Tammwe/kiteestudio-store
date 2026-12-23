@@ -1539,7 +1539,7 @@ const ALL_PRODUCTS: Product[] = [
     slug: 'personal-trainer-premium-template',
     name: 'Personal Trainer Premium',
     tagline: 'The full package for serious fitness brands.',
-    description: 'Everything in the standard PT template, plus premium sections: video hero, full testimonial slider, FAQs, and an expanded transformation showcase.',
+    description: 'A second layout for personal trainers: your photo, name and booking button stay in a sidebar while visitors scroll through swipeable client results, your story, programmes and FAQs.',
     price: 89,
     priceId: process.env.NEXT_PUBLIC_PRICE_PT_PREMIUM || '',
     productType: 'template',
@@ -1554,14 +1554,14 @@ const ALL_PRODUCTS: Product[] = [
     mockupCount: 7,
     badge: 'Premium',
     features: [
-      'All standard PT features',
-      'Video hero section',
-      'Full testimonial slider',
-      'Expanded transformation gallery',
+      'SiteFill™ visual editor built in',
+      'Sidebar with your photo and booking button',
+      'Swipeable client results',
+      'Services and programmes with pricing',
       'FAQ section',
     ],
     seoTitle: 'Personal Trainer Premium Website Template — KiTee Studio',
-    seoDescription: 'The premium personal trainer website template. Video hero, testimonial slider, FAQs, and more. No code, no subscription.',
+    seoDescription: 'Premium personal trainer website template with a booking sidebar, swipeable client results and FAQs. Edit in your browser. No code, no subscription.',
   },
 
   {

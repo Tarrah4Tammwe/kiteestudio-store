@@ -1,3 +1,5 @@
+import { priceText, service } from './services';
+
 // Business Kickstart: the client brings an idea, KiTee builds the business
 // around it and hands it over. Prices and wording for /custom/kickstart live
 // here. The £195 plan fee comes off a build, so keep that promise if it changes.
@@ -22,15 +24,17 @@ export const KICKSTART_PACKS: KickstartPack[] = [
   },
 ];
 
+// Prices come from the add-on services list, so both pages always agree.
+const at = (id: string) => priceText(service(id)!);
 export const KICKSTART_EXTRAS: { name: string; price: string }[] = [
-  { name: 'Name shortlist, with domain and basic trade mark search', price: '£150' },
-  { name: 'Logo and brand kit', price: '£350' },
-  { name: 'Words for your site', price: 'from £150' },
-  { name: 'Picture pack, sourced and edited to match your brand', price: '£195' },
-  { name: 'Google setup: Search Console, sitemap and Business Profile', price: '£195' },
-  { name: 'Google Merchant Center, for shops', price: '£250' },
-  { name: 'First month of posts, written and designed', price: '£295' },
-  { name: 'Sign-up form and welcome email', price: '£195' },
+  { name: 'Name shortlist, with domain and basic trade mark search', price: at('names') },
+  { name: 'Logo and brand kit', price: at('logo') },
+  { name: 'Words for your site', price: at('words-polish') },
+  { name: 'Picture pack, sourced and edited to match your brand', price: at('pictures') },
+  { name: 'Google setup: Search Console, sitemap and Business Profile', price: at('google-setup') },
+  { name: 'Google Merchant Center, for shops', price: at('shopping') },
+  { name: 'First month of posts, written and designed', price: at('posts') },
+  { name: 'Sign-up form and welcome email', price: at('welcome-email') },
 ];
 
 export const kickstartPack = (id: string | null | undefined) => KICKSTART_PACKS.find(p => p.id === id);

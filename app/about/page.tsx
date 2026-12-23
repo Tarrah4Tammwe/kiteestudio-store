@@ -69,7 +69,7 @@ export default function AboutPage() {
           </div>
           <div className="guide-end" style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
             <Link href="/shop" className="btn btn-gold">Find your tool</Link>
-            <Link href="/free" className="btn btn-outline">Free downloads</Link>
+            <Link href="/shelf" className="btn btn-outline">Free tools</Link>
             <Link href="/custom" className="btn btn-outline">Work with me</Link>
           </div>
         </div>

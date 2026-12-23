@@ -18,7 +18,7 @@ export const SEED_TASKS: TaskInput[] = [
     title: 'Do one test sign-up on the free page',
     why: 'Makes sure new subscribers really get their freebie and welcome code by email. If it fails, every new sign-up is lost.',
     steps: ['Open the free page and sign up with your own email', 'Check your inbox (and spam) for the emails', 'Tick Done and say if anything looked wrong'],
-    link: '/free', linkLabel: 'Open the free page',
+    link: '/shelf', linkLabel: 'Open The Shelf',
   },
   {
     id: 'device-samples', area: 'products', kind: 'review', from: 'Products', due: '2026-12-16',

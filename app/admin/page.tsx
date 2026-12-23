@@ -2,6 +2,7 @@
 import { zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { OWNER_KEY } from '@/components/VisitBeacon';
+import { SHELVES, WISH_CHOICES, type Pick } from '@/lib/shelf';
 
 // ─── KiTee Studio back office ────────────────────────────────────────────────
 // One place to run the shop: Today (what needs you), Products (everything
@@ -21,6 +22,7 @@ type View =
   | { name: 'custom' }
   | { name: 'project'; id: string }
   | { name: 'subscribers' }
+  | { name: 'shelf' }
   | { name: 'referrals' }
   | { name: 'settings' };
 
@@ -108,7 +110,7 @@ function hashToView(h: string): View {
   if (a === 'orders' && b) return { name: 'order', key: decodeURIComponent(b) };
   if (a === 'support' && b) return { name: 'thread', id: b };
   if (a === 'custom' && b) return { name: 'project', id: b };
-  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support' || a === 'custom' || a === 'subscribers' || a === 'referrals') return { name: a } as View;
+  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support' || a === 'custom' || a === 'subscribers' || a === 'referrals' || a === 'shelf') return { name: a } as View;
   return { name: 'today' };
 }
 
@@ -316,6 +318,7 @@ export default function AdminPage() {
     { label: 'Custom orders', v: { name: 'custom' }, match: ['custom', 'project'] },
     { label: 'Referrals', v: { name: 'referrals' }, match: ['referrals'] },
     { label: 'Subscribers', v: { name: 'subscribers' }, match: ['subscribers'] },
+    { label: 'The Shelf', v: { name: 'shelf' }, match: ['shelf'] },
     { label: 'Discount codes', v: { name: 'codes' }, match: ['codes'] },
     { label: 'Shop settings', v: { name: 'settings' }, match: ['settings'] },
   ];
@@ -364,6 +367,7 @@ export default function AdminPage() {
           {view.name === 'custom' && <CustomOrdersView go={go} run={run} />}
           {view.name === 'project' && <CustomOrderView key={view.id} id={view.id} go={go} run={run} say={say} />}
           {view.name === 'subscribers' && <SubscribersView run={run} say={say} />}
+          {view.name === 'shelf' && <ShelfView run={run} />}
           {view.name === 'referrals' && <ReferralsView go={go} run={run} say={say} />}
           {view.name === 'settings' && <SettingsView run={run} />}
         </main>
@@ -1837,6 +1841,88 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
         body={<>“{subject}” goes to {audience.length} confirmed subscriber{audience.length === 1 ? '' : 's'} ({groupLabel}) now{addCode ? ', each with their own 15% code' : ''}. Emails can’t be unsent.</>} />}
       {asking && asking !== 'send' && <Confirm title="Remove this subscriber?" yes="Remove" danger busy={busy} onNo={() => setAsking(null)} onYes={() => remove(asking.remove)}
         body={<>{asking.remove.email} is deleted from your list completely. Use this if someone asks you to delete their details.</>} />}
+    </div>
+  );
+}
+
+// ─── The Shelf ───────────────────────────────────────────────────────────────
+// Books and links for /shelf, and the answers to "What do you wish existed?".
+type Wish = { id: string; choice?: string; text?: string; email?: string; at: string };
+const NEW_PICK: Pick = { id: '', shelf: 'life', kind: 'book', title: '', by: '', url: '', note: '', live: false };
+
+function ShelfView({ run }: { run: Run }) {
+  const [picks, setPicks] = useState<Pick[] | null>(null);
+  const [wishes, setWishes] = useState<Wish[]>([]);
+  const [edit, setEdit] = useState<Pick | null>(null);
+  const [asking, setAsking] = useState<Pick | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const r = await run(() => api<{ picks: Pick[]; wishes: Wish[] }>('/api/admin/shelf'));
+    if (r) { setPicks(r.picks); setWishes(r.wishes); }
+  }, [run]);
+  useEffect(() => { load(); }, [load]);
+
+  async function save(p: Pick, live: boolean) {
+    setBusy(true);
+    const ok = await run(() => api('/api/admin/shelf', { method: 'POST', json: { ...p, live } }), live ? 'On the shelf.' : 'Saved. It isn’t showing in the shop.');
+    setBusy(false);
+    if (ok) { setEdit(null); load(); }
+  }
+  async function remove(q: string, msg: string) {
+    setBusy(true);
+    const ok = await run(() => api(`/api/admin/shelf?${q}`, { method: 'DELETE' }), msg);
+    setBusy(false); setAsking(null);
+    if (ok) { setEdit(null); load(); }
+  }
+  const shelfName = (id: string) => SHELVES.find(s => s.id === id)?.name;
+  const set = (x: Partial<Pick>) => setEdit(e => e && { ...e, ...x });
+  const form = edit && (
+    <section className="bo-card bo-stack">
+      <h2 style={{ margin: 0 }}>{edit.id ? edit.title : 'Add a book or link'}</h2>
+      <div className="bo-row" style={{ gap: 12, flexWrap: 'wrap' }}>
+        <Field label="Shelf"><select value={edit.shelf} onChange={e => set({ shelf: e.target.value as Pick['shelf'] })}>{SHELVES.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+        <Field label="It’s a"><select value={edit.kind} onChange={e => set({ kind: e.target.value as Pick['kind'] })}><option value="book">Book</option><option value="link">Link</option></select></Field>
+      </div>
+      <Field label="Title"><input value={edit.title} onChange={e => set({ title: e.target.value })} /></Field>
+      <Field label={edit.kind === 'book' ? 'Author' : 'What it is, e.g. YouTube channel'}><input value={edit.by} onChange={e => set({ by: e.target.value })} /></Field>
+      <Field label={edit.kind === 'book' ? 'Web address (optional)' : 'Web address'}><input value={edit.url} onChange={e => set({ url: e.target.value })} placeholder="https://" /></Field>
+      <Field label="In your words: why it’s here, and who should skip it"><textarea rows={3} value={edit.note} onChange={e => set({ note: e.target.value })} /></Field>
+      <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+        <button className="bo-btn primary" disabled={busy || !edit.title.trim() || !edit.note.trim()} onClick={() => save(edit, true)}>Put it on the shelf</button>
+        <button className="bo-btn" disabled={busy || !edit.title.trim()} onClick={() => save(edit, false)}>{edit.live ? 'Take it off the shelf' : 'Save for later'}</button>
+        {edit.id && <button className="bo-btn danger" disabled={busy} onClick={() => setAsking(edit)}>Delete</button>}
+        <button className="bo-btn" onClick={() => setEdit(null)}>Cancel</button>
+      </div>
+    </section>
+  );
+  const list = (live: boolean) => (picks || []).filter(p => p.live === live).map(p => edit?.id === p.id ? <div key={p.id}>{form}</div> : (
+    <div key={p.id} className="bo-item" style={{ cursor: 'default' }}>
+      <span style={{ flex: 1, minWidth: 0 }}><span style={{ fontWeight: 600 }}>{p.title}</span><br /><span className="bo-small">{p.by} · {shelfName(p.shelf)}</span></span>
+      <button className="bo-btn" onClick={() => setEdit(p)}>{live ? 'Change' : 'I rate this'}</button>
+    </div>
+  ));
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div className="bo-between" style={{ alignItems: 'center' }}>
+        <div><h1>The Shelf</h1><div className="bo-muted">Your books and links, and what people wish existed.</div></div>
+        <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}><a className="bo-btn" href="/shelf" target="_blank" rel="noopener noreferrer">See it ↗</a><button className="bo-btn primary" onClick={() => setEdit(NEW_PICK)}>Add a book or link</button></div>
+      </div>
+      {edit && !edit.id && form}
+      <section className="bo-card bo-stack">
+        <h2 style={{ margin: 0 }}>What people wish existed ({wishes.length})</h2>
+        {wishes.length > 0 && <div className="bo-row" style={{ gap: 8, flexWrap: 'wrap' }}>{WISH_CHOICES.map(c => <span key={c.id} className="bo-tag grey">{c.label}: {wishes.filter(w => w.choice === c.id).length}</span>)}</div>}
+        {picks && !wishes.length && <div className="bo-empty">No wishes yet. They’ll appear here as people send them.</div>}
+        <div className="bo-list">{wishes.map(w => (
+          <div key={w.id} className="bo-item" style={{ cursor: 'default' }}>
+            <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}><span style={{ fontWeight: 600 }}>{w.text || WISH_CHOICES.find(c => c.id === w.choice)?.label || w.choice}</span><br /><span className="bo-small">{ago(w.at)}{w.text && w.choice ? ` · also picked “${WISH_CHOICES.find(c => c.id === w.choice)?.label || w.choice}”` : ''}{w.email ? ` · tell them if we make it: ${w.email}` : ''}</span></span>
+            <button className="bo-btn" disabled={busy} onClick={() => remove(`wish=${w.id}`, 'Wish removed.')}>Remove</button>
+          </div>
+        ))}</div>
+      </section>
+      <section className="bo-card bo-stack"><h2 style={{ margin: 0 }}>On the shelf now</h2>{!picks && <div className="bo-empty">Loading…</div>}<div className="bo-list">{list(true)}</div></section>
+      <section className="bo-card bo-stack"><h2 style={{ margin: 0 }}>Suggestions for you</h2><div className="bo-muted">Nobody sees these. If you know one and rate it, tap it and add a line in your own words.</div><div className="bo-list">{list(false)}</div></section>
+      {asking && <Confirm title="Delete this?" yes="Delete" danger busy={busy} onNo={() => setAsking(null)} onYes={() => remove(`pick=${encodeURIComponent(asking.id)}`, 'Deleted.')} body={<>“{asking.title}” is removed from the shelf and from this list.</>} />}
     </div>
   );
 }

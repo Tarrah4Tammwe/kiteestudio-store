@@ -47,7 +47,11 @@ const nextConfig = {
   // kiteestudio.com/partners: the short address for the referral programme,
   // easy to say and send. The page itself stays at /custom/referrals.
   async redirects() {
-    return [{ source: '/partners', destination: '/custom/referrals', permanent: true }];
+    return [
+      { source: '/partners', destination: '/custom/referrals', permanent: true },
+      // The Shelf replaced the free downloads list. The pages under /free stay.
+      { source: '/free', destination: '/shelf', permanent: true },
+    ];
   },
   async headers() {
     return [

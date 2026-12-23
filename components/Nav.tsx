@@ -28,6 +28,7 @@ export default function Nav() {
     { href: '/shop/press-kits', label: 'Press Kits' },
     { href: '/custom', label: '✦ Custom work' },
     { href: '/guides', label: 'Guides' },
+    { href: '/shelf', label: 'The Shelf' },
     { href: '/about', label: 'About' },
   ];
   const isActive = (href: string) =>
@@ -39,7 +40,7 @@ export default function Nav() {
         position: 'fixed', top: 0, left: 0, right: 0,
         height: 'var(--nav-h)', zIndex: 100,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '0 48px',
+        padding: '0 28px',
         background: scrolled ? 'var(--nav-bg-solid)' : 'var(--nav-bg)',
         backdropFilter: 'blur(16px)',
         borderBottom: '1px solid var(--border-mid)',
@@ -54,7 +55,7 @@ export default function Nav() {
         </Link>
 
         {/* Desktop nav */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }} className="nav-desktop">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', whiteSpace: 'nowrap' }} className="nav-desktop">
           {navLinks.map(l => (
             <Link key={l.href} href={l.href} style={{
               fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: '14px', letterSpacing: '0.07em',
@@ -110,7 +111,7 @@ export default function Nav() {
       <style>{`
         .nav-desktop { display: flex !important; }
         .nav-mobile  { display: none !important; }
-        @media (max-width: 1080px) {
+        @media (max-width: 1279px) {
           .nav-desktop { display: none !important; }
           .nav-mobile  { display: flex !important; }
           nav { padding: 0 20px !important; }

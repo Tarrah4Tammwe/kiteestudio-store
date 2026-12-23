@@ -44,3 +44,13 @@ export const WISH_CHOICES = [
   { id: 'shift-planner', label: 'A planner for people with changing shifts' },
   { id: 'side-hustle', label: 'Something for running a side hustle' },
 ];
+
+// ─── The subscriber drawer (/shelf/drawer) ───────────────────────────────────
+export type DrawerItem = {
+  id: string; title: string; line: string;
+  month: string;                   // "January 2027"
+  file?: string;                   // private storage path, handed out as a short-lived link
+  url?: string;                    // or a page to open instead
+  live: boolean;
+};
+export type Vote = { id: string; question: string; options: { id: string; label: string }[]; open: boolean };

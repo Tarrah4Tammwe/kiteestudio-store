@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/adminAuth';
 import { ensureProductRow, loadAdminProducts, sbAdmin } from '@/lib/adminData';
+import { setEarly } from '@/lib/early';
 import { PRODUCTS } from '@/lib/products';
 import { CONTENT_PREFIX, cleanContent, saveContent, type ProductContent } from '@/lib/productContent';
 
@@ -60,14 +61,19 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     updates.sale_price_gbp = v === null ? null : Math.round(v * 100) / 100;
   }
   if ('status' in body) {
-    if (body.status !== 'live' && body.status !== 'coming-soon') return NextResponse.json({ error: 'Unknown status' }, { status: 400 });
-    updates.status = body.status;
+    if (!['live', 'coming-soon', 'early'].includes(body.status)) return NextResponse.json({ error: 'Unknown status' }, { status: 400 });
+    updates.status = body.status === 'coming-soon' ? 'coming-soon' : 'live';
   }
   if (Object.keys(updates).length) {
     const id = await ensureProductRow(slug);
     if (!id) return NextResponse.json({ error: 'Could not set this product up in the database.' }, { status: 500 });
+    // The subscriber week starts before the product goes live and ends after any
+    // other change, so it never opens to everyone by accident.
+    const early = async (on: boolean) => setEarly(sbAdmin, slug, on).then(() => null, (e: Error) => NextResponse.json({ error: e.message }, { status: 500 }));
+    if (body.status === 'early') { const err = await early(true); if (err) return err; }
     const { error } = await sbAdmin.from('products').update(updates).eq('id', id);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if ('status' in body && body.status !== 'early') { const err = await early(false); if (err) return err; }
   }
 
   const product = (await loadAdminProducts()).find(p => p.slug === slug);

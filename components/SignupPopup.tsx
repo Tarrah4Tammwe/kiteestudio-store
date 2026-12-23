@@ -58,7 +58,7 @@ export default function SignupPopup() {
           <h2 id="kt-pop-title" className="kt-pop-title">10% off your first order</h2>
           <p className="kt-pop-lead">Plus a few things only subscribers get:</p>
           <ul className="kt-pop-perks">
-            {['A subscriber-only code every month', 'A free guide every month, picked for you', 'First look at new tools'].map(p =>
+            {['A subscriber-only code every month', 'A free guide every month, picked for you', 'New products a week early, and a vote on what’s next'].map(p =>
               <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
           </ul>
           <SignupForm source="popup" button="Send me my 10% code" compact ask wide />

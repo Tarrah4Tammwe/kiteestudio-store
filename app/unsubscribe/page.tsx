@@ -15,7 +15,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
         <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(34px,5vw,52px)', color: 'var(--cream)', margin: '12px 0 16px' }}>Unsubscribe</h1>
         {t ? (
           <>
-            <p style={{ color: 'var(--cream-dim)', marginBottom: 28 }}>Press the button and you won’t get KiTee Studio’s monthly email any more. Your downloads and any orders aren’t affected.</p>
+            <p style={{ color: 'var(--cream-dim)', marginBottom: 28 }}>Press the button and you won’t get KiTee Studio’s emails any more, and your subscriber drawer closes. Your downloads and any orders aren’t affected.</p>
             <UnsubscribeButton token={t} />
           </>
         ) : (

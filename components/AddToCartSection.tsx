@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Product } from '@/lib/products';
 import { useCart } from '@/lib/cartContext';
 
@@ -10,13 +10,30 @@ export default function AddToCartSection({ product: p }: { product: Product }) {
   const [toast, setToast] = useState(false);
 
   const inCart = hasItem(p.slug);
-  const buyable = p.status === 'live' && p.price > 0;
+  // In its first week only subscribers can buy it (checkout checks again).
+  const [subscriber, setSubscriber] = useState(false);
+  useEffect(() => {
+    if (p.earlyUntil) fetch('/api/shelf/me').then(r => r.json()).then(d => setSubscriber(!!d.subscriber)).catch(() => {});
+  }, [p.earlyUntil]);
+  const buyable = p.price > 0 && (p.status === 'live' || (subscriber && !!p.earlyUntil));
 
   function handleAdd() {
     if (inCart || !buyable) return;
     setAdding(true);
     addItem(p);
     setTimeout(() => { setAdding(false); setToast(true); setTimeout(() => setToast(false), 3000); }, 400);
+  }
+
+  if (!buyable && p.earlyUntil && p.price > 0) {
+    return (
+      <div>
+        <p style={{ marginBottom: 14 }}>Subscribers can get this now. It opens to everyone on {new Date(p.earlyUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' })}.</p>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <Link href="/shelf#join" className="btn-gold">Sign up free to get it now</Link>
+          <Link href="/shelf/drawer" className="btn-outline">I’m already subscribed</Link>
+        </div>
+      </div>
+    );
   }
 
   // Coming-soon products can't be bought: no cart button, just a clear label.

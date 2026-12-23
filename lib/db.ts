@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { PRODUCTS, type Product } from './products';
 import { loadAllContent } from './productContent';
+import { loadEarly, stillEarly } from './early';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -25,9 +26,10 @@ type DbProductRow = {
 // untouched if Supabase is unreachable or a product has no matching row yet.
 export async function getLiveProducts(): Promise<Product[]> {
   try {
-    const [{ data, error }, content] = await Promise.all([
+    const [{ data, error }, content, early] = await Promise.all([
       supabase.from('products').select('slug, price_gbp, sale_price_gbp, stripe_price_id, status'),
       loadAllContent(supabase),
+      loadEarly(supabase).catch((): Record<string, string> => ({})),
     ]);
     if (error || !data) return PRODUCTS;
 
@@ -38,13 +40,17 @@ export async function getLiveProducts(): Promise<Product[]> {
       const p = { ...base, ...(content.get(base.slug) || {}) };
       const row = bySlug.get(p.slug);
       if (!row) return p;
+      const status = (row.status === 'live' || row.status === 'coming-soon') ? row.status : p.status;
+      // In its subscriber week: not on sale to everyone yet.
+      const earlyUntil = status === 'live' ? stillEarly(early[p.slug]) : undefined;
       return {
         ...p,
         price: row.sale_price_gbp ?? row.price_gbp ?? p.price,
         fullPrice: row.price_gbp ?? p.price,
         salePrice: row.sale_price_gbp,
         priceId: row.stripe_price_id || p.priceId,
-        status: (row.status === 'live' || row.status === 'coming-soon') ? row.status : p.status,
+        status: earlyUntil ? 'coming-soon' : status,
+        earlyUntil,
       };
     });
   } catch {
@@ -56,6 +62,9 @@ export async function getLiveProductBySlug(slug: string): Promise<Product | unde
   const products = await getLiveProducts();
   return products.find(p => p.slug === slug);
 }
+
+/** Can this person buy it now? Subscribers can during its early week. */
+export const canBuy = (p: Product, subscriber: boolean) => p.price > 0 && (p.status === 'live' || (subscriber && !!p.earlyUntil));
 
 // What the pricing rules in lib/bundles.ts need to know about a product.
 export function pricedItem(p: Product) {

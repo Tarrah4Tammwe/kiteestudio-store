@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>When you buy:</strong> your name, email address and what you bought. Stripe collects your card and billing details on our behalf; we never see your full card number.</li>
         <li><strong>When you ask about custom work:</strong> your name, email address, the details of your project and any files you choose to upload. We use these to reply, quote and do the work.</li>
-        <li><strong>When you sign up for a freebie or our monthly email:</strong> your email address, your first name if you give it, which freebie or form you used, what brings you here if you choose to tell us (so we can send guides that fit), the date, the words you agreed to, and the one-off welcome and monthly codes we gave you. You only join the list after you click the confirm link we email you.</li>
+        <li><strong>When you sign up for a freebie or our monthly email:</strong> your email address, your first name if you give it, which freebie or form you used, what brings you here if you choose to tell us (so we can send guides that fit), the date, the words you agreed to, and the one-off welcome and monthly codes we gave you. If you vote in the subscriber drawer, we keep your pick, and opening the drawer from your email link saves one cookie so it stays open on that device. You only join the list after you click the confirm link we email you.</li>
         <li><strong>When you tell us what you wish existed (on The Shelf):</strong> what you picked or wrote, and your email address if you choose to leave it. We only use that address to tell you if we make it.</li>
         <li><strong>When you email us:</strong> your email address and whatever you choose to tell us.</li>
         <li><strong>Visit counts:</strong> we count each visit anonymously (the page you arrived on and the kind of site that sent you, such as a search engine). No cookies are used and nothing that identifies you is stored, only daily totals.</li>
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
       <ul>
         <li>To take payment, deliver your download and help if something goes wrong (to carry out our contract with you).</li>
         <li>To keep order records for tax and accounting (a legal obligation).</li>
-        <li>To send you the freebie you asked for and, if you agreed, our monthly email (with your consent). Every email has a one-click unsubscribe link, and you can unsubscribe any time.</li>
+        <li>To send you the freebie you asked for and, if you agreed, our monthly email and short extras when something new comes out (with your consent). Every email has a one-click unsubscribe link, and you can unsubscribe any time.</li>
         <li>To understand which pages and ads work, so we can improve the shop (with your consent where the law requires it).</li>
       </ul>
       <p>We don&apos;t sell your data, and we only send marketing emails if you have signed up for them.</p>

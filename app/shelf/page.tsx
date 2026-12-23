@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import ShelfBrowse, { type ShelfRow } from '@/components/ShelfBrowse';
 import ShelfWish from '@/components/ShelfWish';
 import SignupForm from '@/components/SignupForm';
@@ -76,10 +77,14 @@ export default async function ShelfPage() {
         </div>
         <ShelfWish />
       </section>
-      <section className="sh-join"><div className="container sh-two">
+      <section className="sh-join" id="join"><div className="container sh-two">
         <div>
-          <h2>Hear what’s new</h2>
-          <p className="sh-lead">One email a month: what’s new on the shelf, a first look at new tools, and a code just for subscribers. You also get 10% off your first order.</p>
+          <h2>The subscriber drawer</h2>
+          <p className="sh-lead">Sign up free, and you get things before anyone else does.</p>
+          <ul className="sh-perks">
+            {['New free printables and tools first', 'New products a week early', 'A vote on what gets made next', 'A code just for subscribers every month', '10% off your first order'].map(p => <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
+          </ul>
+          <p>Already subscribed? <Link href="/shelf/drawer" style={{ textDecoration: 'underline' }}>Open your drawer</Link></p>
         </div>
         <SignupForm source="shelf" button="Sign me up" ask={false} />
       </div></section>

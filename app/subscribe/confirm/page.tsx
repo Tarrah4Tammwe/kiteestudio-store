@@ -51,6 +51,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
               </div>
             )}
             {askInterests && t && <ConfirmInterests token={t} />}
+            {t && <p style={{ marginBottom: 20 }}><a className={freebie ? 'btn-outline' : 'btn-gold'} href={`/shelf/open?t=${encodeURIComponent(t)}`}>Open your subscriber drawer</a></p>}
             <Link className="btn-outline" href={freebie ? freebie.next.href : '/shop'}>{freebie ? freebie.next.label : 'Browse the shop'}</Link>
           </>
         ) : (

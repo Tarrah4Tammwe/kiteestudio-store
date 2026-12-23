@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { sbAdmin } from './adminData';
+import { consentText } from './consent';
 import { INTEREST_OPTIONS } from './interestOptions';
 
 // Email subscribers (freebies + the monthly email), kept in the site_settings
@@ -22,6 +23,7 @@ export type Subscriber = {
   code?: string;         // their one-off welcome discount code
   percent?: number;      // what that code takes off (15 from a freebie, 10 otherwise)
   freebies: string[];    // every freebie they've asked for
+  extras?: boolean;      // agreed to short extra emails, not only the monthly one (sign-ups since 23 Dec 2026, or ticked in their drawer)
   interests?: string[];  // "What brings you here?" picks (INTERESTS ids)
 };
 
@@ -42,9 +44,6 @@ export function newMonthlyCode() {
 }
 
 export const SUB_PREFIX = 'sub:';
-// The exact words next to the tick box (kept in step with components/SignupForm.tsx).
-export const CONSENT_TEXT = "Send me the freebie and KiTee Studio's monthly email. I can unsubscribe any time.";
-export const CONSENT_TEXT_NO_FREEBIE = "Send me KiTee Studio's monthly email. I can unsubscribe any time.";
 // Tarrah's rule (13 Dec): 15% off the first order for people who came in
 // through a freebie (lead magnet), 10% for the site pop-up and footer.
 export const WELCOME_PERCENT = 10;
@@ -91,14 +90,16 @@ export async function upsertSignup(input: { email: string; firstName?: string; s
   const id = subId(email);
   const now = new Date().toISOString();
   const existing = await getSubscriber(id);
-  const consent = input.freebie ? CONSENT_TEXT : CONSENT_TEXT_NO_FREEBIE;
+  const consent = consentText(!!input.freebie);
   const s: Subscriber = existing || {
     id, email, source: input.source, status: 'pending', consent, createdAt: now, freebies: [],
   };
   if (input.firstName && !s.firstName) s.firstName = input.firstName;
   if (input.freebie && !s.freebies.includes(input.freebie)) s.freebies.push(input.freebie);
   if (input.interests?.length) s.interests = Array.from(new Set([...(s.interests || []), ...input.interests]));
-  if (s.status === 'unsubscribed') { s.status = 'pending'; s.consent = consent; s.createdAt = now; }
+  if (s.status === 'unsubscribed') { s.status = 'pending'; s.createdAt = now; }
+  // Someone already confirmed keeps what they agreed to: this form doesn't prove it's them.
+  if (s.status === 'pending') { s.consent = consent; s.extras = true; }
   await save(s);
   return s;
 }
@@ -125,6 +126,12 @@ export async function setInterests(id: string, interests: string[]) {
   return s;
 }
 
+// The tick box in their drawer.
+export async function setExtras(id: string, extras: boolean) {
+  const s = await getSubscriber(id);
+  if (s) await save({ ...s, extras });
+}
+
 export async function unsubscribe(id: string): Promise<Subscriber | null> {
   const s = await getSubscriber(id);
   if (!s) return null;
@@ -138,6 +145,7 @@ export async function unsubscribe(id: string): Promise<Subscriber | null> {
 
 export async function removeSubscriber(id: string) {
   await sbAdmin.from('site_settings').delete().eq('key', key(id));
+  await sbAdmin.from('site_settings').delete().like('key', `vote:%:${id}`);
 }
 
 export async function listSubscribers(): Promise<Subscriber[]> {

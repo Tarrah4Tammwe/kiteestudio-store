@@ -37,8 +37,8 @@ export default function Nav() {
   return (
     <>
       <nav style={{
-        position: 'fixed', top: 0, left: 0, right: 0,
-        height: 'var(--nav-h)', zIndex: 100,
+        position: 'fixed', top: 'var(--sale-h, 0px)', left: 0, right: 0,
+        height: 'calc(var(--nav-h) - var(--sale-h, 0px))', zIndex: 100,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '0 28px',
         background: scrolled ? 'var(--nav-bg-solid)' : 'var(--nav-bg)',

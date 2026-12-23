@@ -14,7 +14,8 @@ export default function BundleOfferCard({ bundle, products, heading = 'Better to
   const { addItem, hasItem } = useCart();
   const [added, setAdded] = useState(false);
   const pennies = (n: number) => Math.round(n * 100);
-  const full = products.reduce((s, p) => s + pennies(p.fullPrice ?? p.price), 0);
+  // What buying them one by one costs today (sale prices included).
+  const apart = products.reduce((s, p) => s + pennies(p.price), 0);
   const together = products.reduce((s, p) => s + Math.round(pennies(p.fullPrice ?? p.price) * (100 - bundle.percent) / 100), 0);
   const fmt = (p: number) => { const n = p / 100; return Number.isInteger(n) ? String(n) : n.toFixed(2); };
   const allIn = products.every(p => hasItem(p.slug));
@@ -35,18 +36,18 @@ export default function BundleOfferCard({ bundle, products, heading = 'Better to
           <Link key={p.slug} href={`/products/${p.slug}`} className="bundle-item">
             <span className="bundle-img"><Image src={p.image} alt={p.name} fill sizes="(max-width: 600px) 45vw, 440px" style={{ objectFit: 'contain' }} /></span>
             <span className="bundle-name">{p.name}</span>
-            <span className="bundle-price">£{fmt(pennies(p.fullPrice ?? p.price))} on its own</span>
+            <span className="bundle-price">£{fmt(pennies(p.price))} on its own</span>
           </Link>,
         ])}
       </div>
       <div className="bundle-buy">
         <div>
           <div className="bundle-together">Both for £{fmt(together)} <LocalPrice gbp={together / 100} /></div>
-          <div className="bundle-save">You save £{fmt(full - together)} · one offer per order</div>
+          <div className="bundle-save">You save £{fmt(apart - together)} · one offer per order</div>
         </div>
         {allIn
           ? <Link href="/cart" className="btn-gold">{added ? 'Both added · View cart →' : 'Both in your cart · View cart →'}</Link>
-          : <button onClick={addBoth} className="btn-gold">Add both · save {bundle.percent}%</button>}
+          : <button onClick={addBoth} className="btn-gold">Add both · save £{fmt(apart - together)}</button>}
       </div>
       <style>{`
         .bundle-card { background: var(--plum-mid); border: 1px solid var(--border-mid); border-radius: 18px; padding: 28px; box-shadow: 0 18px 40px rgba(0,0,0,0.18); }

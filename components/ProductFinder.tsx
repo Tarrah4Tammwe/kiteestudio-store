@@ -1,4 +1,5 @@
 'use client';
+import { money } from '@/lib/sale';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LocalPrice from './LocalPrice';
@@ -127,7 +128,7 @@ export default function ProductFinder({ areas, products, bundles }: { areas: Are
           <span className="pf-place"><span aria-hidden="true">{i === 0 ? '✦ ' : ''}</span>{PLACES[i]}</span>
           <h3 className="pf-name"><Link href={`/products/${p.slug}?from=help-me-choose`}>{p.name}</Link></h3>
           <p className="pf-why"><strong>Why it fits you:</strong> {r.why}</p>
-          <p className="pf-price">£{p.price} <LocalPrice gbp={p.price} /></p>
+          <p className="pf-price">£{money(p.price)} <LocalPrice gbp={p.price} /></p>
           <div className="pf-btns">
             <Link href={`/products/${p.slug}?from=help-me-choose`} className={i === 0 ? 'btn-gold' : 'btn-outline'}>Take a look</Link>
             {p.price > 0 && (inCart

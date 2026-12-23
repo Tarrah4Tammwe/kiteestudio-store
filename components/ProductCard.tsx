@@ -1,3 +1,4 @@
+import { money } from '@/lib/sale';
 import Link from 'next/link';
 import type { Product } from '@/lib/products';
 import HoverMedia from './HoverMedia';
@@ -24,7 +25,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
         <div className="product-card-footer">
           {soon
             ? <span className="soon-label">Coming soon</span>
-            : <span className="product-card-price">£{p.price} <LocalPrice gbp={p.price} /></span>}
+            : <span className="product-card-price">£{money(p.price)} <LocalPrice gbp={p.price} /></span>}
           <span className="product-card-cta">View →</span>
         </div>
       </div>

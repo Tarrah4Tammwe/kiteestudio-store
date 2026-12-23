@@ -16,7 +16,9 @@ export default function CartPage() {
   const [consent, setConsent] = useState(false);
   const [codeInput, setCodeInput] = useState('');
   const [codeMsg, setCodeMsg] = useState('');
-  const [discount, setDiscount] = useState<{ code: string; type: 'percent' | 'fixed'; value: number } | null>(null);
+  const [discount, setDiscount] = useState<{ code: string; type: 'percent' | 'fixed' | 'early'; value: number } | null>(null);
+  // The subscribers' early sale code: kept on this device until the sale opens.
+  const [earlyCode, setEarlyCode] = useState('');
 
   // Today's real prices from the shop (the cart in this browser may be days
   // old), so the offer shown here is exactly what checkout charges.
@@ -26,19 +28,34 @@ export default function CartPage() {
   const slugKey = [...new Set([...items.map(i => i.product.slug), ...partnerSlugs])].join(',');
   useEffect(() => {
     if (!slugKey) return;
-    fetch('/api/cart/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slugs: slugKey.split(',') }) })
+    fetch('/api/cart/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slugs: slugKey.split(','), code: earlyCode }) })
       .then(r => r.json())
       .then(d => setQuote(Object.fromEntries((d.items || []).map((i: PricedItem) => [i.slug, i]))))
       .catch(() => {});
-  }, [slugKey]);
+  }, [slugKey, earlyCode]);
 
   const priced: PricedItem[] = items.map(i => quote[i.product.slug] ?? { slug: i.product.slug, name: i.product.name, fullPrice: i.product.fullPrice ?? i.product.price, salePrice: i.product.salePrice ?? null });
   const total = priced.length ? priced.reduce((s, i) => s + Math.round(i.fullPrice * 100), 0) / 100 : savedTotal;
   // One offer per order, never stacked: the one that saves the most.
-  const { best, others } = bestOffer(priced, discount);
+  const { best, others } = bestOffer(priced, discount && discount.type !== 'early' ? { code: discount.code, type: discount.type, value: discount.value } : null);
   const discountAmount = best.saving;
   const payable = Math.max(0, Math.round((total - discountAmount) * 100) / 100);
   const codeNotUsed = discount && best.kind !== 'code';
+
+  async function openEarly(code: string) {
+    try {
+      const res = await fetch('/api/discounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+      const d = await res.json();
+      if (d.valid && d.type === 'early') { setEarlyCode(d.code); localStorage.setItem('kt-early', d.code); }
+      else localStorage.removeItem('kt-early'); // a finished early window is not an error to show
+    } catch { /* they can type it in */ }
+  }
+
+  // The email link is /cart?code=..., so nothing needs typing.
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('code') || localStorage.getItem('kt-early');
+    if (code) openEarly(code);
+  }, []);
   const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
   const fullOf = (slug: string, fallback: number) => quote[slug]?.fullPrice ?? fallback;
 
@@ -70,7 +87,8 @@ export default function CartPage() {
     try {
       const res = await fetch('/api/discounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
       const data = await res.json();
-      if (data.valid) { setDiscount({ code: data.code, type: data.type, value: data.value }); setCodeInput(''); }
+      if (data.valid && data.type === 'early') { setEarlyCode(data.code); localStorage.setItem('kt-early', data.code); setCodeInput(''); }
+      else if (data.valid) { setDiscount({ code: data.code, type: data.type, value: data.value }); setCodeInput(''); }
       else { setDiscount(null); setCodeMsg(data.error || 'Invalid or expired code'); }
     } catch { setCodeMsg('Could not check that code. Please try again.'); }
   }
@@ -82,7 +100,7 @@ export default function CartPage() {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slugs: items.map(i => i.product.slug), code: discount?.code, consent }),
+        body: JSON.stringify({ slugs: items.map(i => i.product.slug), code: discount?.code, earlyCode: earlyCode || undefined, consent }),
       });
       const data = await res.json();
       if (data.url) { window.location.href = data.url; return; }
@@ -106,6 +124,7 @@ export default function CartPage() {
           {items.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '80px 0' }}>
               <p style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontStyle: 'italic', fontSize: '22px', color: 'var(--cream-dim)', marginBottom: '28px' }}>Your cart is empty</p>
+              {earlyCode && <p style={{ fontSize: '16px', color: 'var(--cream)', marginBottom: '28px' }}>Early access is saved. Add something and the sale price shows here.</p>}
               <Link href="/shop" className="btn-gold">Browse the Shop</Link>
             </div>
           ) : (
@@ -140,7 +159,7 @@ export default function CartPage() {
                       <div className="bundle-nudge-name"><Link href={`/products/${partner.slug}`}>{partner.name}</Link></div>
                       <p className="bundle-nudge-why">{bundle.why}</p>
                     </div>
-                    <button onClick={() => addItem(partner)} className="btn-outline" style={{ flexShrink: 0 }}>Add and save {bundle.percent}%</button>
+                    <button onClick={() => addItem(partner)} className="btn-outline" style={{ flexShrink: 0 }}>Add for {bundle.percent}% off both</button>
                   </div>
                 ))}
               </div>
@@ -189,9 +208,10 @@ export default function CartPage() {
                     <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '13px', color: 'var(--gold)' }}>−£{fmt(discountAmount)}</span>
                   </div>
                 )}
+                {earlyCode && <p className="one-offer-note">Early access is on: sale prices for subscribers.</p>}
                 {(codeNotUsed || others.length > 0) && (
                   <p className="one-offer-note">
-                    {codeNotUsed
+                    {codeNotUsed && discount.type !== 'early'
                       ? <>Your code would save £{fmt(others.find(o => o.kind === 'code')?.saving ?? 0)}. {best.label.split(':')[0]} saves you more, so we’ve used that instead and kept your code for next time.</>
                       : <>We’ve applied the offer that saves you the most.</>}
                     {' '}One offer per order.

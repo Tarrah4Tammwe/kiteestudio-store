@@ -1,3 +1,4 @@
+import { money } from '@/lib/sale';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import LocalPrice from '@/components/LocalPrice';
@@ -160,7 +161,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {/* Breadcrumb */}
       <div style={{ paddingTop: 'var(--nav-h)', background: 'var(--purple-deep)', borderBottom: '1px solid var(--border)' }}>
         <div className="container" style={{ padding: '14px 48px' }}>
-          <nav style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--cream-muted)', display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <nav style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--cream-muted)', display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
             <Link href="/shop">Shop</Link><span>›</span>
             <Link href={`/shop/${departmentOf(p).id}`}>{departmentOf(p).label}</Link><span>›</span>
             <Link href={categoryHref(p)}>{p.categoryLabel}</Link><span>›</span>
@@ -221,7 +222,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               {/* Price + CTA */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '20px', flexWrap: 'wrap' }}>
                 <span style={{ fontFamily: 'var(--font-display)', fontSize: '48px', fontWeight: 600, color: 'var(--gold)', lineHeight: 1 }}>
-                  {p.price > 0 ? `£${p.price}` : 'Coming soon'}
+                  {p.price > 0 ? `£${money(p.price)}` : 'Coming soon'}
                 </span>
                 {p.price > 0 && <LocalPrice gbp={p.price} className="local-price local-price-lg" />}
                 {p.price > 0 && (
@@ -231,7 +232,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 )}
               </div>
 
-              <OfferNote price={p.status === 'live' ? p.price : 0} />
+              <OfferNote price={p.status === 'live' ? p.price : 0} fullPrice={p.fullPrice ?? p.price} />
               <AddToCartSection product={p} />
 
               <p style={{ marginTop: '14px', fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.08em', color: 'var(--cream-muted)' }}>

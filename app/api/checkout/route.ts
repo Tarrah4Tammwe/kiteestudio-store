@@ -3,12 +3,13 @@ import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { getLiveProducts, pricedItem } from '@/lib/db';
 import { findDiscountCode } from '@/lib/discounts';
+import { isEarlyCode, withEarlyAccess } from '@/lib/salePricing';
 import { bestOffer, type CodeOffer } from '@/lib/bundles';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-06-20' });
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
-type CheckoutBody = { slugs?: unknown; code?: unknown; consent?: unknown };
+type CheckoutBody = { slugs?: unknown; code?: unknown; earlyCode?: unknown; consent?: unknown };
 
 // The browser only tells us WHICH products are in the cart (by slug). Price,
 // availability and the Stripe price are all looked up here on the server, so
@@ -16,7 +17,7 @@ type CheckoutBody = { slugs?: unknown; code?: unknown; consent?: unknown };
 // tampered request can't swap in a cheaper price or buy a coming-soon item.
 export async function POST(req: NextRequest) {
   try {
-    const { slugs, code: rawCode, consent } = (await req.json()) as CheckoutBody;
+    const { slugs, code: rawCode, earlyCode, consent } = (await req.json()) as CheckoutBody;
 
     if (!Array.isArray(slugs) || slugs.length === 0) {
       return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 });
@@ -43,7 +44,10 @@ export async function POST(req: NextRequest) {
 
     // Discount codes created in Admin → Discounts (welcome, guide reader...).
     let code: { id: string; offer: CodeOffer } | undefined;
-    if (typeof rawCode === 'string' && rawCode.trim()) {
+    // The subscribers' early code isn't a discount code: it opens the sale
+    // prices two days early. After Boxing Day it is simply ignored.
+    const early = typeof earlyCode === 'string' ? earlyCode : '';
+    if (typeof rawCode === 'string' && rawCode.trim() && !isEarlyCode(rawCode)) {
       const result = await findDiscountCode(sb, rawCode);
       if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
       const d = result.code;
@@ -53,7 +57,7 @@ export async function POST(req: NextRequest) {
     // ONE offer per order, never stacked (Tarrah's rule): sale prices, a
     // bundle, or the code, whichever saves the customer most. Same rule the
     // cart shows (lib/bundles.ts).
-    const { best } = bestOffer(live.map(pricedItem), code?.offer);
+    const { best } = bestOffer(live.map(p => withEarlyAccess(pricedItem(p), early)), code?.offer);
     const useCode = best.kind === 'code' && code;
     const bundleOf = new Map(best.bundles.flatMap(b => b.slugs.map(s => [s, b] as const)));
 

@@ -12,7 +12,10 @@
 // Prices stay solid: the saving is real (against the prices the products
 // always sell for on their own), never a made-up "was" price.
 
+import { SALE } from './sale';
+
 export const BUNDLE_PERCENT = 25;
+
 
 export type Bundle = {
   id: string;
@@ -116,7 +119,8 @@ export type PricedItem = {
   slug: string;
   name: string;
   fullPrice: number;           // the normal price (GBP)
-  salePrice?: number | null;   // set when Admin has the product on sale
+  salePrice?: number | null;   // set while the product is on sale
+  seasonal?: boolean;          // the sale price comes from the shop-wide sale (lib/sale.ts)
 };
 
 export type CodeOffer = { code: string; type: 'percent' | 'fixed'; value: number };
@@ -169,7 +173,7 @@ export function offersFor(items: PricedItem[], code?: CodeOffer | null): Offer[]
   if (onSale.length) {
     const unit = Object.fromEntries(items.map(i => [i.slug, onSale.includes(i) ? i.salePrice! : i.fullPrice]));
     const total = items.reduce((s, i) => s + pennies(unit[i.slug]), 0);
-    offers.push({ kind: 'sale', label: 'Sale prices', saving: pounds(full - total), unit, bundles: [] });
+    offers.push({ kind: 'sale', label: onSale.some(i => i.seasonal) ? `${SALE.name}: ${SALE.percent}% off` : 'Sale prices', saving: pounds(full - total), unit, bundles: [] });
   }
 
   const bundles = matchBundles(items);

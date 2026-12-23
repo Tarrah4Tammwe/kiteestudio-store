@@ -1,4 +1,5 @@
 'use client';
+import { money } from '@/lib/sale';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import SignupForm from './SignupForm';
@@ -113,7 +114,7 @@ export default function BurnoutCheck({ products, pair }: { products: CheckProduc
                   <img src={p.image} alt="" loading="lazy" />
                   <span className="nm">{p.name}</span>
                   <span className="tg">{p.tagline}</span>
-                  <span className="pr">£{p.price} <LocalPrice gbp={p.price} /></span>
+                  <span className="pr">£{money(p.price)} <LocalPrice gbp={p.price} /></span>
                 </Link>
               ))}
             </div>

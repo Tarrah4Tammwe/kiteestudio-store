@@ -98,7 +98,7 @@ function render(block: Block, i: number, products: Product[], guideSlug: string,
         <GuideBridge
           key={i}
           guide={guideSlug}
-          product={{ slug: p.slug, name: p.name, image: p.image, price: p.price, live: p.status === 'live' }}
+          product={{ slug: p.slug, name: p.name, image: p.image, price: p.price, fullPrice: p.fullPrice ?? p.price, live: p.status === 'live' }}
           lead={block.lead}
           points={block.points}
           percent={READER_PERCENT}

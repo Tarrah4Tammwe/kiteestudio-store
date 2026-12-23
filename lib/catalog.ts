@@ -103,8 +103,15 @@ export type Collection = {
   line: string;
   feel: string;   // the feeling, in the shopper's words, shown big on the home mood picker
   image: string;
-  slugs: string[];
+  slugs: string[];                 // hand-picked, shown first and in this order
+  fits: (p: Product) => boolean;   // everything else that belongs here, so a new product joins (and is counted) by itself
 };
+
+// What a product says about itself. Planners and apps only: a website template
+// or an invitation never answers "how are you today?".
+const about = (p: Product) => [p.name, p.tagline, p.seoTitle, p.seoDescription].join(' ').toLowerCase();
+const isTool = (p: Product) => p.productType !== 'template' && p.category !== 'invitations' && p.category !== 'streaming-creators';
+const says = (re: RegExp) => (p: Product) => isTool(p) && re.test(about(p));
 
 export const COLLECTIONS: Collection[] = [
   {
@@ -115,12 +122,13 @@ export const COLLECTIONS: Collection[] = [
     image: '/images/products/grounding-board/grounding-board-main.jpg',
     slugs: [
       // Built around spoons first, then the other gentle tools.
-      'gentle-home-reset', 'dopamine-daily-low-spoon-day-planner', 'social-battery-calculator', 'burnout-recovery-blueprint',
+      'life-on-pause', 'reduced-service', 'do-not-disturb', 'gentle-home-reset', 'dopamine-daily-low-spoon-day-planner', 'social-battery-calculator', 'burnout-recovery-blueprint',
       'grounding-board', 'aura-grounding-mixer',
       'heat-wave-survival-trilogy', 'heat-fog-survival-kit', 'heat-shutdown-shield', 'heat-sleep-reset',
       'post-diagnosis-rebuild-kit', 'unmasking-roadmap',
       'dopamine-daily-burnout-recovery-planner', 'mists-focus-companion',
     ],
+    fits: says(/burnout|burnt out|low[- ](spoon|energy)|grounding|overwhelm|shutdown|symptom|\brest\b/),
   },
   {
     id: 'get-it-out-of-my-head',
@@ -134,6 +142,7 @@ export const COLLECTIONS: Collection[] = [
       'the-empress-full-life-planner', 'bramble-and-ink-wildwood-almanac',
       'audhd-daily-weekly-planner', 'audhd-all-in-one-spreadsheet', 'dopamine-daily-regulated-planner', 'inkbound',
     ],
+    fits: p => isTool(p) && p.category !== 'business-tools' && !p.slug.startsWith('author-launch') && says(/full life|whole life|life planner|everything planner|dream planner|life os|braindump|brain dump|notebook|sketch|reading (log|tracker)|teacher planner|dark mode brain|hyperfocus|pregnancy|baby|holiday|wedding|bridal/)(p),
   },
   {
     id: 'gamify-your-life',
@@ -142,10 +151,11 @@ export const COLLECTIONS: Collection[] = [
     feel: "I need a push to start",
     image: '/images/products/gym-tracker/gym-tracker-main.jpg',
     slugs: [
-      'plate-quest', 'gym-tracker', 'fuel-log', 'exam-revision-sprint-timer', 'debt-payoff-guide-tracker',
+      'dopamine-menu', 'fidget-tin', 'plate-quest', 'gym-tracker', 'fuel-log', 'exam-revision-sprint-timer', 'debt-payoff-guide-tracker',
       'mindful-money-manager', 'budget-compass',
       'life-quest-game-master-planner', 'quest-log-planner', 'sidequest-planner', 'kindling-life-quest-ledger',
     ],
+    fits: p => isTool(p) && p.category !== 'business-tools' && !p.slug.startsWith('clientflow') && says(/quest|gamif|\bgames?\b|dopamine (menu|rush)|fidget|task paralysis|body[- ]doubling|vision board|twelve[- ]week|12[- ]week/)(p),
   },
   {
     id: 'run-the-business',
@@ -159,8 +169,22 @@ export const COLLECTIONS: Collection[] = [
       'client-onboarding-kit', 'freelance-business-starter', 'content-calendar-generator', 'postplanned',
       'multi-income-profit-tracker', 'small-business-sop-tracker', 'business-life-planner-2026-2027', 'content-creator-planner',
     ],
+    fits: p => (isTool(p) && p.category === 'business-tools') || says(/business|freelanc|client|author launch|royalt|content creator|social media/)(p),
   },
 ];
+
+/** Every product in a collection: the hand-picked ones first, then whatever else fits. */
+export function inCollection(c: Collection, products: Product[]): Product[] {
+  const picked = c.slugs.map(s => products.find(p => p.slug === s)).filter((p): p is Product => !!p);
+  return [...picked, ...products.filter(p => !c.slugs.includes(p.slug) && c.fits(p))];
+}
+
+// Counts shown on the site only ever count what can be bought today.
+export const countLive = (products: Product[]) => products.filter(p => p.status === 'live').length;
+/** "1 tool", "15 tools" */
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+export const numberWord = (n: number) => WORDS[n] ?? String(n);
 
 export function getCollection(id: string) {
   return COLLECTIONS.find(c => c.id === id);

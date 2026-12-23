@@ -67,7 +67,7 @@ export default function CartPage() {
     return partner && quote[partner.slug]?.buyable ? [{ bundle: b, partner }] : [];
   })).filter((n, i, all) => all.findIndex(m => m.partner.slug === n.partner.slug) === i).slice(0, 2);
 
-  // A guide reader's saved 10% applies itself, so there's nothing to copy or remember.
+  // A guide reader's saved code applies itself, so there's nothing to copy or remember.
   useEffect(() => {
     const o = readOffer();
     if (!o) return;

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Product } from '@/lib/products';
-import { COLLECTIONS, DEPARTMENTS, SORTS, splitByStatus, type SortKey } from '@/lib/catalog';
+import { COLLECTIONS, DEPARTMENTS, SORTS, countLive, inCollection, splitByStatus, type SortKey } from '@/lib/catalog';
 import ProductCard from './ProductCard';
 import Star from '@/components/Star';
 import SpoonMeter from './SpoonMeter';
@@ -75,13 +75,13 @@ export default function ShopBrowse({
             {DEPARTMENTS.map(d => {
               const inDept = all.filter(d.has);
               const cats = d.categories
-                .map(c => ({ ...c, n: inDept.filter(p => d.categoryOf(p) === c.id).length }))
+                .map(c => ({ ...c, n: countLive(inDept.filter(p => d.categoryOf(p) === c.id)) }))
                 .filter(c => c.n > 0);
               return (
                 <div key={d.id} className="side-group">
                   <div className="side-title">{d.label}</div>
                   <Link href={`/shop/${d.id}`} className={`side-link${activeHref === `/shop/${d.id}` ? ' active' : ''}`}>
-                    <span>All {d.short.toLowerCase()}</span><span className="n">{inDept.length}</span>
+                    <span>All {d.short.toLowerCase()}</span><span className="n">{countLive(inDept)}</span>
                   </Link>
                   {cats.map(c => {
                     const href = `/shop/${d.id}/${c.id}`;
@@ -100,7 +100,7 @@ export default function ShopBrowse({
                 const href = `/shop/collections/${c.id}`;
                 return (
                   <Link key={c.id} href={href} className={`side-link${activeHref === href ? ' active' : ''}`}>
-                    <span>{c.label}</span>
+                    <span>{c.label}</span><span className="n">{countLive(inCollection(c, all))}</span>
                   </Link>
                 );
               })}

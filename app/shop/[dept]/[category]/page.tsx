@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { share } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { getLiveProducts } from '@/lib/db';
-import { getCollection, getDepartment } from '@/lib/catalog';
+import { getCollection, getDepartment, inCollection } from '@/lib/catalog';
 import ShopBrowse, { parseSort } from '@/components/ShopBrowse';
 import { parseSpoons } from '@/lib/spoons';
 
@@ -45,7 +45,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const basePath = `/shop/${dept}/${category}`;
 
   if (r.kind === 'collection') {
-    const products = r.c.slugs.map(s => all.find(p => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p);
+    const products = inCollection(r.c, all);
     return (
       <ShopBrowse
         all={all}

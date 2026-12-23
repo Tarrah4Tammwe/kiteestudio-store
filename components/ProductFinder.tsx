@@ -17,7 +17,7 @@ type Step = 'area' | 'need' | 'format' | 'style' | 'result';
 // One question at a time, big tap targets, a visible way back, and questions
 // that wouldn't change the answer are skipped. Answers stay in this tab (and
 // the page address, so a result can be shared); nothing is sent anywhere.
-export default function ProductFinder({ areas, products, bundles }: { areas: Area[]; products: Product[]; bundles: Bundle[] }) {
+export default function ProductFinder({ areas, products, bundles, siteFrom, appFrom }: { areas: Area[]; products: Product[]; bundles: Bundle[]; siteFrom?: number; appFrom?: number }) {
   const bySlug = useMemo(() => new Map(products.map(p => [p.slug, p])), [products]);
   const info = useMemo(() => Object.fromEntries(products.map(p => [p.slug, { format: formatOf(p) }])), [products]);
   const [a, setA] = useState<Answers>({});
@@ -156,7 +156,7 @@ export default function ProductFinder({ areas, products, bundles }: { areas: Are
             <p className="pf-why"><strong>Why it fits you:</strong> {custom === 'website'
               ? 'You get a site made for your business, words and style, set up and live, without doing it yourself.'
               : 'Instead of bending your business to fit someone else’s software, you get a tool that works the way you already do.'}</p>
-            <p className="pf-price">{custom === 'website' ? <>Small sites from £850 <LocalPrice gbp={850} /></> : <>Mini apps from £295 <LocalPrice gbp={295} /></>}</p>
+            <p className="pf-price">{custom === 'website' ? (siteFrom ? <>Small sites from £{money(siteFrom)} <LocalPrice gbp={siteFrom} /></> : null) : (appFrom ? <>Mini apps from £{money(appFrom)} <LocalPrice gbp={appFrom} /></> : null)}</p>
             <div className="pf-btns">
               <Link href="/custom?from=help-me-choose" className="btn-gold">See custom work</Link>
               <Link href="/custom/estimate" className="pf-cart">Get a price range in 5 taps</Link>

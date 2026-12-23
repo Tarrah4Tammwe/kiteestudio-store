@@ -3,6 +3,7 @@ import Link from 'next/link';
 import ProductFinder from '@/components/ProductFinder';
 import { getLiveProducts } from '@/lib/db';
 import { liveAreas } from '@/lib/productFinder';
+import { getSettings } from '@/lib/customOrders';
 import { BUNDLES } from '@/lib/bundles';
 import { share } from '@/lib/seo';
 import '../free/burnout-stage-check/check.css';
@@ -36,6 +37,9 @@ export default async function HelpMeChoosePage() {
   const used = new Set(areas.flatMap(a => a.needs.flatMap(n => n.picks.map(p => p.slug))));
   // Only what the cards need: keeps the page light.
   const slim = products.filter(p => used.has(p.slug)).map(p => ({ ...p, description: '', features: [], gallery: undefined, seoDescription: undefined }));
+  // Custom work prices are set in Admin, so read them rather than typing them here.
+  const { tiers } = await getSettings();
+  const tier = (id: string) => tiers.find(t => t.id === id)?.from;
   const bundles = BUNDLES.filter(b => b.slugs.every(s => used.has(s)));
 
   const jsonLd = [
@@ -66,7 +70,7 @@ export default async function HelpMeChoosePage() {
           <h1 className="bc-h1">Not sure what you need? Let&rsquo;s find it together.</h1>
           <p className="bc-lead">Answer up to 4 quick questions, one at a time. You&rsquo;ll see your 3 best matches, ranked, with one plain line on why each one fits. Nothing to sign up for, and your answers stay on your device.</p>
 
-          <ProductFinder areas={areas} products={slim} bundles={bundles} />
+          <ProductFinder siteFrom={tier('site')} appFrom={tier('mini')} areas={areas} products={slim} bundles={bundles} />
 
           <h2 className="bc-h2">Questions people ask</h2>
           <div className="bc-faq">

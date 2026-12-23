@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { confirm, getSubscriber, idFromSubToken, welcomePercent } from '@/lib/subscribers';
 import { sendWelcomeEmail } from '@/lib/subscriberEmails';
+import { WELCOME_PERCENT } from '@/lib/offers';
 import { getFreebie } from '@/lib/freebies';
 import ConfirmInterests from '@/components/ConfirmInterests';
 
@@ -14,7 +15,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   const freebie = f ? getFreebie(f) : undefined;
 
   let code: string | undefined;
-  let percent = 10;
+  let percent: number = WELCOME_PERCENT;
   let ok = false;
   let askInterests = false;
   if (id) {

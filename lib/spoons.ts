@@ -20,6 +20,12 @@ export const SPOON_LEVELS: Record<Spoons, { label: string; setup: string; line: 
 const DRAFT: Record<string, Spoons> = {
   // AuDHD & neurodivergent
   'gentle-home-reset': 1,
+  'life-on-pause': 1,
+  'reduced-service': 1,
+  'do-not-disturb': 1,
+  'dopamine-menu': 1,
+  'rabbit-hole': 1,
+  'fidget-tin': 1,
   'grounding-board': 1,
   'aura-grounding-mixer': 1,
   'social-battery-calculator': 1,
@@ -117,6 +123,9 @@ export const SPOON_METHOD: Record<string, string> = {
   'audhd-daily-weekly-planner': 'Sorts your tasks for low-spoon and high-spoon days',
   'social-battery-calculator': 'Budgets your social energy before you say yes',
   'gentle-home-reset': 'Picks one cleaning job to fit the spoons you have today',
+  'life-on-pause': 'Made for the days with no spoons at all',
+  'reduced-service': 'Shrinks a whole day to its easiest version',
+  'do-not-disturb': 'Rest that gives a restless brain something to do',
   'burnout-recovery-blueprint': 'A daily energy check-in that paces your recovery',
   'haven-journal': 'Logs energy beside pain, mood and sleep, so patterns show',
 };

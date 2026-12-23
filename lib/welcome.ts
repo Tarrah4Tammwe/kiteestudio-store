@@ -133,7 +133,7 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
   },
   'personal-trainer-premium-template': {
     greeting: 'Your premium PT site is ready to make yours.',
-    steps: [site('the EDITABLE file'), 'Add your hero video, services, FAQs and transformations.', 'Download your finished site and put it online.'],
+    steps: [site('the EDITABLE file'), 'Add your photo, programmes, FAQs and client results.', 'Download your finished site and put it online.'],
     tip: 'Stuck on anything? Send us a message from the link below and we’ll help.',
   },
   'podcast-website-template': {

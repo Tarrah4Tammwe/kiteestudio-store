@@ -56,7 +56,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
         ) : (
           <>
             <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(34px,5vw,54px)', color: 'var(--cream)', margin: '12px 0 16px' }}>That link didn’t work</h1>
-            <p style={{ color: 'var(--cream-dim)' }}>Please use the newest confirm email we sent you, or <Link href="/free" style={{ color: 'var(--gold)' }}>sign up again</Link>.</p>
+            <p style={{ color: 'var(--cream-dim)' }}>Please use the newest confirm email we sent you, or <Link href="/shelf" style={{ color: 'var(--gold)' }}>sign up again</Link>.</p>
           </>
         )}
       </div>

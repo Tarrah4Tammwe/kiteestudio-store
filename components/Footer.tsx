@@ -91,7 +91,7 @@ export default function Footer() {
                 ['/custom/referrals', 'Refer a client & earn'],
                 ['/about', 'About KiTee Studio'],
                 ['/guides', 'Guides'],
-                ['/free', 'Free downloads'],
+                ['/shelf', 'The Shelf (free tools)'],
                 ['/spoons', 'Spoon ratings & Low Spoon Mode'],
                 ['/contact', 'Contact'],
                 ['/refunds', 'Refund Policy'],

@@ -9,7 +9,7 @@ import SignupForm from './SignupForm';
 // 30 days after it is closed. Never on checkout, Admin or sign-up pages.
 const KEY = 'kt-signup-popup';
 const QUIET_DAYS = 30;
-const SKIP = /^\/(admin|cart|success|subscribe|unsubscribe|free|custom|help-me-choose)/; // custom work clients aren't shopping for a product discount
+const SKIP = /^\/(admin|cart|success|subscribe|unsubscribe|free|shelf|custom|help-me-choose)/; // custom work clients aren't shopping for a product discount
 
 export default function SignupPopup() {
   const path = usePathname() || '/';

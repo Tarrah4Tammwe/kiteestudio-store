@@ -115,7 +115,7 @@ export const COLLECTIONS: Collection[] = [
     image: '/images/products/grounding-board/grounding-board-main.jpg',
     slugs: [
       // Built around spoons first, then the other gentle tools.
-      'dopamine-daily-low-spoon-day-planner', 'social-battery-calculator', 'burnout-recovery-blueprint',
+      'gentle-home-reset', 'dopamine-daily-low-spoon-day-planner', 'social-battery-calculator', 'burnout-recovery-blueprint',
       'grounding-board', 'aura-grounding-mixer',
       'heat-wave-survival-trilogy', 'heat-fog-survival-kit', 'heat-shutdown-shield', 'heat-sleep-reset',
       'post-diagnosis-rebuild-kit', 'unmasking-roadmap',

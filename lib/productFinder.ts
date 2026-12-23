@@ -195,6 +195,7 @@ export const AREAS: Area[] = [
         { slug: 'dopamine-daily-regulated-planner', why: 'A steady undated planner for ordinary days.' },
       ] },
       { id: 'home', label: 'My home, reading or hobbies', picks: [
+        { slug: 'gentle-home-reset', why: 'One small cleaning job at a time, matched to the energy you have.' },
         { slug: 'home-maintenance-tracker', why: 'Every repair, appliance and landlord chat, in one place.' },
         { slug: 'dog-eared-reading-log', why: 'A cosy log for every book you own, are reading or loved.' },
         { slug: 'ex-libris-reading-tracker', why: 'A reading tracker that feels like an old library.' },

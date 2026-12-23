@@ -182,6 +182,11 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
     steps: [app('Heat Sleep Reset'), 'Add it to your phone’s home screen so it’s there at bedtime.', 'Tonight, try the wind-down timer and the breathing pacer. That’s all.'],
     tip: 'Can’t sleep anyway? The app has gentle reminders that rest still counts.',
   },
+  'gentle-home-reset': {
+    greeting: 'Welcome home. You only need to do one small thing today.',
+    steps: [app('Gentle Home Reset'), 'Tap the rooms you have. The jobs are already filled in.', 'Say how much energy you’ve got, then do just the first tiny step.'],
+    tip: 'Stopping after one job counts. The light in that room stays on for a week.',
+  },
   'home-maintenance-tracker': {
     greeting: 'Let’s get every repair and appliance in one place.',
     steps: [app('the Home Maintenance Tracker'), 'Add the one repair that’s bugging you most right now, with a photo.', 'When you’re ready, use Email Landlord to send it in one tap.'],

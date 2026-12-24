@@ -60,12 +60,12 @@ export default async function SpoonsPage() {
     <section style={{ paddingTop: 'calc(var(--nav-h) + 64px)', paddingBottom: 96 }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listJsonLd).replace(/</g, '\\u003c') }} />
-      <div className="container" style={{ maxWidth: 820 }}>
+      <div className="container">
         <div className="eyebrow">Shopping that respects your energy</div>
         <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(38px,5vw,64px)', color: 'var(--cream)', margin: '10px 0 14px', lineHeight: 1.05 }}>
           Spoon ratings and Low Spoon Mode
         </h1>
-        <p style={{ color: 'var(--cream-dim)', fontSize: 17, lineHeight: 1.8, marginBottom: 40 }}>
+        <p style={{ color: 'var(--cream-dim)', fontSize: 17, lineHeight: 1.8, marginBottom: 40, maxWidth: 760 }}>
           Most shops are built to rush you. Ours is built for brains that get overwhelmed by shops. Every tool tells you up front how much energy it takes,
           and one switch makes the whole store calmer.
         </p>
@@ -101,7 +101,7 @@ export default async function SpoonsPage() {
         </div>
       )}
 
-      <div className="container" style={{ maxWidth: 820 }}>
+      <div className="container"><div style={{ maxWidth: 820 }}>
         <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 32, color: 'var(--cream)', marginBottom: 18 }}>What the spoons mean</h2>
         <div style={{ display: 'grid', gap: 14, marginBottom: 48 }}>
           {([1, 2, 3] as Spoons[]).map(n => (
@@ -134,7 +134,7 @@ export default async function SpoonsPage() {
           <Link href="/shop?spoons=1" className="btn-gold">Shop open-and-go tools</Link>
           <Link href="/shop" className="btn-outline">Browse everything</Link>
         </p>
-      </div>
+      </div></div>
     </section>
   );
 }

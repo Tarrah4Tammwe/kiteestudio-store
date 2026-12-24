@@ -42,9 +42,11 @@ export default function GuidesPage() {
             </Link>
           ))}
         </div>
-        <div className="guide-end" style={{ maxWidth: 560 }}>
+        <div className="guide-end guide-signup">
+          <div>
           <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 30, color: 'var(--cream)', margin: '0 0 8px' }}>Get the next guide by email</h2>
           <p style={{ color: 'var(--cream-dim)', margin: '0 0 18px' }}>One email a month with a guide picked for you, a subscriber-only code, and {WELCOME_PERCENT}% off your first order.</p>
+          </div>
           <SignupForm source="guides" />
         </div>
       </div>

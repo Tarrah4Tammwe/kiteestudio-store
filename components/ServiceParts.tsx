@@ -106,7 +106,7 @@ export const serviceCss = `
 .sv-hero-grid > div:first-child { flex: 1 1 460px; min-width: 0; }
 .sv-crumbs { padding: 0 !important; font-size: 14px; color: var(--cream-muted); margin-bottom: 18px; }
 .sv-crumbs a { color: var(--gold); }
-.sv h1 { font-weight: 600; font-size: clamp(40px, 5.2vw, 62px); line-height: 1.05; margin: 0 0 18px; }
+.sv h1 { font-weight: 600; font-size: clamp(40px, 5.2vw, max(62px, 4vw)); line-height: 1.05; margin: 0 0 18px; }
 .sv h1 em { color: var(--gold-pure); }
 [data-theme="light"] .sv h1 em { color: var(--gold); }
 .sv-hero p { color: var(--cream-dim); font-size: 18px; line-height: 1.6; max-width: 580px; }

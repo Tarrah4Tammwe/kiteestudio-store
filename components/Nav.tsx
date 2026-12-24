@@ -36,7 +36,7 @@ export default function Nav() {
 
   return (
     <>
-      <nav style={{
+      <nav className="site-nav" style={{
         position: 'fixed', top: 'var(--sale-h, 0px)', left: 0, right: 0,
         height: 'calc(var(--nav-h) - var(--sale-h, 0px))', zIndex: 100,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -114,8 +114,13 @@ export default function Nav() {
         @media (max-width: 1279px) {
           .nav-desktop { display: none !important; }
           .nav-mobile  { display: flex !important; }
-          nav { padding: 0 20px !important; }
+          nav.site-nav { padding: 0 20px !important; }
         }
+        /* Line the menu up with the page once there is room for it */
+        @media (min-width: 1440px) {
+          nav.site-nav { padding: 0 max(var(--page-pad), calc((100vw - var(--max-w)) / 2 + var(--page-pad))) !important; }
+        }
+        @media (min-width: 1700px) { .nav-desktop { gap: 22px !important; } }
       `}</style>
     </>
   );

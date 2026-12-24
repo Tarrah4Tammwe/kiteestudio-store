@@ -189,6 +189,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <div className="eyebrow">{p.categoryLabel}</div>
               <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(36px, 4vw, 60px)', fontWeight: 600, color: 'var(--cream)', lineHeight: 1.05, marginBottom: '12px' }}>
                 {p.name}
+                {/* "Life Coach" alone doesn't say what it is, to a reader or to Google. */}
+                {departmentOf(p).id === 'templates' && !/website|template/i.test(p.name) && <span style={{ display: 'block', fontSize: '0.55em', marginTop: '6px' }}>website template</span>}
               </h1>
               <p style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontStyle: 'italic', fontSize: '20px', color: 'var(--gold)', marginBottom: '24px' }}>
                 {p.tagline}

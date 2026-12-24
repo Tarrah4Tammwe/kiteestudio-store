@@ -58,7 +58,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   const allProducts = await getLiveProducts();
   const spoons = spoonsFor(p);
-  const related = allProducts.filter(r => r.category === p.category && r.slug !== p.slug).slice(0, 3);
+  // Same category first, topped up from the same department so the row is full.
+  const others = allProducts.filter(r => r.slug !== p.slug);
+  const sameCategory = others.filter(r => r.category === p.category);
+  const dept = departmentOf(p).id;
+  const related = [...sameCategory, ...others.filter(r => r.category !== p.category && r.status === 'live' && departmentOf(r).id === dept)].slice(0, 5);
   // "Better together" bundles, only when every product in them can be bought now.
   const buyable = (x?: (typeof allProducts)[number]) => !!x && x.status === 'live' && x.price > 0;
   const bundles = buyable(p) ? bundlesFor(p.slug).flatMap(b => {
@@ -160,7 +164,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       {/* Breadcrumb */}
       <div style={{ paddingTop: 'var(--nav-h)', background: 'var(--purple-deep)', borderBottom: '1px solid var(--border)' }}>
-        <div className="container" style={{ padding: '14px 48px' }}>
+        <div className="container" style={{ paddingTop: 14, paddingBottom: 14 }}>
           <nav style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--cream-muted)', display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
             <Link href="/shop">Shop</Link><span>›</span>
             <Link href={`/shop/${departmentOf(p).id}`}>{departmentOf(p).label}</Link><span>›</span>
@@ -173,10 +177,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {/* Main */}
       <section style={{ padding: '56px 0 96px', background: 'var(--black)' }}>
         <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '72px', alignItems: 'start' }} className="product-grid product-page-grid">
+          <div className="product-page-grid">
 
             {/* Image */}
-            <div style={{ position: 'sticky', top: 'calc(var(--nav-h) + 24px)', minWidth: 0 }}>
+            <div className="product-page-media">
               <ProductGallery product={p} />
             </div>
 
@@ -189,7 +193,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <p style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontStyle: 'italic', fontSize: '20px', color: 'var(--gold)', marginBottom: '24px' }}>
                 {p.tagline}
               </p>
-              <p style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.85, marginBottom: '36px', maxWidth: '480px' }}>
+              <p className="product-page-text">
                 {p.description}
               </p>
 
@@ -203,12 +207,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '20px' }}>
                   What's included
                 </div>
+                <div className="included-list">
                 {p.features.map((f, i) => (
-                  <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', marginBottom: i < p.features.length - 1 ? '12px' : 0 }}>
+                  <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
                     <span style={{ color: 'var(--gold)', marginTop: '3px', fontSize: '12px', flexShrink: 0 }}><Star size={12} /></span>
-                    <span style={{ fontSize: '14px', color: 'var(--cream-dim)', lineHeight: 1.65 }}>{f}</span>
+                    <span style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.65 }}>{f}</span>
                   </div>
                 ))}
+                </div>
               </div>
 
               <div className="spoon-box">
@@ -248,7 +254,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {/* Better together */}
       {bundles.length > 0 && (
         <section style={{ padding: '0 0 80px', background: 'var(--black)' }}>
-          <div className="container" style={{ display: 'grid', gap: '24px', maxWidth: '980px' }}>
+          <div className={`container bundle-row${bundles.length === 1 ? ' is-single' : ''}`}>
             {bundles.map(({ bundle, items }) => <BundleOfferCard key={bundle.id} bundle={bundle} products={items} />)}
           </div>
         </section>
@@ -262,19 +268,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 600, color: 'var(--cream)', marginBottom: '36px' }}>
               You might also like
             </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '18px' }} className="related-grid">
+            <div className="related-grid">
               {related.map(r => <ProductCard key={r.slug} product={r} />)}
             </div>
           </div>
         </section>
       )}
-
-      <style>{`
-        @media (max-width: 900px) {
-          .product-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
-          .related-grid { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
     </>
   );
 }

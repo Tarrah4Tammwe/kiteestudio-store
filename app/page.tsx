@@ -94,7 +94,7 @@ export default async function HomePage() {
                     <p>{d.description}</p>
                     <div className="count">{plural(n, 'product')} →</div>
                   </div>
-                  <div className="thumb"><Image src={d.image} alt={`${d.label} from KiTee Studio`} fill sizes="112px" style={{ objectFit: 'cover' }} /></div>
+                  <div className="thumb"><Image src={d.image} alt={`${d.label} from KiTee Studio`} fill sizes="(min-width:1200px) 320px, 112px" style={{ objectFit: 'cover' }} /></div>
                 </Link>
               );
             })}
@@ -113,8 +113,8 @@ export default async function HomePage() {
               </div>
               <Link href="/shop" className="more">See everything →</Link>
             </div>
-            <div className="product-grid">
-              {live.slice(0, 8).map(p => <ProductCard key={p.slug} product={p} />)}
+            <div className="product-grid full-rows">
+              {live.slice(0, 12).map(p => <ProductCard key={p.slug} product={p} />)}
             </div>
           </div>
         </section>
@@ -164,13 +164,13 @@ export default async function HomePage() {
               {DEPARTMENTS.map(d => (
                 <Link key={d.id} href={`/shop/${d.id}`} className="chip">{d.label}</Link>
               ))}
-              <Link href="/shop" className="btn-gold" style={{ minHeight: 36, padding: '0 20px' }}>Browse the shop</Link>
+              <Link href="/shop" className="btn-gold" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 38, padding: '0 20px' }}>Browse the shop</Link>
             </div>
           </div>
           <div className="end-band-pics">
             {['the-empress-full-life-planner', 'aura-grounding-mixer', 'shop-website-template', 'fuel-log'].map(slug => (
               <Link key={slug} href={`/products/${slug}`}>
-                <Image src={products.find(p => p.slug === slug)?.image ?? `/images/products/${slug}/${slug}-main.jpg`} alt={products.find(p => p.slug === slug)?.name ?? ''} fill sizes="220px" style={{ objectFit: 'cover' }} />
+                <Image src={products.find(p => p.slug === slug)?.image ?? `/images/products/${slug}/${slug}-main.jpg`} alt={products.find(p => p.slug === slug)?.name ?? ''} fill sizes="(min-width:1200px) 300px, 50vw" style={{ objectFit: 'cover' }} />
               </Link>
             ))}
           </div>

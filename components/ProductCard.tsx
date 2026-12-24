@@ -11,7 +11,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
   return (
     <Link href={`/products/${p.slug}`} className={`product-card${soon ? ' is-soon' : ''}`}>
       <div className="product-card-img">
-        <HoverMedia image={p.image} video={p.video} alt={p.name} sizes="(max-width:560px) 50vw, (max-width:1000px) 50vw, 25vw" />
+        <HoverMedia image={p.image} video={p.video} alt={p.name} sizes="(max-width:560px) 50vw, (max-width:1000px) 50vw, 320px" />
         {p.badge && <span className="badge">{p.badge}</span>}
       </div>
       <div className="product-card-body">

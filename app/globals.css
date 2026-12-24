@@ -64,7 +64,8 @@
   --error:       #E06060;
   color-scheme: dark;
 
-  --max-w:  1200px;
+  --max-w:  2400px;  /* the shop fills the screen; text blocks set their own reading width */
+  --page-pad: clamp(48px, 4vw, 96px);
   --nav-h:  70px;
 }
 
@@ -130,7 +131,7 @@ img { max-width: 100%; display: block; }
 a { text-decoration: none; color: inherit; }
 
 /* ─── Layout ─── */
-.container { max-width: var(--max-w); margin: 0 auto; padding: 0 48px; }
+.container { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--page-pad); }
 
 /* ─── Eyebrow label ─── */
 .eyebrow {
@@ -396,7 +397,7 @@ html:not([data-theme="light"]) .product-card-price { color: var(--gold-pure); }
 
 /* ─── Responsive ─── */
 @media (max-width: 768px) {
-  .container { padding: 0 20px; }
+  :root { --page-pad: 20px; }
   .page-header { padding: calc(var(--nav-h) + 48px) 0 36px; }
 }
 
@@ -998,3 +999,126 @@ body.has-sale { --sale-h: 48px; --nav-h: 118px; }
 .sale-banner p { margin: 0; font-size: 15px; line-height: 1.35; }
 .sale-banner a { color: #F0D58A; font-weight: 600; text-decoration: underline; white-space: nowrap; }
 @media (max-width: 560px) { .sale-banner p { font-size: 13px; } }
+
+/* ═══ Full-width layout ═══
+   Pages run edge to edge (--max-w / --page-pad above). These rules make the
+   pieces grow with the screen, so the extra room goes to bigger products and
+   more of them, not to gaps. Reading text keeps a comfortable line length. */
+
+/* Shelves that always end on a full row, whatever the screen fits.
+   The page passes 12 products; the ones that would start a part row are hidden. */
+.product-grid.full-rows > :nth-child(n+9) { display: none; }
+@media (min-width: 1000px) { .product-grid.full-rows { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* One row of related products */
+.related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.related-grid > :nth-child(n+4) { display: none; }
+
+/* Product page */
+.product-page-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: start; }
+.product-page-media { position: sticky; top: calc(var(--nav-h) + 24px); min-width: 0; }
+.product-page-text { font-size: 15px; line-height: 1.85; color: var(--cream-dim); max-width: 480px; margin-bottom: 36px; }
+.included-list { display: grid; gap: 12px; }
+.spoon-box > .spoon-meter { flex: none; }
+.why-story h2, .section-head h2, .end-band h2 { text-wrap: balance; }
+.bundle-row { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); align-items: start; }
+.container.bundle-row.is-single { max-width: 1100px; }
+
+/* Short, centred pages (confirmations, a client's project) */
+.container.narrow { padding-inline: min(var(--page-pad), 48px); }
+
+@media (max-width: 900px) {
+  .product-page-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .product-page-media { position: static; }
+  .related-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 1200px) {
+  .home-hero-row { gap: clamp(48px, 5vw, 110px); }
+  .home-hero-copy { flex: 1 1 42%; max-width: 780px; }
+  .home-hero-show { flex: 1 1 58%; }
+  .home-hero h1, .shop-hero h1 { font-size: clamp(56px, 4.8vw, 104px); }
+  .home-hero p, .shop-hero p { font-size: clamp(17px, 1.05vw, 21px); max-width: 36em; }
+  .showcase-stage { aspect-ratio: 16 / 9; }
+  .shop-hero-grid { grid-template-columns: 1.05fr .95fr; gap: 64px; }
+  .feat { max-width: min(38vw, 720px, calc(100vh - 230px)); margin: 0 auto; }
+
+  .dept-tile { grid-template-columns: 1fr clamp(170px, 15vw, 320px); gap: clamp(22px, 2.4vw, 48px); padding: clamp(22px, 1.8vw, 36px); }
+  .dept-tile .thumb { aspect-ratio: 1 / 1; border-radius: 16px; }
+  .dept-tile .thumb img { transform: none; }
+  .dept-tile h3 { font-size: clamp(28px, 2.3vw, 46px); }
+  .dept-tile p { font-size: clamp(15px, .95vw, 18px); }
+
+  /* Whole listing picture in each collection tile, nothing cut off at the sides */
+  .collection-tile .arch-frame { border-radius: 30px; }
+  .collection-tile .arch { aspect-ratio: 1 / 1; border-radius: 22px; }
+  .collection-tile h3 { font-size: clamp(24px, 1.8vw, 36px); }
+  .collection-tile p { font-size: clamp(14px, .9vw, 17px); }
+
+  .why-band-row, .end-band-row { gap: clamp(48px, 6vw, 130px); }
+  .end-band-row { grid-template-columns: .8fr 1.2fr; }
+  .end-band-pics { grid-template-columns: repeat(4, 1fr); }
+  .end-band-pics a { aspect-ratio: 1 / 1; }
+  .related-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+  .related-grid > :nth-child(4) { display: flex; }
+}
+
+@media (min-width: 1500px) {
+  .shop-section { padding: 96px 0; }
+  .section-head { margin-bottom: 36px; }
+  .section-head h2, .mood-head h2 { font-size: clamp(48px, 3vw, 64px); }
+  .section-head p, .mood-head p { font-size: 18px; max-width: 40em; }
+
+  .mood-grid { gap: 22px; }
+  .mood-tile { padding: 14px 26px 14px 14px; column-gap: 18px; }
+  .mood-icon { width: 68px; height: 68px; }
+  .mood-icon svg { width: 36px; height: 36px; }
+  .mood-feel { font-size: 26px; }
+  .mood-go { font-size: 15px; }
+
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 26px; }
+  .product-grid.full-rows { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .product-grid.full-rows > :nth-child(-n+10) { display: flex; }
+  .product-card-name { font-size: 25px; }
+  .product-card-tagline { font-size: 15px; }
+  .related-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px; }
+  .related-grid > :nth-child(-n+5) { display: flex; }
+
+  .shop-layout { grid-template-columns: 280px 1fr; gap: 56px; }
+  .side-link { font-size: 15px; }
+  .page-header p { font-size: 18px; max-width: 40em; }
+
+  .why-story h2, .end-band h2 { font-size: clamp(52px, 3.4vw, 76px); }
+  .why-story p { font-size: 18px; max-width: 38em; }
+  .why-promise { padding: 26px 28px; }
+  .why-promise strong { font-size: 26px; }
+  .why-promise span { font-size: 16px; }
+  .trust-strip { gap: 26px; }
+  .trust-strip strong { font-size: 18px; }
+  .trust-strip span { font-size: 15px; }
+
+  /* Product page: thumbnails down the side, so the picture can be as big as
+     the window allows and still be seen whole. */
+  .product-page-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(64px, 5vw, 120px); }
+  .gallery.has-thumbs { display: grid; grid-template-columns: 88px minmax(0, calc(100vh - var(--nav-h) - 90px)); column-gap: 18px; justify-content: end; }
+  .gallery.has-thumbs > * { grid-column: 2; }
+  .gallery.has-thumbs > .gallery-thumbs {
+    grid-column: 1; grid-row: 1; flex-direction: column; margin: 0; padding: 0; height: 0; min-height: 100%;
+    overflow: hidden auto; scroll-snap-type: y proximity;
+  }
+  .gallery.has-thumbs .gallery-thumb { flex: none; width: 100%; }
+  .product-page-text { font-size: 18px; line-height: 1.75; max-width: 40em; }
+  .included-list { grid-template-columns: 1fr 1fr; gap: 14px 32px; }
+  .spoon-box { max-width: none; }
+}
+
+@media (min-width: 2200px) {
+  .product-grid.full-rows { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .product-grid.full-rows > :nth-child(-n+12) { display: flex; }
+}
+
+/* Low Spoon Mode keeps its roomy, few-at-a-time grid on big screens too */
+@media (min-width: 1500px) {
+  html[data-calm="on"] .product-grid:not(.product-page-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  html[data-calm="on"] .product-grid.full-rows > :nth-child(n+7) { display: none; }
+}

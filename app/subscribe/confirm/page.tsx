@@ -33,7 +33,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
 
   return (
     <section style={{ minHeight: '70vh', paddingTop: 'calc(var(--nav-h) + 72px)', paddingBottom: 80 }}>
-      <div className="container" style={{ maxWidth: 620, textAlign: 'center' }}>
+      <div className="container narrow" style={{ maxWidth: 620, textAlign: 'center' }}>
         {ok ? (
           <>
             <div className="eyebrow" style={{ justifyContent: 'center' }}>You’re in ✦</div>

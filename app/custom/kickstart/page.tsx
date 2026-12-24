@@ -214,7 +214,7 @@ const css = `
 .ks-hero-grid > div:first-child { flex: 1 1 480px; min-width: 0; }
 .ks-crumbs { padding: 0 !important; font-size: 14px; color: var(--cream-muted); margin-bottom: 18px; }
 .ks-crumbs a { color: var(--gold); }
-.ks h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(40px, 5.2vw, 64px); line-height: 1.05; color: var(--cream); margin: 0 0 18px; text-wrap: balance; }
+.ks h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(40px, 5.2vw, max(64px, 4vw)); line-height: 1.05; color: var(--cream); margin: 0 0 18px; text-wrap: balance; }
 .ks h1 em { color: var(--gold-pure); }
 [data-theme="light"] .ks h1 em { color: var(--gold); }
 .ks-hero p { color: var(--cream-dim); font-size: 17px; line-height: 1.65; max-width: 580px; }

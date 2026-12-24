@@ -76,7 +76,7 @@ export default async function EstimatePage() {
         .ce-hero { padding: calc(var(--nav-h) + 48px) 0 40px; background: var(--hero-bg); border-bottom: 1px solid var(--border); }
         .ce-crumbs { font-size: 14px; color: var(--cream-muted); margin-bottom: 18px; }
         .ce-crumbs a { color: var(--gold); }
-        .ce-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; color: var(--cream); margin: 14px 0 16px; max-width: 860px; }
+        .ce-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 5vw, max(56px, 3.8vw)); line-height: 1.08; color: var(--cream); margin: 14px 0 16px; max-width: 15.4em; }
         .ce-hero h1 em { color: var(--gold-pure); }
         [data-theme="light"] .ce-hero h1 em { color: var(--gold); }
         .ce-hero p { color: var(--cream-dim); font-size: 17px; line-height: 1.65; max-width: 640px; }

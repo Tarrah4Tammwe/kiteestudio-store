@@ -38,7 +38,7 @@ export default function HeroShowcase({ items }: { items: ShowcaseItem[] }) {
               src={r.image}
               alt={i === index ? `${r.label}: listing preview` : ''}
               fill
-              sizes="(max-width:1050px) 122vw, 746px"
+              sizes="(max-width:1050px) 122vw, (max-width:1199px) 746px, 58vw"
               priority={i === 0}
               className={i === index ? 'on' : ''}
               style={{ objectFit: 'cover' }}

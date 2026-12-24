@@ -210,7 +210,7 @@ export default async function CustomWorkPage() {
         .cw-hero { padding: calc(var(--nav-h) + 64px) 0 56px; background: var(--hero-bg); border-bottom: 1px solid var(--border); }
         .cw-hero-grid { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
         .cw-hero-grid > div:first-child { flex: 1 1 480px; min-width: 0; }
-        .cw-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(38px, 5vw, 60px); line-height: 1.06; color: var(--cream); margin: 14px 0 18px; }
+        .cw-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(38px, 5vw, max(60px, 4vw)); line-height: 1.06; color: var(--cream); margin: 14px 0 18px; }
         .cw-hero h1 em { color: var(--gold-pure); }
         [data-theme="light"] .cw-hero h1 em { color: var(--gold); }
         .cw-hero p { color: var(--cream-dim); font-size: 17px; line-height: 1.65; max-width: 580px; }

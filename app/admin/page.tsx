@@ -1,5 +1,5 @@
 'use client';
-import { zipSync } from 'fflate';
+import { unzipSync, zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { OWNER_KEY } from '@/components/VisitBeacon';
 import { SHELVES, WISH_CHOICES, type Pick } from '@/lib/shelf';
@@ -1030,7 +1030,7 @@ function GoLive({ products, onDone }: { products: AdminProduct[]; onDone: () => 
 }
 
 // ─── Connect every download file at once ─────────────────────────────────────
-// Pick the "1 Live on store" folder. Every "<product>/Customer download"
+// Pick ZIPs, or the "1 Live on store" folder. Every "<product>/Customer download"
 // folder inside is matched to a product by name. Only real deliverables are
 // picked: a packaged delivery .zip on its own, otherwise the app/template
 // files and guides. Listing material, build scripts, backups and old copies
@@ -1047,11 +1047,34 @@ const NOT_FOR_CUSTOMERS_DIR = /(^|[\/\s_-])(listings?|alt[-_ ]?text|captures?|sc
 const NOT_FOR_CUSTOMERS_FILE = /(^|[\s_-])(listing|alt[-_ ]?text|capture|screenshot|mockup|etsy|backup|old|draft|v\d+[-_]backup)([\s_.-]|$)/i;
 const CUSTOMER_TYPES = /\.(zip|html?|pdf|xlsx|xlsm|xls|docx|pptx|csv|epub|numbers|pages|key)$/i;
 const isReadme = (n: string) => /^read[ -_]?me.*\.(txt|pdf)$/i.test(n);
-const relOf = (f: File) => {
-  const parts = ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).split('/');
+const relOf = (path: string) => {
+  const parts = path.split('/');
   const i = parts.findIndex(x => /^customer downloads?$/i.test(x.trim()));
   return { folder: i >= 1 ? parts[i - 1] : '', rel: parts.slice(i + 1).join('/') };
 };
+
+// ZIPs picked directly. A pack that holds "<product>/Customer download" folders
+// is opened up here; any other ZIP is one product's own delivery file, matched
+// by its file name ("Fidget-Tin-Delivery (1).zip" is Fidget Tin).
+const PACKED = /(^|\/)customer downloads?\/[^/]/i;
+const zipLabel = (name: string) => name.replace(/\.zip$/i, '').replace(/\s*\(\d+\)$/, '').replace(/[-_ ]*delivery$/i, '').replace(/[-_]+/g, ' ').trim() || name;
+type Picked = { folder: string; rel: string; file: File };
+async function openZips(list: File[]): Promise<Picked[]> {
+  const out: Picked[] = [];
+  for (const f of list) {
+    let inside: Record<string, Uint8Array> = {};
+    try { inside = unzipSync(new Uint8Array(await f.arrayBuffer()), { filter: e => PACKED.test(e.name) }); }
+    catch { throw new Error(`${f.name} could not be opened. Please download it again.`); }
+    const packed = Object.entries(inside);
+    if (!packed.length) { out.push({ folder: zipLabel(f.name), rel: f.name, file: f }); continue; }
+    for (const [path, data] of packed) {
+      const { folder, rel } = relOf(path);
+      const name = rel.split('/').pop() || 'file';
+      out.push({ folder, rel, file: new File([data as BlobPart], name, { type: /\.zip$/i.test(name) ? 'application/zip' : '', lastModified: f.lastModified }) });
+    }
+  }
+  return out;
+}
 
 function pickDeliverables(files: { file: File; rel: string }[]): BulkFile[] {
   const ok = (x: { file: File; rel: string }) => {
@@ -1071,6 +1094,9 @@ function guessSlug(folder: string, products: AdminProduct[]) {
   const f = norm(folder);
   const exact = products.find(p => norm(p.name) === f || norm(p.slug) === f);
   if (exact) return exact.slug;
+  // "Author Launch Kit Cosy Paper" is the Cosy Paper Edition, not the original kit.
+  const longer = products.filter(p => norm(p.name).includes(f));
+  if (longer.length === 1) return longer[0].slug;
   const part = products.filter(p => f.includes(norm(p.name)) || norm(p.name).includes(f));
   return part.length === 1 ? part[0].slug : '';
 }
@@ -1088,12 +1114,21 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
   const willSend = (r: BulkRow) => !!r.slug && r.files.some(f => f.use) && (!already(r) || r.replace);
   const say = (folder: string, ok: boolean | null, text: string) => setLog(l => ({ ...l, [folder]: { ok, text } }));
 
-  const pick = (list: File[]) => {
+  const pickFolder = (list: File[]) => show(
+    list.map(file => ({ ...relOf((file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name), file })),
+    'No "Customer download" folders were found in there. Pick the "1 Live on store" folder, or use Choose ZIP files instead.',
+  );
+  const pickZips = async (list: File[]) => {
+    if (!list.length) return;
+    try { show(await openZips(list), 'Nothing to save was found in there.'); }
+    catch (e) { setRows(null); setResult(null); setNote((e as Error).message); }
+  };
+
+  const show = (list: Picked[], none: string) => {
     const groups = new Map<string, { file: File; rel: string }[]>();
-    for (const f of list) {
-      const { folder, rel } = relOf(f);
+    for (const { folder, rel, file } of list) {
       if (!folder || !rel || junk(rel.split('/').pop() || '')) continue;
-      groups.set(folder, [...(groups.get(folder) || []), { file: f, rel }]);
+      groups.set(folder, [...(groups.get(folder) || []), { file, rel }]);
     }
     const r = Array.from(groups.entries()).map(([folder, fs]) => ({
       folder, slug: guessSlug(folder, products), open: false, replace: false,
@@ -1103,7 +1138,7 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
     setLog({});
     setResult(null);
     setRows(r);
-    setNote(r.length ? '' : 'No "Customer download" folders with files were found in that folder. Pick the "1 Live on store" folder.');
+    setNote(r.length ? '' : none);
   };
 
   const update = (i: number, f: (r: BulkRow) => BulkRow) => setRows(rs => rs!.map((x, j) => (j === i ? f(x) : x)));
@@ -1150,16 +1185,23 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
         <div className="bo-muted">
           <strong>{withFile} of {products.length} products have a download file saved.</strong>{' '}
           {missing ? `${missing} live product${missing === 1 ? ' has' : 's have'} none yet. ` : ''}
-          Choose your <strong>1 Live on store</strong> folder. Each product’s <em>Customer download</em> folder is matched up, and only the real customer files are picked: a ready-made delivery zip on its own, otherwise the app or template and its guide. Listing material, scripts, backups and old copies are always left out. Click a product to see exactly what customers will get.
+          Choose one ZIP, or as many as you like, and each one is matched to its product. You can also pick your whole <strong>1 Live on store</strong> folder: only the real customer files in each <em>Customer download</em> folder are used. Click a product to see exactly what customers will get.
         </div>
-        <div className="bo-small" style={{ marginTop: 6 }}>Your browser will ask whether to “upload” the folder. That only lets this page look inside it. Nothing is sent until you press the Connect button, and products that already have the same file are skipped.</div>
+        <div className="bo-small" style={{ marginTop: 6 }}>Nothing is sent until you press Save, and products that already have the same file are skipped. If you pick a folder, your browser may ask whether to “upload” it. That only lets this page look inside.</div>
       </div>
-      <label className="bo-btn" style={{ alignSelf: 'flex-start', position: 'relative' }}>
-        Choose folder…
+      <div className="bo-row">
+      <label className="bo-btn primary" style={{ position: 'relative' }}>
+        Choose ZIP files…
+        <input type="file" multiple accept=".zip,application/zip,application/x-zip-compressed" disabled={busy} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
+          onChange={e => { const f = Array.from(e.target.files || []); e.target.value = ''; pickZips(f); }} />
+      </label>
+      <label className="bo-btn" style={{ position: 'relative' }}>
+        Choose a folder…
         <input type="file" multiple style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
           ref={el => { if (el) { el.setAttribute('webkitdirectory', ''); el.setAttribute('directory', ''); } }}
-          onChange={e => { const f = Array.from(e.target.files || []); e.target.value = ''; pick(f); }} />
+          onChange={e => { const f = Array.from(e.target.files || []); e.target.value = ''; pickFolder(f); }} />
       </label>
+      </div>
       {rows && rows.length > 0 && (
         <>
           <div className="bo-list">

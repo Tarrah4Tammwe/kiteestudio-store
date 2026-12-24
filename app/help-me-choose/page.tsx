@@ -12,7 +12,7 @@ import './finder.css';
 export const revalidate = 3600;
 
 const TITLE = 'Help Me Choose: Find the Right Planner, App or Website Template';
-const DESC = 'Not sure what you need? Answer up to 4 quick questions and see your 3 best-matched KiTee tools, ranked, with why each one fits. Budget and business apps, planners, focus tools, website templates and custom work.';
+const DESC = 'Not sure what you need? Tell us what’s going on in your own words and see the KiTee tools that fit, with why. Budget and business apps, planners, focus tools, burnout help and website templates.';
 const URL = 'https://kiteestudio.com/help-me-choose';
 
 export const metadata: Metadata = {
@@ -23,24 +23,24 @@ export const metadata: Metadata = {
 };
 
 const FAQ = [
-  { q: 'How does it choose?', a: 'Every product in the shop was matched by hand to the situations it really helps with. Your answers pick the situation, then how you like to use your tools and the feel you prefer move the best fits to the top. It only ever shows products you can buy and download today.' },
+  { q: 'How does it choose?', a: 'It looks for what you want help with, then takes your energy, budget, the way you like to use your tools and the look you like into account. If one more answer would change what fits, it asks. It only shows products you can buy and download today.' },
+  { q: 'What should I type?', a: 'Whatever is on your mind. “I’m shattered and my kitchen is a mess” works as well as “budget planner under £20, no spreadsheets”. You can also say what you don’t want. If typing feels like too much, tap the situations that sound like you instead.' },
   { q: 'Is it only for neurodivergent people?', a: 'No. KiTee tools are built so they work for brains that find most tools hard, which makes them easier for everyone. The finder covers money, business, websites, health, planning and big events, as well as energy and focus.' },
-  { q: 'Why only three?', a: 'Because too many choices is exactly the problem. Three is enough to compare, and the best match is marked so you can stop there if you want to.' },
-  { q: 'Are my answers saved?', a: 'No. Your answers stay in your browser and are never sent to us. The page address remembers your result, so you can bookmark it or send it to a friend.' },
-  { q: 'What if none of them feel right?', a: 'Start again with a different answer, browse the shop by how you feel today, or email hello@kiteestudio.com and Tarrah will point you to the right tool.' },
+  { q: 'Why only three?', a: 'Because too many choices is often the problem. Three is enough to compare, each one says when you’d pick it over the first, and you can swap any that aren’t for you.' },
+  { q: 'Are my answers saved?', a: 'What you type is read on your own device. It’s never sent to us or saved. The page address remembers the situations you picked (not your words), so you can bookmark your result or send it to a friend.' },
+  { q: 'What if none of them feel right?', a: 'Tap “Not this one” to see another, take off anything you said that isn’t helping, browse the shop by how you feel today, or email hello@kiteestudio.com and Tarrah will point you to the right tool.' },
 ];
 
 export default async function HelpMeChoosePage() {
   const products = (await getLiveProducts()).filter(p => p.status === 'live');
   const live = new Set(products.map(p => p.slug));
   const areas = liveAreas(live);
-  const used = new Set(areas.flatMap(a => a.needs.flatMap(n => n.picks.map(p => p.slug))));
-  // Only what the cards need: keeps the page light.
-  const slim = products.filter(p => used.has(p.slug)).map(p => ({ ...p, description: '', features: [], gallery: undefined, seoDescription: undefined }));
+  // Only what the cards and the matching need: keeps the page light.
+  const slim = products.filter(p => p.price > 0).map(p => ({ ...p, description: '', features: [], gallery: undefined }));
   // Custom work prices are set in Admin, so read them rather than typing them here.
   const { tiers } = await getSettings();
   const tier = (id: string) => tiers.find(t => t.id === id)?.from;
-  const bundles = BUNDLES.filter(b => b.slugs.every(s => used.has(s)));
+  const bundles = BUNDLES.filter(b => b.slugs.every(s => live.has(s)));
 
   const jsonLd = [
     {
@@ -68,7 +68,7 @@ export default async function HelpMeChoosePage() {
           <nav className="bc-crumbs" aria-label="Breadcrumb"><Link href="/shop">Shop</Link> <span aria-hidden="true">›</span> Help me choose</nav>
           <div className="eyebrow">Help me choose</div>
           <h1 className="bc-h1">Not sure what you need? Let&rsquo;s find it together.</h1>
-          <p className="bc-lead">Answer up to 4 quick questions, one at a time. You&rsquo;ll see your 3 best matches, ranked, with one plain line on why each one fits. Nothing to sign up for, and your answers stay on your device.</p>
+          <p className="bc-lead">Tell us what&rsquo;s going on, or tap what sounds like you, and see what fits and why. Nothing to sign up for, and what you type stays on your device.</p>
 
           <ProductFinder siteFrom={tier('site')} appFrom={tier('mini')} areas={areas} products={slim} bundles={bundles} />
 

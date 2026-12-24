@@ -6,7 +6,8 @@ import SpoonMeter from './SpoonMeter';
 import LocalPrice from './LocalPrice';
 import { spoonsFor, usesSpoonMethod } from '@/lib/spoons';
 
-export default function ProductCard({ product: p }: { product: Product }) {
+/** note: why this one is being suggested here, shown instead of its category and tagline. */
+export default function ProductCard({ product: p, note }: { product: Product; note?: { tag: string; why: string } }) {
   const soon = p.status !== 'live';
   return (
     <Link href={`/products/${p.slug}`} className={`product-card${soon ? ' is-soon' : ''}`}>
@@ -15,9 +16,9 @@ export default function ProductCard({ product: p }: { product: Product }) {
         {p.badge && <span className="badge">{p.badge}</span>}
       </div>
       <div className="product-card-body">
-        <div className="product-card-cat">{p.categoryLabel}</div>
+        <div className="product-card-cat">{note?.tag ?? p.categoryLabel}</div>
         <div className="product-card-name">{p.name}</div>
-        <div className="product-card-tagline">{p.tagline}</div>
+        {note ? <div className="product-card-tagline is-note">{note.why}</div> : <div className="product-card-tagline">{p.tagline}</div>}
         <div className="product-card-spoons">
           <SpoonMeter spoons={spoonsFor(p)} showLabel />
           {usesSpoonMethod(p.slug) && <span className="spoon-method-tag">Built around spoons</span>}

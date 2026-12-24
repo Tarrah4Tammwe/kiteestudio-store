@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import LocalPrice from '@/components/LocalPrice';
 import type { Metadata } from 'next';
 import { getLiveProductBySlug, getLiveProducts } from '@/lib/db';
-import ProductCard from '@/components/ProductCard';
+import SmartRow from '@/components/SmartRow';
+import { profileOf, suggestFor } from '@/lib/suggest';
 import { categoryHref, departmentOf } from '@/lib/catalog';
 import ProductGallery from '@/components/ProductGallery';
 import AddToCartSection from '@/components/AddToCartSection';
@@ -59,11 +60,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   const allProducts = await getLiveProducts();
   const spoons = spoonsFor(p);
-  // Same category first, topped up from the same department so the row is full.
-  const others = allProducts.filter(r => r.slug !== p.slug);
-  const sameCategory = others.filter(r => r.category === p.category);
-  const dept = departmentOf(p).id;
-  const related = [...sameCategory, ...others.filter(r => r.category !== p.category && r.status === 'live' && departmentOf(r).id === dept)].slice(0, 5);
   // "Better together" bundles, only when every product in them can be bought now.
   const buyable = (x?: (typeof allProducts)[number]) => !!x && x.status === 'live' && x.price > 0;
   const bundles = buyable(p) ? bundlesFor(p.slug).flatMap(b => {
@@ -73,6 +69,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   // "Build your set": the rest of this product's series that can be bought now.
   const series = buyable(p) ? seriesFor(p.slug) : undefined;
   const seriesItems = series ? series.slugs.map(s => allProducts.find(x => x.slug === s)).filter(buyable) as typeof allProducts : [];
+  // What goes with it and what to pick instead, each with a reason (lib/suggest.ts).
+  // Two spares, for anything already in the cart; anything in the cards above is left out.
+  const related = suggestFor(p, allProducts, { n: 7, leaveOut: [...bundles.flatMap(b => b.items.map(i => i.slug)), ...(seriesItems.length > 1 ? seriesItems.map(i => i.slug) : [])] })
+    .map(({ product, tag, why }) => ({ product: { ...product, description: '', features: [], gallery: undefined, seoDescription: undefined }, tag, why, needs: [...profileOf(product).needs.keys()] }));
 
   const url = `https://kiteestudio.com/products/${p.slug}`;
   const images = [p.image, p.imageWide, ...(p.gallery || []).filter(g => g !== p.image)].filter((i): i is string => !!i).map(i => `https://kiteestudio.com${i}`);
@@ -271,13 +271,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {related.length > 0 && (
         <section className="related-section" style={{ padding: '64px 0 96px', background: 'var(--purple-deep)', borderTop: '1px solid var(--border)' }}>
           <div className="container">
-            <div className="eyebrow" style={{ marginBottom: '12px' }}>More like this</div>
+            <div className="eyebrow" style={{ marginBottom: '12px' }}>Picked to go with this</div>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 600, color: 'var(--cream)', marginBottom: '36px' }}>
               You might also like
             </h2>
-            <div className="related-grid">
-              {related.map(r => <ProductCard key={r.slug} product={r} />)}
-            </div>
+            <SmartRow items={related} />
           </div>
         </section>
       )}

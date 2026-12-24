@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { readOffer, clearOffer } from '@/lib/readerOfferClient';
 import { bestOffer, bundlesFor, seriesFor, seriesPercent, type PricedItem } from '@/lib/bundles';
 import { PRODUCTS } from '@/lib/products';
+import CartSuggestions from '@/components/CartSuggestions';
 
 export default function CartPage() {
   const { items, total: savedTotal, removeItem, addItem, hasItem } = useCart();
@@ -142,6 +143,7 @@ export default function CartPage() {
               <p style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontStyle: 'italic', fontSize: '22px', color: 'var(--cream-dim)', marginBottom: '28px' }}>Your cart is empty</p>
               {earlyCode && <p style={{ fontSize: '16px', color: 'var(--cream)', marginBottom: '28px' }}>Early access is saved. Add something and the sale price shows here.</p>}
               <Link href="/shop" className="btn-gold">Browse the Shop</Link>
+              <p style={{ fontSize: '16px', color: 'var(--cream-dim)', marginTop: '22px' }}>Not sure what you need? <Link href="/help-me-choose" style={{ color: 'var(--gold)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Tell us what&rsquo;s going on</Link>.</p>
             </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '48px' }} className="cart-layout">
@@ -178,6 +180,8 @@ export default function CartPage() {
                     <button onClick={() => addItem(partner)} className="btn-outline" style={{ flexShrink: 0 }}>{button}</button>
                   </div>
                 ))}
+
+                <CartSuggestions cart={items.map(i => i.product.slug)} leaveOut={nudges.map(n => n.partner.slug)} onAdd={addItem} />
               </div>
 
               {/* Summary */}

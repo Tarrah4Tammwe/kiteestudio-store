@@ -4,168 +4,363 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LocalPrice from './LocalPrice';
 import BundleOfferCard from './BundleOfferCard';
+import { recallSpoons } from './EnergyMemory';
 import { useCart } from '@/lib/cartContext';
 import type { Product } from '@/lib/products';
 import type { Bundle } from '@/lib/bundles';
-import {
-  AREA_QUESTION, FORMAT_QUESTION, STYLE_QUESTION, FORMATS, STYLES, formatOf, formatsOnOffer, stylesOnOffer, rank,
-  type Answers, type Area, type AreaId, type FormatId, type StyleId,
-} from '@/lib/productFinder';
+import { CRISIS_LINES } from '@/lib/burnoutCheck';
+import { FORMAT_QUESTION, STYLE_QUESTION, FORMATS, STYLES, type Area, type AreaId } from '@/lib/productFinder';
+import { hear, saysWebsite, type RealFormat, type RealStyle } from '@/lib/hear';
+import { recommend, nextQuestion, justOutside, needById, type Ask, type FollowUp, type Pick } from '@/lib/suggest';
+import { rememberNeeds } from './SmartRow';
 
-type Step = 'area' | 'need' | 'format' | 'style' | 'result';
+type Step = 'ask' | 'more' | 'result' | 'care';
+const EMPTY: Ask = { needs: [] };
+const MAX_NEEDS = 3;
+const MAX_QUESTIONS = 2;
 
-// One question at a time, big tap targets, a visible way back, and questions
-// that wouldn't change the answer are skipped. Answers stay in this tab (and
-// the page address, so a result can be shared); nothing is sent anywhere.
+const EXAMPLES = [
+  'I’m burnt out and the house is a mess',
+  'I can’t start anything',
+  'Money makes me anxious, no spreadsheets please',
+  'Something pretty to track my reading, under £20',
+  'I need a website for my coaching business',
+  'I keep forgetting everything',
+];
+
+const ENERGY = [
+  { v: 1, label: 'None, I want to open it and go', hint: 'Ready the moment you download it' },
+  { v: 2, label: 'A little, once', hint: 'Fill in a few things, then it’s yours' },
+  { v: 3, label: 'Plenty, I enjoy that part', hint: 'A full system you can settle into' },
+] as const;
+const ENERGY_CHIP = { 1: 'Nothing to set up', 2: 'A little setup is fine', 3: 'Happy to set it up' };
+const BUDGETS = [15, 25, 40];
+
+// Someone can say it in their own words, tap what sounds like them, or both.
+// After that it only asks something if the answer would change what we show.
+// Everything happens in this browser: the words they type are never sent
+// anywhere, saved, or put in the page address.
 export default function ProductFinder({ areas, products, bundles, siteFrom, appFrom }: { areas: Area[]; products: Product[]; bundles: Bundle[]; siteFrom?: number; appFrom?: number }) {
   const bySlug = useMemo(() => new Map(products.map(p => [p.slug, p])), [products]);
-  const info = useMemo(() => Object.fromEntries(products.map(p => [p.slug, { format: formatOf(p) }])), [products]);
-  const [a, setA] = useState<Answers>({});
-  const [step, setStep] = useState<Step>('area');
+  const allNeeds = useMemo(() => new Map(areas.flatMap(a => a.needs.map(n => [n.id, n] as const))), [areas]);
+  const [step, setStep] = useState<Step>('ask');
+  const [text, setText] = useState('');
+  const [ask, setAsk] = useState<Ask>(EMPTY);
+  const [asked, setAsked] = useState<FollowUp[]>([]);
+  const [question, setQuestion] = useState<FollowUp>();
+  const [openArea, setOpenArea] = useState<AreaId>();
+  const [prompt, setPrompt] = useState('');           // what we still need to know, said kindly
   const headRef = useRef<HTMLHeadingElement>(null);
+  const tilesRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   const { addItem, hasItem } = useCart();
 
-  const area = areas.find(x => x.id === a.area);
-  const askFormat = !!(area && a.need && formatsOnOffer(area, a.need, info).size > 1);
-  const askStyle = !!(area && a.need && stylesOnOffer(area, a.need).size > 1);
-  const path: Step[] = ['area', 'need', ...(askFormat ? ['format' as const] : []), ...(askStyle ? ['style' as const] : [])];
-  const total = a.need ? path.length : 4;
-
-  // Open a shared result (?a=money&n=debt&f=app&s=calm) straight away.
+  // Open a shared or saved result straight away (?n=debt,burnout&f=app&s=calm&e=1&b=20).
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    const ar = areas.find(x => x.id === q.get('a'));
-    const nd = ar?.needs.find(n => n.id === q.get('n'));
-    if (ar && nd) {
-      setA({ area: ar.id, need: nd.id, format: (q.get('f') as FormatId) || undefined, style: (q.get('s') as StyleId) || undefined });
-      setStep('result');
-    }
-  }, [areas]);
+    const needs = (q.get('n') ?? '').split(',').filter(n => allNeeds.has(n)).slice(0, MAX_NEEDS + 1);
+    if (!needs.length) return;
+    const f = q.get('f'), s = q.get('s'), e = Number(q.get('e')), b = Number(q.get('b'));
+    setAsk({
+      needs,
+      format: f === 'app' || f === 'pen' || f === 'sheet' ? f : undefined,
+      style: s === 'calm' || s === 'playful' || s === 'cosy' ? s : undefined,
+      energy: e === 1 || e === 2 || e === 3 ? e : undefined,
+      budget: b >= 5 && b < 1000 ? Math.round(b) : undefined,
+    });
+    setStep('result');
+  }, [allNeeds]);
 
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     headRef.current?.focus({ preventScroll: true });
     headRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    if (step === 'result' && a.area && a.need) {
-      const q = new URLSearchParams({ a: a.area, n: a.need, ...(a.format ? { f: a.format } : {}), ...(a.style ? { s: a.style } : {}) });
-      window.history.replaceState(null, '', `?${q}`);
-      (window as any).dataLayer?.push({ event: 'finder_result', finder_area: a.area, finder_need: a.need });
+    if (step === 'result' && ask.needs.length) {
+      (window as any).dataLayer?.push({ event: 'finder_result', finder_area: needById(ask.needs[0])?.area, finder_need: ask.needs.join(',') });
     }
-  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [step, question]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const nextAfter = (s: Step, ans: Answers): Step => {
-    const ar = areas.find(x => x.id === ans.area);
-    if (s === 'area') return 'need';
-    if (s === 'need') return ar && ans.need && formatsOnOffer(ar, ans.need, info).size > 1 ? 'format' : ar && ans.need && stylesOnOffer(ar, ans.need).size > 1 ? 'style' : 'result';
-    if (s === 'format') return ar && ans.need && stylesOnOffer(ar, ans.need).size > 1 ? 'style' : 'result';
-    return 'result';
-  };
-  const answer = (patch: Answers) => { const ans = { ...a, ...patch }; setA(ans); setStep(nextAfter(step, ans)); };
-  const back = () => {
-    if (step === 'result') { setStep(path[path.length - 1]); return; }
-    const i = path.indexOf(step);
-    setStep(i > 0 ? path[i - 1] : 'area');
-  };
-  const restart = () => { setA({}); setStep('area'); window.history.replaceState(null, '', window.location.pathname); };
+  // Keep the address in step with the answers, so a result can be saved or sent.
+  useEffect(() => {
+    if (step !== 'result') return;
+    const q = new URLSearchParams();
+    if (ask.needs.length) q.set('n', ask.needs.join(','));
+    if (ask.format) q.set('f', ask.format);
+    if (ask.style) q.set('s', ask.style);
+    if (ask.energy) q.set('e', String(ask.energy));
+    if (ask.budget) q.set('b', String(ask.budget));
+    const s = q.toString().replace(/%2C/g, ',');
+    window.history.replaceState(null, '', ask.needs.length ? `?${s}` : window.location.pathname);
+    rememberNeeds(ask.needs);
+  }, [step, ask]);
 
-  if (step !== 'result') {
-    const n = Math.max(1, path.indexOf(step) + 1);
-    let q = AREA_QUESTION;
-    let opts: { key: string; label: string; hint?: string; on: boolean; go: () => void }[] = [];
-    if (step === 'area') {
-      opts = areas.map(x => ({ key: x.id, label: x.label, hint: x.hint, on: a.area === x.id, go: () => answer({ area: x.id as AreaId, need: undefined, format: undefined, style: undefined }) }));
-    } else if (step === 'need' && area) {
-      q = area.needQuestion;
-      opts = area.needs.map(x => ({ key: x.id, label: x.label, on: a.need === x.id, go: () => answer({ need: x.id, format: undefined, style: undefined }) }));
-    } else if (step === 'format') {
-      q = FORMAT_QUESTION;
-      opts = FORMATS.map(x => ({ key: x.id, label: x.label, hint: x.hint, on: a.format === x.id, go: () => answer({ format: x.id }) }));
-    } else if (step === 'style') {
-      q = STYLE_QUESTION;
-      opts = STYLES.map(x => ({ key: x.id, label: x.label, hint: x.hint, on: a.style === x.id, go: () => answer({ style: x.id }) }));
+  const picks = useMemo(() => (step === 'result' ? recommend(ask, products) : []), [step, ask, products]);
+  const outside = useMemo(() => (step === 'result' ? justOutside(ask, products, picks) : undefined), [step, ask, products, picks]);
+
+  /** Ask one more thing if it would help, otherwise show what fits. */
+  function moveOn(next: Ask, done: FollowUp[]) {
+    setAsk(next);
+    setAsked(done);
+    const custom = next.needs.some(n => allNeeds.get(n)?.custom);
+    const q = done.length < MAX_QUESTIONS && !custom ? nextQuestion(next, products, done) : undefined;
+    setQuestion(q);
+    setStep(q ? 'more' : 'result');
+  }
+
+  function submit(words = text, ignoreCrisis = false) {
+    const h = hear(words);
+    if (h.crisis && !ignoreCrisis) { setStep('care'); return; }
+    const needs = [...new Set([...h.needs, ...ask.needs])].filter(n => allNeeds.has(n)).slice(0, MAX_NEEDS + 1);
+    // If they told the shop earlier today that they're running low, no need to say it twice.
+    const today = recallSpoons();
+    const next: Ask = {
+      ...ask, needs, format: h.format ?? ask.format, style: h.style ?? ask.style, budget: h.budget ?? ask.budget,
+      energy: h.energy ?? ask.energy ?? (today === 1 || today === 2 ? today : undefined), avoid: h.avoid, words: h.words, not: [],
+    };
+    setPrompt('');
+    if (!needs.length && saysWebsite(words)) {
+      setAsk(next); setOpenArea('online');
+      return askMore('A website, lovely. What’s it for?');
     }
+    if (!needs.length && !recommend(next, products).length) {
+      setAsk(next);
+      return askMore(next.budget || next.format || next.style || next.energy ? 'Got that. What would you like it to help with?' : words.trim() ? 'We didn’t quite catch that one. Which of these is closest?' : 'Tell us in your own words, or tap what sounds like you.');
+    }
+    moveOn(next, []);
+  }
+  function askMore(line: string) {
+    setPrompt(line);
+    setStep('ask');
+    setTimeout(() => tilesRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+  }
+
+  const toggleNeed = (id: string) => setAsk(a => ({ ...a, needs: a.needs.includes(id) ? a.needs.filter(n => n !== id) : [...a.needs, id].slice(-MAX_NEEDS) }));
+  const answer = (patch: Partial<Ask>) => moveOn({ ...ask, ...patch }, [...asked, question!]);
+  const restart = () => {
+    setAsk(EMPTY); setText(''); setAsked([]); setQuestion(undefined); setOpenArea(undefined); setPrompt(''); setStep('ask');
+    window.history.replaceState(null, '', window.location.pathname);
+  };
+
+  // ── Crisis: people, not products ──
+  if (step === 'care') {
     return (
-      <div className="bc-card pf-card">
-        <div className="bc-progress" aria-hidden="true"><span style={{ width: `${((n - 1) / total) * 100}%` }} /></div>
-        <div className="bc-count">Question {n} of {a.need || step !== 'area' ? total : 'up to 4'}</div>
-        <h2 className="bc-q" tabIndex={-1} ref={headRef}>{q}</h2>
-        <div className={`pf-options${step === 'area' ? ' pf-areas' : ''}`} role="group" aria-label="Your answer">
-          {opts.map(o => (
-            <button key={o.key} type="button" className={`pf-opt${o.on ? ' on' : ''}`} aria-pressed={o.on} onClick={o.go}>
-              <span className="pf-l">{o.label}</span>
-              {o.hint && <span className="pf-h">{o.hint}</span>}
-            </button>
-          ))}
-        </div>
-        {step !== 'area' && <button type="button" className="bc-back" onClick={back}>← Back</button>}
+      <div className="bc-card pf-care">
+        <h2 className="bc-q" tabIndex={-1} ref={headRef}>That sounds really heavy. Please don&rsquo;t carry it on your own.</h2>
+        <p>If you&rsquo;re thinking about hurting yourself, or you don&rsquo;t feel safe, please talk to someone now. These lines are open day and night, and you don&rsquo;t need to know what to say.</p>
+        <ul>{CRISIS_LINES.map(c => <li key={c.country}><strong>{c.country}:</strong> {c.line}</li>)}</ul>
+        <p>Somewhere else? <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">findahelpline.com</a> lists free lines in most countries. If you&rsquo;re in danger right now, please call your local emergency number.</p>
+        <p>If talking feels like too much, sending someone you trust &ldquo;please can you stay with me for a bit?&rdquo; is enough.</p>
+        <button type="button" className="pf-link" onClick={() => submit(text, true)}>I&rsquo;m safe, I meant something else</button>
       </div>
     );
   }
 
-  const ranked = area ? rank(area, a, info).filter(r => bySlug.has(r.slug)) : [];
-  const need = area?.needs.find(x => x.id === a.need);
-  const said = [area?.label, need?.label,
-    a.format && a.format !== 'any' ? FORMATS.find(f => f.id === a.format)?.label : undefined,
-    a.style && a.style !== 'any' ? STYLES.find(s => s.id === a.style)?.label : undefined].filter(Boolean);
-  const top = new Set(ranked.map(r => r.slug));
-  const pair = need?.custom ? undefined : bundles.find(b => b.slugs.every(s => top.has(s)));
-  const custom = need?.custom;
-  const shown = custom ? ranked.slice(0, 2) : ranked;
-  const [best, ...rest] = custom ? [undefined, ...shown] : shown;
-  const PLACES = ['Best match', '2nd match', '3rd match'];
-
-  const Card = ({ r, i }: { r: (typeof ranked)[number]; i: number }) => {
-    const p = bySlug.get(r.slug)!;
-    const inCart = hasItem(p.slug);
+  // ── One more question, only when it changes the answer ──
+  if (step === 'more' && question) {
+    const any = { key: 'any', label: 'I don’t mind', hint: 'Show me the best fit', go: () => answer({}) };
+    const q = {
+      energy: { title: 'How much setting up can you face?', opts: [...ENERGY.map(o => ({ key: String(o.v), label: o.label, hint: o.hint, go: () => answer({ energy: o.v }) })), any] },
+      format: { title: FORMAT_QUESTION, opts: FORMATS.map(o => (o.id === 'any' ? any : { key: o.id, label: o.label, hint: o.hint, go: () => answer({ format: o.id as RealFormat }) })) },
+      style: { title: STYLE_QUESTION, opts: STYLES.map(o => (o.id === 'any' ? any : { key: o.id, label: o.label, hint: o.hint, go: () => answer({ style: o.id as RealStyle }) })) },
+      budget: { title: 'Is there a price you’d like to stay under?', opts: [...BUDGETS.map(b => ({ key: String(b), label: `£${b}`, hint: undefined as string | undefined, go: () => answer({ budget: b }) })), { ...any, label: 'No, show me the best fit', hint: undefined }] },
+    }[question];
     return (
-      <article className={`pf-match${i === 0 ? ' pf-best' : ''}`}>
-        <Link href={`/products/${p.slug}?from=help-me-choose`} className="pf-pic" tabIndex={-1} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.image} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
+      <div className="bc-card pf-card pf-more">
+        <div className="bc-count">{asked.length ? 'Last one' : 'One quick thing'}</div>
+        <h2 className="bc-q" tabIndex={-1} ref={headRef}>{q.title}</h2>
+        <div className="pf-options" role="group" aria-label="Your answer">
+          {q.opts.map(o => (
+            <button key={o.key} type="button" className="pf-opt" onClick={o.go}>
+              <span className="pf-l">{o.label}{question === 'budget' && o.key !== 'any' && <> <LocalPrice gbp={Number(o.key)} /></>}</span>
+              {o.hint && <span className="pf-h">{o.hint}</span>}
+            </button>
+          ))}
+        </div>
+        <div className="pf-foot pf-foot-plain">
+          <button type="button" className="pf-link" onClick={() => setStep('ask')}>← Back</button>
+          <button type="button" className="pf-link" onClick={() => setStep('result')}>Skip to my matches</button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Tell us, or tap ──
+  if (step !== 'result') {
+    const area = areas.find(a => a.id === openArea);
+    return (
+      <div className="pf-start">
+        <form className="bc-card pf-tell" onSubmit={e => { e.preventDefault(); submit(); }}>
+          <h2 className="bc-q" id="pf-tell-h" tabIndex={-1} ref={headRef}>What&rsquo;s going on?</h2>
+          <textarea
+            className="pf-text" rows={4} maxLength={500} aria-labelledby="pf-tell-h" value={text} onChange={e => setText(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }}
+            placeholder="Say it however it comes out. Spelling doesn’t matter."
+          />
+          <button type="submit" className="btn-gold pf-go" disabled={!text.trim() && !ask.needs.length}>Show me what fits</button>
+          <p className="pf-try">Or start with one of these:</p>
+          <div className="pf-examples">
+            {EXAMPLES.map(x => <button key={x} type="button" className="pf-chip" onClick={() => { setText(x); submit(x); }}>{x}</button>)}
+          </div>
+        </form>
+
+        <div className="bc-card pf-tap" ref={tilesRef}>
+          <h2 className="bc-q" aria-live="polite">{prompt || 'Or tap what sounds like you'}</h2>
+          <div className="pf-areas" role="group" aria-label="Part of life">
+            {areas.map(a => {
+              const n = a.needs.filter(x => ask.needs.includes(x.id)).length;
+              return (
+                <button key={a.id} type="button" className={`pf-opt${openArea === a.id ? ' on' : ''}`} aria-expanded={openArea === a.id} onClick={() => setOpenArea(openArea === a.id ? undefined : a.id)}>
+                  <span className="pf-l">{a.label}{n > 0 && <span className="pf-n">{n}</span>}</span>
+                  <span className="pf-h">{a.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+          {area && (
+            <div className="pf-needs" role="group" aria-label={area.needQuestion}>
+              <p className="pf-needq">{area.needQuestion} <span>Pick up to {MAX_NEEDS}, from anywhere.</span></p>
+              <div className="pf-examples">
+                {area.needs.map(n => {
+                  const on = ask.needs.includes(n.id);
+                  return <button key={n.id} type="button" className={`pf-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleNeed(n.id)}>{on && <span aria-hidden="true">✓ </span>}{n.label}</button>;
+                })}
+              </div>
+            </div>
+          )}
+          {ask.needs.length > 0 && (
+            <div className="pf-bar">
+              <span>{ask.needs.map(n => allNeeds.get(n)?.label).join(' · ')}</span>
+              <button type="button" className="btn-gold" onClick={() => submit()}>Show me what fits</button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ── What fits ──
+  const custom = ask.needs.map(n => allNeeds.get(n)?.custom).find(Boolean);
+  const shown = custom ? picks.slice(0, 2) : picks;
+  const best = custom ? undefined : shown[0];
+  const rest = custom ? shown : shown.slice(1);
+  const areaIds = new Set(ask.needs.map(n => needById(n)?.area));
+  const slugs = new Set(shown.map(p => p.slug));
+  const pair = custom ? undefined : bundles.find(b => b.slugs.every(s => slugs.has(s)));
+
+  const sameCovers = shown.every(p => p.covers.join() === shown[0].covers.join());
+
+  const drop = (patch: Partial<Ask>) => setAsk(a => ({ ...a, ...patch }));
+  const said: { key: string; label: string; off: () => void }[] = [
+    ...ask.needs.map(n => ({ key: n, label: allNeeds.get(n)?.label ?? n, off: () => drop({ needs: ask.needs.filter(x => x !== n) }) })),
+    ...(ask.energy ? [{ key: 'e', label: ENERGY_CHIP[ask.energy], off: () => drop({ energy: undefined }) }] : []),
+    ...(ask.format ? [{ key: 'f', label: FORMATS.find(f => f.id === ask.format)!.label, off: () => drop({ format: undefined }) }] : []),
+    ...(ask.avoid ?? []).map(f => ({ key: `no-${f}`, label: { sheet: 'No spreadsheets', app: 'No apps', pen: 'Nothing to handwrite' }[f], off: () => drop({ avoid: ask.avoid!.filter(x => x !== f) }) })),
+    ...(ask.style ? [{ key: 's', label: STYLES.find(s => s.id === ask.style)!.label, off: () => drop({ style: undefined }) }] : []),
+    ...(ask.budget ? [{ key: 'b', label: `Up to £${ask.budget}`, off: () => drop({ budget: undefined }) }] : []),
+  ];
+
+  // Nudges, only the ones that would really change what's on screen.
+  const top = best && bySlug.get(best.slug);
+  const cheaper = top ? Math.max(5, Math.floor(top.price * 0.8)) : 0;
+  const nudges = custom ? [] : ([
+    cheaper && (!ask.budget || cheaper < ask.budget) && { label: 'Something cheaper', patch: { budget: cheaper } },
+    ask.energy !== 1 && { label: 'Less to set up', patch: { energy: 1 } },
+    ask.style !== 'calm' && { label: 'Calmer', patch: { style: 'calm' } },
+    ask.style !== 'playful' && { label: 'More playful', patch: { style: 'playful' } },
+    ask.style !== 'cosy' && { label: 'Prettier', patch: { style: 'cosy' } },
+    ask.format !== 'pen' && { label: 'I’d rather handwrite', patch: { format: 'pen' } },
+    ask.format !== 'app' && { label: 'I’d rather have an app', patch: { format: 'app' } },
+  ].filter(Boolean) as { label: string; patch: Partial<Ask> }[]).filter(n => {
+    const r = recommend({ ...ask, ...n.patch }, products, 1)[0];
+    return r && best && r.slug !== best.slug;
+  });
+
+  const Card = ({ r, lead }: { r: Pick; lead?: boolean }) => {
+    const p = bySlug.get(r.slug)!;
+    const href = `/products/${p.slug}?from=help-me-choose`;
+    // Which part of it this one helps with, when they don't all help with the same part.
+    const covers = (sameCovers ? [] : r.covers).map(n => allNeeds.get(n)?.label).filter(Boolean);
+    return (
+      <article className={`pf-match${lead ? ' pf-best' : ''}`}>
+        <Link href={href} className="pf-pic" tabIndex={-1} aria-hidden="true">
+          <picture>
+            {lead && p.imageWide && <source media="(min-width:1200px)" srcSet={p.imageWide} />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.image} alt="" loading={lead ? 'eager' : 'lazy'} className={lead && p.imageWide ? 'has-wide' : undefined} />
+          </picture>
         </Link>
         <div className="pf-body">
-          <span className="pf-place"><span aria-hidden="true">{i === 0 ? '✦ ' : ''}</span>{PLACES[i]}</span>
-          <h3 className="pf-name"><Link href={`/products/${p.slug}?from=help-me-choose`}>{p.name}</Link></h3>
-          <p className="pf-why"><strong>Why it fits you:</strong> {r.why}</p>
+          {lead && <span className="pf-place"><span aria-hidden="true">✦ </span>Start with this one</span>}
+          <h3 className="pf-name"><Link href={href}>{p.name}</Link></h3>
+          <p className="pf-why">{r.why}</p>
+          {(covers.length > 0 || r.fits.length > 0) && (
+            <ul className="pf-fits">
+              {covers.map(c => <li key={c}>{c}</li>)}
+              {r.fits.map(f => <li key={f}>{f}</li>)}
+            </ul>
+          )}
+          {r.insteadIf && <p className="pf-instead">{r.insteadIf}</p>}
           <p className="pf-price">£{money(p.price)} <LocalPrice gbp={p.price} /></p>
           <div className="pf-btns">
-            <Link href={`/products/${p.slug}?from=help-me-choose`} className={i === 0 ? 'btn-gold' : 'btn-outline'}>Take a look</Link>
-            {p.price > 0 && (inCart
+            <Link href={href} className={lead ? 'btn-gold' : 'btn-outline'}>Take a look</Link>
+            {hasItem(p.slug)
               ? <Link href="/cart" className="pf-cart">In your cart ✓</Link>
-              : <button type="button" className="pf-cart" onClick={() => addItem(p)}>Add to cart</button>)}
+              : <button type="button" className="pf-cart" onClick={() => addItem(p)}>Add to cart</button>}
+            <button type="button" className="pf-not" onClick={() => drop({ not: [...(ask.not ?? []), p.slug] })} aria-label={`Not ${p.name}, show me another`}>Not this one</button>
           </div>
         </div>
       </article>
     );
   };
 
+  const near = outside && bySlug.get(outside.slug);
   return (
-    <div className="pf-result" aria-live="polite">
+    <div className="pf-result">
       <div className="pf-head">
-        <div className="bc-count">Your matches</div>
-        <h2 className="bc-name pf-title" tabIndex={-1} ref={headRef}>{ranked.length ? 'Here’s what fits you best' : 'Nothing fits just yet'}</h2>
-        {said.length > 0 && <p className="pf-said">You said: {said.join(' · ')}. <button type="button" className="pf-link" onClick={back}>Change an answer</button></p>}
+        <h2 className="bc-name pf-title" tabIndex={-1} ref={headRef}>{best || custom ? 'Here’s what fits' : 'Nothing fits all of that'}</h2>
+        {said.length > 0 && (
+          <div className="pf-said">
+            <span>You said:</span>
+            {said.map(s => <button key={s.key} type="button" className="pf-chip on" onClick={s.off} aria-label={`${s.label}. Tap to take this off`}>{s.label} <span aria-hidden="true">✕</span></button>)}
+            <button type="button" className="pf-link" onClick={() => setStep('ask')}>Add something</button>
+          </div>
+        )}
       </div>
 
-      {custom && (
-        <article className="pf-match pf-best pf-custom">
-          <div className="pf-body">
-            <span className="pf-place"><span aria-hidden="true">✦ </span>Best match</span>
-            <h3 className="pf-name"><Link href="/custom?from=help-me-choose">{custom === 'website' ? 'A website built for you' : 'An app built around how you work'}</Link></h3>
-            <p className="pf-why"><strong>Why it fits you:</strong> {custom === 'website'
-              ? 'You get a site made for your business, words and style, set up and live, without doing it yourself.'
-              : 'Instead of bending your business to fit someone else’s software, you get a tool that works the way you already do.'}</p>
-            <p className="pf-price">{custom === 'website' ? (siteFrom ? <>Small sites from £{money(siteFrom)} <LocalPrice gbp={siteFrom} /></> : null) : (appFrom ? <>Mini apps from £{money(appFrom)} <LocalPrice gbp={appFrom} /></> : null)}</p>
-            <div className="pf-btns">
-              <Link href="/custom?from=help-me-choose" className="btn-gold">See custom work</Link>
-              <Link href="/custom/estimate" className="pf-cart">Get a price range in 5 taps</Link>
+      <div className="pf-grid" aria-live="polite">
+        {custom && (
+          <article className="pf-match pf-best pf-custom">
+            <div className="pf-body">
+              <span className="pf-place"><span aria-hidden="true">✦ </span>Start with this one</span>
+              <h3 className="pf-name"><Link href="/custom?from=help-me-choose">{custom === 'website' ? 'A website built for you' : 'An app built around how you work'}</Link></h3>
+              <p className="pf-why">{custom === 'website'
+                ? 'A site made for your business, in your words and your style, set up and live without you having to do it.'
+                : 'Instead of bending your business to fit someone else’s software, you get a tool that works the way you already do.'}</p>
+              <p className="pf-price">{custom === 'website' ? (siteFrom ? <>Small sites from £{money(siteFrom)} <LocalPrice gbp={siteFrom} /></> : null) : (appFrom ? <>Mini apps from £{money(appFrom)} <LocalPrice gbp={appFrom} /></> : null)}</p>
+              <div className="pf-btns">
+                <Link href="/custom?from=help-me-choose" className="btn-gold">See custom work</Link>
+                <Link href="/custom/estimate" className="pf-cart">Get a price range in 5 taps</Link>
+              </div>
             </div>
-          </div>
-        </article>
+          </article>
+        )}
+        {best && <Card key={best.slug} r={best} lead />}
+        {rest.length > 0 && <div className="pf-rest">{rest.map(r => <Card key={r.slug} r={r} />)}</div>}
+      </div>
+
+      {near && (
+        <p className="pf-near">
+          {shown.length ? <>Nothing for &ldquo;{allNeeds.get(outside!.need)?.label}&rdquo; comes in under £{ask.budget}.</> : <>Nothing comes in under £{ask.budget} for that.</>}
+          {' '}The closest is <Link href={`/products/${near.slug}?from=help-me-choose`}>{near.name}</Link> at £{money(near.price)}.
+        </p>
       )}
-      {best && <Card r={best} i={0} />}
-      {rest.length > 0 && <div className="pf-rest">{rest.map((r, i) => r && <Card key={r.slug} r={r} i={i + 1} />)}</div>}
+
+      {nudges.length > 0 && (
+        <div className="pf-nudges">
+          <span>Close, but could it be&hellip;</span>
+          {nudges.map(n => <button key={n.label} type="button" className="pf-chip" onClick={() => drop({ ...n.patch, not: [] })}>{n.label}</button>)}
+        </div>
+      )}
 
       {pair && (
         <div className="pf-pair">
@@ -173,15 +368,15 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
         </div>
       )}
 
-      {a.area === 'energy' && (
-        <p className="bc-more">Not sure how low your battery is? Take the free <Link href="/free/burnout-stage-check">Burnout Stage Check</Link>. It takes 2 minutes.</p>
+      {areaIds.has('energy') && (
+        <p className="bc-more">Not sure how low your battery is? The free <Link href="/free/burnout-stage-check">Burnout Stage Check</Link> takes 2 minutes.</p>
       )}
-      {(a.area === 'online' || a.area === 'business') && !custom && (
+      {(areaIds.has('online') || areaIds.has('business')) && !custom && (
         <p className="bc-more">Rather have it built for you? See <Link href="/custom">custom websites and apps</Link>, made around how you work.</p>
       )}
 
       <div className="pf-foot">
-        <span>Not quite right?</span>
+        {(ask.not?.length ?? 0) > 0 && <button type="button" className="pf-link" onClick={() => drop({ not: [] })}>Bring back the ones I skipped</button>}
         <button type="button" className="pf-link" onClick={restart}>Start again</button>
         <Link href="/shop/collections">Shop by how you feel</Link>
         <Link href="/shop">See everything</Link>

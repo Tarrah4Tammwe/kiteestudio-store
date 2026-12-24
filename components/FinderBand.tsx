@@ -11,7 +11,7 @@ export default function FinderBand() {
           <span className="finder-star"><Star /></span>
           <span className="finder-copy">
             <h2 id="finder-h">Not sure what you need?</h2>
-            <span className="finder-sub">Up to 4 quick questions, then your 3 best matches.</span>
+            <span className="finder-sub">Tell us what’s going on and see what fits.</span>
           </span>
           <span className="finder-go"><span className="finder-go-text">Help me choose</span> <span aria-hidden="true">→</span></span>
         </Link>

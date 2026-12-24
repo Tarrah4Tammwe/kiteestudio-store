@@ -13,6 +13,7 @@ import { FORMAT_QUESTION, STYLE_QUESTION, FORMATS, STYLES, type Area, type AreaI
 import { hear, saysWebsite, type RealFormat, type RealStyle } from '@/lib/hear';
 import { recommend, nextQuestion, justOutside, needById, type Ask, type FollowUp, type Pick } from '@/lib/suggest';
 import { rememberNeeds } from './SmartRow';
+import FinderWish from './FinderWish';
 
 type Step = 'ask' | 'more' | 'result' | 'care';
 const EMPTY: Ask = { needs: [] };
@@ -68,6 +69,8 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
   const [asked, setAsked] = useState<FollowUp[]>([]);
   const [question, setQuestion] = useState<FollowUp>();
   const [openArea, setOpenArea] = useState<AreaId>();
+  const [missed, setMissed] = useState('');   // what they typed, when we had nothing for it
+  const [wishing, setWishing] = useState(false);
   const [prompt, setPrompt] = useState('');           // what we still need to know, said kindly
   const headRef = useRef<HTMLHeadingElement>(null);
   const tilesRef = useRef<HTMLDivElement>(null);
@@ -127,6 +130,7 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
   }
 
   function submit(words = text, ignoreCrisis = false) {
+    setMissed(''); setWishing(false);
     const h = hear(words);
     if (h.crisis && !ignoreCrisis) { setStep('care'); return; }
     // "A planner" on its own is a weak clue: only used if nothing they said matches better.
@@ -145,7 +149,8 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
     }
     if (!needs.length && !recommend(next, products).length) {
       setAsk(next);
-      return askMore(next.budget || next.format || next.style || next.energy ? 'Got that. What would you like it to help with?' : words.trim() ? 'We didn’t quite catch that one. Which of these is closest?' : 'Tell us in your own words, or tap what sounds like you.');
+      if (next.words?.length) setMissed(words.trim());
+      return askMore(next.budget || next.format || next.style || next.energy ? 'Got that. What would you like it to help with?' : words.trim() ? 'We don’t have that one yet. Is it close to any of these?' : 'Tell us in your own words, or tap what sounds like you.');
     }
     moveOn(next, []);
   }
@@ -158,7 +163,7 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
   const toggleNeed = (id: string) => setAsk(a => ({ ...a, needs: a.needs.includes(id) ? a.needs.filter(n => n !== id) : [...a.needs, id].slice(-MAX_NEEDS) }));
   const answer = (patch: Partial<Ask>) => moveOn({ ...ask, ...patch }, [...asked, question!]);
   const restart = () => {
-    setAsk(EMPTY); setText(''); setAsked([]); setQuestion(undefined); setOpenArea(undefined); setPrompt(''); setStep('ask');
+    setAsk(EMPTY); setText(''); setAsked([]); setQuestion(undefined); setOpenArea(undefined); setPrompt(''); setMissed(''); setWishing(false); setStep('ask');
     window.history.replaceState(null, '', window.location.pathname);
   };
 
@@ -249,6 +254,7 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
               </div>
             </div>
           )}
+          {missed && !ask.needs.length && <FinderWish key={missed} start={missed} onCrisis={() => setStep('care')} />}
           {ask.needs.length > 0 && (
             <div className="pf-bar">
               <span>{ask.needs.map(n => allNeeds.get(n)?.label).join(' · ')}</span>
@@ -398,6 +404,10 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
       {(areaIds.has('online') || areaIds.has('business')) && !custom && (
         <p className="bc-more">Rather have it built for you? See <Link href="/custom">custom websites and apps</Link>, made around how you work.</p>
       )}
+
+      {!best && !custom ? <FinderWish onCrisis={() => setStep('care')} />
+        : wishing ? <FinderWish onCrisis={() => setStep('care')} />
+        : <p className="bc-more">Hoping for something else? <button type="button" className="pf-link" onClick={() => setWishing(true)}>Tell us what you were after</button></p>}
 
       <div className="pf-foot">
         {(ask.not?.length ?? 0) > 0 && <button type="button" className="pf-link" onClick={() => drop({ not: [] })}>Bring back the ones I skipped</button>}

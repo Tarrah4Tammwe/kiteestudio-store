@@ -17,6 +17,7 @@ export type Heard = {
   energy?: 1;                 // running low: only tools that are ready to go
   budget?: number;            // GBP, the most they want to spend
   avoid: RealFormat[];        // "not another spreadsheet"
+  fallback?: string;          // "a planner", when nothing more exact was said
   words: string[];            // everything else worth matching on ("fairy", "pixel")
   crisis: boolean;            // they may be thinking about harming themselves
 };
@@ -33,7 +34,7 @@ const HEAR: Record<string, RegExp> = {
   season: / (christmas (gifts?|presents?|money|budget|shopping|spending|list)|gift (budget|list|spending|shopping)|present (list|budget)) /,
   side: / (side (hustles?|gigs?|jobs?)|(several|multiple|different|few) (incomes?|jobs|income streams)|income streams?|profits?) /,
   // energy
-  burnout: / (burn(t|ed|ing)? ?out|burnouts?|cant cope|exhaust\w*|shattered|knackered|drained|running on empty|on empty|crash(ed|ing)?|shut ?downs?|no spoons|low spoons?|run ?down|worn out|completely done|fried|cant do (this|it|anything) (anymore|any more)|cant get out of bed|need (a )?rest|always tired|so tired|too tired|no energy) /,
+  burnout: / (burn(t|ed|ing)? ?out|burnouts?|cant cope|exhaust\w*|shattered|knackered|drained|running on empty|on empty|crash(ed|ing)?|shut ?downs?|no spoons|low spoons?|run ?down|worn out|completely done|fried|cant do (this|it|anything) (anymore|any more)|cant get out of bed|need (a )?rest|always tired|low energy|so tired|too tired|no energy) /,
   overwhelm: / (overwhelm\w*|overstimulat\w*|over stimulat\w*|sensory|overload\w*|meltdowns?|anxi\w*|panic\w*|calm (me )?down|too (much|loud|noisy)|ground(ing|ed)?|regulat\w*|dysregulat\w*|sooth\w*|stress(ed|ful)?) /,
   restless: / (restless|bored|boredom|fidget\w*|stim(s|ming)?|cant (settle|sit still|relax|switch off)|understimulat\w*|under stimulat\w*|dopamine|doomscroll\w*|doom scroll\w*|on my phone too much|nothing to do|something to do) /,
   social: / (social(i[sz]ing| battery)?|people (drain|exhaust|tire)\w*|friendships?|parties|saying no|say no|introvert\w*|mask(s|ing)?|unmask\w*|relationships?|partner|communicat\w*) /,
@@ -50,10 +51,10 @@ const HEAR: Record<string, RegExp> = {
   whole: / (whole life|everything in one place|all in one( place)?|full life|life planner|organi[sz]e my (whole )?(life|everything)|life admin|sort (out )?my life|get my life together|my life is a mess|too many apps|braindump|brain dump|head is (too )?full|(too|so) many tabs|tabs open|second brain) /,
   goals: / (goals?|vision ?boards?|manifest\w*|dream life|ambitions?|the life i want|where im going|purpose) /,
   game: / (gamif\w*|(like|into|it|as) a game|quests?|rpgs?|gamers?|video games?|dungeons?|d d|dnd|pixel( art)?|level up|xp) /,
-  daily: / (routines?|daily (planner|plan|pages?|life)|day to day|planners?|to ?do lists?|plan my (day|days|week|weeks)|habits?|structure|keep forgetting|forget (everything|things)|forgetful|remember (things|everything)|schedule|organi[sz]ed) /,
+  daily: / (routines?|daily (planner|plan|pages?|life)|day to day|to ?do lists?|plan my (day|days|week|weeks)|habits?|structure|keep forgetting|forget (everything|things)|forgetful|remember (things|everything)|schedule|organi[sz]ed) /,
   class: / (teach(er|ers|ing)?|lesson plan\w*|lessons|marking|classroom|my (class|classes|pupils|students)) /,
   home: / (clean(ing)?( my| the)? (house|home|flat|kitchen|room|apartment)|cleaning|house ?work|chores?|tid(y|ying)|messy (house|home|flat|room|kitchen)|(house|home|flat|kitchen|room|apartment)( \w+){0,2} (a )?(mess|tip|disaster|state|bomb|filthy|dirty|messy)|clutter\w*|declutter\w*|laundry|dishes|washing up|landlord|repairs?|home maintenance|housekeeping) /,
-  reading: / (read(ing|er)?|books i (read|own|have)|tbr|goodreads|bookworm|book (log|tracker|lover|club)|library) /,
+  reading: / (read(ing|er)?|books|tbr|goodreads|bookworm|book (log|tracker|lover|club)|library) /,
   journal: / (journal\w*|diary|doodl\w*|sketch\w*|draw(ing)?|notebooks?|take notes|note taking|handwritten notes) /,
   // business
   idea: / ((business|startup|start up|product) ideas?|idea for a (business|shop|product|app)|will my idea work|validate|should i start a business) /,
@@ -66,7 +67,7 @@ const HEAR: Record<string, RegExp> = {
   // online
   coach: / ((life|business|health|career|wellness|mindset)? ?coach(es)?( website| site)?|coaching|therapist|counsell?or) /,
   author: / ((author|writer|book|novelist)s? (web ?site|site|page|web page)|(website|site)( \w+){0,4} (author|book|books|novels?|writer)) /,
-  booklaunch: / ((launch|publish|release|market|promot)\w* (my |a |our )?(\w+ )?(book|novel|series)|book (launch|release|marketing)|royalt\w*|booktok|self publish\w*|indie author|im an author|my (new )?(book|novel)|author) /,
+  booklaunch: / ((launch|publish|release|market|promot)\w* (my |a |our )?(\w+ )?(books?|novels?|series)|book (launch|release|marketing)|royalt\w*|booktok|self publish\w*|indie author|im an author|my (new )?(book|novel)|author) /,
   authorpress: / ((author|book) (press|media) ?kits?|(press|media) kits?( \w+){0,4} (author|book|novel|books)) /,
   speaker: / (speakers?|public speaking|keynotes?|speaking gigs?) /,
   speakerpress: / (speaker (press|media) ?kits?|one ?sheets?|speaker bio) /,
@@ -80,7 +81,7 @@ const HEAR: Record<string, RegExp> = {
   // body
   gym: / (gym|lift(s|ing)?|work ?outs?|weights|training|strength|muscle|exercise|personal best|get fit|fitter) /,
   food: / (eat(ing)?|meals?|food|macros?|calories?|protein|diet|nutrition|cook(ing)?|dinners?|lose weight|weight loss) /,
-  health: / (symptoms?|chronic\w*|pain|illness|appointments?|doctors?|treatment|medication|meds|fibromyalgia|endometriosis|me cfs|migraines?|flare ?ups?|ivf|cancer) /,
+  health: / (symptoms?|chronic\w*|pain|illness|appointments?|doctors?|treatment|medication|meds|fibromyalgia|endometriosis|me cfs|migraines?|periods?|menstrua\w*|\w*menopaus\w*|pmdd|flare ?ups?|ivf|cancer) /,
   // events
   wedding: / (wedding|getting married|engaged|bride|groom|venue|honeymoon) /,
   hen: / (hen (do|party|weekend|night)|bachelorette|bridal shower|baby shower|maid of honou?r|bridesmaids?) /,
@@ -97,7 +98,7 @@ export const saysWebsite = (text: string) => / (web ?site|site|web page|landing 
 const COVERS: [string, string[]][] = [
   ['calm', ['overwhelm', 'overview']], ['debt', ['overview']], ['season', ['holidays', 'overview']],
   ['authorpress', ['booklaunch', 'reading']], ['author', ['booklaunch', 'reading']], ['booklaunch', ['reading', 'launch']],
-  ['speakerpress', ['speaker']], ['wedding', ['party', 'overview']], ['hen', ['party', 'baby', 'wedding']], ['baby', ['overview']],
+  ['speakerpress', ['speaker']], ['wedding', ['party', 'overview', 'daily']], ['hen', ['party', 'baby', 'wedding']], ['baby', ['overview', 'daily']],
   ['class', ['study']], ['stream', ['content']], ['fitness', ['gym']], ['built-app', ['clients']],
   ['built-site', ['coach', 'author', 'speaker', 'fitness', 'podcast', 'freelancer', 'va', 'shop', 'launch', 'booklaunch', 'stream']],
   ['game', ['daily']], ['whole', ['daily']], ['reset', ['start']], ['clients', ['daily']], ['heat', ['restless']],
@@ -133,7 +134,7 @@ const STYLE_WORDS: [RealStyle, RegExp][] = [
   ['calm', / (calm(ing)?|simple|minimal\w*|plain|clear|neat|no clutter|low demand|gentle|peaceful) /],
 ];
 
-const STOP = new Set('a an and the i im ive id my me we our you your it its is am are was be been being do does did done to of in on at for with from about as by or but so if then than that this these those there here have has had having get got getting gets go going goes want wants wanted need needs needed help helps would could should can cant cannot will wont just really very much many more most some any all every everything anything something nothing thing things stuff please thanks hi hello like likes love feel feeling feels keep keeps make makes making find finding know think trying try not no dont doesnt isnt always never when what which who how why where up out off over under down into also too bit lot lots way one day days time work working life new old good bad best better thats because someone friend partner mum mom dad sister brother daughter son wife husband looking buy present gift around less max less budget cheap free app apps website site tool tools planner planners uk us using use uses other same own even still only lately currently right now today tonight adhd audhd autistic autism neurodivergent brain write writing energy money under pounds budget spend'.split(' '));
+const STOP = new Set('friend friends track tracks tracker trackers tracking simple calm pretty cute cosy cozy playful weekly daily monthly start starting putting without another everyday lovely beautiful gentle pages page app log list a an and the i im ive id my me we our you your it its is am are was be been being do does did done to of in on at for with from about as by or but so if then than that this these those there here have has had having get got getting gets go going goes want wants wanted need needs needed help helps would could should can cant cannot will wont just really very much many more most some any all every everything anything something nothing thing things stuff please thanks hi hello like likes love feel feeling feels keep keeps make makes making find finding know think trying try not no dont doesnt isnt always never when what which who how why where up out off over under down into also too bit lot lots way one day days time work working life new old good bad best better thats because someone friend partner mum mom dad sister brother daughter son wife husband looking buy present gift around less max less budget cheap free app apps website site tool tools planner planners uk us using use uses other same own even still only lately currently right now today tonight adhd audhd autistic autism neurodivergent brain write writing energy money under pounds budget spend'.split(' '));
 
 const RATE: Record<string, number> = { '£': 1, $: 0.76, '€': 0.86 };
 
@@ -171,7 +172,7 @@ export function hear(text: string): Heard {
   if (needs.includes('party') && / invit/.test(t)) needs = ['party', ...needs.filter(n => n !== 'party' && n !== 'hen')];
 
   const words = [...new Set(affirmed.trim().split(' '))].filter(w => w.length > 3 && !STOP.has(w) && !/\d/.test(w));
-  return { needs: needs.slice(0, 4), format, style, energy, budget: budgetIn(raw), avoid, words, crisis };
+  return { needs: needs.slice(0, 4), fallback: / planners? /.test(affirmed) ? 'daily' : undefined, format, style, energy, budget: budgetIn(raw), avoid, words, crisis };
 }
 
 /** Needs named in a piece of text, in the order they come up. */

@@ -1080,6 +1080,7 @@ body.has-sale { --sale-h: 48px; --nav-h: 118px; }
   .end-band-pics a { aspect-ratio: 1 / 1; }
   .related-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
   .related-grid > :nth-child(4) { display: flex; }
+  .related-grid.has-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (min-width: 1500px) {
@@ -1102,6 +1103,8 @@ body.has-sale { --sale-h: 48px; --nav-h: 118px; }
   .product-card-tagline { font-size: 15px; }
   .related-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px; }
   .related-grid > :nth-child(-n+5) { display: flex; }
+  .related-grid.has-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .related-grid.has-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
   .shop-layout { grid-template-columns: 280px 1fr; gap: 56px; }
   .side-link { font-size: 15px; }

@@ -36,6 +36,25 @@ const ENERGY = [
 const ENERGY_CHIP = { 1: 'Nothing to set up', 2: 'A little setup is fine', 3: 'Happy to set it up' };
 const BUDGETS = [15, 25, 40];
 
+const AREA_ICONS: Record<AreaId, JSX.Element> = {
+  // A jar of coins
+  money: <><path d="M15 9h18M17 9v5c-4 2-6 5-6 10v10a6 6 0 0 0 6 6h14a6 6 0 0 0 6-6V24c0-5-2-8-6-10V9" /><circle cx="20" cy="32" r="3.5" /><circle cx="28" cy="29" r="3.5" /></>,
+  // A battery, running low
+  energy: <><rect x="6" y="15" width="32" height="18" rx="5" /><path d="M42 21v6M13 21v6" /></>,
+  // A list, one thing ticked
+  focus: <><path d="M8 13l3 3 6-7M23 13h18M23 25h18M23 37h18" /><circle cx="12" cy="25" r="2.5" /><circle cx="12" cy="37" r="2.5" /></>,
+  // A calendar with one day marked
+  plan: <><rect x="8" y="11" width="32" height="29" rx="5" /><path d="M8 20h32M17 6v8M31 6v8" /><path d="M24 25l1.7 3.3 3.6.5-2.6 2.5.6 3.6-3.3-1.7-3.3 1.7.6-3.6-2.6-2.5 3.6-.5z" /></>,
+  // A shop front
+  business: <><path d="M9 21v18h30V21M7 17l4-9h26l4 9a5 5 0 0 1-8.5 3 6 6 0 0 1-8.5 0 6 6 0 0 1-8.5 0A5 5 0 0 1 7 17z" /><path d="M20 39V29h8v10" /></>,
+  // A web page with a pointer
+  online: <><path d="M20 38H11a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4v9M7 17h34" /><path d="M25 25l15 6-6.5 2.5L31 40z" /></>,
+  // A heart with a beat
+  body: <><path d="M24 40S7 30 7 18.5A8.5 8.5 0 0 1 24 15a8.5 8.5 0 0 1 17 3.5C41 30 24 40 24 40z" /><path d="M13 25h6l3-6 4 10 3-4h6" /></>,
+  // A present
+  event: <><rect x="8" y="17" width="32" height="8" rx="2" /><path d="M11 25v15h26V25M24 17v23M24 17c-9 0-11-4-9-7s7-1 9 7zM24 17c9 0 11-4 9-7s-7-1-9 7z" /></>,
+};
+
 // Someone can say it in their own words, tap what sounds like them, or both.
 // After that it only asks something if the answer would change what we show.
 // Everything happens in this browser: the words they type are never sent
@@ -110,6 +129,8 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
   function submit(words = text, ignoreCrisis = false) {
     const h = hear(words);
     if (h.crisis && !ignoreCrisis) { setStep('care'); return; }
+    // "A planner" on its own is a weak clue: only used if nothing they said matches better.
+    if (!h.needs.length && !ask.needs.length && h.fallback && !recommend({ ...h, needs: [] }, products, 1).length) h.needs = [h.fallback];
     const needs = [...new Set([...h.needs, ...ask.needs])].filter(n => allNeeds.has(n)).slice(0, MAX_NEEDS + 1);
     // If they told the shop earlier today that they're running low, no need to say it twice.
     const today = recallSpoons();
@@ -209,7 +230,8 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
             {areas.map(a => {
               const n = a.needs.filter(x => ask.needs.includes(x.id)).length;
               return (
-                <button key={a.id} type="button" className={`pf-opt${openArea === a.id ? ' on' : ''}`} aria-expanded={openArea === a.id} onClick={() => setOpenArea(openArea === a.id ? undefined : a.id)}>
+                <button key={a.id} type="button" className={`pf-area pf-area-${a.id}${openArea === a.id ? ' on' : ''}`} aria-expanded={openArea === a.id} onClick={() => setOpenArea(openArea === a.id ? undefined : a.id)}>
+                  <span className="pf-icon"><svg viewBox="0 0 48 48" aria-hidden="true">{AREA_ICONS[a.id]}</svg></span>
                   <span className="pf-l">{a.label}{n > 0 && <span className="pf-n">{n}</span>}</span>
                   <span className="pf-h">{a.hint}</span>
                 </button>
@@ -278,19 +300,20 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
   const Card = ({ r, lead }: { r: Pick; lead?: boolean }) => {
     const p = bySlug.get(r.slug)!;
     const href = `/products/${p.slug}?from=help-me-choose`;
+    const wide = lead || (!custom && shown.length === 2);
     // Which part of it this one helps with, when they don't all help with the same part.
     const covers = (sameCovers ? [] : r.covers).map(n => allNeeds.get(n)?.label).filter(Boolean);
     return (
       <article className={`pf-match${lead ? ' pf-best' : ''}`}>
         <Link href={href} className="pf-pic" tabIndex={-1} aria-hidden="true">
           <picture>
-            {lead && p.imageWide && <source media="(min-width:1200px)" srcSet={p.imageWide} />}
+            {wide && p.imageWide && <source media="(min-width:1200px)" srcSet={p.imageWide} />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.image} alt="" loading={lead ? 'eager' : 'lazy'} className={lead && p.imageWide ? 'has-wide' : undefined} />
+            <img src={p.image} alt="" loading={lead ? 'eager' : 'lazy'} className={wide && p.imageWide ? 'has-wide' : undefined} />
           </picture>
         </Link>
         <div className="pf-body">
-          {lead && <span className="pf-place"><span aria-hidden="true">✦ </span>Start with this one</span>}
+          {lead && <span className="pf-place"><span aria-hidden="true">✦ </span>{shown.length > 1 ? 'Start with this one' : 'The closest fit'}</span>}
           <h3 className="pf-name"><Link href={href}>{p.name}</Link></h3>
           <p className="pf-why">{r.why}</p>
           {(covers.length > 0 || r.fits.length > 0) && (
@@ -350,8 +373,9 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
 
       {near && (
         <p className="pf-near">
-          {shown.length ? <>Nothing for &ldquo;{allNeeds.get(outside!.need)?.label}&rdquo; comes in under £{ask.budget}.</> : <>Nothing comes in under £{ask.budget} for that.</>}
-          {' '}The closest is <Link href={`/products/${near.slug}?from=help-me-choose`}>{near.name}</Link> at £{money(near.price)}.
+          {outside!.missed
+            ? <>{shown.length ? <>Nothing for &ldquo;{allNeeds.get(outside!.need)?.label}&rdquo; comes in under £{ask.budget}.</> : <>Nothing comes in under £{ask.budget} for that.</>} The closest is <Link href={`/products/${near.slug}?from=help-me-choose`}>{near.name}</Link> at £{money(near.price)}.</>
+            : <>Over your £{ask.budget}, but worth knowing about: <Link href={`/products/${near.slug}?from=help-me-choose`}>{near.name}</Link>, £{money(near.price)}. {outside!.why}</>}
         </p>
       )}
 

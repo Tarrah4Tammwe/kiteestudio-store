@@ -29,9 +29,10 @@ export default function SmartRow({ items, show = 5 }: { items: RowItem[]; show?:
     if (row.length < 3) row = items;
     if (needs.length) row = [...row.filter(i => i.needs.some(n => needs.includes(n))), ...row.filter(i => !i.needs.some(n => needs.includes(n)))];
   }
+  row = row.slice(0, show);
   return (
-    <div className="related-grid">
-      {row.slice(0, show).map(i => <ProductCard key={i.product.slug} product={i.product} note={{ tag: i.tag, why: i.why }} />)}
+    <div className={`related-grid has-${row.length}`}>
+      {row.map(i => <ProductCard key={i.product.slug} product={i.product} note={{ tag: i.tag, why: i.why }} />)}
     </div>
   );
 }

@@ -75,33 +75,33 @@ const NEXT: Record<string, [string, string][]> = {
   quest: [['begin', 'For the quests you keep avoiding.'], ['vision', 'Decide what you’re playing for.'], ['lift', 'Levelling up, but in the gym.'], ['eat', 'Turns dinner into a game too.']],
   vision: [['week', 'Turns the board into something you do this week.'], ['quest', 'Small quests that get you closer.'], ['budget', 'Find out what the dream costs, then plan for it.'], ['notebook', 'Room for the ideas that don’t fit on a board.']],
   notebook: [['books', 'For everything you read along the way.'], ['vision', 'Turn the good pages into a plan.'], ['focus', 'A bit of company while you write or draw.']],
-  books: [['notebook', 'Somewhere for quotes, thoughts and doodles.'], ['focus', 'Gentle company for a long reading session.'], ['hyperfocus', 'For when one book turns into twelve tabs.']],
+  books: [['overthinkers-everything-planner', 'Room for your books, and for everything else in your life.'], ['notebook', 'Somewhere for quotes, thoughts and doodles.'], ['focus', 'Gentle company for a long reading session.'], ['hyperfocus', 'For when one book turns into twelve tabs.']],
   teach: [['week', 'For the half of life outside school.'], ['bad-day', 'For the end of term.'], ['begin', 'For the marking you’ve been putting off.'], ['time', 'Shows how long marking really takes.']],
   budget: [['debt', 'Turns what you owe into a plan with an end date.'], ['week', 'Your money’s in order. This does your week.'], ['begin', 'For the bill you’ve been avoiding.'], ['holiday-plan', 'Keeps gift spending from undoing it all.']],
   debt: [['budget', 'Finds the money to put towards it.'], ['begin', 'For the phone call you don’t want to make.']],
   clean: [['repairs', 'For the jobs that need more than a cloth.'], ['begin', 'Gets you off the sofa.'], ['ideas', 'A little reward for afterwards.'], ['bad-day', 'For the days when the house has to wait.']],
-  repairs: [['clean', 'The everyday jobs, one small one at a time.'], ['budget', 'So the next repair isn’t a shock.']],
+  repairs: [['clean', 'The everyday jobs, one small one at a time.'], ['budget', 'So the next repair isn’t a shock.'], ['begin', 'For the job you’ve walked past for a month.'], ['type-a-ultimate-dream-planner', 'Repairs, chores and meals, next to the rest of your life.']],
   lift: [['eat', 'Food to match the training.'], ['quest', 'Turns turning up into a game.'], ['symptoms', 'If you train around a health condition.']],
   eat: [['lift', 'Log the training alongside the food.'], ['clean', 'For the kitchen afterwards.'], ['budget', 'See what the food shop is really costing.']],
   symptoms: [['battery', 'Know what you’ve got to spend before you make plans.'], ['bad-day', 'For flare days, when things have to wait.'], ['recover', 'Pace your energy across the week.'], ['soothe', 'For appointments, waiting rooms and bad nights.']],
   'wedding-money': [['wedding-week', 'Once it’s paid for, this runs the week itself.'], ['bridesmaids', 'Who’s doing what, and wearing what.'], ['hen', 'The party before the party.'], ['honeymoon', 'And then you get to rest.'], ['soothe', 'For the wobbles on the way there.']],
   'wedding-week': [['wedding-money', 'Keeps the budget and suppliers in hand.'], ['bridesmaids', 'Everyone knows their job before the day.'], ['honeymoon', 'For the bit after, thank-you cards included.'], ['aura-grounding-mixer', 'Something calming for the night before.'], ['budget', 'The rest of your money, for after the big day.']],
   bridesmaids: [['hen', 'The hen do or shower, sorted too.'], ['wedding-week', 'Every timing for the week itself.'], ['wedding-money', 'What it all costs, and who’s been paid.'], ['battery', 'For keeping up with everyone’s opinions.']],
-  hen: [['bridesmaids', 'Keeps the whole party on the same page.'], ['wedding-week', 'For the main event.'], ['invite', 'Invitations you edit in your browser.'], ['battery', 'For a whole weekend of people.']],
+  hen: [['bridesmaids', 'Keeps the whole party on the same page.'], ['wedding-week', 'For the main event.'], ['invite', 'Invitations you edit in your browser.'], ['battery', 'For a whole weekend of people.'], ['wedding-money', 'So the hen do doesn’t eat the wedding budget.']],
   honeymoon: [['wedding-week', 'If the wedding’s still to come.'], ['budget', 'Married life, with the money in one view.'], ['repairs', 'For your place together.'], ['vision', 'Dream up what comes next, together.']],
   pregnancy: [['baby-prep', 'Everything to sort before baby arrives.'], ['bad-day', 'For the days your body says no.'], ['budget', 'Your money, ready for one more.'], ['clean', 'Small jobs only, so the house doesn’t get on top of you.'], ['soothe', 'For the anxious hours.']],
   'baby-prep': [['pregnancy', 'The pregnancy itself, week by week.'], ['budget', 'The rest of the household money.'], ['clean', 'One small job at a time, when that’s all there’s time for.'], ['soothe', 'For the anxious hours.']],
   'holiday-plan': [['invite', 'Invitations to match.'], ['budget', 'The rest of the year’s money.'], ['clean', 'Before people come round.'], ['battery', 'For all that family time.']],
   invite: [['holiday-plan', 'The food, gifts and budget behind the party.'], ['hen', 'If it’s a hen do or a shower.'], ['clean', 'Before everyone turns up.']],
-  validate: [['checklist', 'The idea holds up. Here’s every step to opening.'], ['price', 'Work out what to charge before you launch.'], ['site:shops', 'Somewhere to sell it.']],
+  validate: [['checklist', 'The idea holds up. Here’s every step to opening.'], ['price', 'Work out what to charge before you launch.'], ['site:shops', 'Somewhere to sell it.'], ['posts', 'Tell people it’s coming.']],
   checklist: [['price', 'Prices that pay you properly from day one.'], ['books2', 'Tidy numbers from the first sale.'], ['validate', 'Worth a check before you spend any more.'], ['posts', 'So people hear about it.']],
   price: [['books2', 'See whether those prices are working.'], ['onboard', 'You’ve quoted. Now welcome them properly.'], ['projects', 'Every client and invoice on one board.']],
   books2: [['price', 'Makes sure every job covers its costs.'], ['projects', 'The work behind the numbers.'], ['processes', 'Write it down once and stop doing it from memory.']],
   onboard: [['projects', 'Once they’re in, keep every project on track.'], ['price', 'Before the welcome comes the quote.'], ['processes', 'Turn how you do it into steps anyone can follow.']],
   projects: [['onboard', 'A proper welcome for every new client.'], ['books2', 'The money side of the same clients.'], ['price', 'Check each project really pays.']],
   'freelance-admin': [['site:freelancers', 'Somewhere to send people who ask for your work.'], ['projects', 'Every client and invoice on one board.'], ['price', 'Work out your rate.'], ['onboard', 'A good first impression, every time.']],
-  'cleaning-co': [['books2', 'Income, expenses and where you stand.'], ['processes', 'So a second cleaner does it your way.'], ['posts', 'Gets you seen by local customers.']],
-  processes: [['onboard', 'One of the best processes to write down first.'], ['projects', 'Where the work itself lives.'], ['biz-year', 'Plan the year those processes free up.']],
+  'cleaning-co': [['books2', 'Income, expenses and where you stand.'], ['processes', 'So a second cleaner does it your way.'], ['posts', 'Gets you seen by local customers.'], ['price', 'Check each clean really pays.']],
+  processes: [['onboard', 'One of the best processes to write down first.'], ['projects', 'Where the work itself lives.'], ['biz-year', 'Plan the year those processes free up.'], ['books2', 'The money side, written down too.']],
   posts: [['biz-year', 'Fits your content into the rest of the year.'], ['price', 'For when brands start asking your rates.'], ['processes', 'So posting doesn’t depend on your memory.']],
   'biz-year': [['posts', 'What to post, week by week.'], ['books2', 'The numbers behind the plan.'], ['processes', 'So the business can cope without you for a week.']],
   'book-launch': [['press:authors', 'One page to send to bloggers, podcasts and bookshops.'], ['site:authors', 'Somewhere for new readers to land.'], ['posts', 'The posts that get people to launch day.']],
@@ -111,9 +111,9 @@ const NEXT: Record<string, [string, string][]> = {
   'site:coaches': [['onboard', 'They’ve booked. Welcome them properly.'], ['price', 'Packages that pay you properly.'], ['projects', 'Every client on one board.'], ['posts', 'Brings people to the site.']],
   'site:fitness': [['lift', 'A tracker to suggest to your clients.'], ['onboard', 'A proper welcome for new clients.'], ['price', 'Work out what a session needs to cost.']],
   'site:podcasters': [['posts', 'Plan episodes and the clips that promote them.'], ['press:speakers', 'For when other shows want you as a guest.'], ['overlay', 'If you record on camera or stream live.']],
-  'site:freelancers': [['freelance-admin', 'The admin side of freelancing, sorted.'], ['projects', 'Keep every client and invoice on one board.'], ['price', 'Work out your rate.']],
-  'site:shops': [['price', 'Prices that cover your time and materials.'], ['books2', 'Your shop’s numbers, kept tidy.'], ['posts', 'Gets your work seen.']],
-  'site:virtual-assistants': [['onboard', 'A good start with every new client.'], ['projects', 'Every client and task on one board.'], ['price', 'Work out your packages.']],
+  'site:freelancers': [['freelance-admin', 'The admin side of freelancing, sorted.'], ['projects', 'Keep every client and invoice on one board.'], ['price', 'Work out your rate.'], ['onboard', 'A good first impression, every time.']],
+  'site:shops': [['price', 'Prices that cover your time and materials.'], ['books2', 'Your shop’s numbers, kept tidy.'], ['posts', 'Gets your work seen.'], ['checklist', 'Everything to sort before you open the doors.']],
+  'site:virtual-assistants': [['onboard', 'A good start with every new client.'], ['projects', 'Every client and task on one board.'], ['price', 'Work out your packages.'], ['posts', 'Gets your name in front of clients.']],
   'press:authors': [['book-launch', 'Plan the launch the press kit is for.'], ['site:authors', 'Somewhere for the press kit to point.'], ['posts', 'Keep talking about the book.']],
   'press:speakers': [['site:speakers', 'Somewhere for organisers to go next.'], ['price', 'Work out your speaking fee.'], ['onboard', 'They’ve said yes. Now look organised.']],
 };
@@ -121,6 +121,40 @@ const NEXT: Record<string, [string, string][]> = {
 const PEN = new Set(['holiday-planner-pdf']); // sold as an app, written on with a pen
 const HAND = new Map<string, { need: string; at: number; why: string }[]>();
 AREAS.forEach(a => a.needs.forEach(n => n.picks.forEach((p, at) => HAND.set(p.slug, [...(HAND.get(p.slug) ?? []), { need: n.id, at, why: p.why }]))));
+// What the big planners hold inside, which a shopper can't tell from the name.
+// Seen in the products themselves, never taken from a listing. words = other
+// words people type for it. Stands in until every product is tagged.
+type Inside = { tag: string; need?: string; words?: string; why: string };
+
+const INSIDE: Record<string, Inside[]> = {
+  'overthinkers-everything-planner': [
+    { tag: 'Book tracker', need: 'reading', words: 'books films movies podcasts goodreads ratings', why: 'Rate your books, films and podcasts, inside a planner for the rest of your life too. Brings in your Goodreads list.' },
+    { tag: 'Meal planner', need: 'food', words: 'meals nutrition macros', why: 'Meal planning and nutrition, next to the rest of your life.' },
+    { tag: 'Workout log', need: 'gym', words: 'workouts sleep mood water', why: 'A workout log, next to your sleep, food and mood.' },
+    { tag: 'Chores and home jobs', need: 'home', words: 'chores repairs garden vehicles', why: 'Chores, meals and home jobs on boards you can drag about.' },
+    { tag: 'Trip planner', words: 'travel trips trip holiday vacation packing bucket', why: 'Trips, packing and a travel budget, inside a full life planner.' },
+  ],
+  'type-a-ultimate-dream-planner': [
+    { tag: 'Book tracker', need: 'reading', words: 'books films movies podcasts hobbies', why: 'Books, films and podcasts have their own pages, inside a full life planner.' },
+    { tag: 'Chores and repairs', need: 'home', words: 'chores repairs vehicles mileage', why: 'Chores, meals and repairs, each with its own page.' },
+    { tag: 'Meds and symptoms', need: 'health', words: 'medication meds symptoms sleep mood', why: 'Medication and symptom pages, next to sleep and mood.' },
+    { tag: 'Workout log', need: 'gym', words: 'workouts', why: 'Training, food and sleep pages in one wellness section.' },
+    { tag: 'Meal planner', need: 'food', words: 'meals nutrition', why: 'A meal plan and a food log, inside a full life planner.' },
+    { tag: 'Trip planner', words: 'travel trips trip holiday vacation packing bucket', why: 'Trips, packing and your bucket list, inside a full life planner.' },
+  ],
+  'the-empress-full-life-planner': [
+    { tag: 'Chores and errands', need: 'home', words: 'chores errands', why: 'A chores and errands room, inside a jewel-toned life planner.' },
+    { tag: 'Cycle tracker', need: 'health', words: 'period periods cycle menstrual', why: 'Cycle and symptom tracking, inside a jewel-toned life planner.' },
+  ],
+  'bramble-and-ink-wildwood-almanac': [
+    { tag: 'Chores and errands', need: 'home', words: 'chores errands', why: 'Chores and errands, inside a fairycore life planner.' },
+    { tag: 'Cycle tracker', need: 'health', words: 'period periods cycle menstrual', why: 'Cycle and symptom tracking, inside a fairycore life planner.' },
+    { tag: 'Fairycore look', words: 'fairy fairies fairycore cottagecore forest woodland witchy', why: 'A full life planner in a wildwood fairycore world.' },
+  ],
+  'audhd-life-os': [{ tag: 'Meal planner', need: 'food', words: 'meals groceries', why: 'A meal planner that feeds its own grocery list, inside a full life planner.' }],
+  'audhd-all-in-one-spreadsheet': [{ tag: 'Meal planner', need: 'food', words: 'meals groceries', why: 'Meals and groceries, in a workbook for all your life admin.' }],
+};
+
 const NEED = new Map(AREAS.flatMap(a => a.needs.map(n => [n.id, { ...n, area: a.id }] as const)));
 export const needById = (id: string) => NEED.get(id);
 
@@ -130,6 +164,7 @@ export type Profile = {
   slug: string; job: string; format: RealFormat | 'web'; style?: RealStyle; spoons: number; series?: string; price: number;
   needs: Map<string, { strength: number; why?: string }>;
   name: string; text: string;
+  tags: { words: string; why: string }[];
 };
 
 const cache = new WeakMap<Product, Profile>();
@@ -140,8 +175,10 @@ export function profileOf(p: Product): Profile {
   const text = plain([p.name, p.tagline, p.seoTitle, p.seoDescription].filter(Boolean).join(' . '));
   const needs = new Map<string, { strength: number; why?: string }>();
   for (const h of HAND.get(p.slug) ?? []) needs.set(h.need, { strength: Math.max(0.4, 1 - h.at * 0.12), why: h.why });
+  // What's inside it counts too, after the tools made for the job.
+  for (const i of INSIDE[p.slug] ?? []) if (i.need && !needs.has(i.need)) needs.set(i.need, { strength: 0.35, why: i.why });
   // Not in the hand-made lists yet: go by its own words, a little less sure.
-  if (!needs.size) {
+  if (!HAND.has(p.slug)) {
     if (p.productType === 'template') {
       const need = isKit ? (p.category === 'speakers' ? 'speakerpress' : 'authorpress') : SITE_NEED[p.category];
       if (need) needs.set(need, { strength: 0.5 });
@@ -155,6 +192,7 @@ export function profileOf(p: Product): Profile {
   const out: Profile = {
     slug: p.slug, job, format: PEN.has(p.slug) ? 'pen' : formatOf(p), style: styleOf(p.slug) as RealStyle | undefined,
     spoons: spoonsFor(p), series: seriesOf(p.slug)?.id, price: p.price, needs, name: plain(p.name), text,
+    tags: (INSIDE[p.slug] ?? []).map(i => ({ words: plain(`${i.tag} ${i.words ?? ''}`), why: i.why })),
   };
   cache.set(p, out);
   return out;
@@ -194,19 +232,24 @@ const STYLE_FIT: Record<RealStyle, string> = { calm: 'Calm and simple', playful:
 
 type Scored = { p: Product; f: Profile; score: number; covers: string[] };
 
-function wordScore(f: Profile, words: string[]) {
+const stemOf = (w: string) => ` ${w.length > 6 ? w.slice(0, w.length - 2) : w}`;
+/** strict: only its name and what's inside count, not a word that happens to be in its blurb. */
+function wordScore(f: Profile, words: string[], strict = false) {
   let hits = 0;
   for (const w of words) {
-    const stem = ` ${w.length > 6 ? w.slice(0, w.length - 2) : w}`;
-    if (f.name.includes(stem)) hits += 2.5; else if (f.text.includes(stem)) hits++;   // in its name = it's about that
+    const stem = stemOf(w);
+    if (f.name.includes(stem)) hits += 2.5; else if (f.tags.some(t => t.words.includes(stem))) hits += 2; else if (!strict && f.text.includes(stem)) hits++;   // in its name = it's about that
   }
   return hits;
 }
 
 function score(ask: Ask, products: Product[], now: Date): Scored[] {
-  const areas = new Set(ask.needs.map(n => NEED.get(n)?.area));
-  const words = ask.words ?? [];
-  return products.filter(buyable).flatMap(p => {
+  // A word half the shop uses ("track", "simple") says nothing about what someone wants.
+  const live = products.filter(buyable);
+  const words = (ask.words ?? []).filter(w => live.filter(p => wordScore(profileOf(p), [w]) > 0).length <= Math.max(3, live.length * 0.08));
+  // "Period" only lives inside two planners: nothing made for that need mentions it, so those two go first.
+  const onlyInside = words.filter(w => !live.some(p => { const f = profileOf(p); return ask.needs.some(n => (f.needs.get(n)?.strength ?? 0) > 0.35) && (f.name + f.text).includes(stemOf(w)); }));
+  return live.flatMap(p => {
     if (ask.not?.includes(p.slug)) return [];
     const f = profileOf(p);
     if (f.format !== 'web' && ask.avoid?.includes(f.format)) return [];
@@ -214,13 +257,12 @@ function score(ask: Ask, products: Product[], now: Date): Scored[] {
     const covers = ask.needs.filter(n => f.needs.has(n));
     // What it's for comes first. The second thing they said counts nearly as much as the first.
     let s = covers.reduce((t, n) => t + f.needs.get(n)!.strength * (10 - ask.needs.indexOf(n)), 0);
-    const hits = wordScore(f, words);
-    if (!covers.length) {
-      const near = [...f.needs.keys()].some(n => areas.has(NEED.get(n)?.area));
-      if (ask.needs.length ? !near && !hits : hits < 1) return [];
-      s = near ? 1.5 : 0;
-    }
+    const hits = wordScore(f, words, !ask.needs.length);
+    // Two good answers beat two and a filler: it has to help with something they
+    // asked for, or, when all we have is their words, be about one of them.
+    if (!covers.length && (ask.needs.length || hits < 1)) return [];
     s += Math.min(hits, 4) * (ask.needs.length ? 1.2 : 3);
+    if (covers.length && f.tags.some(t => onlyInside.some(w => t.words.includes(stemOf(w))))) s += 8;
     if (f.format !== 'web') {
       if (ask.format) s += f.format === ask.format ? 4.5 : -4;
       if (ask.energy) s += f.spoons <= ask.energy ? (ask.energy === 1 ? 2.5 : 0.5) : -2.5 * (f.spoons - ask.energy);
@@ -250,8 +292,6 @@ export function recommend(ask: Ask, products: Product[], n = 3, now = new Date()
     };
     pool = [...pool].sort((a, b) => worth(b) - worth(a));
     const next = pool.shift()!;
-    // Filler has to earn its place: better two good answers than a third that isn't one.
-    if (chosen.length && !next.covers.length && worth(next) < 1) break;
     chosen.push(next);
   }
   const first = chosen[0];
@@ -264,17 +304,19 @@ export function recommend(ask: Ask, products: Product[], n = 3, now = new Date()
   }));
 }
 
-/** Something they asked about that their budget (or "no spreadsheets") rules out: name the closest rather than say nothing. */
-export function justOutside(ask: Ask, products: Product[], picks: Pick[], now = new Date()): { slug: string; need: string } | undefined {
-  if (!ask.budget) return undefined;
+/** When a budget leaves gaps, the closest thing just past it, so they can decide. missed: nothing they can afford helps with this at all. */
+export function justOutside(ask: Ask, products: Product[], picks: Pick[], now = new Date()): { slug: string; need: string; why: string; missed: boolean } | undefined {
+  if (!ask.budget || picks.length >= 3 && ask.needs.length < 2) return undefined;
   const lost = ask.needs.find(n => !picks.some(p => profileOf(products.find(x => x.slug === p.slug)!).needs.has(n)));
-  if (!lost && picks.length) return undefined;
-  const best = score({ ...ask, needs: lost ? [lost] : ask.needs, budget: undefined, words: [] }, products, now)
-    .filter(c => c.covers.length).sort((a, b) => a.p.price - b.p.price)[0];
-  return best && { slug: best.p.slug, need: best.covers[0] };
+  if (!lost && picks.length >= 3) return undefined;
+  const over = score({ ...ask, needs: lost ? [lost] : ask.needs, budget: undefined, words: [] }, products, now).filter(c => c.p.price > ask.budget!);
+  const best = lost ? over.sort((a, b) => a.p.price - b.p.price)[0] : over[0];
+  return best && { slug: best.p.slug, need: best.covers[0], why: whyFor(best, ask), missed: !!lost || !picks.length };
 }
 
 function whyFor(c: Scored, ask: Ask) {
+  const inside = !c.covers.length && c.f.tags.find(t => ask.words?.some(w => t.words.includes(stemOf(w))));
+  if (inside) return inside.why;
   const need = c.covers[0] ?? [...c.f.needs].sort((a, b) => b[1].strength - a[1].strength)[0]?.[0];
   return (need && c.f.needs.get(need)?.why) || firstSentence(c.p.tagline);
 }
@@ -431,13 +473,6 @@ export function suggestFor(p: Product, all: Product[], { n = 5, leaveOut = [] as
   const order = soon
     ? [others[0], withs[0], others[1], series[0], withs[1], others[2], withs[2], ...withs, ...others, ...series]
     : [withs[0], others[0] ?? series[0], withs[1], series[0], withs[2], others[1], ...withs, ...others, ...series];
-  // A small corner of the shop can run out: fill in with what else that part of life needs.
-  const areas = new Set([...profileOf(p).needs.keys()].map(x => NEED.get(x)?.area));
-  const more = pool.flatMap(o => {
-    const g = profileOf(o);
-    const hit = [...g.needs].filter(([x, v]) => v.why && !CUSTOM.has(x) && !['baby', 'class', 'party'].includes(x) && areas.has(NEED.get(x)?.area)).sort((a, b) => b[1].strength - a[1].strength)[0];
-    return hit && !outOfSeason(o.slug, now) ? [{ product: o, kind: 'with' as const, tag: '', why: hit[1].why!, score: hit[1].strength + spread(p.slug + o.slug) }] : [];
-  }).sort((a, b) => b.score - a.score);
   const out: Suggestion[] = [];
   const used: Record<string, number> = {};
   const word = (s: Suggestion) => {
@@ -446,7 +481,7 @@ export function suggestFor(p: Product, all: Product[], { n = 5, leaveOut = [] as
     used[kind] = (used[kind] ?? -1) + 1;
     return TAGS[kind][used[kind] % TAGS[kind].length];
   };
-  for (const s of [...order, ...more]) {
+  for (const s of order) {
     if (out.length >= n) break;
     if (s && !out.some(x => x.product.slug === s.product.slug)) out.push({ product: s.product, kind: s.kind, tag: word(s), why: s.why });
   }

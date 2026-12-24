@@ -13,7 +13,8 @@ import OfferNote from '@/components/OfferNote';
 import Star from '@/components/Star';
 import SpoonMeter from '@/components/SpoonMeter';
 import { SPOON_LEVELS, spoonsFor } from '@/lib/spoons';
-import { bundlesFor } from '@/lib/bundles';
+import { bundlesFor, seriesFor } from '@/lib/bundles';
+import SeriesOfferCard from '@/components/SeriesOfferCard';
 import BundleOfferCard from '@/components/BundleOfferCard';
 
 // Countries the store sells to (Merchant Center targets). No EU until VAT OSS.
@@ -65,9 +66,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     const items = b.slugs.map(s => allProducts.find(x => x.slug === s));
     return items.every(buyable) ? [{ bundle: b, items: items as typeof allProducts }] : [];
   }).slice(0, 2) : [];
+  // "Build your set": the rest of this product's series that can be bought now.
+  const series = buyable(p) ? seriesFor(p.slug) : undefined;
+  const seriesItems = series ? series.slugs.map(s => allProducts.find(x => x.slug === s)).filter(buyable) as typeof allProducts : [];
   // What goes with it and what to pick instead, each with a reason (lib/suggest.ts).
-  // Two spares, for anything already in the cart; bundle partners are shown above.
-  const related = suggestFor(p, allProducts, { n: 7, leaveOut: bundles.flatMap(b => b.items.map(i => i.slug)) })
+  // Two spares, for anything already in the cart; anything in the cards above is left out.
+  const related = suggestFor(p, allProducts, { n: 7, leaveOut: [...bundles.flatMap(b => b.items.map(i => i.slug)), ...(seriesItems.length > 1 ? seriesItems.map(i => i.slug) : [])] })
     .map(({ product, tag, why }) => ({ product: { ...product, description: '', features: [], gallery: undefined, seoDescription: undefined }, tag, why, needs: [...profileOf(product).needs.keys()] }));
 
   const url = `https://kiteestudio.com/products/${p.slug}`;
@@ -254,9 +258,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </section>
 
       {/* Better together */}
-      {bundles.length > 0 && (
+      {(bundles.length > 0 || seriesItems.length > 1) && (
         <section style={{ padding: '0 0 80px', background: 'var(--black)' }}>
           <div className={`container bundle-row${bundles.length === 1 ? ' is-single' : ''}`}>
+            {series && seriesItems.length > 1 && <SeriesOfferCard series={series} products={seriesItems} current={p.slug} />}
             {bundles.map(({ bundle, items }) => <BundleOfferCard key={bundle.id} bundle={bundle} products={items} />)}
           </div>
         </section>

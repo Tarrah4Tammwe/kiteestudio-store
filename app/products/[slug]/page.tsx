@@ -12,7 +12,8 @@ import OfferNote from '@/components/OfferNote';
 import Star from '@/components/Star';
 import SpoonMeter from '@/components/SpoonMeter';
 import { SPOON_LEVELS, spoonsFor } from '@/lib/spoons';
-import { bundlesFor } from '@/lib/bundles';
+import { bundlesFor, seriesFor } from '@/lib/bundles';
+import SeriesOfferCard from '@/components/SeriesOfferCard';
 import BundleOfferCard from '@/components/BundleOfferCard';
 
 // Countries the store sells to (Merchant Center targets). No EU until VAT OSS.
@@ -69,6 +70,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     const items = b.slugs.map(s => allProducts.find(x => x.slug === s));
     return items.every(buyable) ? [{ bundle: b, items: items as typeof allProducts }] : [];
   }).slice(0, 2) : [];
+  // "Build your set": the rest of this product's series that can be bought now.
+  const series = buyable(p) ? seriesFor(p.slug) : undefined;
+  const seriesItems = series ? series.slugs.map(s => allProducts.find(x => x.slug === s)).filter(buyable) as typeof allProducts : [];
 
   const url = `https://kiteestudio.com/products/${p.slug}`;
   const images = [p.image, p.imageWide, ...(p.gallery || []).filter(g => g !== p.image)].filter((i): i is string => !!i).map(i => `https://kiteestudio.com${i}`);
@@ -254,9 +258,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </section>
 
       {/* Better together */}
-      {bundles.length > 0 && (
+      {(bundles.length > 0 || seriesItems.length > 1) && (
         <section style={{ padding: '0 0 80px', background: 'var(--black)' }}>
           <div className={`container bundle-row${bundles.length === 1 ? ' is-single' : ''}`}>
+            {series && seriesItems.length > 1 && <SeriesOfferCard series={series} products={seriesItems} current={p.slug} />}
             {bundles.map(({ bundle, items }) => <BundleOfferCard key={bundle.id} bundle={bundle} products={items} />)}
           </div>
         </section>

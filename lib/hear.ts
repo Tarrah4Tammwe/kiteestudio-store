@@ -134,7 +134,8 @@ const STYLE_WORDS: [RealStyle, RegExp][] = [
   ['calm', / (calm(ing)?|simple|minimal\w*|plain|clear|neat|no clutter|low demand|gentle|peaceful) /],
 ];
 
-const STOP = new Set('friend friends track tracks tracker trackers tracking simple calm pretty cute cosy cozy playful weekly daily monthly start starting putting without another everyday lovely beautiful gentle pages page app log list a an and the i im ive id my me we our you your it its is am are was be been being do does did done to of in on at for with from about as by or but so if then than that this these those there here have has had having get got getting gets go going goes want wants wanted need needs needed help helps would could should can cant cannot will wont just really very much many more most some any all every everything anything something nothing thing things stuff please thanks hi hello like likes love feel feeling feels keep keeps make makes making find finding know think trying try not no dont doesnt isnt always never when what which who how why where up out off over under down into also too bit lot lots way one day days time work working life new old good bad best better thats because someone friend partner mum mom dad sister brother daughter son wife husband looking buy present gift around less max less budget cheap free app apps website site tool tools planner planners uk us using use uses other same own even still only lately currently right now today tonight adhd audhd autistic autism neurodivergent brain write writing energy money under pounds budget spend'.split(' '));
+const SHORT = new Set(['car', 'mot', 'diy', 'tv', 'cv']);
+const STOP = new Set('plan plans planning reminder reminders remember friend friends track tracks tracker trackers tracking simple calm pretty cute cosy cozy playful weekly daily monthly start starting putting without another everyday lovely beautiful gentle pages page app log list a an and the i im ive id my me we our you your it its is am are was be been being do does did done to of in on at for with from about as by or but so if then than that this these those there here have has had having get got getting gets go going goes want wants wanted need needs needed help helps would could should can cant cannot will wont just really very much many more most some any all every everything anything something nothing thing things stuff please thanks hi hello like likes love feel feeling feels keep keeps make makes making find finding know think trying try not no dont doesnt isnt always never when what which who how why where up out off over under down into also too bit lot lots way one day days time work working life new old good bad best better thats because someone friend partner mum mom dad sister brother daughter son wife husband looking buy present gift around less max less budget cheap free app apps website site tool tools planner planners uk us using use uses other same own even still only lately currently right now today tonight adhd audhd autistic autism neurodivergent brain write writing energy money under pounds budget spend'.split(' '));
 
 const RATE: Record<string, number> = { '£': 1, $: 0.76, '€': 0.86 };
 
@@ -171,7 +172,9 @@ export function hear(text: string): Heard {
 
   if (needs.includes('party') && / invit/.test(t)) needs = ['party', ...needs.filter(n => n !== 'party' && n !== 'hen')];
 
-  const words = [...new Set(affirmed.trim().split(' '))].filter(w => w.length > 3 && !STOP.has(w) && !/\d/.test(w));
+  // A holiday abroad is a trip, not Christmas.
+  const trip = / (abroad|beach|trips?|travel\w*|vacation|packing|suitcase|flights?|summer|family|book(ing)? a) /.test(affirmed);
+  const words = [...new Set(affirmed.trim().split(' ').map(w => trip && /^holidays?$/.test(w) ? 'travel' : w))].filter(w => (w.length > 3 || SHORT.has(w)) && !STOP.has(w) && !/\d/.test(w));
   return { needs: needs.slice(0, 4), fallback: / planners? /.test(affirmed) ? 'daily' : undefined, format, style, energy, budget: budgetIn(raw), avoid, words, crisis };
 }
 

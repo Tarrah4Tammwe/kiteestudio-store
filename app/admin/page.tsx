@@ -1889,7 +1889,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
 
 // ─── The Shelf ───────────────────────────────────────────────────────────────
 // Books and links for /shelf, and the answers to "What do you wish existed?".
-type Wish = { id: string; choice?: string; text?: string; email?: string; at: string };
+type Wish = { id: string; choice?: string; text?: string; email?: string; from?: 'finder'; at: string };
 const NEW_PICK: Pick = { id: '', shelf: 'life', kind: 'book', title: '', by: '', url: '', note: '', live: false };
 
 function ShelfView({ run }: { run: Run }) {
@@ -1953,11 +1953,11 @@ function ShelfView({ run }: { run: Run }) {
       {edit && !edit.id && form}
       <section className="bo-card bo-stack">
         <h2 style={{ margin: 0 }}>What people wish existed ({wishes.length})</h2>
-        {wishes.length > 0 && <div className="bo-row" style={{ gap: 8, flexWrap: 'wrap' }}>{WISH_CHOICES.map(c => <span key={c.id} className="bo-tag grey">{c.label}: {wishes.filter(w => w.choice === c.id).length}</span>)}</div>}
+        {wishes.length > 0 && <div className="bo-row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="bo-tag">Couldn’t find it on Help me choose: {wishes.filter(w => w.from === 'finder').length}</span>{WISH_CHOICES.map(c => <span key={c.id} className="bo-tag grey">{c.label}: {wishes.filter(w => w.choice === c.id).length}</span>)}</div>}
         {picks && !wishes.length && <div className="bo-empty">No wishes yet. They’ll appear here as people send them.</div>}
         <div className="bo-list">{wishes.map(w => (
           <div key={w.id} className="bo-item" style={{ cursor: 'default' }}>
-            <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}><span style={{ fontWeight: 600 }}>{w.text || WISH_CHOICES.find(c => c.id === w.choice)?.label || w.choice}</span><br /><span className="bo-small">{ago(w.at)}{w.text && w.choice ? ` · also picked “${WISH_CHOICES.find(c => c.id === w.choice)?.label || w.choice}”` : ''}{w.email ? ` · tell them if we make it: ${w.email}` : ''}</span></span>
+            <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}><span style={{ fontWeight: 600 }}>{w.text || WISH_CHOICES.find(c => c.id === w.choice)?.label || w.choice}</span><br /><span className="bo-small">{ago(w.at)}{w.from === 'finder' ? ' · couldn’t find it on Help me choose' : ''}{w.text && w.choice ? ` · also picked “${WISH_CHOICES.find(c => c.id === w.choice)?.label || w.choice}”` : ''}{w.email ? ` · tell them if we make it: ${w.email}` : ''}</span></span>
             <button className="bo-btn" disabled={busy} onClick={() => remove(`wish=${w.id}`, 'Wish removed.')}>Remove</button>
           </div>
         ))}</div>

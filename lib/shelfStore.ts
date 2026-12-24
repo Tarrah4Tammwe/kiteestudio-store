@@ -4,11 +4,12 @@ import type { Pick } from './shelf';
 
 // Server side of The Shelf, in the site_settings key/value table (no migration):
 //   shelf:picks     every book and link, live or still a suggestion
-//   wish:<id>       one answer to "What do you wish existed?"
+//   wish:<id>       one answer to "What do you wish existed?", or to
+//                   "Tell us what you were hoping to find" on Help me choose (from: finder)
 const PICKS = 'shelf:picks';
 export const WISH_PREFIX = 'wish:';
 
-export type Wish = { id: string; choice?: string; text?: string; email?: string; at: string };
+export type Wish = { id: string; choice?: string; text?: string; email?: string; from?: 'finder'; at: string };
 
 const b = (id: string, shelf: Pick['shelf'], title: string, by: string, url = ''): Pick => ({ id, shelf, kind: 'book', title, by, url, note: '', live: false });
 const l = (id: string, shelf: Pick['shelf'], title: string, by: string, url: string): Pick => ({ id, shelf, kind: 'link', title, by, url, note: '', live: false });

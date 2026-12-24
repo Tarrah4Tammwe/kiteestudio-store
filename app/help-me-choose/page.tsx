@@ -27,7 +27,7 @@ const FAQ = [
   { q: 'What should I type?', a: 'Whatever is on your mind. “I’m shattered and my kitchen is a mess” works as well as “budget planner under £20, no spreadsheets”. You can also say what you don’t want. If typing feels like too much, tap the situations that sound like you instead.' },
   { q: 'Is it only for neurodivergent people?', a: 'No. KiTee tools are built so they work for brains that find most tools hard, which makes them easier for everyone. The finder covers money, business, websites, health, planning and big events, as well as energy and focus.' },
   { q: 'Why only three?', a: 'Because too many choices is often the problem. Three is enough to compare, each one says when you’d pick it over the first, and you can swap any that aren’t for you.' },
-  { q: 'Are my answers saved?', a: 'What you type is read on your own device. It’s never sent to us or saved. The page address remembers the situations you picked (not your words), so you can bookmark your result or send it to a friend.' },
+  { q: 'Are my answers saved?', a: 'What you type is read on your own device. It’s never sent to us or saved. If nothing fits, you can choose to tell us what you were hoping to find, and we only get what you put in that box. The page address remembers the situations you picked (not your words), so you can bookmark your result or send it to a friend.' },
   { q: 'What if none of them feel right?', a: 'Tap “Not this one” to see another, take off anything you said that isn’t helping, browse the shop by how you feel today, or email hello@kiteestudio.com and Tarrah will point you to the right tool.' },
 ];
 

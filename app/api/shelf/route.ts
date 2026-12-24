@@ -7,7 +7,8 @@ import { clean } from '@/lib/support';
 
 export const dynamic = 'force-dynamic';
 
-// "What do you wish existed?" on The Shelf. Answers show in Admin › Shelf.
+// "What do you wish existed?" on The Shelf. Help me choose sends here
+// too, when nothing fits. Answers show in Admin › Shelf.
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   if (body.website) return NextResponse.json({ ok: true }); // honeypot: bots fill hidden fields
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
   if (limited) return NextResponse.json({ error: 'Thank you, we’ve got a few from you already. Please try again in an hour.' }, { status: 429 });
 
   try {
-    await addWish({ choice, text: text || undefined, email: email || undefined });
+    await addWish({ choice, text: text || undefined, email: email || undefined, from: body.from === 'finder' ? 'finder' : undefined });
   } catch {
     return NextResponse.json({ error: 'We couldn’t save that just now. Please try again in a minute.' }, { status: 502 });
   }

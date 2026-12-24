@@ -14,6 +14,7 @@ import { AREAS, formatOf, styleOf } from './productFinder';
 import { needsIn, plain, type RealFormat, type RealStyle } from './hear';
 import { spoonsFor } from './spoons';
 import { seriesOf } from './series';
+import { insideOf, type PartId } from './inside';
 
 // ─── What each product is ───────────────────────────────────────────────────
 
@@ -121,39 +122,51 @@ const NEXT: Record<string, [string, string][]> = {
 const PEN = new Set(['holiday-planner-pdf']); // sold as an app, written on with a pen
 const HAND = new Map<string, { need: string; at: number; why: string }[]>();
 AREAS.forEach(a => a.needs.forEach(n => n.picks.forEach((p, at) => HAND.set(p.slug, [...(HAND.get(p.slug) ?? []), { need: n.id, at, why: p.why }]))));
-// What the big planners hold inside, which a shopper can't tell from the name.
-// Seen in the products themselves, never taken from a listing. words = other
-// words people type for it. Stands in until every product is tagged.
-type Inside = { tag: string; need?: string; words?: string; why: string };
-
-const INSIDE: Record<string, Inside[]> = {
-  'overthinkers-everything-planner': [
-    { tag: 'Book tracker', need: 'reading', words: 'books films movies podcasts goodreads ratings', why: 'Rate your books, films and podcasts, inside a planner for the rest of your life too. Brings in your Goodreads list.' },
-    { tag: 'Meal planner', need: 'food', words: 'meals nutrition macros', why: 'Meal planning and nutrition, next to the rest of your life.' },
-    { tag: 'Workout log', need: 'gym', words: 'workouts sleep mood water', why: 'A workout log, next to your sleep, food and mood.' },
-    { tag: 'Chores and home jobs', need: 'home', words: 'chores repairs garden vehicles', why: 'Chores, meals and home jobs on boards you can drag about.' },
-    { tag: 'Trip planner', words: 'travel trips trip holiday vacation packing bucket', why: 'Trips, packing and a travel budget, inside a full life planner.' },
-  ],
-  'type-a-ultimate-dream-planner': [
-    { tag: 'Book tracker', need: 'reading', words: 'books films movies podcasts hobbies', why: 'Books, films and podcasts have their own pages, inside a full life planner.' },
-    { tag: 'Chores and repairs', need: 'home', words: 'chores repairs vehicles mileage', why: 'Chores, meals and repairs, each with its own page.' },
-    { tag: 'Meds and symptoms', need: 'health', words: 'medication meds symptoms sleep mood', why: 'Medication and symptom pages, next to sleep and mood.' },
-    { tag: 'Workout log', need: 'gym', words: 'workouts', why: 'Training, food and sleep pages in one wellness section.' },
-    { tag: 'Meal planner', need: 'food', words: 'meals nutrition', why: 'A meal plan and a food log, inside a full life planner.' },
-    { tag: 'Trip planner', words: 'travel trips trip holiday vacation packing bucket', why: 'Trips, packing and your bucket list, inside a full life planner.' },
-  ],
-  'the-empress-full-life-planner': [
-    { tag: 'Chores and errands', need: 'home', words: 'chores errands', why: 'A chores and errands room, inside a jewel-toned life planner.' },
-    { tag: 'Cycle tracker', need: 'health', words: 'period periods cycle menstrual', why: 'Cycle and symptom tracking, inside a jewel-toned life planner.' },
-  ],
-  'bramble-and-ink-wildwood-almanac': [
-    { tag: 'Chores and errands', need: 'home', words: 'chores errands', why: 'Chores and errands, inside a fairycore life planner.' },
-    { tag: 'Cycle tracker', need: 'health', words: 'period periods cycle menstrual', why: 'Cycle and symptom tracking, inside a fairycore life planner.' },
-    { tag: 'Fairycore look', words: 'fairy fairies fairycore cottagecore forest woodland witchy', why: 'A full life planner in a wildwood fairycore world.' },
-  ],
-  'audhd-life-os': [{ tag: 'Meal planner', need: 'food', words: 'meals groceries', why: 'A meal planner that feeds its own grocery list, inside a full life planner.' }],
-  'audhd-all-in-one-spreadsheet': [{ tag: 'Meal planner', need: 'food', words: 'meals groceries', why: 'Meals and groceries, in a workbook for all your life admin.' }],
+// What a product holds inside (lib/inside.ts), turned into the needs it helps
+// with and the other words people type for it. A part with no need here still
+// comes up when someone uses one of its words. Parts about a single topic
+// (event-budget, business-income, topic-journal...) stay out on purpose.
+const PART_NEED: Partial<Record<PartId, string>> = {
+  'reading-log': 'reading',
+  budget: 'overview', 'spending-log': 'overview', debt: 'debt',
+  'meal-planner': 'food', 'food-diary': 'food', 'food-targets': 'food', recipes: 'food', 'grocery-list': 'food',
+  'workout-log': 'gym', 'workout-plans': 'gym',
+  symptoms: 'health', medication: 'health', appointments: 'health', 'cycle-tracker': 'health',
+  chores: 'home', 'home-repairs': 'home',
+  'burnout-plan': 'burnout', grounding: 'overwhelm', breathing: 'overwhelm', 'sensory-help': 'overwhelm',
+  fidgets: 'restless', 'dopamine-menu': 'restless', relationships: 'social',
+  'focus-timer': 'stay', 'body-double': 'stay', study: 'study',
+  goals: 'goals', 'vision-board': 'goals', quests: 'game',
+  'habit-tracker': 'daily', routines: 'daily', 'daily-pages': 'daily',
+  journal: 'journal', 'sketch-pad': 'journal',
+  'lesson-plans': 'class', gradebook: 'class', attendance: 'class',
+  clients: 'clients', invoices: 'clients', pricing: 'money', sops: 'systems',
+  'idea-check': 'idea', 'launch-plan': 'launch', 'book-launch': 'booklaunch',
+  'content-calendar': 'content', 'content-ideas': 'content', baby: 'baby', 'birth-plan': 'baby',
 };
+const PART_WORDS: Partial<Record<PartId, string>> = {
+  'reading-log': 'books goodreads', 'film-and-tv-log': 'films movies tv shows series watchlist cinema', 'podcast-log': 'podcasts',
+  bills: 'bills', subscriptions: 'subscriptions', savings: 'save savings saving', 'impulse-pause': 'impulse', 'net-worth': 'worth',
+  'meal-planner': 'meals', 'grocery-list': 'grocery groceries supermarket shopping', recipes: 'recipes', hydration: 'water hydration drink hydrated',
+  'workout-log': 'workouts', 'weight-log': 'weight', sleep: 'sleep sleeping insomnia', medication: 'medication meds pills tablets',
+  symptoms: 'symptoms', 'cycle-tracker': 'period periods cycle menstrual', appointments: 'appointments', 'self-care': 'skincare grooming self care',
+  'mood-tracker': 'mood moods feelings emotions', breathing: 'breathing breathe breathwork', sounds: 'sounds noise rain ambience',
+  relationships: 'birthdays anniversaries', 'ready-messages': 'scripts messages texts',
+  chores: 'chores errands', 'home-repairs': 'repairs maintenance diy', garden: 'garden gardening plants', vehicles: 'car cars vehicle mot mileage',
+  'digital-life': 'passwords documents', travel: 'travel travelling trips trip vacation abroad', 'packing-list': 'packing suitcase', 'bucket-list': 'bucket', hobbies: 'hobby hobbies',
+  'vision-board': 'vision', gratitude: 'gratitude grateful thankful', reflection: 'reflection reflect', quotes: 'quotes', wins: 'wins achievements',
+  career: 'career promotion cv', 'sketch-pad': 'sketch drawing', decisions: 'decisions decide deciding indecisive', countdowns: 'countdown',
+  'gift-list': 'gifts presents', 'guest-list': 'guests rsvp', vendors: 'vendors suppliers', speeches: 'speech vows', 'name-change': 'name change surname',
+  invoices: 'invoices', royalties: 'royalties', sponsorships: 'sponsors sponsorship brand deals',
+};
+// A look or a world, when that's what someone asks for.
+const LOOK_WORDS: Record<string, { words: string; why: string }> = {
+  'bramble-and-ink-wildwood-almanac': { words: 'fairy fairies fairycore cottagecore forest woodland witchy', why: 'A full life planner in a wildwood fairycore world.' },
+};
+// Made for one occasion or season: a birth planner's symptom page isn't for chronic pain.
+const ONE_TOPIC = new Set(['wedding', 'hen', 'baby', 'heat', 'holidays', 'party', 'booklaunch']);
+const SIZE_NEED = { whole: 0.55, section: 0.35, small: 0 };
+const SIZE_WORD = { whole: 2.4, section: 2, small: 1 };
 
 const NEED = new Map(AREAS.flatMap(a => a.needs.map(n => [n.id, { ...n, area: a.id }] as const)));
 export const needById = (id: string) => NEED.get(id);
@@ -164,7 +177,7 @@ export type Profile = {
   slug: string; job: string; format: RealFormat | 'web'; style?: RealStyle; spoons: number; series?: string; price: number;
   needs: Map<string, { strength: number; why?: string }>;
   name: string; text: string;
-  tags: { words: string; why: string }[];
+  tags: { words: string; why: string; weight: number }[];
 };
 
 const cache = new WeakMap<Product, Profile>();
@@ -175,8 +188,6 @@ export function profileOf(p: Product): Profile {
   const text = plain([p.name, p.tagline, p.seoTitle, p.seoDescription].filter(Boolean).join(' . '));
   const needs = new Map<string, { strength: number; why?: string }>();
   for (const h of HAND.get(p.slug) ?? []) needs.set(h.need, { strength: Math.max(0.4, 1 - h.at * 0.12), why: h.why });
-  // What's inside it counts too, after the tools made for the job.
-  for (const i of INSIDE[p.slug] ?? []) if (i.need && !needs.has(i.need)) needs.set(i.need, { strength: 0.35, why: i.why });
   // Not in the hand-made lists yet: go by its own words, a little less sure.
   if (!HAND.has(p.slug)) {
     if (p.productType === 'template') {
@@ -187,12 +198,23 @@ export function profileOf(p: Product): Profile {
         .forEach((n, i) => needs.set(n, { strength: 0.75 - i * 0.12 }));
     }
   }
+  // What's inside it counts too, after the tools made for the job. Not for
+  // websites, press kits, invitations or stream overlays: their parts are for an audience.
+  const inside = p.productType === 'template' || ['invitations', 'streaming-creators'].includes(p.category) ? [] : [...insideOf(p.slug)].sort((a, b) => SIZE_NEED[b.size] - SIZE_NEED[a.size]);
+  const oneTopic = (HAND.get(p.slug) ?? []).some(h => ONE_TOPIC.has(h.need));
+  if (!oneTopic) for (const i of inside) {
+    const need = PART_NEED[i.part];
+    if (need && i.size !== 'small' && !needs.has(need)) needs.set(need, { strength: SIZE_NEED[i.size], why: firstSentence(i.what) });
+  }
   const job = JOB_OF.get(p.slug)
     ?? (p.productType === 'template' ? `${isKit ? 'press' : 'site'}:${p.category}` : p.category === 'invitations' ? 'invite' : p.category === 'streaming-creators' ? 'overlay' : `new:${[...needs.keys()][0] ?? p.category}`);
   const out: Profile = {
     slug: p.slug, job, format: PEN.has(p.slug) ? 'pen' : formatOf(p), style: styleOf(p.slug) as RealStyle | undefined,
     spoons: spoonsFor(p), series: seriesOf(p.slug)?.id, price: p.price, needs, name: plain(p.name), text,
-    tags: (INSIDE[p.slug] ?? []).map(i => ({ words: plain(`${i.tag} ${i.words ?? ''}`), why: i.why })),
+    tags: [
+      ...(LOOK_WORDS[p.slug] ? [{ ...LOOK_WORDS[p.slug], words: plain(LOOK_WORDS[p.slug].words), weight: 2.4 }] : []),
+      ...inside.flatMap(i => PART_WORDS[i.part] && !needs.has('heat') ? [{ words: plain(PART_WORDS[i.part]! + (/affirmation/i.test(i.what) ? ' affirmations' : '')), why: firstSentence(i.what), weight: SIZE_WORD[i.size] }] : []),
+    ],
   };
   cache.set(p, out);
   return out;
@@ -232,13 +254,16 @@ const STYLE_FIT: Record<RealStyle, string> = { calm: 'Calm and simple', playful:
 
 type Scored = { p: Product; f: Profile; score: number; covers: string[] };
 
-const stemOf = (w: string) => ` ${w.length > 6 ? w.slice(0, w.length - 2) : w}`;
-/** strict: only its name and what's inside count, not a word that happens to be in its blurb. */
-function wordScore(f: Profile, words: string[], strict = false) {
+// "workouts" finds "workout", but "car" must not find "career".
+const stemOf = (w: string) => w.length > 6 ? ` ${w.slice(0, w.length - 2)}` : w.length > 4 ? ` ${w}` : ` ${w} `;
+const tagHit = (f: Profile, w: string) => f.tags.find(t => t.words.includes(stemOf(w)));
+/** blurb: also count a word that's only in its description. common: words too many descriptions use, so only what's inside counts. */
+function wordScore(f: Profile, words: string[], { blurb = true, common = [] as string[] } = {}) {
   let hits = 0;
   for (const w of words) {
-    const stem = stemOf(w);
-    if (f.name.includes(stem)) hits += 2.5; else if (f.tags.some(t => t.words.includes(stem))) hits += 2; else if (!strict && f.text.includes(stem)) hits++;   // in its name = it's about that
+    const tag = tagHit(f, w)?.weight ?? 0;
+    const text = common.includes(w) ? 0 : f.name.includes(stemOf(w)) ? 2.5 : blurb && f.text.includes(stemOf(w)) ? 1 : 0;   // in its name = it's about that
+    hits += Math.max(tag, text);
   }
   return hits;
 }
@@ -246,9 +271,10 @@ function wordScore(f: Profile, words: string[], strict = false) {
 function score(ask: Ask, products: Product[], now: Date): Scored[] {
   // A word half the shop uses ("track", "simple") says nothing about what someone wants.
   const live = products.filter(buyable);
-  const words = (ask.words ?? []).filter(w => live.filter(p => wordScore(profileOf(p), [w]) > 0).length <= Math.max(3, live.length * 0.08));
+  const words = ask.words ?? [];
+  const common = words.filter(w => live.filter(p => (profileOf(p).name + profileOf(p).text).includes(stemOf(w))).length > Math.max(3, live.length * 0.08));
   // "Period" only lives inside two planners: nothing made for that need mentions it, so those two go first.
-  const onlyInside = words.filter(w => !live.some(p => { const f = profileOf(p); return ask.needs.some(n => (f.needs.get(n)?.strength ?? 0) > 0.35) && (f.name + f.text).includes(stemOf(w)); }));
+  const onlyInside = words.filter(w => !common.includes(w) && !live.some(p => { const f = profileOf(p); return ask.needs.some(n => (f.needs.get(n)?.strength ?? 0) > 0.35) && (f.name + f.text).includes(stemOf(w)); }));
   return live.flatMap(p => {
     if (ask.not?.includes(p.slug)) return [];
     const f = profileOf(p);
@@ -257,12 +283,12 @@ function score(ask: Ask, products: Product[], now: Date): Scored[] {
     const covers = ask.needs.filter(n => f.needs.has(n));
     // What it's for comes first. The second thing they said counts nearly as much as the first.
     let s = covers.reduce((t, n) => t + f.needs.get(n)!.strength * (10 - ask.needs.indexOf(n)), 0);
-    const hits = wordScore(f, words, !ask.needs.length);
+    const hits = wordScore(f, words, { blurb: ask.needs.length > 0, common });
     // Two good answers beat two and a filler: it has to help with something they
     // asked for, or, when all we have is their words, be about one of them.
     if (!covers.length && (ask.needs.length || hits < 1)) return [];
     s += Math.min(hits, 4) * (ask.needs.length ? 1.2 : 3);
-    if (covers.length && f.tags.some(t => onlyInside.some(w => t.words.includes(stemOf(w))))) s += 8;
+    if (covers.length && onlyInside.some(w => tagHit(f, w))) s += 8;
     if (f.format !== 'web') {
       if (ask.format) s += f.format === ask.format ? 4.5 : -4;
       if (ask.energy) s += f.spoons <= ask.energy ? (ask.energy === 1 ? 2.5 : 0.5) : -2.5 * (f.spoons - ask.energy);
@@ -315,8 +341,9 @@ export function justOutside(ask: Ask, products: Product[], picks: Pick[], now = 
 }
 
 function whyFor(c: Scored, ask: Ask) {
-  const inside = !c.covers.length && c.f.tags.find(t => ask.words?.some(w => t.words.includes(stemOf(w))));
-  if (inside) return inside.why;
+  // They named something that's only one part of it: say so.
+  const inside = ask.words?.map(w => tagHit(c.f, w)).find(Boolean);
+  if (inside && !c.covers.some(n => c.f.needs.get(n)!.strength > SIZE_NEED.section)) return inside.why;
   const need = c.covers[0] ?? [...c.f.needs].sort((a, b) => b[1].strength - a[1].strength)[0]?.[0];
   return (need && c.f.needs.get(need)?.why) || firstSentence(c.p.tagline);
 }

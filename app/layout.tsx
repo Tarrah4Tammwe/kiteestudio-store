@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './depth.css';
 import { CartProvider } from '@/lib/cartContext';
 import { CalmBanner } from '@/components/CalmToggle';
 import Nav from '@/components/Nav';

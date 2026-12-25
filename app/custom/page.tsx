@@ -5,6 +5,7 @@ import CustomEnquiryForm from '@/components/CustomEnquiryForm';
 import { getSettings } from '@/lib/customOrders';
 import LocalPrice from '@/components/LocalPrice';
 import FounderStamp from '@/components/FounderStamp';
+import { Dome, Medal, type MedalIcon } from '@/components/Medal';
 import ReferralBanner from '@/components/ReferralBanner';
 import { launchOn } from '@/lib/estimate';
 import { CLIENT_PCT, REWARD_PCT } from '@/lib/referrals';
@@ -22,6 +23,8 @@ export const metadata: Metadata = {
 const Star = ({ size = 22, color = 'var(--gold)' }: { size?: number; color?: string }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><polygon fill={color} points="12,0 13.8,7.8 20.5,3.5 16.2,10.2 24,12 16.2,13.8 20.5,20.5 13.8,16.2 12,24 10.2,16.2 3.5,20.5 7.8,13.8 0,12 7.8,10.2 3.5,3.5 10.2,7.8" /></svg>
 );
+
+const TIER_ICON: Record<string, MedalIcon> = { mini: 'phone', site: 'site', 'site-plus': 'business', app: 'app', shop: 'shop', ai: 'spark', essentials: 'heart', growth: 'grow', 'shop-care': 'shop' };
 
 const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 
@@ -83,6 +86,7 @@ export default async function CustomWorkPage() {
           <div className="cw-tiers">
             {s.tiers.map(t => (
               <div key={t.id} className="cw-tier">
+                <Dome i={TIER_ICON[t.id] ?? 'spark'} />
                 <h3>{t.name}</h3>
                 <p>{t.blurb}</p>
                 <div className="cw-price">From {pounds(t.from)} <LocalPrice gbp={t.from} /></div>
@@ -97,8 +101,8 @@ export default async function CustomWorkPage() {
         <div className="container">
           <div className="section-head"><div><h2 id="have-title">Already have a website?</h2><p>Book just the part you need. It doesn’t matter who built it.</p></div><Link href="/services" className="more">All services →</Link></div>
           <div className="cw-have-grid">
-            {[['/services/seo', 'Get found', 'SEO for Google, Bing and AI search', 'seo-check'], ['/services/copywriting', 'Get the words right', 'Copy polished, or written for you', 'words-polish'], ['/services#build', 'Add a working part', 'Booking, payments, a blog, client logins', 'blog']].map(([href, t, d, id]) => (
-              <Link key={href} href={href} className="cw-have-card"><strong>{t}</strong><span>{d}</span><b>From £{service(id)!.price} <span aria-hidden="true">→</span></b></Link>
+            {[['/services/seo', 'Get found', 'SEO for Google, Bing and AI search', 'seo-check', 'search'], ['/services/copywriting', 'Get the words right', 'Copy polished, or written for you', 'words-polish', 'words'], ['/services#build', 'Add a working part', 'Booking, payments, a blog, client logins', 'blog', 'plus']].map(([href, t, d, id, icon]) => (
+              <Link key={href} href={href} className="cw-have-card"><Medal i={icon as MedalIcon} /><strong>{t}</strong><span>{d}</span><b>From £{service(id)!.price} <span aria-hidden="true">→</span></b></Link>
             ))}
           </div>
         </div>
@@ -135,6 +139,7 @@ export default async function CustomWorkPage() {
           <div className="cw-tiers cw-care">
             {s.care.map(c => (
               <div key={c.id} className="cw-tier">
+                <Medal i={TIER_ICON[c.id] ?? 'heart'} />
                 <h3>{c.name}</h3>
                 <p>{c.blurb}</p>
                 <div className="cw-price">{pounds(c.price)} a month <LocalPrice gbp={c.price} /></div>

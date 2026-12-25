@@ -5,8 +5,8 @@ import InterestPicker from './InterestPicker';
 
 // Email sign-up used on freebie pages, at the end of guides, and in the footer.
 // The consent box starts unticked (UK marketing email rules).
-export default function SignupForm({ freebie, source, button = 'Send it to me', compact = false, ask, wide = false }: {
-  freebie?: string; source: string; button?: string; compact?: boolean; ask?: boolean; wide?: boolean;
+export default function SignupForm({ freebie, source, button = 'Send it to me', compact = false, ask, wide = false, row = false }: {
+  freebie?: string; source: string; button?: string; compact?: boolean; ask?: boolean; wide?: boolean; row?: boolean;
 }) {
   const showAsk = ask ?? !compact; // the footer stays small; it asks on the thank-you page instead
   const [interests, setInterests] = useState<string[]>([]);
@@ -37,7 +37,7 @@ export default function SignupForm({ freebie, source, button = 'Send it to me', 
     border: '1px solid var(--border-mid, var(--border))', fontSize: compact ? 14 : 16, fontFamily: 'var(--font-body)',
   };
   return (
-    <form onSubmit={submit} style={{ display: 'grid', gap: compact ? 8 : 12, maxWidth: wide ? 'none' : compact ? 320 : 460 }}>
+    <form onSubmit={submit} className={row ? 'signup-row' : undefined} style={{ display: 'grid', gap: compact ? 8 : 12, maxWidth: wide || row ? 'none' : compact ? 320 : 460 }}>
       {!compact && (
         <label style={{ display: 'grid', gap: 6, color: 'var(--cream-dim)', fontSize: 14 }}>First name (optional)
           <input value={firstName} onChange={e => setFirstName(e.target.value)} autoComplete="given-name" style={input} />

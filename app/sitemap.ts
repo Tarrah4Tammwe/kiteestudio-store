@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getLiveProducts } from '@/lib/db';
-import { COLLECTIONS, DEPARTMENTS } from '@/lib/catalog';
+import { COLLECTIONS, DEPARTMENTS, sectionsIn } from '@/lib/catalog';
 import { LISTED_FREEBIES } from '@/lib/freebies';
 import { publishedGuides } from '@/lib/guides';
 
@@ -43,9 +43,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (inDept.length === 0) return [];
       return [
         { url: `${base}/shop/${d.id}`, changeFrequency: 'weekly' as const, priority: 0.85 },
-        ...d.categories
-          .filter(c => inDept.some(p => d.categoryOf(p) === c.id))
-          .map(c => ({ url: `${base}/shop/${d.id}/${c.id}`, changeFrequency: 'weekly' as const, priority: 0.75 })),
+        ...sectionsIn(d, products)
+          .map(c => ({ url: `${base}${c.href}`, changeFrequency: 'weekly' as const, priority: 0.75 })),
       ];
     }),
     { url: `${base}/shop/collections`, changeFrequency: 'monthly' as const, priority: 0.6 },

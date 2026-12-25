@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { getLiveProductBySlug, getLiveProducts } from '@/lib/db';
 import SmartRow from '@/components/SmartRow';
 import { profileOf, suggestFor } from '@/lib/suggest';
-import { categoryHref, departmentOf } from '@/lib/catalog';
+import { categoryHref, departmentOf, sectionLabel } from '@/lib/catalog';
 import ProductGallery from '@/components/ProductGallery';
 import AddToCartSection from '@/components/AddToCartSection';
 import OfferNote from '@/components/OfferNote';
@@ -86,7 +86,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     image: images,
     sku: p.slug,
     url,
-    category: p.categoryLabel,
+    category: sectionLabel(p),
     brand: { '@type': 'Brand', name: 'KiTee Studio' },
     ...(p.price > 0 && {
       offers: {
@@ -140,7 +140,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://kiteestudio.com' },
       { '@type': 'ListItem', position: 2, name: 'Shop', item: 'https://kiteestudio.com/shop' },
       { '@type': 'ListItem', position: 3, name: departmentOf(p).label, item: `https://kiteestudio.com/shop/${departmentOf(p).id}` },
-      { '@type': 'ListItem', position: 4, name: p.categoryLabel, item: `https://kiteestudio.com${categoryHref(p)}` },
+      { '@type': 'ListItem', position: 4, name: sectionLabel(p), item: `https://kiteestudio.com${categoryHref(p)}` },
       { '@type': 'ListItem', position: 5, name: p.name, item: `https://kiteestudio.com/products/${p.slug}` },
     ],
   };
@@ -172,7 +172,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <nav style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--cream-muted)', display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
             <Link href="/shop">Shop</Link><span>›</span>
             <Link href={`/shop/${departmentOf(p).id}`}>{departmentOf(p).label}</Link><span>›</span>
-            <Link href={categoryHref(p)}>{p.categoryLabel}</Link><span>›</span>
+            <Link href={categoryHref(p)}>{sectionLabel(p)}</Link><span>›</span>
             <span style={{ color: 'var(--cream-dim)' }}>{p.name}</span>
           </nav>
         </div>
@@ -190,7 +190,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
             {/* Details */}
             <div>
-              <div className="eyebrow">{p.categoryLabel}</div>
+              <div className="eyebrow">{sectionLabel(p)}</div>
               <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(36px, 4vw, 60px)', fontWeight: 600, color: 'var(--cream)', lineHeight: 1.05, marginBottom: '12px' }}>
                 {p.name}
                 {/* "Life Coach" alone doesn't say what it is, to a reader or to Google. */}

@@ -4,6 +4,7 @@ import type { Product } from '@/lib/products';
 import HoverMedia from './HoverMedia';
 import SpoonMeter from './SpoonMeter';
 import LocalPrice from './LocalPrice';
+import { sectionLabel } from '@/lib/catalog';
 import { spoonsFor, usesSpoonMethod } from '@/lib/spoons';
 
 /** note: why this one is being suggested here, shown instead of its category and tagline. */
@@ -16,7 +17,7 @@ export default function ProductCard({ product: p, note }: { product: Product; no
         {p.badge && <span className="badge">{p.badge}</span>}
       </div>
       <div className="product-card-body">
-        <div className="product-card-cat">{note?.tag ?? p.categoryLabel}</div>
+        <div className="product-card-cat">{note?.tag ?? sectionLabel(p)}</div>
         <div className="product-card-name">{p.name}</div>
         {note ? <div className="product-card-tagline is-note">{note.why}</div> : <div className="product-card-tagline">{p.tagline}</div>}
         <div className="product-card-spoons">

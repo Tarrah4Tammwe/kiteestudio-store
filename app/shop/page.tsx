@@ -3,6 +3,7 @@ import { share } from '@/lib/seo';
 import { getLiveProducts } from '@/lib/db';
 import ShopHome from '@/components/ShopHome';
 import ShopBrowse, { parseSort } from '@/components/ShopBrowse';
+import { searchProducts } from '@/lib/shopSearch';
 import { parseSpoons } from '@/lib/spoons';
 
 type Props = { searchParams: Promise<{ q?: string | string[]; sort?: string | string[]; spoons?: string | string[] }> };
@@ -16,8 +17,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   if (!q && parseSpoons(sp.spoons)) return { title: 'Shop by energy', robots: { index: false, follow: true }, alternates: { canonical: 'https://kiteestudio.com/shop' } };
   if (q) return { title: `Search: ${q}`, robots: { index: false, follow: true }, alternates: { canonical: 'https://kiteestudio.com/shop' } };
   return {
-    title: 'Shop — Apps, Website Templates & Press Kits',
-    description: 'Shop offline apps, SiteFill™ website templates and press kits from KiTee Studio. Browse by category or by how today feels. Buy once, own forever, no subscription.',
+    title: 'Shop — Apps, Planners, Website Templates & Press Kits',
+    description: 'Shop offline apps, digital planners, business starter kits and website templates from KiTee Studio. Browse by section or search. Buy once, no subscription.',
     alternates: { canonical: 'https://kiteestudio.com/shop' },
     ...share({
       title: 'KiTee Studio Shop — Apps, Website Templates & Press Kits',
@@ -55,17 +56,14 @@ export default async function ShopPage({ searchParams }: Props) {
 
   if (!q) return <ShopHome products={products} />;
 
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = products.filter(p => {
-    const text = [p.name, p.tagline, p.description, p.categoryLabel, ...p.features].join(' ').toLowerCase();
-    return words.every(w => text.includes(w));
-  });
+  const { found, close } = searchProducts(q, products);
 
   return (
     <ShopBrowse
       all={products}
-      products={matches}
+      products={found}
       title={`Results for “${q}”`}
+      description={close && found.length > 0 ? 'Nothing matched every word, so here’s what comes closest.' : undefined}
       crumbs={[{ href: '/shop', label: 'Shop' }, { label: 'Search' }]}
       activeHref=""
       basePath="/shop"

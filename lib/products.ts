@@ -44,7 +44,7 @@ export type Product = {
   priceId: string;         // Stripe price ID
   productType: ProductType;
   category: TemplateCategory | AppCategory | PlannerCategory;
-  categoryLabel: string;
+  categoryLabel: string;   // the shop shows the section name from lib/sections.ts instead
   categorySlug: AppCategory | TemplateCategory | PlannerCategory;
   features: string[];
   badge?: string;
@@ -60,60 +60,6 @@ export type Product = {
   fullPrice?: number;      // normal price from Admin (set by getLiveProducts); `price` is the sale price while on sale
   salePrice?: number | null;
 };
-
-// ─── Template categories ─────────────────────────────────────────────────────
-export const TEMPLATE_CATEGORIES: { id: TemplateCategory; label: string }[] = [
-  { id: 'coaches',     label: 'Coaches' },
-  { id: 'authors',     label: 'Authors' },
-  { id: 'fitness',     label: 'Fitness' },
-  { id: 'podcasters',  label: 'Podcasters' },
-  { id: 'freelancers', label: 'Freelancers' },
-  { id: 'shops',       label: 'Shops' },
-  { id: 'speakers',    label: 'Speakers' },
-  { id: 'virtual-assistants', label: 'Virtual Assistants' },
-];
-
-// ─── App categories ───────────────────────────────────────────────────────────
-export const APP_CATEGORIES: { id: AppCategory; label: string; description: string }[] = [
-  {
-    id: 'adhd-neurodivergent',
-    label: 'AuDHD & Neurodivergent',
-    description: 'Tools designed for neurodivergent brains — built by one.',
-  },
-  {
-    id: 'fitness-wellness',
-    label: 'Fitness & Wellness',
-    description: 'Track your training, your body, your recovery.',
-  },
-  {
-    id: 'productivity-daily-life',
-    label: 'Productivity & Daily Life',
-    description: 'Practical tools for the day-to-day stuff that needs to just work.',
-  },
-  {
-    id: 'business-tools',
-    label: 'Business Tools',
-    description: 'Run the business side of your business, without the spreadsheet.',
-  },
-  {
-    id: 'life-planning',
-    label: 'Life Planning',
-    description: 'Full-scope planners for the parts of life that need more than one page.',
-  },
-  {
-    id: 'streaming-creators',
-    label: 'Streaming & Creators',
-    description: 'Stream overlays and focus widgets for OBS and Streamlabs, as local files.',
-  },
-];
-
-// ─── Planners & printables categories ────────────────────────────────────────
-export const PLANNER_CATEGORIES: { id: PlannerCategory; label: string; description: string }[] = [
-  { id: 'ipad-planners', label: 'iPad & GoodNotes Planners', description: 'Hyperlinked PDF planners for GoodNotes, Notability and any PDF app.' },
-  { id: 'eink-planners', label: 'E-ink Planners', description: 'Undated, tappable planners made for reMarkable, Boox and Kindle Scribe.' },
-  { id: 'spreadsheets', label: 'Spreadsheets', description: 'Excel and Google Sheets systems that do the maths for you.' },
-  { id: 'invitations', label: 'Party Invitations', description: 'Invites you edit in your browser, then send or print. No Canva needed.' },
-];
 
 // ─── Products ─────────────────────────────────────────────────────────────────
 // Planned products that were never built. Kept here (not deleted) but left off

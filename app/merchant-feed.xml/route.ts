@@ -1,3 +1,4 @@
+import { departmentOf, sectionLabel } from '@/lib/catalog';
 import { getLiveProducts } from '@/lib/db';
 
 // Google Merchant Center product feed (free Shopping-tab listings).
@@ -21,8 +22,6 @@ export async function GET() {
   const items = products.map(p => {
     const extra = (p.gallery || []).filter(g => g !== p.image).slice(0, 10)
       .map(g => `<g:additional_image_link>${esc(BASE + g)}</g:additional_image_link>`).join('');
-    const type = p.productType === 'template' ? 'Website Templates'
-      : p.productType === 'planner' ? 'Digital Planners & Printables' : 'Digital Apps';
     return `<item>
 <g:id>${esc(p.slug)}</g:id>
 <g:title>${esc((p.seoTitle || p.name).slice(0, 150))}</g:title>
@@ -34,7 +33,7 @@ export async function GET() {
 <g:condition>new</g:condition>
 <g:brand>KiTee Studio</g:brand>
 <g:identifier_exists>no</g:identifier_exists>
-<g:product_type>${esc(`${type} > ${p.categoryLabel}`)}</g:product_type>
+<g:product_type>${esc(`${departmentOf(p).label} > ${sectionLabel(p)}`)}</g:product_type>
 ${SHIPPING}
 </item>`;
   }).join('\n');

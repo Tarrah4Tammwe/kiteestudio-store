@@ -22,9 +22,11 @@ async function sendLink(r: Referrer) {
     html: emailWrap(`<p style="font-size:16px;line-height:1.6">Hi ${esc(r.name.split(' ')[0])},<br><br>Thank you for sending people my way. Here’s your personal link:</p>
       <p style="font-size:20px;font-family:Arial,sans-serif;background:#FBF6EE;border-radius:12px;padding:14px 18px;word-break:break-all"><strong>${esc(link)}</strong></p>
       <p style="font-size:15px;line-height:1.7"><strong>How it works</strong><br>
-      • Anyone who uses your link gets <strong>${CLIENT_PCT}% off</strong> their first website or app with me. The link is remembered for 60 days. They can also just mention your code: <strong>${esc(r.code)}</strong>.<br>
+      • Anyone who uses your link gets <strong>${CLIENT_PCT}% off</strong> their first project with me: a website, an online shop, an app or a Business Kickstart, where I build a whole business from their idea. The link is remembered for 60 days. They can also just mention your code: <strong>${esc(r.code)}</strong>.<br>
+      • Know someone who only has an idea? Send them straight to Kickstart: <strong>${esc(`${link}/kickstart`)}</strong><br>
       • You earn <strong>${REWARD_PCT}%</strong> of what they pay, once they’ve paid in full and ${REFUND_DAYS} days have passed. Take it as cash, or as ${REWARD_PCT * CREDIT_MULTIPLIER}% in credit towards your own work or care plan.<br>
       • After ${PARTNER_AFTER} successful referrals you become a <strong>KiTee Partner</strong> and earn ${PARTNER_PCT}% on every referral after that.<br>
+      • It covers custom work, services and Kickstart, not the ready-made tools and templates in the shop. There’s one offer per project, so if they take a seasonal offer it replaces their ${CLIENT_PCT}%, and you still earn your reward.<br>
       • When you share the link, please say you get a reward if they go ahead (a simple “I get a thank-you if you book” is enough). Advertising rules in most countries ask for this.<br>
       • No referring yourself, and I only take on projects I’m right for, so a referral isn’t a promise of a booking.</p>
       ${emailButton(`${SITE_URL}/custom/referrals`, 'Read the full partner terms')}
@@ -99,7 +101,7 @@ export async function POST(req: NextRequest) {
         const o = await getOrder(String(body.orderId || ''));
         if (!o) return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
         if (o.quote) return NextResponse.json({ error: 'Add the referral before sending a quote, so the discount is in it.' }, { status: 400 });
-        const r = await referralFor(body.code, o.email);
+        const r = await referralFor(body.code, o.email, { offer: !!o.offer });
         if ('reason' in r) return NextResponse.json({ error: r.reason }, { status: 400 });
         o.referral = r.referral;
         await saveOrder(o);

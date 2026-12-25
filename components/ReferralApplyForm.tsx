@@ -34,7 +34,7 @@ export default function ReferralApplyForm() {
         <label>Your name<input required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} autoComplete="name" /></label>
         <label>Your email<input required type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} autoComplete="email" /></label>
       </div>
-      <label>Who might you send my way? <small>Optional. For example: “I’m a bookkeeper and my clients often ask who can build their website.”</small>
+      <label>Who might you send my way? <small>Optional. For example: “I’m a bookkeeper and my clients often ask who can build their website, or help them start a business.”</small>
         <textarea rows={4} value={f.about} onChange={e => setF({ ...f, about: e.target.value })} />
       </label>
       <label className="raf-hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={e => setF({ ...f, website: e.target.value })} /></label>

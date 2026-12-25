@@ -250,6 +250,7 @@ export function estimate(a: Answers, tiers: Tier[], depositPct: number, today = 
 // business website live in 10 working days, with the first month of
 // Essentials care included. Shown only while the offer runs.
 export const LAUNCH_ENDS = '2027-01-31';
+// The Kickstart January offer (lib/kickstart.ts) ends on the same day.
 export const launchOn = (now = new Date()) => now.toISOString().slice(0, 10) <= LAUNCH_ENDS;
 // Small sites at normal pace or slower, ready in the promised 10 working days.
 export const fitsLaunch = (a: Answers, e: Estimate) => a.type === 'site' && a.size === 'small' && e.timing.ok && e.adjust <= 0;

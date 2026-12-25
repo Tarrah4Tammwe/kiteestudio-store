@@ -33,6 +33,7 @@ const HEAR: Record<string, RegExp> = {
   calm: / ((money|bills|finances|bank|banking)( \w+){0,5} (anxi\w*|scar\w*|stress\w*|panic\w*|avoid\w*|dread\w*|worr\w*|terrif\w*)|(anxi\w*|scared|stressed|panic|avoid\w*|dread\w*|worr\w*|terrified|afraid)( \w+){0,5} (money|bills|finances|bank|banking)|dont open my (bills|post|letters)) /,
   season: / (christmas (gifts?|presents?|money|budget|shopping|spending|list)|gift (budget|list|spending|shopping)|present (list|budget)) /,
   side: / (side (hustles?|gigs?|jobs?)|(several|multiple|different|few) (incomes?|jobs|income streams)|income streams?|profits?) /,
+  uneven: / ((irregular|uneven|unpredictable|variable|inconsistent|unsteady|lumpy) (income|pay|money|earnings|wages?|work)|(income|pay|earnings|money) (goes up and down|is (irregular|uneven|unpredictable|different every month|all over the place)|comes in lumps)|feast (and|or) famine|(late|slow) (payers?|paying clients?|payments?)|clients? (who )?(pays?|paying) late|set (money )?aside for tax|between (jobs|gigs|contracts)) /,
   // energy
   burnout: / (burn(t|ed|ing)? ?out|burnouts?|cant cope|exhaust\w*|shattered|knackered|drained|running on empty|on empty|crash(ed|ing)?|shut ?downs?|no spoons|low spoons?|run ?down|worn out|completely done|fried|cant do (this|it|anything) (anymore|any more)|cant get out of bed|need (a )?rest|always tired|low energy|so tired|too tired|no energy) /,
   overwhelm: / (overwhelm\w*|overstimulat\w*|over stimulat\w*|sensory|overload\w*|meltdowns?|anxi\w*|panic\w*|calm (me )?down|too (much|loud|noisy)|ground(ing|ed)?|regulat\w*|dysregulat\w*|sooth\w*|stress(ed|ful)?) /,
@@ -96,7 +97,7 @@ export const saysWebsite = (text: string) => / (web ?site|site|web page|landing 
 
 // When a sharper need is heard, the broad one it sits inside only adds noise.
 const COVERS: [string, string[]][] = [
-  ['calm', ['overwhelm', 'overview']], ['debt', ['overview']], ['season', ['holidays', 'overview']],
+  ['calm', ['overwhelm', 'overview']], ['uneven', ['overview', 'side', 'clients']], ['debt', ['overview']], ['season', ['holidays', 'overview']],
   ['authorpress', ['booklaunch', 'reading']], ['author', ['booklaunch', 'reading']], ['booklaunch', ['reading', 'launch']],
   ['speakerpress', ['speaker']], ['wedding', ['party', 'overview', 'daily']], ['hen', ['party', 'baby', 'wedding']], ['baby', ['overview', 'daily']],
   ['class', ['study']], ['stream', ['content']], ['fitness', ['gym']], ['built-app', ['clients']],

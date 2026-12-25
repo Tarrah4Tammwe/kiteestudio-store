@@ -59,6 +59,8 @@ const DRAFT: Record<string, Spoons> = {
   'debt-payoff-guide-tracker': 2,
   'mindful-money-manager': 2,
   'the-whole-picture': 2,
+  'budget-compass': 2,
+  'feast-and-famine-income-tracker': 2,
   'holiday-budget-gift-planner': 2,
   'holiday-planner-bundle': 2,
   'wedding-week-planner': 2,

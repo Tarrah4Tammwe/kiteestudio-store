@@ -73,7 +73,7 @@ export async function fulfilSession(sessionId: string): Promise<FulfilResult & {
       const hasFile = !!ourProduct?.file_url;
       if (!hasFile) console.error(`ORDER ${order.id}: product "${order.product_name}" has no file_url — customer told file is being prepared`);
       const welcome = ourProduct?.slug ? (await getWelcome(ourProduct.slug).catch(() => ({ welcome: null }))).welcome : null;
-      const mail = buildDeliveryEmail({ orderId: order.id, productName: order.product_name, customerName: session.customer_details.name, hasFile, welcome });
+      const mail = buildDeliveryEmail({ orderId: order.id, productName: order.product_name, customerName: session.customer_details.name, hasFile, slug: ourProduct?.slug, welcome });
       const { error: mailErr } = await resend.emails.send({ from: EMAIL_FROM, to: session.customer_details.email, ...mail });
       if (mailErr) {
         console.error(`EMAIL FAILED for order ${order.id}:`, mailErr.message);

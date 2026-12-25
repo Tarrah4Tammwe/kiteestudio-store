@@ -740,7 +740,7 @@ export const INSIDE: Record<string, InsidePart[]> = {
     section('business-income', 'Who paid you, and your feast and thin months'),
     section('business-expenses', 'Work costs with receipt photos'),
     section('ready-messages', 'Messages for late payers and for finding work'),
-    small('invoices', 'A list of who owes you, and since when'),
+    section('invoices', 'Makes your invoices, and keeps track of who owes you'),
     small('notes', 'Notes you can type, draw or say'),
   ],
   'mindful-money-manager': [

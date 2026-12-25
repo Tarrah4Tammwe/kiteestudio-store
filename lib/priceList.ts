@@ -10,7 +10,7 @@ export const PRICE_LIST: Record<string, number> = {
   'gentle-home-reset': 25,
   'life-on-pause': 19,
   'reduced-service': 19,
-  'do-not-disturb': 19,
+  'do-not-disturb': 39,
   'dopamine-menu': 12,
   'rabbit-hole': 12,
   'fidget-tin': 25,

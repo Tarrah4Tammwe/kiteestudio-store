@@ -26,7 +26,7 @@ const JOBS: Record<string, string[]> = {
   unmask: ['unmasking-roadmap'],
   relate: ['audhd-relationships-playbook'],
   battery: ['social-battery-calculator'],
-  soothe: ['grounding-board', 'aura-grounding-mixer'],
+  soothe: ['grounding-board', 'do-not-disturb', 'aura-grounding-mixer'],
   heat: ['heat-wave-survival-trilogy', 'heat-fog-survival-kit', 'heat-shutdown-shield', 'heat-sleep-reset'],
   fidget: ['fidget-tin'], ideas: ['dopamine-menu'], hyperfocus: ['rabbit-hole'],
   begin: ['the-executer', 'decision-spinner'],

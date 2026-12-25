@@ -109,7 +109,7 @@ export const AREAS: Area[] = [
       { id: 'burnout', label: 'I’m burnt out, or close to it', picks: [
         { slug: 'life-on-pause', why: 'For the days you can’t. It sorts what can wait and writes the messages for you.' },
         { slug: 'reduced-service', why: 'If people still need you: the easiest version of today, with the rest cancelled.' },
-        { slug: 'do-not-disturb', why: 'If resting bores you: a hotel room with a view, a sound and room service.' },
+        { slug: 'do-not-disturb', why: 'If you can’t just rest: 13 3D places to go, from a cat asleep on your bed to the bottom of the sea.' },
         { slug: 'burnout-recovery-blueprint', why: 'It tracks where your energy goes and builds a recovery plan sized for how you feel.' },
         { slug: 'post-diagnosis-rebuild-kit', why: 'Once you have a little energy back, it helps you rebuild days that fit your brain.' },
         { slug: 'aura-grounding-mixer', why: 'Calming sound you can put on when everything feels like too much.' },
@@ -118,6 +118,7 @@ export const AREAS: Area[] = [
       ] },
       { id: 'overwhelm', label: 'I get overwhelmed and need to calm down', picks: [
         { slug: 'grounding-board', why: 'Quick, guided steps to come back to your body when overwhelm hits.' },
+        { slug: 'do-not-disturb', why: 'A sensory room on your screen, with one button that turns the light, sound and movement down.' },
         { slug: 'aura-grounding-mixer', why: 'Mix your own calming soundscape to turn the world down a bit.' },
         { slug: 'heat-shutdown-shield', why: 'Helps you catch overload early, before it turns into a shutdown.' },
         { slug: 'social-battery-calculator', why: 'Check your charge before you say yes to one more thing.' },

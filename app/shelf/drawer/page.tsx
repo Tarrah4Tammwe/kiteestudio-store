@@ -6,11 +6,15 @@ import RoomDoor from '@/components/room/RoomDoor';
 import { DrawerCode, DrawerExtras, DrawerName, DrawerLeave, DrawerLinkForm, DrawerReasons, DrawerVote } from '@/components/ShelfDrawer';
 import CommitteeJoin from '@/components/CommitteeJoin';
 import ProductCard from '@/components/ProductCard';
-import ShelfThing from '@/components/ShelfArt';
+import DrawerShelves from '@/components/DrawerShelves';
+import Bookend from '@/components/room/Bookend';
 import { sectionLabel } from '@/lib/catalog';
 import { getLiveProducts } from '@/lib/db';
-import { SUB_COOKIE, drawerState, loadRoom, myVote, subscriberFromToken } from '@/lib/drawer';
-import { freeFor, productsFor, reasonsInWords, reasonsOf, type Free } from '@/lib/forYou';
+import { SUB_COOKIE, drawerState, loadKept, loadRoom, myVote, subscriberFromToken } from '@/lib/drawer';
+import { freeFor, productsFor, reasonsInWords, reasonsOf } from '@/lib/forYou';
+import { EMPTY_ROOM } from '@/lib/room';
+import { pickOnShelf } from '@/lib/shelf';
+import { livePicks } from '@/lib/shelfStore';
 import { boughtBy, welcomeCodeLeft } from '@/lib/subscribers';
 import '../shelf.css';
 
@@ -40,11 +44,13 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const [{ items, vote }, products, room, code, owned] = await Promise.all([
-    drawerState(), getLiveProducts(), loadRoom(sub.id).catch(() => null), welcomeCodeLeft(sub).catch(() => null), boughtBy(sub).catch(() => []),
+  const [{ items, vote }, products, room, code, owned, keptIds, books] = await Promise.all([
+    drawerState(), getLiveProducts(), loadRoom(sub.id).catch(() => null), welcomeCodeLeft(sub).catch(() => null), boughtBy(sub).catch(() => []), loadKept(sub.id).catch(() => []), livePicks(),
   ]);
   const reasons = reasonsOf(sub);
   const { yours, rest } = freeFor(sub, items);
+  const things = new Map([...yours, ...rest, ...books.map(pickOnShelf)].map(i => [i.id, i]));
+  const kept = keptIds.map(id => things.get(id)).filter(i => !!i);
   const early = products.filter(p => p.earlyUntil);
   const bySlug = new Map(products.map(p => [p.slug, p]));
   const picks = productsFor(reasons, products, { owned });
@@ -81,10 +87,8 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
       </div>
 
       <div className="sh-case dw-band"><div className="container">
-        <h2>Free for you</h2>
-        <p className="sh-lead">{rest.length ? `Yours to use and keep${reasons.length ? `, chosen for ${reasonsInWords(reasons)}` : ''}.` : 'Everything free we’ve made so far. Yours to use and keep.'}</p>
-        <Shelf items={yours} name="Free for you" />
-        {rest.length > 0 && <section className="dw-band"><h2>The rest of the free things</h2><p className="sh-lead">In case one of these is just what you need today.</p><Shelf items={rest} name="The rest of the free things" /></section>}
+        <DrawerShelves yours={yours} rest={rest} kept={kept} pet={<Bookend {...(room ?? EMPTY_ROOM)} />}
+          line={rest.length ? `Yours to use and keep${reasons.length ? `, chosen for ${reasonsInWords(reasons)}` : ''}.` : 'Everything free we’ve made so far. Yours to use and keep.'} />
       </div></div>
 
       <div className="container">
@@ -103,7 +107,3 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
     </div>
   );
 }
-
-const Shelf = ({ items, name }: { items: Free[]; name: string }) => (
-  <div className="sh-row sh-wrap" tabIndex={0} role="group" aria-label={name}>{items.map((i, n) => <ShelfThing key={i.id} item={i} n={n} />)}</div>
-);

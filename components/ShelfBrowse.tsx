@@ -1,49 +1,64 @@
 'use client';
-import { useEffect, useState } from 'react';
-import type { Pick } from '@/lib/shelf';
-import ShelfThing, { COLOURS, type OnShelf } from './ShelfArt';
+import Link from 'next/link';
+import { useEffect, useState, type ReactNode } from 'react';
+import { COMMITTEE } from '@/lib/committee';
+import BookShelf from './BookShelf';
+import type { OnShelf } from './ShelfArt';
+import { keep, unkeep } from './keep';
 
-export type ShelfRow = { id: string; name: string; line: string; items: OnShelf[]; picks: Pick[]; official?: { place: string; name: string; url: string }[] };
+export type ShelfRow = { id: string; name: string; line: string; items: OnShelf[]; end?: ReactNode; official?: { place: string; name: string; url: string }[] };
 
 const KEY = 'kt-shelf';
+const onDevice = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } };
+const saveOnDevice = (ids: string[]) => { try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch { /* private mode */ } };
 
 // The bookcase. Everything is in the page from the start (search engines and
-// people without JavaScript see it all); the filters, "Save" and tapping a
-// book spine are extras on top. Saved things stay on this device.
+// people without JavaScript see it all); the filters, opening a book and keeping
+// one are extras on top. What a member keeps goes in their drawer; anybody
+// else's stays on this device, and moves into the drawer once they join.
 export default function ShelfBrowse({ rows }: { rows: ShelfRow[] }) {
   const [show, setShow] = useState('all');
   const [saved, setSaved] = useState<string[]>([]);
-  useEffect(() => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(v)) setSaved(v); } catch { /* private mode */ } }, []);
-  const toggle = (id: string) => {
-    const next = saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id];
-    setSaved(next);
-    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* private mode */ }
+  const [member, setMember] = useState(false);
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    const here = onDevice(); setSaved(here);
+    fetch('/api/shelf/me?kept=1').then(r => r.json()).then(async (r: { subscriber: boolean; kept?: string[] }) => {
+      if (!r.subscriber || !r.kept) return;
+      setMember(true); setSaved([...new Set([...here, ...r.kept])]);
+      if (here.length && (await keep(here))) saveOnDevice([]);
+    }).catch(() => {});
+  }, []);
+  const toggle = async (id: string) => {
+    const on = !saved.includes(id), was = saved, next = on ? [id, ...saved] : saved.filter(x => x !== id);
+    setSaved(next); setMsg('');
+    if (!member) saveOnDevice(next);
+    else if (!(await (on ? keep([id]) : unkeep(id)))) { setSaved(was); setMsg('That didn’t save. Please try again in a minute.'); }
   };
-  const known = saved.filter(id => rows.some(r => r.items.some(i => i.id === id)));
   const visible = show === 'saved'
-    ? rows.map(r => ({ ...r, items: r.items.filter(i => saved.includes(i.id)), picks: [], official: undefined })).filter(r => r.items.length)
+    ? rows.map(r => ({ ...r, items: r.items.filter(i => saved.includes(i.id)), official: undefined })).filter(r => r.items.length)
     : rows.filter(r => show === 'all' || r.id === show);
-  const filters = [{ id: 'all', name: 'Everything' }, ...rows, { id: 'saved', name: `Saved (${known.length})` }];
+  const filters = [{ id: 'all', name: 'Everything' }, ...rows, { id: 'saved', name: member ? 'In my drawer' : 'Saved' }];
+  const button = (i: OnShelf) => {
+    const on = saved.includes(i.id), words = member ? (on ? 'In my drawer' : 'Keep it') : on ? 'Saved' : 'Save';
+    return <button type="button" className="sh-save" aria-pressed={on} aria-label={`${words}: ${i.name}`} onClick={() => toggle(i.id)}>{on ? '✓ ' : ''}{words}</button>;
+  };
 
   return (
     <>
       <div className="container sh-pills" role="group" aria-label="Choose a shelf">
         {filters.map(f => <button key={f.id} type="button" aria-pressed={show === f.id} onClick={() => setShow(f.id)}>{f.name}</button>)}
+        {member && <Link href="/shelf/drawer" className="sh-todrawer">Go to my drawer</Link>}
       </div>
       <div className="sh-case"><div className="container">
-        {show === 'saved' && !visible.length && <p className="sh-empty">Nothing saved yet. Tap Save under anything you want to find again. It stays on this device.</p>}
+        <p className="sh-small" role="status">{msg}</p>
+        {show === 'saved' && !visible.length && <p className="sh-empty">{member ? 'Nothing picked yet. Take a book out, tap Keep it, and it goes in your drawer.' : 'Nothing saved yet. Take a book out and tap Save, and you’ll find it here.'}</p>}
+        {show === 'saved' && !member && <p className="sh-small sh-saved">Saved on this device only. <a href="#join">Join the {COMMITTEE}</a> and they move into your own drawer, on every device.</p>}
         {visible.map(r => (
           <section key={r.id} className="sh-shelf" id={r.id}>
             <h2>{r.name}</h2>
             <p>{r.line}</p>
-            <div className="sh-row" tabIndex={0} role="group" aria-label={r.name}>
-              {r.items.map((i, n) => (
-                <ShelfThing key={i.id} item={i} n={n}>
-                  <button type="button" className="sh-save" aria-pressed={saved.includes(i.id)} aria-label={`${saved.includes(i.id) ? 'Saved' : 'Save'}: ${i.name}`} onClick={() => toggle(i.id)}>{saved.includes(i.id) ? 'Saved' : 'Save'}</button>
-                </ShelfThing>
-              ))}
-            </div>
-            {r.picks.length > 0 && <Picks picks={r.picks} shelf={r.id} />}
+            <BookShelf name={r.name} items={r.items} action={button} end={r.end} />
             {r.official && (
               <>
                 <h3 className="sh-h3">Official start-up pages</h3>
@@ -56,31 +71,6 @@ export default function ShelfBrowse({ rows }: { rows: ShelfRow[] }) {
           </section>
         ))}
       </div></div>
-    </>
-  );
-}
-
-// Book spines and link cards. Tap one to read why it's there.
-function Picks({ picks, shelf }: { picks: Pick[]; shelf: string }) {
-  const [open, setOpen] = useState(picks[0].id);
-  return (
-    <>
-      <h3 className="sh-h3">Tarrah’s books and links</h3>
-      <div className="sh-row sh-spines" role="group" aria-label="Books and links">
-        {picks.map((p, n) => (
-          <button key={p.id} type="button" className={p.kind === 'book' ? 'sh-spine' : 'sh-card'} aria-expanded={open === p.id} aria-controls={`${shelf}-${p.id}`} onClick={() => setOpen(p.id)}
-            style={p.kind === 'book' ? { backgroundColor: COLOURS[(n + 2) % COLOURS.length], height: 196 + (n * 17) % 46 } : undefined}>
-            {p.kind === 'book' ? p.title : <><b>{p.title}</b>{p.by}</>}
-          </button>
-        ))}
-      </div>
-      <div className="sh-ledge" />
-      {picks.map(p => (
-        <div key={p.id} id={`${shelf}-${p.id}`} className="sh-why" hidden={open !== p.id}>
-          <h4>{p.title}</h4><p className="sh-small">{p.by}</p><p>{p.note}</p>
-          {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">{p.kind === 'book' ? 'See the book' : 'Open it'} ↗</a>}
-        </div>
-      ))}
     </>
   );
 }

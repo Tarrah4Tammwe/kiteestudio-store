@@ -110,7 +110,7 @@ html :is(.cw-tiers:not(.cw-care), .ks-packs) { gap: 28px 20px; }
 .tc-dome svg { width: 34%; max-width: 76px; stroke-width: 1.5; filter: drop-shadow(0 0 12px rgba(255,226,150,.7)) drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
 
 /* 5. Big panels: forms, results, tables. Light body, gold rim, thick base. */
-html[data-theme="light"] :is(.cw-form-card, .ks-form-card, .sv-form, .rp-card, .rp-table, .fs, .est-result, .bc-card, .cp-card, .sh-panel, .pf-match, .ks-list, .sh-why) {
+html[data-theme="light"] :is(.cw-form-card, .ks-form-card, .sv-form, .rp-card, .rp-table, .fs, .est-result, .bc-card, .cp-card, .sh-panel, .pf-match, .ks-list) {
   background: radial-gradient(90% 60% at 10% 0%, #fff, transparent 70%), linear-gradient(170deg, #FFFDF8 0%, #FFF6E8 60%, #FBE8EF 118%);
   border: 1.5px solid #D9B45A;
   box-shadow: inset 0 2px 0 #fff, 0 6px 0 #E2C272, 0 7px 0 #A67C1A, 0 34px 50px -26px rgba(77,16,53,.5);

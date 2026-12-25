@@ -20,22 +20,22 @@ export function reasonsOf(s: Member): ReasonId[] {
 const IN_A_SENTENCE: Record<ReasonId, string> = { nd: 'neurodivergent life', everyday: 'everyday planning', moments: 'a big life moment', business: 'your business or creative work' };
 export const reasonsInWords = (r: ReasonId[]) => r.map(id => IN_A_SENTENCE[id]).join(', ').replace(/, ([^,]*)$/, ' and $1');
 
-export type Free = { id: string; type: string; name: string; line: string; href: string; for: ReasonId[]; cover?: string; face?: [string, string, string]; file?: boolean; external?: boolean };
+export type Free = { id: string; type: string; kind: string; name: string; line: string; href: string; for: ReasonId[]; cover?: string; face?: [string, string, string]; file?: boolean; external?: boolean };
 
-const printable = (f: Freebie): Free => ({ id: f.id, type: 'Printable', name: f.title, line: f.short, href: f.file, for: f.for, cover: f.cover, file: true });
-const guide = (g: Guide): Free => ({ id: `guide-${g.slug}`, type: 'Guide', name: g.title, line: g.description, href: `/guides/${g.slug}`, for: [g.group] });
+const printable = (f: Freebie): Free => ({ id: f.id, type: 'Printable', kind: 'Print', name: f.title, line: f.short, href: f.file, for: f.for, cover: f.cover, file: true });
+const guide = (g: Guide): Free => ({ id: `guide-${g.slug}`, type: 'Guide', kind: 'Guide', name: g.title, line: g.description, href: `/guides/${g.slug}`, for: [g.group] });
 
 /** Tools, printables and guides that suit them first, then all the rest. */
 export function freeFor(s: Member, drawer: DrawerItem[]): { yours: Free[]; rest: Free[] } {
   const reasons = reasonsOf(s);
   const onlyHere: Free[] = drawer.filter(i => i.live).map(i => ({
-    id: i.id, type: i.month ? `Only in here · ${i.month}` : 'Only in here', name: i.title, line: i.line, for: i.for ?? [],
+    id: i.id, kind: 'Yours', type: i.month ? `Only in here · ${i.month}` : 'Only in here', name: i.title, line: i.line, for: i.for ?? [],
     ...(i.file ? { href: `/api/shelf/drawer/${i.id}`, file: true } : { href: i.url!, external: true }),
   }));
   // Plans they were emailed after a check: theirs alone, so never in anyone else's list.
-  const plans = FREEBIES.filter(f => f.hidden && s.freebies.includes(f.id)).map(f => ({ ...printable(f), type: 'Your plan' }));
+  const plans = FREEBIES.filter(f => f.hidden && s.freebies.includes(f.id)).map(f => ({ ...printable(f), type: 'Your plan', kind: 'Yours' }));
   const all: Free[] = [
-    ...TOOLS.map(t => ({ id: t.id, type: 'Free tool', name: t.name, line: t.line, href: t.href, for: t.for, cover: t.cover, face: t.face })),
+    ...TOOLS.map(t => ({ id: t.id, type: 'Free tool', kind: 'Tool', name: t.name, line: t.line, href: t.href, for: t.for, cover: t.cover, face: t.face })),
     ...LISTED_FREEBIES.map(printable),
     ...publishedGuides().map(guide),
   ];

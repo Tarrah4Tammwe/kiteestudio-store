@@ -30,6 +30,9 @@ export type Pick = {
   live: boolean;
 };
 
+/** A book or link, as it stands on a shelf. */
+export const pickOnShelf = (p: Pick) => ({ id: p.id, name: p.title, by: p.by, kind: p.kind === 'book' ? 'Book' : 'Link', type: p.kind === 'book' ? `Tarrah’s pick · by ${p.by}` : `Tarrah’s pick · ${p.by}`, line: p.note, href: p.url || undefined, external: true });
+
 // Official pages, listed as facts rather than as recommendations.
 export const OFFICIAL_STARTS = [
   { place: 'UK', name: 'GOV.UK', url: 'https://www.gov.uk/set-up-business' },

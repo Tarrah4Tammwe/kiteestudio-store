@@ -1,3 +1,4 @@
+import { CREW, CREW_NAME } from '@/lib/crew';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
@@ -8,7 +9,7 @@ import { getLiveProducts } from '@/lib/db';
 import { SUB_COOKIE, drawerState, myVote, subscriberFromToken } from '@/lib/drawer';
 import '../shelf.css';
 
-export const metadata: Metadata = { title: 'Your subscriber drawer', robots: { index: false, follow: true } };
+export const metadata: Metadata = { title: `Your ${CREW} drawer`, robots: { index: false, follow: true } };
 export const dynamic = 'force-dynamic';
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' });
@@ -20,17 +21,17 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
   if (!sub) {
     return (
       <div className="sh-page"><div className="container sh-tool">
-        <nav className="bc" aria-label="Breadcrumb"><Link href="/shelf">The Shelf</Link> › Subscriber drawer</nav>
-        <h1>The subscriber drawer</h1>
+        <nav className="bc" aria-label="Breadcrumb"><Link href="/shelf">The Shelf</Link> › {CREW} drawer</nav>
+        <h1>The {CREW} drawer</h1>
         <p className="sh-lead">{link === 'old' ? 'That link didn’t open the drawer. Ask for a new one below.' : 'It opens with the private link in your emails.'}</p>
         <div className="sh-panel">
-          <h2 style={{ marginTop: 0 }}>Already subscribed?</h2>
+          <h2 style={{ marginTop: 0 }}>Already in the {CREW}?</h2>
           <DrawerLinkForm />
         </div>
         <div className="sh-panel">
           <h2 style={{ marginTop: 0 }}>New here?</h2>
-          <p className="sh-lead" style={{ margin: '0 0 20px' }}>Sign up free. You get new tools first, a vote on what’s made next, and {WELCOME_PERCENT}% off your first order.</p>
-          <SignupForm source="drawer" button="Sign me up" ask={false} />
+          <p className="sh-lead" style={{ margin: '0 0 20px' }}>Join the {CREW_NAME} free. You get new tools first, a vote on what’s made next, and {WELCOME_PERCENT}% off your first order.</p>
+          <SignupForm source="drawer" button="Count me in" ask={false} />
         </div>
       </div></div>
     );
@@ -45,7 +46,7 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
     <div className="sh-page"><div className="container sh-tool">
       <nav className="bc" aria-label="Breadcrumb"><Link href="/shelf">The Shelf</Link> › Your drawer</nav>
       <h1>{sub.firstName ? `${sub.firstName.split(' ')[0]}’s drawer` : 'Your drawer'}</h1>
-      <p className="sh-lead">Everything here is for subscribers. It stays open on this device.</p>
+      <p className="sh-lead">Everything here is for the {CREW_NAME}. It stays open on this device.</p>
 
       {early.length > 0 && <>
         <h2>Yours a week early</h2>

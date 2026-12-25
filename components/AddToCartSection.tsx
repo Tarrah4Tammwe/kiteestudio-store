@@ -1,4 +1,5 @@
 'use client';
+import { CREW, CREW_NAME } from '@/lib/crew';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { Product } from '@/lib/products';
@@ -27,10 +28,10 @@ export default function AddToCartSection({ product: p }: { product: Product }) {
   if (!buyable && p.earlyUntil && p.price > 0) {
     return (
       <div>
-        <p style={{ marginBottom: 14 }}>Subscribers can get this now. It opens to everyone on {new Date(p.earlyUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' })}.</p>
+        <p style={{ marginBottom: 14 }}>The {CREW_NAME} can get this now. It opens to everyone on {new Date(p.earlyUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' })}.</p>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          <Link href="/shelf#join" className="btn-gold">Sign up free to get it now</Link>
-          <Link href="/shelf/drawer" className="btn-outline">I’m already subscribed</Link>
+          <Link href="/shelf#join" className="btn-gold">Join free to get it now</Link>
+          <Link href="/shelf/drawer" className="btn-outline">I’m already in the {CREW}</Link>
         </div>
       </div>
     );

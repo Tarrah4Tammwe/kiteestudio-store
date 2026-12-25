@@ -1,3 +1,4 @@
+import { CREW } from '@/lib/crew';
 import { money } from '@/lib/sale';
 import Link from 'next/link';
 import type { Product } from '@/lib/products';
@@ -26,7 +27,7 @@ export default function ProductCard({ product: p, note }: { product: Product; no
         </div>
         <div className="product-card-footer">
           {soon
-            ? <span className="soon-label">{p.earlyUntil ? 'Subscribers first' : 'Coming soon'}</span>
+            ? <span className="soon-label">{p.earlyUntil ? `${CREW} first` : 'Coming soon'}</span>
             : <span className="product-card-price">£{money(p.price)} <LocalPrice gbp={p.price} /></span>}
           <span className="product-card-cta">View →</span>
         </div>

@@ -40,3 +40,9 @@ export function downloadUrl(orderId: string): string {
   const base = process.env.NEXT_PUBLIC_URL || 'https://kiteestudio.com';
   return `${base}/api/download?t=${createDownloadToken(orderId)}`;
 }
+
+// Opens an app in the browser instead of downloading it (lib/webApps.ts).
+export function openUrl(orderId: string, slug: string): string {
+  const base = process.env.NEXT_PUBLIC_URL || 'https://kiteestudio.com';
+  return `${base}/open/${slug}?t=${createDownloadToken(orderId)}`;
+}

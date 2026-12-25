@@ -199,7 +199,7 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
   },
   'do-not-disturb': {
     greeting: 'Good evening. Your only plan is this room.',
-    steps: [app('Do Not Disturb'), 'Tap Check in, and say what you’d like to stop thinking about.', 'Pick a room. Ring the bell when you’re bored.'],
+    steps: [`${app('Do Not Disturb')} On an iPad or iPhone, use the “Open it in your browser” link in your email.`, 'Tap Check in, and say what you’d like to stop thinking about.', 'Pick a room. Ring the bell when you’re bored.'],
     tip: 'Turn the sound up a little. The room with the cat has a real one.',
   },
   'dopamine-menu': {

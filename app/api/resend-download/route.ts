@@ -4,6 +4,7 @@ import { Resend } from 'resend';
 import { requireAdmin } from '@/lib/adminAuth';
 import { buildDeliveryEmail } from '@/lib/deliveryEmail';
 import { EMAIL_FROM } from '@/lib/mail';
+import { clear } from '@/lib/rateLimit';
 import { getWelcome } from '@/lib/welcome';
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 const resend = new Resend(process.env.RESEND_API_KEY!);
@@ -29,9 +30,12 @@ export async function POST(req: NextRequest) {
   if (!fileUrl) return NextResponse.json({ error: 'No download file attached to this product yet' }, { status: 400 });
 
   // "Give a fresh link": lets the customer download again if they hit the limit.
-  if (reset) await sb.from('orders').update({ download_count: 0 }).eq('id', order.id);
+  if (reset) {
+    await sb.from('orders').update({ download_count: 0 }).eq('id', order.id);
+    await clear('webopen', order.id);
+  }
 
-  const mail = buildDeliveryEmail({ orderId: order.id, productName: order.product_name || 'your product', customerName: order.customer_name, hasFile: true, welcome: slug ? (await getWelcome(slug).catch(() => ({ welcome: null }))).welcome : null });
+  const mail = buildDeliveryEmail({ orderId: order.id, productName: order.product_name || 'your product', customerName: order.customer_name, hasFile: true, slug, welcome: slug ? (await getWelcome(slug).catch(() => ({ welcome: null }))).welcome : null });
   const { error: mailErr } = await resend.emails.send({ from: EMAIL_FROM, to: order.customer_email, ...mail });
   if (mailErr) return NextResponse.json({ error: `The email didn't send: ${mailErr.message}` }, { status: 502 });
 

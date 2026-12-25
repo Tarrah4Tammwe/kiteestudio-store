@@ -28,6 +28,25 @@ const csp = [
   "upgrade-insecure-requests",
 ].join('; ');
 
+// Apps that open at /open/<slug> (lib/webApps.ts). They're our own files, but
+// they need things the shop doesn't: the microphone for spoken notes, sound and
+// pictures made on the device, and the music players people link.
+const openCsp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "img-src 'self' data: blob:",
+  "media-src 'self' data: blob:",
+  `connect-src 'self' data: blob: ${supabaseOrigin}`,
+  "frame-src https://open.spotify.com https://embed.music.apple.com https://widget.deezer.com https://music.amazon.com https://w.soundcloud.com https://embed.tidal.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+  "upgrade-insecure-requests",
+].join('; ');
+
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
@@ -71,6 +90,15 @@ const nextConfig = {
         source: '/admin',
         headers: [{ key: 'Cache-Control', value: 'private, no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
+      // Listed after the shop's own rules, so these win for /open.
+      {
+        source: '/open/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: openCsp },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=()' },
+        ],
+      },
+      { source: '/open-sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
       // Demo videos and listing images change only with a deploy.
       {
         source: '/videos/:path*',

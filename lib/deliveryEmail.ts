@@ -1,4 +1,5 @@
-import { downloadUrl } from './downloadToken';
+import { downloadUrl, openUrl } from './downloadToken';
+import { webApp } from './webApps';
 import { welcomeHtml, type Welcome } from './welcome';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -6,11 +7,15 @@ const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt
 // One template for the purchase email and the admin "resend" action.
 // hasFile=false -> product has no file attached yet: customer is told it is
 // on the way instead of receiving nothing (the old behaviour).
-export function buildDeliveryEmail(opts: { orderId: string; productName: string; customerName?: string | null; hasFile: boolean; welcome?: Welcome | null }) {
+export function buildDeliveryEmail(opts: { orderId: string; productName: string; customerName?: string | null; hasFile: boolean; slug?: string | null; welcome?: Welcome | null }) {
   const first = esc(opts.customerName?.split(' ')[0] || 'there');
   const name = esc(opts.productName);
   const cta = opts.hasFile
     ? `<a href="${downloadUrl(opts.orderId)}" style="display:inline-block;background:#D4AF37;color:#0F1117;font-family:'Courier New',monospace;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;padding:16px 32px;text-decoration:none;margin-bottom:32px;">Download Now →</a>`
+    : '';
+  // iPhones and iPads won't run a downloaded app, so these also open online.
+  const openHere = opts.hasFile && webApp(opts.slug)
+    ? `<p style="font-size:15px;line-height:1.7;margin:0 0 32px;"><strong style="color:#D4AF37;">On an iPad or iPhone?</strong> <a href="${openUrl(opts.orderId, opts.slug!)}" style="color:#D4AF37;">Open it in your browser</a> instead. It works on phones and computers too, and it doesn’t need the internet after the first time.</p>`
     : '';
   const body = opts.hasFile
     ? `Thank you for your purchase. Your copy of <strong style="color:#D4AF37;">${name}</strong> is ready to download.`
@@ -27,6 +32,7 @@ export function buildDeliveryEmail(opts: { orderId: string; productName: string;
   <div style="font-size:13px;color:#8A7060;margin-bottom:32px;letter-spacing:0.1em;text-transform:uppercase;">${opts.hasFile ? 'Your Download Is Ready' : 'Order Confirmed'}</div>
   <p style="font-size:16px;line-height:1.7;margin-bottom:24px;">Hi ${first},<br><br>${body}</p>
   ${cta}
+  ${openHere}
   ${welcomeHtml(opts.welcome || null)}
   <p style="font-size:13px;color:#8A7060;line-height:1.6;">${footnote}<br><br>Need help? <a href="${(process.env.NEXT_PUBLIC_URL || 'https://kiteestudio.com')}/contact" style="color:#D4AF37;">Message us here</a> and we'll reply within 2 working days. (Replies to this email aren't read.)</p>
   <div style="border-top:1px solid #2A2A2A;margin-top:40px;padding-top:20px;font-size:11px;color:#4A4A4A;font-family:'Courier New',monospace;letter-spacing:0.08em;">KiTee Studio · kiteestudio.com</div>

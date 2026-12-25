@@ -1,5 +1,5 @@
 'use client';
-import { CREW, CREW_NAME } from '@/lib/crew';
+import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
 import { unzipSync, zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { OWNER_KEY } from '@/components/VisitBeacon';
@@ -218,7 +218,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return <label className="bo-field">{label}{children}{hint && <span className="bo-hint">{hint}</span>}</label>;
 }
 function StatusTag({ s }: { s: string }) {
-  if (s === 'early') return <span className="bo-tag ok">{CREW} first</span>;
+  if (s === 'early') return <span className="bo-tag ok">{COMMITTEE} first</span>;
   return s === 'live' ? <span className="bo-tag live">Live</span> : <span className="bo-tag soon">Coming soon</span>;
 }
 function Confirm({ title, body, yes, danger, onYes, onNo, busy }: { title: string; body: ReactNode; yes: string; danger?: boolean; busy?: boolean; onYes: () => void; onNo: () => void }) {
@@ -319,7 +319,7 @@ export default function AdminPage() {
     { label: 'Support', v: { name: 'support' }, match: ['support', 'thread'] },
     { label: 'Custom orders', v: { name: 'custom' }, match: ['custom', 'project'] },
     { label: 'Referrals', v: { name: 'referrals' }, match: ['referrals'] },
-    { label: CREW_NAME, v: { name: 'subscribers' }, match: ['subscribers'] },
+    { label: COMMITTEE_NAME, v: { name: 'subscribers' }, match: ['subscribers'] },
     { label: 'The Shelf', v: { name: 'shelf' }, match: ['shelf'] },
     { label: 'Discount codes', v: { name: 'codes' }, match: ['codes'] },
     { label: 'Shop settings', v: { name: 'settings' }, match: ['settings'] },
@@ -1519,7 +1519,7 @@ function ProductView({ slug, go, run, say }: { slug: string; go: Go; run: Run; s
           <section className="bo-card bo-stack" style={{ gap: 10 }}>
             <h2 style={{ margin: 0 }}>In the shop</h2>
             <div role="radiogroup" aria-label="Who can see it" className="bo-stack" style={{ gap: 8 }}>
-              {([['live', 'Live: people can buy it'], ['early', p.earlyUntil ? `${CREW} first: opens to everyone on ${new Date(p.earlyUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : `${CREW} first: opens to everyone after a week`], ['coming-soon', 'Coming soon: shown, can’t buy']] as const).map(([v, l]) => (
+              {([['live', 'Live: people can buy it'], ['early', p.earlyUntil ? `${COMMITTEE} first: opens to everyone on ${new Date(p.earlyUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : `${COMMITTEE} first: opens to everyone after a week`], ['coming-soon', 'Coming soon: shown, can’t buy']] as const).map(([v, l]) => (
                 <label key={v} className={`bo-radio${d.status === v ? ' on' : ''}`}>
                   <input type="radio" name="status" checked={d.status === v} onChange={() => set('status', v)} /> {l}
                 </label>
@@ -1830,7 +1830,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
   return (
     <div className="bo-stack" style={{ gap: 20 }}>
       <div className="bo-between" style={{ alignItems: 'center' }}>
-        <div><h1>{CREW_NAME}</h1><div className="bo-muted">People who signed up for a freebie or your monthly email.</div></div>
+        <div><h1>{COMMITTEE_NAME}</h1><div className="bo-muted">People who signed up for a freebie or your monthly email.</div></div>
         <a className="bo-btn" href="/api/admin/subscribers?format=csv">Download list (CSV)</a>
       </div>
       <div className="bo-row" style={{ gap: 12, flexWrap: 'wrap' }}>
@@ -1854,7 +1854,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
         <Field label="Message"><textarea rows={10} value={body} onChange={e => setBody(e.target.value)} placeholder={'Hi! Here’s what’s new this month…\n\nNew guide: https://kiteestudio.com/guides/…'} /></Field>
         <label className="bo-row" style={{ gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
           <input type="checkbox" checked={addCode} onChange={e => setAddCode(e.target.checked)} style={{ marginTop: 4 }} />
-          <span>Add this month’s {CREW} code<br /><span className="bo-small">15% off, lasts 7 days. Each person gets their own code that works once, so it can’t be passed around. Made for you when you send.</span></span>
+          <span>Add this month’s {COMMITTEE} code<br /><span className="bo-small">15% off, lasts 7 days. Each person gets their own code that works once, so it can’t be passed around. Made for you when you send.</span></span>
         </label>
         <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
           <button className="bo-btn" onClick={test} disabled={busy || !subject || body.length < 10}>Send me a test</button>
@@ -2601,7 +2601,7 @@ function DrawerCard({ run }: { run: Run }) {
     setBusy(false); setAsking(null);
     if (ok) { setEdit(null); setDraft(null); load(); }
   }
-  const saveItem = (live: boolean) => act(() => api('/api/admin/drawer', { method: 'POST', json: { action: 'item', ...edit, live } }), live ? 'In the drawer.' : `Saved. The ${CREW} can’t see it.`);
+  const saveItem = (live: boolean) => act(() => api('/api/admin/drawer', { method: 'POST', json: { action: 'item', ...edit, live } }), live ? 'In the drawer.' : `Saved. The ${COMMITTEE} can’t see it.`);
   async function addFile(files: File[]) {
     const file = files[0];
     if (!file) return;
@@ -2622,10 +2622,10 @@ function DrawerCard({ run }: { run: Run }) {
     <>
       <section className="bo-card bo-stack">
         <div className="bo-between" style={{ alignItems: 'center' }}>
-          <h2 style={{ margin: 0 }}>The {CREW} drawer</h2>
+          <h2 style={{ margin: 0 }}>The {COMMITTEE} drawer</h2>
           <button className="bo-btn" onClick={() => setEdit({ ...NEW_DRAWER_ITEM, month: new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) })}>Add a freebie</button>
         </div>
-        <div className="bo-muted">Free things only the {CREW} can open. To give the {CREW} a product first, open it in Products and pick “{CREW} first”.</div>
+        <div className="bo-muted">Free things only the {COMMITTEE} can open. To give the {COMMITTEE} a product first, open it in Products and pick “{COMMITTEE} first”.</div>
         {edit && (
           <div className="bo-stack">
             <Field label="Title"><input value={edit.title} onChange={e => set({ title: e.target.value })} /></Field>
@@ -2653,7 +2653,7 @@ function DrawerCard({ run }: { run: Run }) {
         ))}</div>
       </section>
       <section className="bo-card bo-stack">
-        <h2 style={{ margin: 0 }}>What the {CREW} is voting on</h2>
+        <h2 style={{ margin: 0 }}>What the {COMMITTEE} is voting on</h2>
         {d?.vote && <>
           <div><strong>{d.vote.question}</strong> <span className="bo-small">{d.vote.open ? 'Open now' : 'Ended'} · {total} vote{total === 1 ? '' : 's'}</span></div>
           <div className="bo-list">{d.vote.options.map(o => <div key={o.id} className="bo-item" style={{ cursor: 'default' }}><span style={{ flex: 1 }}>{o.label}</span><strong>{d.counts[o.id] || 0}</strong></div>)}</div>

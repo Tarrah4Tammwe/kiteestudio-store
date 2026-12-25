@@ -1,5 +1,5 @@
 'use client';
-import { CREW, CREW_NAME } from '@/lib/crew';
+import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import SignupForm from './SignupForm';
@@ -58,9 +58,9 @@ export default function SignupPopup() {
         <div className="kt-pop-body">
           <div className="eyebrow">A little welcome ✦</div>
           <h2 id="kt-pop-title" className="kt-pop-title">{WELCOME_PERCENT}% off your first order</h2>
-          <p className="kt-pop-lead">Plus a few things only the {CREW_NAME} gets:</p>
+          <p className="kt-pop-lead">Plus a few things only the {COMMITTEE_NAME} gets:</p>
           <ul className="kt-pop-perks">
-            {[`A ${CREW}-only code every month`, 'A free guide every month, picked for you', 'New products a week early, and a vote on what’s next'].map(p =>
+            {[`A ${COMMITTEE}-only code every month`, 'A free guide every month, picked for you', 'New products a week early, and a vote on what’s next'].map(p =>
               <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
           </ul>
           <SignupForm source="popup" button={`Send me my ${WELCOME_PERCENT}% code`} compact ask wide />

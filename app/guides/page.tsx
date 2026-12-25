@@ -1,4 +1,4 @@
-import { CREW } from '@/lib/crew';
+import { COMMITTEE } from '@/lib/committee';
 import type { Metadata } from 'next';
 import { share } from '@/lib/seo';
 import Link from 'next/link';
@@ -46,7 +46,7 @@ export default function GuidesPage() {
         <div className="guide-end guide-signup">
           <div>
           <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 30, color: 'var(--cream)', margin: '0 0 8px' }}>Get the next guide by email</h2>
-          <p style={{ color: 'var(--cream-dim)', margin: '0 0 18px' }}>A guide picked for you each month, new tools before anyone else, a {CREW}-only code, and {WELCOME_PERCENT}% off your first order.</p>
+          <p style={{ color: 'var(--cream-dim)', margin: '0 0 18px' }}>A guide picked for you each month, new tools before anyone else, a {COMMITTEE}-only code, and {WELCOME_PERCENT}% off your first order.</p>
           </div>
           <SignupForm source="guides" />
         </div>

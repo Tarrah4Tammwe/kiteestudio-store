@@ -1,5 +1,5 @@
 'use client';
-import { CREW, CREW_NAME } from '@/lib/crew';
+import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
 import Link from 'next/link';
 import SignupForm from './SignupForm';
 import { WELCOME_PERCENT } from '@/lib/offers';
@@ -62,10 +62,10 @@ export default function Footer() {
           </div>
           <div className="ft-join">
             <div className="ft-join-text">
-              <strong>Join the {CREW_NAME}</strong>
-              <p>{WELCOME_PERCENT}% off your first order, a {CREW}-only code every month, new tools a week early, and a free guide picked for you.</p>
+              <strong>Join the {COMMITTEE_NAME}</strong>
+              <p>{WELCOME_PERCENT}% off your first order, a {COMMITTEE}-only code every month, new tools a week early, and a free guide picked for you.</p>
             </div>
-            <SignupForm source="footer" button="Count me in" compact row />
+            <SignupForm source="footer" button="Save me a seat" compact row />
           </div>
         </div>
 

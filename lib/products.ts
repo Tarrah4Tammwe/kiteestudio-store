@@ -881,7 +881,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/debt-payoff-guide-tracker/debt-payoff-guide-tracker-5.jpg',
       '/images/products/debt-payoff-guide-tracker/debt-payoff-guide-tracker-6.jpg',
     ],
-    video: '/videos/debt-payoff-guide-tracker-demo-2.mp4',
+    video: '/videos/debt-payoff-guide-tracker-demo-3.mp4',
     features: [
       'Multi-debt tracker grid',
       'Progress tracking toward payoff',
@@ -1032,7 +1032,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/writers-block-focus-timer/writers-block-focus-timer-5.jpg',
       '/images/products/writers-block-focus-timer/writers-block-focus-timer-6.jpg',
     ],
-    video: '/videos/writers-block-focus-timer-demo-2.mp4',
+    video: '/videos/writers-block-focus-timer-demo-3.mp4',
     features: [
       'Focus, freewrite and edit sessions',
       'Word count for each session',
@@ -1249,7 +1249,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/clientflow-tandem/clientflow-tandem-7.jpg',
       '/images/products/clientflow-tandem/clientflow-tandem-8.jpg',
     ],
-    video: '/videos/clientflow-tandem-demo-2.mp4',
+    video: '/videos/clientflow-tandem-demo-3.mp4',
     badge: 'Premium',
     features: [
       'Everything in Clientflow Tracker',
@@ -1324,7 +1324,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/grounding-board/grounding-board-8.jpg',
       '/images/products/grounding-board/grounding-board-9.jpg',
     ],
-    video: '/videos/grounding-board-demo-2.mp4',
+    video: '/videos/grounding-board-demo-3.mp4',
     sound: 'Rain, ocean swell, brown noise and a focus tone',
     features: [
       'Tap how you feel and get a guided sequence',
@@ -1402,7 +1402,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/social-battery-calculator/social-battery-calculator-6.jpg',
       '/images/products/social-battery-calculator/social-battery-calculator-7.jpg',
     ],
-    video: '/videos/social-battery-calculator-demo-2.mp4',
+    video: '/videos/social-battery-calculator-demo-3.mp4',
     features: [
       'Social battery level',
       'What drains you and what recharges you',
@@ -1436,7 +1436,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/body-double-focus-guardian/body-double-focus-guardian-4.jpg',
       '/images/products/body-double-focus-guardian/body-double-focus-guardian-5.jpg',
     ],
-    video: '/videos/body-double-focus-guardian-demo-2.mp4',
+    video: '/videos/body-double-focus-guardian-demo-3.mp4',
     sound: 'Rain, café murmur, forest birds and lo-fi hum, layered live',
     features: [
       'A buddy who works beside you',
@@ -1473,7 +1473,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/exam-revision-sprint-timer/exam-revision-sprint-timer-5.jpg',
       '/images/products/exam-revision-sprint-timer/exam-revision-sprint-timer-6.jpg',
     ],
-    video: '/videos/exam-revision-sprint-timer-demo-2.mp4',
+    video: '/videos/exam-revision-sprint-timer-demo-3.mp4',
     features: [
       'Learn, practice and review sprints by subject',
       'Countdowns to each exam',
@@ -1790,7 +1790,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/the-empress-full-life-planner/the-empress-full-life-planner-8.jpg',
       '/images/products/the-empress-full-life-planner/the-empress-full-life-planner-9.jpg',
     ],
-    video: '/videos/the-empress-full-life-planner-demo-2.mp4',
+    video: '/videos/the-empress-full-life-planner-demo-3.mp4',
     badge: 'Premium',
     features: [
       'Seven planning rooms in one app',
@@ -1879,7 +1879,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/life-coach-website-template/life-coach-website-template-8.jpg',
       '/images/products/life-coach-website-template/life-coach-website-template-9.jpg',
     ],
-    video: '/videos/life-coach-website-template-demo-2.mp4',
+    video: '/videos/life-coach-website-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1918,7 +1918,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/freelancer-website-template/freelancer-website-template-8.jpg',
       '/images/products/freelancer-website-template/freelancer-website-template-9.jpg',
     ],
-    video: '/videos/freelancer-website-template-demo-2.mp4',
+    video: '/videos/freelancer-website-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1956,7 +1956,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-website-template/author-website-template-7.jpg',
       '/images/products/author-website-template/author-website-template-8.jpg',
     ],
-    video: '/videos/author-website-template-demo-2.mp4',
+    video: '/videos/author-website-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -1994,7 +1994,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/podcast-website-template/podcast-website-template-8.jpg',
       '/images/products/podcast-website-template/podcast-website-template-9.jpg',
     ],
-    video: '/videos/podcast-website-template-demo-2.mp4',
+    video: '/videos/podcast-website-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2032,7 +2032,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/shop-website-template/shop-website-template-8.jpg',
       '/images/products/shop-website-template/shop-website-template-9.jpg',
     ],
-    video: '/videos/shop-website-template-demo-2.mp4',
+    video: '/videos/shop-website-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2070,7 +2070,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/personal-trainer-website-template/personal-trainer-website-template-8.jpg',
       '/images/products/personal-trainer-website-template/personal-trainer-website-template-9.jpg',
     ],
-    video: '/videos/personal-trainer-website-template-demo-2.mp4',
+    video: '/videos/personal-trainer-website-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2109,7 +2109,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/personal-trainer-premium-template/personal-trainer-premium-template-8.jpg',
       '/images/products/personal-trainer-premium-template/personal-trainer-premium-template-9.jpg',
     ],
-    video: '/videos/personal-trainer-premium-template-demo-2.mp4',
+    video: '/videos/personal-trainer-premium-template-demo-3.mp4',
     mockupCount: 7,
     badge: 'Premium',
     features: [
@@ -2148,7 +2148,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-premium-template/author-premium-template-8.jpg',
       '/images/products/author-premium-template/author-premium-template-9.jpg',
     ],
-    video: '/videos/author-premium-template-demo-2.mp4',
+    video: '/videos/author-premium-template-demo-3.mp4',
     mockupCount: 7,
     badge: 'Premium',
     features: [
@@ -2188,7 +2188,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/speaker-website-template/speaker-website-template-8.jpg',
       '/images/products/speaker-website-template/speaker-website-template-9.jpg',
     ],
-    video: '/videos/speaker-website-template-demo-2.mp4',
+    video: '/videos/speaker-website-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2225,7 +2225,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-press-kit-velvetheat/author-press-kit-velvetheat-7.jpg',
       '/images/products/author-press-kit-velvetheat/author-press-kit-velvetheat-8.jpg',
     ],
-    video: '/videos/author-press-kit-velvetheat-demo-2.mp4',
+    video: '/videos/author-press-kit-velvetheat-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2262,7 +2262,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-website-velvetheat-template/author-website-velvetheat-template-7.jpg',
       '/images/products/author-website-velvetheat-template/author-website-velvetheat-template-8.jpg',
     ],
-    video: '/videos/author-website-velvetheat-template-demo-2.mp4',
+    video: '/videos/author-website-velvetheat-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2301,7 +2301,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/virtual-assistant-website-template/virtual-assistant-website-template-8.jpg',
       '/images/products/virtual-assistant-website-template/virtual-assistant-website-template-9.jpg',
     ],
-    video: '/videos/virtual-assistant-website-template-demo-2.mp4',
+    video: '/videos/virtual-assistant-website-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2339,7 +2339,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/speaker-press-kit-template/speaker-press-kit-template-7.jpg',
       '/images/products/speaker-press-kit-template/speaker-press-kit-template-8.jpg',
     ],
-    video: '/videos/speaker-press-kit-template-demo-2.mp4',
+    video: '/videos/speaker-press-kit-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2374,7 +2374,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-press-kit-noir-blush-template/author-press-kit-noir-blush-template-7.jpg',
       '/images/products/author-press-kit-noir-blush-template/author-press-kit-noir-blush-template-8.jpg',
     ],
-    video: '/videos/author-press-kit-noir-blush-template-demo-2.mp4',
+    video: '/videos/author-press-kit-noir-blush-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2409,7 +2409,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-press-kit-forest-ink-template/author-press-kit-forest-ink-template-7.jpg',
       '/images/products/author-press-kit-forest-ink-template/author-press-kit-forest-ink-template-8.jpg',
     ],
-    video: '/videos/author-press-kit-forest-ink-template-demo-2.mp4',
+    video: '/videos/author-press-kit-forest-ink-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2444,7 +2444,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-press-kit-midnight-plum-template/author-press-kit-midnight-plum-template-7.jpg',
       '/images/products/author-press-kit-midnight-plum-template/author-press-kit-midnight-plum-template-8.jpg',
     ],
-    video: '/videos/author-press-kit-midnight-plum-template-demo-2.mp4',
+    video: '/videos/author-press-kit-midnight-plum-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2479,7 +2479,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/speaker-press-kit-obsidian-coral-template/speaker-press-kit-obsidian-coral-template-7.jpg',
       '/images/products/speaker-press-kit-obsidian-coral-template/speaker-press-kit-obsidian-coral-template-8.jpg',
     ],
-    video: '/videos/speaker-press-kit-obsidian-coral-template-demo-2.mp4',
+    video: '/videos/speaker-press-kit-obsidian-coral-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2514,7 +2514,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/speaker-press-kit-forest-amber-template/speaker-press-kit-forest-amber-template-7.jpg',
       '/images/products/speaker-press-kit-forest-amber-template/speaker-press-kit-forest-amber-template-8.jpg',
     ],
-    video: '/videos/speaker-press-kit-forest-amber-template-demo-2.mp4',
+    video: '/videos/speaker-press-kit-forest-amber-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2549,7 +2549,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/speaker-press-kit-dusk-violet-template/speaker-press-kit-dusk-violet-template-7.jpg',
       '/images/products/speaker-press-kit-dusk-violet-template/speaker-press-kit-dusk-violet-template-8.jpg',
     ],
-    video: '/videos/speaker-press-kit-dusk-violet-template-demo-2.mp4',
+    video: '/videos/speaker-press-kit-dusk-violet-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2584,7 +2584,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-press-kit-editorial-noir-template/author-press-kit-editorial-noir-template-7.jpg',
       '/images/products/author-press-kit-editorial-noir-template/author-press-kit-editorial-noir-template-8.jpg',
     ],
-    video: '/videos/author-press-kit-editorial-noir-template-demo-2.mp4',
+    video: '/videos/author-press-kit-editorial-noir-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2619,7 +2619,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-press-kit-warm-paper-template/author-press-kit-warm-paper-template-7.jpg',
       '/images/products/author-press-kit-warm-paper-template/author-press-kit-warm-paper-template-8.jpg',
     ],
-    video: '/videos/author-press-kit-warm-paper-template-demo-2.mp4',
+    video: '/videos/author-press-kit-warm-paper-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2654,7 +2654,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-press-kit-modern-minimal-template/author-press-kit-modern-minimal-template-7.jpg',
       '/images/products/author-press-kit-modern-minimal-template/author-press-kit-modern-minimal-template-8.jpg',
     ],
-    video: '/videos/author-press-kit-modern-minimal-template-demo-2.mp4',
+    video: '/videos/author-press-kit-modern-minimal-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2689,7 +2689,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-press-kit-fullbleed-editorial-template/author-press-kit-fullbleed-editorial-template-7.jpg',
       '/images/products/author-press-kit-fullbleed-editorial-template/author-press-kit-fullbleed-editorial-template-8.jpg',
     ],
-    video: '/videos/author-press-kit-fullbleed-editorial-template-demo-2.mp4',
+    video: '/videos/author-press-kit-fullbleed-editorial-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2724,7 +2724,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/author-press-kit-zine-collage-template/author-press-kit-zine-collage-template-7.jpg',
       '/images/products/author-press-kit-zine-collage-template/author-press-kit-zine-collage-template-8.jpg',
     ],
-    video: '/videos/author-press-kit-zine-collage-template-demo-2.mp4',
+    video: '/videos/author-press-kit-zine-collage-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2759,7 +2759,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/speaker-press-kit-bold-authority-template/speaker-press-kit-bold-authority-template-7.jpg',
       '/images/products/speaker-press-kit-bold-authority-template/speaker-press-kit-bold-authority-template-8.jpg',
     ],
-    video: '/videos/speaker-press-kit-bold-authority-template-demo-2.mp4',
+    video: '/videos/speaker-press-kit-bold-authority-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2794,7 +2794,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/speaker-press-kit-warm-grounded-template/speaker-press-kit-warm-grounded-template-7.jpg',
       '/images/products/speaker-press-kit-warm-grounded-template/speaker-press-kit-warm-grounded-template-8.jpg',
     ],
-    video: '/videos/speaker-press-kit-warm-grounded-template-demo-2.mp4',
+    video: '/videos/speaker-press-kit-warm-grounded-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2829,7 +2829,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/speaker-press-kit-clean-corporate-template/speaker-press-kit-clean-corporate-template-7.jpg',
       '/images/products/speaker-press-kit-clean-corporate-template/speaker-press-kit-clean-corporate-template-8.jpg',
     ],
-    video: '/videos/speaker-press-kit-clean-corporate-template-demo-2.mp4',
+    video: '/videos/speaker-press-kit-clean-corporate-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2864,7 +2864,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/speaker-press-kit-split-portrait-template/speaker-press-kit-split-portrait-template-7.jpg',
       '/images/products/speaker-press-kit-split-portrait-template/speaker-press-kit-split-portrait-template-8.jpg',
     ],
-    video: '/videos/speaker-press-kit-split-portrait-template-demo-2.mp4',
+    video: '/videos/speaker-press-kit-split-portrait-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -2899,7 +2899,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/speaker-press-kit-brutalist-poster-template/speaker-press-kit-brutalist-poster-template-7.jpg',
       '/images/products/speaker-press-kit-brutalist-poster-template/speaker-press-kit-brutalist-poster-template-8.jpg',
     ],
-    video: '/videos/speaker-press-kit-brutalist-poster-template-demo-2.mp4',
+    video: '/videos/speaker-press-kit-brutalist-poster-template-demo-3.mp4',
     mockupCount: 7,
     features: [
       'SiteFill™ visual editor built in',
@@ -3163,7 +3163,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/speaker-full-kit-bundle/speaker-full-kit-bundle-6.jpg',
       '/images/products/speaker-full-kit-bundle/speaker-full-kit-bundle-7.jpg',
     ],
-    video: '/videos/speaker-full-kit-bundle-demo-2.mp4',
+    video: '/videos/speaker-full-kit-bundle-demo-3.mp4',
     mockupCount: 7,
     badge: 'Bundle',
     features: [
@@ -3241,7 +3241,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/overthinkers-everything-planner/overthinkers-everything-planner-5.jpg',
       '/images/products/overthinkers-everything-planner/overthinkers-everything-planner-6.jpg',
     ],
-    video: '/videos/overthinkers-everything-planner-demo-2.mp4',
+    video: '/videos/overthinkers-everything-planner-demo-3.mp4',
     features: [
       '13 life modules in one app',
       'Book tracker with Goodreads import, plus films, TV and podcasts',
@@ -3281,7 +3281,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/type-a-ultimate-dream-planner/type-a-ultimate-dream-planner-7.jpg',
       '/images/products/type-a-ultimate-dream-planner/type-a-ultimate-dream-planner-8.jpg',
     ],
-    video: '/videos/type-a-ultimate-dream-planner-demo-2.mp4',
+    video: '/videos/type-a-ultimate-dream-planner-demo-3.mp4',
     features: [
       '13 life modules with their own sub-tabs',
       'Dashboard that greets you by name',

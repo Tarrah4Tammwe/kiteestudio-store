@@ -133,7 +133,7 @@ export default function Scene({ at, member, room, rug, sky, lamp, asleep, happy,
           </g>
         </Thing>
 
-        <Thing label="Join up the stars with the telescope" onUse={on.stars}>
+        <Thing label="Look at the stars through the telescope" onUse={on.stars}>
           <g transform={put(at.scope)}>
             <ellipse cx="4" cy="6" rx="100" ry="15" fill="url(#rm-under)" />
             <g className="rm-solid">

@@ -1,9 +1,13 @@
 import type { Mix, PetId, SoundId } from '@/lib/room';
 
 // The room's sounds: recordings by Joseph Sardin (BigSoundBank.com, CC0), apart
-// from the plucks and the snake, which are made. Nothing plays until asked, and
-// each recording is only fetched the first time it's wanted.
-const PET_CLIP: Record<PetId, string> = { cat: 'purr', dog: 'dog', rabbit: 'rabbit', gecko: 'crickets', axolotl: 'bubble', parrot: 'parrot', pig: 'pig', chicken: 'chicken', snake: 'snake' };
+// from the plucks and the gecko, which are made, and the rabbit and the snake,
+// which are made from his recordings. Nothing plays until asked, and each
+// recording is only fetched the first time it's wanted.
+// A pet's clip plays while it's being stroked, so it's what that animal sounds
+// like when it's happy: rabbits purr by softly tapping their teeth, and a snake
+// that hisses wants you to go away.
+const PET_CLIP: Record<PetId, string> = { cat: 'purr', dog: 'dog-pant', rabbit: 'rabbit-purr', gecko: 'gecko', axolotl: 'bubble', parrot: 'parrot', pig: 'pig', chicken: 'chicken', snake: 'snake-slide' };
 /** Evens the recordings out, so the same slider position sounds about as loud. */
 const TRIM: Record<SoundId, number> = { rain: 0.8, thunder: 1, fire: 1, waves: 0.9, wind: 0.8, birds: 0.8, crickets: 0.7, stream: 0.7, train: 0.9, city: 0.8 };
 
@@ -68,7 +72,7 @@ export class Speakers {
       if (v || this.loops.has(id)) this.loop(id).to((v / 10) ** 1.4 * TRIM[id], 1.4);
     }
   }
-  // A pet's own voice is kept apart from the mixer, as the gecko and the garden share the crickets.
+  // A pet's own voice is kept apart from the mixer.
   pet(id: PetId, on: boolean) {
     const key = `pet:${id}`;
     let l = this.loops.get(key);

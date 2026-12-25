@@ -16,7 +16,7 @@ import BigRug from './BigRug';
 import Jigsaw from './Jigsaw';
 import Sand from './Sand';
 import MusicBox from './MusicBox';
-import Stars from './Stars';
+import Telescope from './Telescope';
 import Decor from './Decor';
 import Mixer from './Mixer';
 import { Speakers, pluck } from './sound';
@@ -34,18 +34,18 @@ const GAMES: { id: Game; title: string; line: string; art: ReactNode }[] = [
   { id: 'jigsaw', title: 'Jigsaws', line: 'The views from the window, in pieces', art: <><path d="M8 40h20q-8-20 8-20t8 20h16v18q20-8 20 8t-20 8v18H44q8-18-8-18t-8 18H8z" fill="#3F8FA8" /><path d="M8 40h20q-8-20 8-20t8 20h16v8H8z" fill="#8FD0DE" /><path d="M66 12h26v26q-14 6-14-6-12 6-12-8z" fill="#E9B949" /></> },
   { id: 'sand', title: 'The sand garden', line: 'Rake it, put a stone down, smooth it over', art: <><rect x="6" y="20" width="88" height="62" rx="8" fill="#5A3018" /><rect x="13" y="27" width="74" height="48" rx="3" fill="#EBD3A0" /><path d="M13 36q18-6 37 0t37 0M13 46q14-5 24-1M13 57q14-4 26 1M13 67q18-6 37 0t37 0M72 45q8-3 15 1M74 57q6-3 13 0" stroke="#B8925A" strokeWidth="3" fill="none" /><ellipse cx="55" cy="51" rx="15" ry="11" fill="#5E5A66" /><path d="M46 46q6-5 14-2" stroke="#B4B0BC" strokeWidth="3" strokeLinecap="round" fill="none" /></> },
   { id: 'music', title: 'The music box', line: 'Put the pins in, wind it up', art: <><path d="M18 46L12 12h76l-6 34z" fill="#7A2A6B" /><path d="M62 18v18a6 5 0 1 1-4-5V23l-16 4v13a6 5 0 1 1-4-5V22z" fill="#F6DC8C" /><path d="M10 46h80v40H10z" fill="#9A4A30" /><path d="M18 54h64v24H18z" fill="none" stroke="#F6DC8C" strokeWidth="3" /><circle cx="50" cy="66" r="6" fill="#F6DC8C" /></> },
-  { id: 'stars', title: 'Join the stars', line: 'Real constellations, or make up your own', art: <><circle cx="50" cy="50" r="42" fill="#1B2358" /><path d="M22 58l18-20 16 12 22-22M56 50l4 24" stroke="#FFE9B5" strokeWidth="3" fill="none" />{[[22, 58, 5], [40, 38, 6], [56, 50, 5], [78, 28, 7], [60, 74, 5]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="#FFF6DC" />)}</> },
+  { id: 'stars', title: 'The telescope', line: 'The real night sky, to wander round and join up', art: <><circle cx="50" cy="50" r="42" fill="#1B2358" /><path d="M22 58l18-20 16 12 22-22M56 50l4 24" stroke="#FFE9B5" strokeWidth="3" fill="none" />{[[22, 58, 5], [40, 38, 6], [56, 50, 5], [78, 28, 7], [60, 74, 5]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="#FFF6DC" />)}</> },
   { id: 'rug', title: 'The big rug', line: 'Made by all of us, a square a day', art: <><ellipse cx="50" cy="52" rx="46" ry="32" fill="#E9B949" /><ellipse cx="50" cy="52" rx="39" ry="26" fill="#A31F4F" /><path d="M50 27v50M12 52h76M31 30v44M69 30v44" stroke="#FBF1DA" strokeWidth="3" strokeDasharray="5 4" /></> },
 ];
 
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const skyNow = (): Sky => { const h = new Date().getHours(); return h >= 7 && h < 16 ? 'day' : h >= 5 && h < 20 ? 'dusk' : 'night'; };
 
-function Sheet({ title, onClose, wide, side, back = 'Back to the room', children }: { title: string; onClose: () => void; wide?: boolean; side?: boolean; back?: string; children: ReactNode }) {
+function Sheet({ title, onClose, wide, side, full, back = 'Back to the room', children }: { title: string; onClose: () => void; wide?: boolean; side?: boolean; full?: boolean; back?: string; children: ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => { const d = box.current; d?.showModal(); return () => d?.close(); }, []);
   return (
-    <dialog ref={box} className={`rm-sheet${wide ? ' is-wide' : ''}${side ? ' is-side' : ''}`} aria-labelledby="rm-title" onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target === box.current) onClose(); }}>
+    <dialog ref={box} className={`rm-sheet${wide ? ' is-wide' : ''}${side ? ' is-side' : ''}${full ? ' is-full' : ''}`} aria-labelledby="rm-title" onCancel={e => { e.preventDefault(); onClose(); }} onClick={e => { if (e.target === box.current) onClose(); }}>
       <div className="rm-in">
         <div className="rm-top"><h2 id="rm-title" tabIndex={-1} autoFocus>{title}</h2><button type="button" className="rm-btn" onClick={onClose}>{back}</button></div>
         {children}
@@ -196,7 +196,7 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
       {panel === 'games' && <Sheet wide title="What do you fancy?" onClose={close}>
         <div className="rm-games">{games.map(g => <button key={g.id} type="button" onClick={() => setPanel(g.id)}><svg viewBox="0 0 100 100" aria-hidden="true">{g.art}</svg><span><strong>{g.title}</strong>{g.line}</span></button>)}</div>
       </Sheet>}
-      {title && <Sheet wide title={panel === 'blanket' ? `A blanket for ${named || 'the Chair'}` : title} onClose={close}>
+      {title && <Sheet wide full={panel === 'stars'} title={panel === 'blanket' ? `A blanket for ${named || 'the Chair'}` : title} onClose={close}>
         {panel === 'links' && <Links day={localDay()} sound={sound} />}
         {panel === 'pairs' && <Pairs sound={sound} />}
         {panel === 'lanterns' && <Lanterns sound={sound} />}
@@ -205,7 +205,7 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
         {panel === 'jigsaw' && <Jigsaw files={files} view={room.view} sky={sky ?? 'day'} sound={sound} />}
         {panel === 'sand' && <Sand sound={sound} />}
         {panel === 'music' && <MusicBox sound={sound} onSound={setSound} />}
-        {panel === 'stars' && <Stars sound={sound} />}
+        {panel === 'stars' && <Telescope files={files} sound={sound} lit={room.lit} own={room.own} onLit={id => change({ lit: [...new Set([...room.lit, id])] })} onOwn={own => change({ own })} />}
         {panel === 'rug' && rug && <BigRug rug={rug} sound={sound} onAdd={stitch} />}
         {panel === 'blanket' && <Blanket quilt={room.quilt} who={named || 'the Chair'} sound={sound} onGive={q => { change({ quilt: q }); setPanel(null); say(!q ? `${who} has returned the blanket. Slightly warm.` : room.pet === 'pig' ? 'A pig in a blanket. The Chair has heard that one, and approves.' : `${who} approves. That is the highest honour available.`); }} />}
       </Sheet>}

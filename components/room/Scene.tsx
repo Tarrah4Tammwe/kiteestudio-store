@@ -1,18 +1,19 @@
 import type { KeyboardEvent, ReactNode } from 'react';
-import { findById, petOf, type Find, type Room, type Rug, type Sky } from '@/lib/room';
+import { FROM_PARCEL, findById, petOf, type Find, type Room, type Rug, type Sky } from '@/lib/room';
 import Home from './Home';
+import { FairyLights, ParcelArt, RecordPlayer } from './Festoon';
 import { Square } from './QuiltArt';
 import type { Plan } from './Walls';
 
 // The furniture. Each piece stands on 0,0 and is put in place by `layout`, which
 // spreads everything across whatever shape of screen there is.
 type Spot = [number, number, number];
-export type Layout = Plan & { chair: Spot; sign: Spot; lantern: Spot; stand: Spot; wool: Spot; box2: Spot; scope: Spot; find: Spot; table: Spot | null; shelf: Spot | null; rug: number };
+export type Layout = Plan & { chair: Spot; sign: Spot; lantern: Spot; stand: Spot; wool: Spot; box2: Spot; scope: Spot; find: Spot; parcel: Spot; table: Spot | null; shelf: Spot | null; rug: number };
 
 export function layout(w: number, h: number): Layout {
   if (w / h < 1.08) return {
     box: [800, 1300], floor: 984, glass: [62, 158, 738, 590], spring: 262, drape: 78, hem: 640, lamp: [92, 678, 0.92], rug: 1,
-    sign: [400, 66, 0.8], shelf: null, table: null, stand: [92, 1030, 0.92], lantern: [716, 300, 0.6], chair: [404, 1118, 1], scope: [706, 1066, 0.84], wool: [128, 1236, 0.82], box2: [672, 1240, 0.82], find: [404, 1250, 1],
+    sign: [400, 66, 0.8], shelf: null, table: null, stand: [92, 1030, 0.92], lantern: [716, 300, 0.6], chair: [404, 1118, 1], scope: [706, 1066, 0.84], wool: [128, 1236, 0.82], box2: [672, 1240, 0.82], find: [404, 1250, 1], parcel: [404, 1262, 1.1],
   };
   const W = Math.round(Math.max(1250, Math.min(2300, (900 * w) / h))), s = Math.max(0.8, Math.min(1.06, W / 1650)), narrow = W < 1480;
   const x1 = Math.round(Math.min(1010, W * 0.485)), side = narrow ? 0.78 : 0.92, chair = Math.round(W * (narrow ? 0.605 : 0.632)), right = W - 26 - 196 * side;
@@ -21,7 +22,7 @@ export function layout(w: number, h: number): Layout {
     sign: [chair, 92, narrow ? 0.76 : 0.9], shelf: [right, narrow ? 276 : 268, side], table: [right, 806, side], stand: [106, 806, 1.02],
     lantern: narrow ? [x1 - 74, 196, 0.56] : [(chair + 180 + right - 196 * side) / 2 + 4, 190, 0.62],
     chair: [chair, 818, narrow ? 0.9 : 0.98], wool: [Math.round(116 + W * 0.115), 826, s], box2: [Math.round(116 + W * 0.255), 836, s], scope: [Math.round((116 + W * 0.255 + chair) / 2 - (narrow ? 62 : 40) * s), 792, s * 1.04],
-    find: [(chair + 200 + right - 130 * side) / 2, 846, 1],
+    find: [(chair + 200 + right - 130 * side) / 2, 846, 1], parcel: [(chair + 200 + right - 130 * side) / 2 + 22, 866, narrow ? 1 : 1.15],
   };
 }
 
@@ -34,17 +35,20 @@ function Thing({ label, onUse, children, className = '' }: { label: string; onUs
   return <g className={`rm-thing ${className}`} role="button" tabIndex={0} aria-label={label} onClick={onUse} onKeyDown={key}>{children}</g>;
 }
 
-type On = Record<'wool' | 'blanket' | 'shelf' | 'find' | 'lamp' | 'window' | 'sign' | 'rug' | 'lanterns' | 'stars' | 'music' | 'sand' | 'jigsaw' | 'stroke' | 'strokeEnd', () => void>;
+type On = Record<'wool' | 'blanket' | 'shelf' | 'find' | 'lamp' | 'window' | 'sign' | 'rug' | 'lanterns' | 'stars' | 'music' | 'sand' | 'jigsaw' | 'stroke' | 'strokeEnd' | 'parcel' | 'lights' | 'record', () => void>;
 
-export default function Scene({ at, member, room, rug, sky, lamp, asleep, happy, find, picture, on }: {
+export default function Scene({ at, member, room, rug, sky, lamp, asleep, happy, find, picture, parcel = false, playing = false, on }: {
   at: Layout; member: string; room: Room; rug: Rug | null; sky: Sky; lamp: boolean; asleep: boolean; happy: boolean; find: Find | null;
   /** What's on the lid of the jigsaw box. */
-  picture: string; on: On;
+  picture: string;
+  /** A parcel's waiting; the record's turning. */
+  parcel?: boolean; playing?: boolean; on: On;
 }) {
   const [x0, y0, x1, y1] = at.glass, [W, H] = at.box;
   const put = ([x, y, s]: Spot) => `translate(${x} ${y}) scale(${s})`;
   const pet = petOf(room.pet), who = room.names[room.pet] || 'the Chair', count = `${room.things.length} ${room.things.length === 1 ? 'thing' : 'things'}`;
   const shelf = room.things.slice(0, 12).map(findById).filter((f): f is Find => !!f);
+  const strung = room.opened.includes(FROM_PARCEL.lights), record = room.opened.includes(FROM_PARCEL.record);
   const layer = { className: 'rm-scene', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMax meet' };
   // With the lamp off, the furniture sits in the same half-light as the walls.
   const lit = { ...layer, style: lamp || sky === 'day' ? undefined : { filter: sky === 'dusk' ? 'brightness(.76)' : 'brightness(.52) saturate(.85)' } };
@@ -117,9 +121,11 @@ export default function Scene({ at, member, room, rug, sky, lamp, asleep, happy,
           </g>
         </Thing> : !!shelf.length && (
           <Thing label={`Your shelf. ${count} on it.`} onUse={on.shelf}>
-            {shelf.slice(0, 7).map((f, i) => <g key={f.id} transform={`translate(${x0 + 34 + i * 92} ${y1 - 68}) scale(.72)`}><ellipse cx="50" cy="100" rx="40" ry="5" fill="#14041A" fillOpacity=".4" /><FindArt find={f} uid="s" /></g>)}
+            {shelf.slice(0, record ? 5 : 7).map((f, i) => <g key={f.id} transform={`translate(${x0 + 34 + i * 92} ${y1 - 68}) scale(.72)`}><ellipse cx="50" cy="100" rx="40" ry="5" fill="#14041A" fillOpacity=".4" /><FindArt find={f} uid="s" /></g>)}
           </Thing>
         )}
+
+        {record && <Thing label={playing ? 'Lift the needle off the record' : 'Put the record on'} onUse={on.record}><g transform={`translate(${at.shelf ? x0 + (x1 - x0) * 0.24 : x1 - 100} ${y1 + 4}) scale(${at.shelf ? 0.92 : 0.86})`}><rect x="-84" y="-76" width="168" height="80" fill="#fff" fillOpacity="0" /><RecordPlayer playing={playing} /></g></Thing>}
 
         <Thing label={lamp ? 'Turn the lamp off' : 'Turn the lamp on'} onUse={on.lamp}>
           <g transform={put(at.stand)}>
@@ -178,9 +184,11 @@ export default function Scene({ at, member, room, rug, sky, lamp, asleep, happy,
         {home('back')}
       </svg>
 
+      {strung && <svg {...layer}><Thing label="Change the fairy lights" onUse={on.lights}><FairyLights plan={at} colour={room.lights} /></Thing></svg>}
+
       <svg {...lit}>
         <Thing label="Let a lantern go" onUse={on.lanterns}>
-          <g transform={put(at.lantern)}><g className="rm-hang"><path d="M0-1100V-62" stroke="#C8A464" strokeWidth="3" /><circle r="130" fill="url(#rm-glow)" /><rect x="-20" y="-66" width="40" height="10" rx="4" fill="url(#rm-gold)" /><path d="M-22-56h44q30 24 30 56t-30 56h-44q-30-24-30-56t30-56z" fill="url(#rm-paper)" /><path d="M-12-56q-16 56 0 112M12-56q16 56 0 112M-47-24h94M-52 0H52M-47 24h94" stroke="#FFD08A" strokeOpacity=".75" strokeWidth="3" fill="none" /><rect x="-20" y="55" width="40" height="9" rx="4" fill="url(#rm-gold)" /><path d="M0 64v34M-6 66v24M6 66v24" stroke="#E9B949" strokeWidth="4" strokeLinecap="round" /></g></g>
+          <g transform={put(at.lantern)}><g className="rm-hang"><path d="M0-2600V-62" stroke="#C8A464" strokeWidth="3" /><circle r="130" fill="url(#rm-glow)" /><rect x="-20" y="-66" width="40" height="10" rx="4" fill="url(#rm-gold)" /><path d="M-22-56h44q30 24 30 56t-30 56h-44q-30-24-30-56t30-56z" fill="url(#rm-paper)" /><path d="M-12-56q-16 56 0 112M12-56q16 56 0 112M-47-24h94M-52 0H52M-47 24h94" stroke="#FFD08A" strokeOpacity=".75" strokeWidth="3" fill="none" /><rect x="-20" y="55" width="40" height="9" rx="4" fill="url(#rm-gold)" /><path d="M0 64v34M-6 66v24M6 66v24" stroke="#E9B949" strokeWidth="4" strokeLinecap="round" /></g></g>
         </Thing>
         <defs><radialGradient id="rm-paper"><stop stopColor="#FFE3A0" /><stop offset=".45" stopColor="#F99A54" /><stop offset="1" stopColor="#C74A24" /></radialGradient></defs>
         <Thing label="Hear from the Chair" onUse={on.sign}>
@@ -222,9 +230,15 @@ export default function Scene({ at, member, room, rug, sky, lamp, asleep, happy,
         {lamp && <circle cx={at.lamp[0]} cy={at.lamp[1]} r="420" fill="url(#rm-glow)" fillOpacity={sky === 'day' ? 0.3 : 0.62} />}
       </svg>
 
+      {parcel && <svg {...layer}>
+        <Thing label="There’s a parcel for you. Open it." onUse={on.parcel} className="rm-gift">
+          <g transform={put(at.parcel)}><circle cy="-40" r="120" fill="url(#rm-glow)" /><ParcelArt /></g>
+        </Thing>
+      </svg>}
+
       {find && <svg {...layer}>
         <Thing label={`${who} has brought you something. Have a look.`} onUse={on.find} className="rm-gift">
-          <g transform={put(at.find)}><ellipse cx="0" cy="2" rx="52" ry="10" fill="#14041A" fillOpacity=".45" /><circle cy="-48" r="86" fill="url(#rm-glow)" /><g className="rm-bob"><g transform="translate(-48 -98) scale(.96)"><FindArt find={find} uid="g" /></g></g></g>
+          <g transform={put(parcel ? [at.find[0] - 112, at.find[1] + 26, 0.8] : at.find)}><ellipse cx="0" cy="2" rx="52" ry="10" fill="#14041A" fillOpacity=".45" /><circle cy="-48" r="86" fill="url(#rm-glow)" /><g className="rm-bob"><g transform="translate(-48 -98) scale(.96)"><FindArt find={find} uid="g" /></g></g></g>
         </Thing>
       </svg>}
     </div>

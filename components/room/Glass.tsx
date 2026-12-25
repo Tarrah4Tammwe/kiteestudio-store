@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import type { Mix, Sky, View } from '@/lib/room';
-import { WATER, loadPhoto, painter, photo, texture } from './gl';
+import { WATER, dots, loadPhoto, painter, photo, texture } from './gl';
 
 // The view through the window: a photograph that breathes. Water shimmers, stars
 // flicker, rain runs down the glass and bends the light, snow falls at every depth.
@@ -77,8 +77,8 @@ void main(){
   o=vec4(col+(h3(gl_FragCoord.xy).x-.5)/255.,1.);
 }`;
 
-/** Fills whatever it's put in. `still` draws one frame and stops. */
-export default function Glass({ files, view, sky, mix, lamp = false, still = false, style }: { files: string; view: View; sky: Sky; mix: Mix; lamp?: boolean; still?: boolean; style?: CSSProperties }) {
+/** Fills whatever it's put in. `still` draws one frame and stops, `px` is for saving a picture of it. */
+export default function Glass({ files, view, sky, mix, lamp = false, still = false, px, style }: { files: string; view: View; sky: Sky; mix: Mix; lamp?: boolean; still?: boolean; px?: number; style?: CSSProperties }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const want = useRef({ view, sky, mix, lamp, still });
   const nudge = useRef<() => void>(() => {});
@@ -86,7 +86,7 @@ export default function Glass({ files, view, sky, mix, lamp = false, still = fal
   useEffect(() => { want.current = { view, sky, mix, lamp, still }; nudge.current(); }, [view, sky, mix, lamp, still]);
 
   useEffect(() => {
-    const el = canvas.current!, p = painter(el, FRAGMENT);
+    const el = canvas.current!, p = painter(el, FRAGMENT, !!px);
     if (!p) return;
     const { gl, at } = p, calm = matchMedia('(prefers-reduced-motion: reduce)');
     let raf = 0, last = 0, shown = '', loading = '', began = 0, clock = Math.random() * 200, gone = false;
@@ -104,7 +104,7 @@ export default function Glass({ files, view, sky, mix, lamp = false, still = fal
       loading = s;
       loadPhoto(s).then(b => {
         if (gone || loading !== s) return;
-        if (was) gl.deleteTexture(was.tex);
+        if (was && was !== now) gl.deleteTexture(was.tex);
         was = now;
         now = { tex: texture(gl, 0, b), w: b.width, h: b.height };
         if (!was) was = now;
@@ -119,7 +119,7 @@ export default function Glass({ files, view, sky, mix, lamp = false, still = fal
       // Thirty pictures a second is plenty for weather, and kind to batteries.
       if (!calmed && ms - last < 30) { raf = requestAnimationFrame(draw); return; }
       last = ms; if (!calmed) clock += dt;
-      const r = el.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d);
+      const [W, H] = dots(el, 1.5, px);
       if (!W || !H) return;
       if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }
       const v = want.current, k = calmed ? 1 : 1 - Math.exp(-dt * 1.6), wet = (v.mix.rain ?? 0) / 10, cold = v.view === 'snow';
@@ -142,7 +142,7 @@ export default function Glass({ files, view, sky, mix, lamp = false, still = fal
     const fit = new ResizeObserver(wake); fit.observe(el);
     window.addEventListener('pointermove', lean, { passive: true }); document.addEventListener('visibilitychange', wake); calm.addEventListener('change', wake); el.addEventListener('webglcontextlost', lost);
     return () => { gone = true; cancelAnimationFrame(raf); fit.disconnect(); nudge.current = () => {}; window.removeEventListener('pointermove', lean); document.removeEventListener('visibilitychange', wake); calm.removeEventListener('change', wake); el.removeEventListener('webglcontextlost', lost); [now, was].forEach(x => x && gl.deleteTexture(x.tex)); };
-  }, [files]);
+  }, [files, px]);
 
   return (
     <div className="rm-glass" style={style} aria-hidden="true">

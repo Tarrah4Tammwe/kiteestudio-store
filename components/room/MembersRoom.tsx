@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
-import { FINDS, MINUTES, PETS, NAME_LINES, PET_LINES, findById, petOf, styleOf, tint, todaysFind, type Find, type Patch, type Room, type Rug, type Sky } from '@/lib/room';
+import { FINDS, LIGHTS, MINUTES, PETS, NAME_LINES, PET_LINES, findById, petOf, styleOf, tint, todaysFind, type Find, type Patch, type Room, type Rug, type Sky } from '@/lib/room';
+import { waiting } from '@/lib/parcels';
 import Scene, { FindArt, layout } from './Scene';
 import { photo } from './gl';
 import Glass from './Glass';
@@ -19,11 +20,16 @@ import MusicBox from './MusicBox';
 import Telescope from './Telescope';
 import Decor from './Decor';
 import Mixer from './Mixer';
+import Parcel from './Parcel';
+import Together from './Together';
+import Wallpaper from './Wallpaper';
 import { Speakers, pluck } from './sound';
 import './room.css';
 
 type Game = 'links' | 'pairs' | 'lanterns' | 'steam' | 'wool' | 'blanket' | 'jigsaw' | 'sand' | 'music' | 'stars' | 'rug';
-type Panel = Game | 'games' | 'shelf' | 'pet' | 'mixer' | 'decor' | null;
+/** The panels a link can open (see app/shelf/drawer/room/page.tsx). */
+export type Door = 'parcel' | 'with-me' | 'wallpaper';
+type Panel = Game | Door | 'games' | 'shelf' | 'pet' | 'mixer' | 'decor' | null;
 const GAMES: { id: Game; title: string; line: string; art: ReactNode }[] = [
   { id: 'links', title: 'The missing link', line: 'Three little word puzzles, new every day', art: <><rect x="4" y="30" width="38" height="40" rx="9" fill="#FBF1DA" /><rect x="58" y="30" width="38" height="40" rx="9" fill="#FBF1DA" /><rect x="33" y="38" width="34" height="24" rx="12" fill="none" stroke="#E9B949" strokeWidth="9" /><path d="M14 44h12M14 56h10M74 44h12M76 56h10" stroke="#7A2A6B" strokeWidth="5" strokeLinecap="round" /></> },
   { id: 'pairs', title: 'Pairs', line: 'Turn over two that match, peek if you like', art: <><rect x="12" y="18" width="42" height="60" rx="7" fill="#2F6F73" transform="rotate(-9 33 48)" stroke="#F6DC8C" strokeWidth="3" /><rect x="46" y="20" width="42" height="60" rx="7" fill="#FBF1DA" transform="rotate(8 67 50)" /><path d="M68 62c-14-9-8-20 0-13 8-7 14 4 0 13z" fill="#B8325A" /></> },
@@ -55,12 +61,14 @@ function Sheet({ title, onClose, wide, side, full, back = 'Back to the room', ch
 }
 
 /** The members-only room. `save` keeps it, and says whether that worked. */
-export default function MembersRoom({ initial, save, files, rug: firstRug, addSquare, member = '', saveMember }: {
+export default function MembersRoom({ initial, save, files, rug: firstRug, addSquare, member = '', saveMember, start }: {
   initial: Room; save: (r: Room) => Promise<boolean>;
   /** The folder the recordings and the photographs are in. */
   files: string;
   /** What to call the member, and how to change it. */
   member?: string; saveMember?: (name: string) => Promise<boolean>;
+  /** What to open first, for someone who came in by one of those links. */
+  start?: Door;
   rug: Rug | null; addSquare: (cell: number, p: Patch) => Promise<{ ok: boolean; rug: Rug | null }>;
 }) {
   const [room, setRoom] = useState(initial);
@@ -79,11 +87,14 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
   const [looking, setLooking] = useState<string | null>(null);
   const [said, setSaid] = useState('');
   const [lost, setLost] = useState(false);
+  const [today, setToday] = useState('');
+  const [parcel, setParcel] = useState<ReturnType<typeof waiting>[number] | null>(null);
   const frame = useRef<HTMLDivElement>(null);
   const speakers = useRef<Speakers | null>(null);
   const now = useRef(initial);
   const calm = useRef<ReturnType<typeof setTimeout>>(undefined);
   const doze = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const fresh = useRef(!Object.keys(initial.names).length && !initial.found);
   const spoken = useRef<string[]>([]);
   const lines = useRef<ReturnType<typeof setTimeout>>(undefined);
   const saving = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -102,11 +113,14 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
     setNatural(skyNow());
     setFind(todaysFind(initial, localDay()));
     speakers.current = new Speakers(files);
-    if (!Object.keys(initial.names).length && !initial.found) setPanel('pet');
+    setToday(localDay());
+    const [next] = waiting(initial.opened, localDay());
+    if (start && (start !== 'parcel' || next)) { setParcel(next ?? null); setPanel(start); }
+    else if (fresh.current) setPanel('pet');
     else if (member) lines.current = setTimeout(() => say(`${initial.names[initial.pet] || 'The Chair'} recognises ${member}.`), 1200);
     const fit = new ResizeObserver(([e]) => setSize([e.contentRect.width, e.contentRect.height - 74]));
     if (frame.current) fit.observe(frame.current);
-    const clock = setInterval(() => setNatural(skyNow()), 60000);
+    const clock = setInterval(() => { setNatural(skyNow()); setToday(localDay()); }, 60000);
     const leave = () => { if (saving.current) keep(); };
     window.addEventListener('pagehide', leave);
     return () => { leave(); window.removeEventListener('pagehide', leave); clearInterval(clock); fit.disconnect(); speakers.current?.hush(); [calm, doze, lines].forEach(t => clearTimeout(t.current)); };
@@ -164,7 +178,17 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
   };
   const seen = looking ? findById(looking) : null;
   const shelf = () => { setLooking(null); setPanel('shelf'); };
-  const close = () => { setPanel(null); setLooking(null); };
+  // Someone who came straight in by a link hasn't met their pet yet.
+  const close = () => { const meet = fresh.current && panel !== 'pet' && !Object.keys(room.names).length; fresh.current = false; setPanel(meet ? 'pet' : null); setLooking(null); };
+  const wrapped = today ? waiting(room.opened, today) : [];
+  const openParcel = () => { setParcel(wrapped[0] ?? null); if (wrapped[0]) setPanel('parcel'); };
+  const unwrap = () => {
+    if (!parcel || room.opened.includes(parcel.id)) return;
+    change({ opened: [...room.opened, parcel.id], ...(parcel.gives === 'north' ? { view: 'north' as const } : parcel.gives === 'record' ? { mix: { ...room.mix, record: 6 } } : { lights: 1 }) });
+    if (parcel.gives === 'record') setSound(true);
+  };
+  const playing = sound && !!room.mix.record;
+  const needle = () => { const mix = { ...room.mix }; if (playing) delete mix.record; else { mix.record ||= 6; setSound(true); } change({ mix }); };
   const games = GAMES.filter(g => g.id !== 'rug' || rug);
   const plan = useMemo(() => layout(...size), [size]), colours = styleOf(room.style), [hue, sat] = tint(colours.wall[2]), [w, h] = plan.box, [x0, y0, x1, y1] = plan.glass, fit = `min(100cqw / ${w}, 100cqh / ${h})`;
   const title = GAMES.find(g => g.id === panel)?.title;
@@ -175,7 +199,8 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
         <Glass files={files} view={room.view} sky={sky} mix={room.mix} lamp={lamp} still={!!panel} style={{ width: `calc(${x1 - x0} * ${fit})`, height: `calc(${y1 - y0} * ${fit})`, left: `calc(50cqw + ${x0 - w / 2} * ${fit})`, bottom: `calc(${h - y1} * ${fit})` }} />
         <Walls files={files} plan={plan} style={room.style} view={room.view} sky={sky} lamp={lamp} />
       </div>}
-      {sky && <Scene at={plan} member={me} picture={photo(files, room.view, sky, true)} room={room} rug={rug} sky={sky} lamp={lamp} asleep={asleep} happy={happy} find={find} on={{
+      {sky && <Scene at={plan} member={me} picture={photo(files, room.view, sky, true)} room={room} rug={rug} sky={sky} lamp={lamp} asleep={asleep} happy={happy} find={find} parcel={wrapped.length > 0} playing={playing} on={{
+        parcel: openParcel, lights: () => change({ lights: (room.lights + 1) % LIGHTS.length }), record: needle,
         wool: () => setPanel('wool'), blanket: () => setPanel('blanket'), window: () => setPanel('steam'), lanterns: () => setPanel('lanterns'), rug: () => setPanel(rug ? 'rug' : 'games'),
         stars: () => setPanel('stars'), music: () => setPanel('music'), sand: () => setPanel('sand'), jigsaw: () => setPanel('jigsaw'),
         shelf, find: openFind, lamp: () => setLamp(l => !l), sign: minutes, stroke, strokeEnd }} />}
@@ -184,7 +209,9 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
 
       <div className="rm-bar">
         {find && <button type="button" className="rm-btn is-main" onClick={openFind}>{who} brought you something</button>}
+        {wrapped.length > 0 && <button type="button" className="rm-btn is-main" onClick={openParcel}>There’s a parcel for you</button>}
         <button type="button" className="rm-btn" onClick={() => setPanel('games')}>Games</button>
+        <button type="button" className="rm-btn" onClick={() => setPanel('with-me')}>Do it with me</button>
         <button type="button" className="rm-btn" onClick={() => setPanel('mixer')}>Weather and sounds</button>
         <button type="button" className="rm-btn" onClick={() => setPanel('decor')}>Make it yours</button>
         <button type="button" className="rm-btn" onClick={shelf}>My shelf</button>
@@ -210,7 +237,10 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
         {panel === 'blanket' && <Blanket quilt={room.quilt} who={named || 'the Chair'} sound={sound} onGive={q => { change({ quilt: q }); setPanel(null); say(!q ? `${who} has returned the blanket. Slightly warm.` : room.pet === 'pig' ? 'A pig in a blanket. The Chair has heard that one, and approves.' : `${who} approves. That is the highest honour available.`); }} />}
       </Sheet>}
       {panel === 'mixer' && sky && <Sheet wide title="Weather and sounds" onClose={close}><Mixer files={files} room={room} sky={sky} natural={!chosen} sound={sound} onSky={setChosen} onChange={change} onSound={setSound} /></Sheet>}
-      {panel === 'decor' && <Sheet side back="Done" title="Make it yours" onClose={close}><Decor style={room.style} onChange={style => change({ style })} /></Sheet>}
+      {panel === 'decor' && <Sheet side back="Done" title="Make it yours" onClose={close}><Decor style={room.style} onChange={style => change({ style })} /><div className="rm-row"><button type="button" className="rm-btn is-main" onClick={() => setPanel('wallpaper')}>Save it as a wallpaper</button></div></Sheet>}
+      {panel === 'parcel' && parcel && <Sheet title="A parcel for you" onClose={close}><Parcel key={parcel.id} parcel={parcel} more={wrapped.filter(p => p.id !== parcel.id).length} sound={sound} onOpen={unwrap} onNext={openParcel} onClose={close} /></Sheet>}
+      {panel === 'with-me' && sky && <Sheet full title="Do it with me" onClose={close}><Together files={files} room={room} sky={sky} sound={sound} member={me} onMix={mix => change({ mix })} onSound={setSound} onClose={close} /></Sheet>}
+      {panel === 'wallpaper' && sky && <Sheet wide title="Take your room with you" onClose={close}><Wallpaper files={files} room={room} rug={rug} sky={sky} member={me} /></Sheet>}
       {panel === 'shelf' && <Sheet wide title="Your shelf" onClose={close}>
         {seen && (
           <div className="rm-find">

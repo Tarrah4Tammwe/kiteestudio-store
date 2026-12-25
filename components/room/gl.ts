@@ -19,9 +19,9 @@ export function shaders(gl: WebGL2RenderingContext, vertex: string, fragment: st
   return { gl, program, at: name => { if (!seen.has(name)) seen.set(name, gl.getUniformLocation(program, name)); return seen.get(name)!; } };
 }
 
-/** One shader over the whole canvas. Null when the browser can't do it: whoever asks shows something plainer instead. */
-export function painter(canvas: HTMLCanvasElement, fragment: string): (Paint & { program: WebGLProgram }) | null {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
+/** One shader over the whole canvas. Null when the browser can't do it: whoever asks shows something plainer instead. `keep` lets the picture be copied afterwards. */
+export function painter(canvas: HTMLCanvasElement, fragment: string, keep = false): (Paint & { program: WebGLProgram }) | null {
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: keep });
   const p = gl && shaders(gl, VERTEX, fragment, ['a']);
   if (!p) return null;
   gl.useProgram(p.program);
@@ -50,4 +50,10 @@ export function loadPhoto(src: string): Promise<ImageBitmap> {
 }
 
 /** Where the water starts in each photograph, from the top. Views without water aren't listed. */
-export const WATER: Partial<Record<`${View}-${Sky}`, number>> = { 'sea-day': 0.45, 'sea-dusk': 0.61, 'sea-night': 0.64, 'lake-day': 0.54, 'lake-dusk': 0.52, 'lake-night': 0.61, 'city-dusk': 0.86 };
+export const WATER: Partial<Record<`${View}-${Sky}`, number>> = { 'sea-day': 0.45, 'sea-dusk': 0.61, 'sea-night': 0.64, 'lake-day': 0.54, 'lake-dusk': 0.52, 'lake-night': 0.61, 'city-dusk': 0.86, 'north-night': 0.86 };
+
+/** How many dots to draw a canvas with. `px` asks for an exact number to each CSS pixel, for saving a picture. */
+export function dots(el: HTMLElement, most: number, px?: number): [number, number] {
+  const r = el.getBoundingClientRect(), d = px ?? Math.min(most, devicePixelRatio || 1), [w, h] = px ? [el.offsetWidth, el.offsetHeight] : [r.width, r.height];
+  return [Math.round(w * d), Math.round(h * d)];
+}

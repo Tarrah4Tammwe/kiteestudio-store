@@ -15,10 +15,14 @@ export const PETS: { id: PetId; label: string; home: string; stroke: string; coa
 ];
 export const petOf = (id: PetId) => PETS.find(p => p.id === id)!;
 
-export const VIEWS = [['hills', 'Hills'], ['sea', 'The sea'], ['woods', 'Woods'], ['city', 'City'], ['snow', 'Snow'], ['lake', 'A lake']] as const;
+export const VIEWS = [['hills', 'Hills'], ['sea', 'The sea'], ['woods', 'Woods'], ['city', 'City'], ['snow', 'Snow'], ['lake', 'A lake'], ['north', 'The far north']] as const;
 export type View = (typeof VIEWS)[number][0];
 export type Sky = 'day' | 'dusk' | 'night';
-export const SOUNDS = [['rain', 'Rain on the glass'], ['thunder', 'Far-off thunder'], ['fire', 'A fire'], ['waves', 'Waves'], ['wind', 'Wind'], ['birds', 'Birdsong'], ['crickets', 'Crickets'], ['stream', 'A stream'], ['train', 'A night train'], ['city', 'The city below']] as const;
+export const SOUNDS = [['rain', 'Rain on the glass'], ['thunder', 'Far-off thunder'], ['fire', 'A fire'], ['waves', 'Waves'], ['wind', 'Wind'], ['birds', 'Birdsong'], ['crickets', 'Crickets'], ['stream', 'A stream'], ['train', 'A night train'], ['city', 'The city below'], ['record', 'The record player']] as const;
+/** Things that only turn up in a parcel (lib/parcels.ts), and which one. */
+export const FROM_PARCEL: Record<string, string> = { lights: '2026-12', north: '2027-01', record: '2027-02' };
+/** Colours for the fairy lights. The first is off. */
+export const LIGHTS = [[], ['#FFD98A'], ['#FFD777', '#FF8FA9', '#8FD3FF', '#B9F2B0', '#D7A6FF'], ['#FF9CC2', '#FFD9E6'], ['#9FD8FF', '#E6F4FF']] as const;
 export type SoundId = (typeof SOUNDS)[number][0];
 /** How loud each sound is, 0 to 10. A sound that isn't there is off. */
 export type Mix = Partial<Record<SoundId, number>>;
@@ -92,8 +96,11 @@ export type Room = {
   lit: string[];
   /** Constellations they've made up themselves. */
   own: OwnSky[];
+  /** The monthly parcels they've opened, and the colour of the fairy lights (LIGHTS). */
+  opened: string[];
+  lights: number;
 };
-export const EMPTY_ROOM: Room = { pet: 'cat', names: {}, coats: {}, things: [], found: '', quilt: null, view: 'hills', mix: {}, style: THEMES[0].style, lit: [], own: [] };
+export const EMPTY_ROOM: Room = { pet: 'cat', names: {}, coats: {}, things: [], found: '', quilt: null, view: 'hills', mix: {}, style: THEMES[0].style, lit: [], own: [], opened: [], lights: 1 };
 
 const g = (a: string, b: string, id: string) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 const shine = (d: string, o = 0.55) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${o}" stroke-width="4" stroke-linecap="round"/>`;
@@ -199,6 +206,8 @@ export function cleanRoom(x: unknown): Room {
     const { name, stars, joins } = dict(o), pairs = (v: unknown, most: number, max: number): v is [number, number][] => Array.isArray(v) && v.length > 0 && v.length <= most && v.every(p => Array.isArray(p) && p.length === 2 && int(p[0], max) && int(p[1], max));
     return pairs(stars, OWN.stars, 65536) && pairs(joins, OWN.joins, stars.length) ? [{ name: tidy(name, OWN.name) || 'Mine', stars, joins }] : [];
   });
+  if (Array.isArray(r.opened)) out.opened = [...new Set(r.opened.filter((o): o is string => typeof o === 'string' && /^\d{4}-\d{2}$/.test(o)))].slice(-240);
+  if (int(r.lights, LIGHTS.length)) out.lights = r.lights;
   const st = dict(r.style), pick = <T extends string>(list: readonly (readonly [T, ...unknown[]])[], id: unknown, or: T): T => list.find(x => x[0] === id)?.[0] ?? or, kt = THEMES[0].style;
   out.style = { wall: pick(WALLS, st.wall, kt.wall), paper: pick(PAPERS, st.paper, kt.paper), floor: pick(FLOORS, st.floor, kt.floor), curtain: pick(CLOTHS, st.curtain, kt.curtain), fabric: pick(CLOTHS, st.fabric, kt.fabric) };
   return out;

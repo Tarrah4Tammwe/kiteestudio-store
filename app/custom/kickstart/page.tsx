@@ -5,6 +5,7 @@ import FounderStamp from '@/components/FounderStamp';
 import LocalPrice from '@/components/LocalPrice';
 import ReferralBanner from '@/components/ReferralBanner';
 import { getSettings } from '@/lib/customOrders';
+import { Dome, Medal } from '@/components/Medal';
 import { KICKSTART_EXTRAS, KICKSTART_PACKS } from '@/lib/kickstart';
 import { share } from '@/lib/seo';
 
@@ -89,7 +90,7 @@ export default async function KickstartPage() {
             <h2>Think Shopify, but you own it outright.</h2>
             <p className="ks-lead">A real shop with products, payments and a back office, without renting it from a platform.</p>
             <div className="ks-three">
-              {YOURS.map(([t, d]) => <div key={t}><strong>{t}</strong><span>{d}</span></div>)}
+              {YOURS.map(([t, d], i) => <div key={t}><Medal i={(['key', 'shop', 'coin'] as const)[i] ?? 'star'} /><strong>{t}</strong><span>{d}</span></div>)}
             </div>
           </div>
         </div>
@@ -99,8 +100,9 @@ export default async function KickstartPage() {
         <div className="container">
           <div className="section-head"><div><h2>Pick your starting point</h2><p>Not sure? Start with The Plan. Your quote is fixed before any work begins.</p></div></div>
           <div className="ks-packs">
-            {KICKSTART_PACKS.map(p => (
+            {KICKSTART_PACKS.map((p, i) => (
               <div key={p.id} className="ks-pack">
+                <Dome i={(['map', 'site', 'shop', 'rocket'] as const)[i] ?? 'star'} />
                 <h3>{p.name}</h3>
                 <p>{p.for}</p>
                 <div className="ks-price">{p.from ? 'From ' : ''}{pounds(p.price)} <LocalPrice gbp={p.price} /></div>

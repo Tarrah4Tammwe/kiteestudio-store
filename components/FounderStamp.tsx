@@ -44,8 +44,9 @@ export default function FounderStamp() {
         .fs-text strong { color: var(--cream); font-size: 16px; }
         .fs-links { display: flex; flex-wrap: wrap; gap: 16px; }
         .fs-links a { color: var(--gold); font-weight: 600; }
-        .fs-facts { flex: 1 1 260px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--cream-dim); }
-        .fs-facts li::before { content: '✓'; color: var(--gold); font-weight: 700; margin-right: 8px; }
+        .fs-facts { flex: 1 1 260px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: var(--cream-dim); }
+        .fs-facts li { position: relative; padding-left: 32px; line-height: 1.5; min-height: 22px; }
+        .fs-facts li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; background: radial-gradient(circle at 34% 26%, #7CCFC4, #2F9C90 45%, #0F5F58); box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 2px 4px rgba(15,95,88,.4); }
       `}</style>
     </section>
   );

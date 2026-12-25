@@ -76,6 +76,12 @@ const nextConfig = {
         source: '/videos/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
       },
+      // Product pictures: browsers keep them for a day, then refresh in the
+      // background, so returning visitors load nothing twice.
+      {
+        source: '/:dir(images|t)/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
       {
         source: '/api/:path*',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],

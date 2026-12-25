@@ -23,7 +23,7 @@ export type Block =
   | { t: 'nudge'; text: string } // a soft, one-line pointer mid-guide to the next step at the end
   | { t: 'bridge'; slug: string; lead: string; points: string[] } // the guide's next step: why this tool, then the reader offer
   | { t: 'table'; caption: string; head: string[]; rows: string[][] }
-  | { t: 'tool'; href: string; label: string; title: string; text: string } // a free tool to try right now, mid-guide
+  | { t: 'tool'; href: string; label: string; title: string; text: string; go?: string } // a free tool to try right now, mid-guide
   | { t: 'sources'; items: { label: string; href: string }[] } // where the numbers come from
   | { t: 'custom'; lead: string; points: string[] }; // next step for business guides: the custom-work cost estimator, with live starting prices
 
@@ -200,6 +200,7 @@ export const GUIDES: Guide[] = [
       { t: 'h2', text: 'How long it takes' },
       { t: 'p', text: 'It varies from weeks to months. The most common mistake is going back to full speed the moment you feel a little better.' },
       { t: 'quote', label: 'What helped me most', text: 'Going with my rhythms instead of against them. We can’t all do nine to five. Sometimes you need to batch your work, and sometimes you need to forgive yourself for not fitting a “normie” schedule. Stop being hard on yourself and listen to your body. Get things out of your head in whatever way works: writing, singing, making something. If ordinary journaling bores you, try something more fun or gamified. Get a body double, real or an app, and make it cute or make it a robot. Whatever itches your brain is the right thing.' },
+      { t: 'tool', href: '/adhd-burnout-tools', label: 'Free and buy-once', title: 'ADHD burnout tools, sorted by how today feels', text: 'A free check, free printables and offline apps, for the days it’s too much and the slow weeks after.', go: 'See the tools' },
       { t: 'h2', text: 'When to get more help' },
       { t: 'note', text: 'This guide shares lived experience, not medical advice. If burnout is affecting your health, work or safety, talk to your GP. If you’re in crisis, call 999 or Samaritans free on 116 123, any time.' },
       { t: 'bridge', slug: 'burnout-recovery-blueprint', lead: 'When you’re in burnout, a list of stages is easy to read and hard to use. Brain fog doesn’t do plans. I built the Burnout Recovery Blueprint so you don’t have to hold any of this in your head: it shows you where your energy is going and what to add back, one small step at a time.', points: [
@@ -208,6 +209,61 @@ export const GUIDES: Guide[] = [
         'A personal recovery roadmap for adding things back slowly',
         'A daily check-in that takes a minute, even on a foggy day',
       ] },
+    ],
+  },
+  {
+    slug: 'adhd-burnout',
+    title: 'ADHD burnout: signs, the crash cycle and what helps',
+    seoTitle: 'ADHD Burnout: Signs, the Crash Cycle and What Helps',
+    description: 'What ADHD burnout feels like, why the push and crash cycle happens, how it differs from a bad week, and practical tools that help. For ADHD and AuDHD adults.',
+    published: '2026-12-25',
+    group: 'nd',
+    minutes: 5,
+    products: ['burnout-recovery-blueprint'],
+    freebie: 'low-spoon-day-kit',
+    blocks: [
+      { t: 'p', text: 'ADHD burnout is the deep exhaustion that can follow long stretches of pushing: keeping up, covering the things you find hard, and running on deadlines and adrenaline until there’s nothing left. It isn’t a formal diagnosis, but a lot of adults with ADHD recognise it straight away. If you’re AuDHD (autistic and ADHD), the effort of masking and sensory load can pile on top.' },
+      { t: 'h2', text: 'Signs of ADHD burnout' },
+      { t: 'ul', items: [
+        { text: 'You’re tired in a way that sleep doesn’t fix.' },
+        { text: 'Starting anything is harder than usual, including things you enjoy.' },
+        { text: 'Forgetting, losing things and missing messages gets worse.' },
+        { text: 'Small things set you off, or you feel flat about everything.' },
+        { text: 'You’re avoiding people, inboxes and anything that asks something of you.' },
+        { text: 'You get ill, ache or feel foggy more often.' },
+      ] },
+      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Which stage of burnout are you in?', text: 'Answer 10 quick questions and see your stage straight away. Private: your answers never leave your device.' },
+      { t: 'h2', text: 'The push and crash cycle' },
+      { t: 'ol', items: [
+        { b: 'Spark.', text: 'Something new or urgent arrives and you have energy for all of it.' },
+        { b: 'Push.', text: 'You say yes, work long and skip the basics, because stopping feels risky when you might not start again.' },
+        { b: 'Crash.', text: 'Your brain and body stop cooperating, and ordinary jobs feel out of reach.' },
+        { b: 'Guilt.', text: 'You feel behind, so the moment you have a bit of energy you try to make it all up, and round it goes.' },
+      ] },
+      { t: 'quote', label: 'From Tarrah', text: 'I’ve had burnout so many times. Learning about it was part of my diagnosis, and it finally explained how often it happened. For me, the catch is hyperfocus. I can work for weeks at a time and not stop, even when I’m ill. Something that feels good becomes too much, and then my brain just says no.' },
+      { t: 'h2', text: 'Burnout, a bad week or something else?' },
+      { t: 'p', text: 'A bad week lifts with a decent weekend. Burnout hangs on. It can also look a lot like depression, anaemia, thyroid problems or poor sleep, so if it’s lasted more than a couple of weeks, or you feel hopeless, see a doctor rather than guessing.' },
+      { t: 'h2', text: 'What helps' },
+      { t: 'ol', items: [
+        { b: 'Take things away first.', text: 'Cancel, delay or hand over whatever you can before you try any new system.' },
+        { b: 'Make the basics easy.', text: 'Food you don’t have to cook, water within reach, the simplest version of washing.' },
+        { b: 'Get it out of your head.', text: 'Write it, say it or sing it. Anything you’re holding in memory is using energy.' },
+        { b: 'Borrow some company.', text: 'A body double, real or an app, can get you through the one thing that has to happen.' },
+        { b: 'Come back slowly.', text: 'Add one thing at a time and leave buffer days, even when you feel better.' },
+      ] },
+      { t: 'tool', href: '/adhd-burnout-tools', label: 'Free and buy-once', title: 'ADHD burnout tools, sorted by how today feels', text: 'A free check, free printables, ready-made messages and offline apps.', go: 'See the tools' },
+      { t: 'note', text: 'This guide shares lived experience, not medical advice. If burnout is affecting your health, work or safety, talk to your GP. If you’re in crisis, call your local emergency number (999 in the UK, or Samaritans free on 116 123; 988 in the US and Canada; 13 11 14 in Australia).' },
+      { t: 'bridge', slug: 'burnout-recovery-blueprint', lead: 'When you’re in burnout, a list is easy to read and hard to use. I built the Burnout Recovery Blueprint so you don’t have to hold any of this in your head.', points: [
+        'Spot which burnout stage you’re in with the stage identifier',
+        'Track your energy across every part of life, not just work',
+        'A personal recovery roadmap for adding things back slowly',
+        'A daily check-in that takes a minute, even on a foggy day',
+      ] },
+    ],
+    faq: [
+      { q: 'Is ADHD burnout a real diagnosis?', a: 'No, it isn’t a formal medical diagnosis. It’s a widely used name for the exhaustion many people with ADHD reach after long periods of pushing and compensating.' },
+      { q: 'How long does ADHD burnout last?', a: 'It varies, from a few weeks to many months. It tends to last longer if you go back to full speed as soon as you feel a little better.' },
+      { q: 'What is the difference between ADHD burnout and AuDHD burnout?', a: 'AuDHD means autistic and ADHD. That burnout often adds the cost of masking and sensory overload, and can take away skills you usually have.' },
     ],
   },
   ...BANKED_GUIDES,

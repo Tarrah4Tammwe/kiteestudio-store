@@ -29,6 +29,7 @@ const COLUMNS: [string, [string, string][]][] = [
   ['Explore', [
     ['/shop', 'Shop All'],
     ['/shelf', 'The Shelf (free tools)'],
+    ['/adhd-burnout-tools', 'ADHD burnout tools'],
     ['/guides', 'Guides'],
     ['/spoons', 'Spoon ratings & Low Spoon Mode'],
   ]],

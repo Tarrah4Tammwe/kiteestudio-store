@@ -66,7 +66,7 @@ function render(block: Block, i: number, products: Product[], guideSlug: string,
         <span className="lbl">{block.label}</span>
         <span className="ttl">{block.title}</span>
         <span className="txt">{block.text}</span>
-        <span className="go">Take the check →</span>
+        <span className="go">{block.go || 'Take the check'} →</span>
       </Link>
     );
     case 'sources': return (

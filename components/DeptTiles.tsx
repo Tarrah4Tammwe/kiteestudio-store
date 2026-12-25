@@ -19,7 +19,7 @@ export default function DeptTiles({ products }: { products: Product[] }) {
             </ul>
             <Link href={`/shop/${d.id}`} className="count">See all {countLive(products.filter(d.has))} →</Link>
           </div>
-          <Link href={`/shop/${d.id}`} className="thumb" tabIndex={-1} aria-hidden="true"><Image src={d.image} alt="" fill sizes="(min-width:1200px) 320px, 112px" style={{ objectFit: 'cover' }} /></Link>
+          <Link href={`/shop/${d.id}`} className="thumb" tabIndex={-1} aria-hidden="true"><Image src={d.image} alt="" fill sizes="(min-width:1200px) 420px, 180px" style={{ objectFit: 'cover' }} /></Link>
         </div>
       ))}
     </div>

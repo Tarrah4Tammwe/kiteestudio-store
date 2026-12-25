@@ -7,7 +7,8 @@
     "prebuild": "node scripts/make-thumbs.mjs",
     "build": "next build",
     "start": "next start",
-    "check:inside": "npx -y tsx scripts/check-inside.ts"
+    "check:inside": "npx -y tsx scripts/check-inside.ts",
+    "check:sections": "npx -y tsx scripts/check-sections.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

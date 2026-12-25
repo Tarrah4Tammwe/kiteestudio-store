@@ -5,10 +5,12 @@ import { share } from '@/lib/seo';
 import HeroShowcase from '@/components/HeroShowcase';
 import MoodPicker from '@/components/MoodPicker';
 import FinderBand from '@/components/FinderBand';
+import DeptTiles from '@/components/DeptTiles';
+import SearchBox from '@/components/SearchBox';
 import ProductCard from '@/components/ProductCard';
 import Star from '@/components/Star';
 import { getLiveProducts } from '@/lib/db';
-import { COLLECTIONS, DEPARTMENTS, countLive, numberWord, plural, splitByStatus } from '@/lib/catalog';
+import { COLLECTIONS, DEPARTMENTS, numberWord, splitByStatus } from '@/lib/catalog';
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://kiteestudio.com' },
@@ -38,11 +40,12 @@ export default async function HomePage() {
     return p ? [{ slug, label: p.name, image: p.imageWide ?? p.image }] : [];
   });
   const chips = [
+    { href: '/shop/planners/life-planners', label: 'Life planners' },
     { href: '/shop/apps/adhd-neurodivergent', label: 'AuDHD tools' },
-    { href: '/shop/apps/business-tools', label: 'Business tools' },
-    { href: '/shop/planners', label: 'Planners & printables' },
+    { href: '/shop/apps/business-starter-kits', label: 'Business starter kits' },
+    { href: '/shop/apps/money', label: 'Money' },
+    { href: '/shop/planners/wedding-planners', label: 'Weddings' },
     { href: '/shop/templates', label: 'Website templates' },
-    { href: '/shop/press-kits', label: 'Press kits' },
   ];
 
   return (
@@ -54,11 +57,7 @@ export default async function HomePage() {
             <div className="eyebrow">KiTee Studio</div>
             <h1>Offline apps &amp; website templates <em>that fit real life.</em></h1>
             <p>AuDHD-friendly apps, planners and business tools, plus ready-to-edit websites for coaches, authors and small shops. Instant download, no accounts, no subscription: buy once and it&rsquo;s yours.</p>
-            <form action="/shop" method="get" role="search" className="shop-search">
-              <label htmlFor="home-q" className="sr-only">Search the shop</label>
-              <input id="home-q" name="q" type="search" placeholder="Search apps and templates" autoComplete="off" />
-              <button type="submit" className="btn-gold">Search</button>
-            </form>
+            <SearchBox id="home-q" />
             <div className="hero-chips">
               {chips.map(c => <Link key={c.href} href={c.href} className="chip">{c.label}</Link>)}
             </div>
@@ -81,24 +80,10 @@ export default async function HomePage() {
           <div className="section-head">
             <div>
               <h2 id="shelves"><Star className="sparkle" />Or shop by shelf</h2>
-              <p>{numberWord(DEPARTMENTS.length)} shelves. Pick one, then narrow it down.</p>
+              <p>{numberWord(DEPARTMENTS.length)} shelves. Pick one, or go straight to the section you want.</p>
             </div>
           </div>
-          <div className="dept-grid">
-            {DEPARTMENTS.map(d => {
-              const n = countLive(products.filter(d.has));
-              return (
-                <Link key={d.id} href={`/shop/${d.id}`} className="dept-tile">
-                  <div>
-                    <h3>{d.label}</h3>
-                    <p>{d.description}</p>
-                    <div className="count">{plural(n, 'product')} →</div>
-                  </div>
-                  <div className="thumb"><Image src={d.image} alt={`${d.label} from KiTee Studio`} fill sizes="(min-width:1200px) 420px, 160px" style={{ objectFit: 'cover' }} /></div>
-                </Link>
-              );
-            })}
-          </div>
+          <DeptTiles products={products} />
         </div>
       </section>
 

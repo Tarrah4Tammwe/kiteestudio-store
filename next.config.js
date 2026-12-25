@@ -49,6 +49,8 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/partners', destination: '/custom/referrals', permanent: true },
+      // The big planners moved from Apps to Planners.
+      { source: '/shop/apps/life-planning', destination: '/shop/planners/life-planners', permanent: true },
       // The Shelf replaced the free downloads list. The pages under /free stay.
       { source: '/free', destination: '/shelf', permanent: true },
     ];

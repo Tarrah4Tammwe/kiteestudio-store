@@ -3,11 +3,11 @@
 // Templates, Press Kits),
 // then by category inside each department. Collections are hand-picked groups
 // that cut across departments ("Shop by how today feels").
-import { APP_CATEGORIES, PLANNER_CATEGORIES, TEMPLATE_CATEGORIES, type Product } from './products';
+// Which section each product sits in is decided in lib/sections.ts.
+import type { Product } from './products';
+import { APP_SECTIONS, PLANNER_SECTIONS, isPressKit, sectionsOf, type CategoryDef } from './sections';
 
 export type DepartmentId = 'apps' | 'planners' | 'templates' | 'press-kits';
-
-export type CategoryDef = { id: string; label: string; description: string };
 
 export type Department = {
   id: DepartmentId;
@@ -16,25 +16,25 @@ export type Department = {
   description: string;
   image: string;
   categories: CategoryDef[];
-  /** Does this product belong to the department? */
+  /** Is this the product's home department? */
   has: (p: Product) => boolean;
-  /** Which category inside the department is this product in? */
-  categoryOf: (p: Product) => string;
 };
 
-export const isPressKit = (p: Product) =>
-  p.productType === 'template' && /press-kit|full-kit-bundle|media-kit/.test(p.slug);
-
-const TEMPLATE_DESCRIPTIONS: Record<string, string> = {
-  coaches: 'Book discovery calls with a site that sounds like you.',
-  authors: 'A home for your books, your newsletter and your readers.',
-  fitness: 'Show your programmes, prices and results in one place.',
-  podcasters: 'Episodes, guests and sponsors, all on your own site.',
-  freelancers: 'A portfolio that wins work while you are busy doing it.',
-  shops: 'A simple storefront for makers and small product brands.',
-  speakers: 'Look booked and ready before the first email.',
-  'virtual-assistants': 'Services, packages and testimonials, done.',
+const homeOf = (p: Product) => {
+  const [dept, category] = sectionsOf(p)[0].split('/');
+  return { dept, category };
 };
+
+const TEMPLATE_SECTIONS: CategoryDef[] = [
+  { id: 'coaches', label: 'Coaches', description: 'Book discovery calls with a site that sounds like you.' },
+  { id: 'authors', label: 'Authors', description: 'A home for your books, your newsletter and your readers.' },
+  { id: 'fitness', label: 'Fitness', description: 'Show your programmes, prices and results in one place.' },
+  { id: 'podcasters', label: 'Podcasters', description: 'Episodes, guests and sponsors, all on your own site.' },
+  { id: 'freelancers', label: 'Freelancers', description: 'A portfolio that wins work while you are busy doing it.' },
+  { id: 'shops', label: 'Shops', description: 'A simple storefront for makers and small product brands.' },
+  { id: 'speakers', label: 'Speakers', description: 'Look booked and ready before the first email.' },
+  { id: 'virtual-assistants', label: 'Virtual Assistants', description: 'Services, packages and testimonials, done.' },
+];
 
 export const DEPARTMENTS: Department[] = [
   {
@@ -43,19 +43,17 @@ export const DEPARTMENTS: Department[] = [
     short: 'Apps',
     description: 'Offline apps you download once and keep. No accounts, no subscriptions, nothing to log in to.',
     image: '/images/products/the-whole-picture/the-whole-picture-main.jpg',
-    categories: APP_CATEGORIES.map(c => ({ id: c.id, label: c.label, description: c.description })),
-    has: p => p.productType === 'app',
-    categoryOf: p => p.category,
+    categories: [...APP_SECTIONS],
+    has: p => homeOf(p).dept === 'apps',
   },
   {
     id: 'planners',
     label: 'Planners & Printables',
     short: 'Planners',
-    description: 'Digital planners for iPad and e-ink tablets, spreadsheets and party invitations. Download once, use forever.',
+    description: 'Full life planners, wedding and baby planners, journals, iPad and e-ink planners, spreadsheets and party invitations. Download once, use forever.',
     image: '/images/products/vision-board-journal/vision-board-journal-main.jpg',
-    categories: PLANNER_CATEGORIES.map(c => ({ id: c.id, label: c.label, description: c.description })),
-    has: p => p.productType === 'planner',
-    categoryOf: p => p.category,
+    categories: [...PLANNER_SECTIONS],
+    has: p => homeOf(p).dept === 'planners',
   },
   {
     id: 'templates',
@@ -63,9 +61,8 @@ export const DEPARTMENTS: Department[] = [
     short: 'Templates',
     description: 'SiteFill™ websites you fill in and publish. No code, no monthly builder fees.',
     image: '/images/products/shop-website-template/shop-website-template-main.jpg',
-    categories: TEMPLATE_CATEGORIES.map(c => ({ id: c.id, label: c.label, description: TEMPLATE_DESCRIPTIONS[c.id] ?? '' })),
-    has: p => p.productType === 'template' && !isPressKit(p),
-    categoryOf: p => p.category,
+    categories: TEMPLATE_SECTIONS,
+    has: p => homeOf(p).dept === 'templates',
   },
   {
     id: 'press-kits',
@@ -78,7 +75,6 @@ export const DEPARTMENTS: Department[] = [
       { id: 'speakers', label: 'Speaker press kits', description: 'One-sheets and media kits that get you booked.' },
     ],
     has: isPressKit,
-    categoryOf: p => (p.category === 'speakers' ? 'speakers' : 'authors'),
   },
 ];
 
@@ -92,9 +88,33 @@ export function departmentOf(p: Product): Department {
 
 /** The page a product's category lives on, e.g. /shop/apps/business-tools */
 export function categoryHref(p: Product) {
-  const d = departmentOf(p);
-  return `/shop/${d.id}/${d.categoryOf(p)}`;
+  return `/shop/${sectionsOf(p)[0]}`;
 }
+
+/** The name of a product's home section, e.g. "Full Life Planners" */
+export const sectionLabel = (p: Product) => sectionLabels(p)[0];
+
+/** Every section a product shows in, home first, by name. */
+export const sectionLabels = (p: Product): string[] => sectionsOf(p).map(path => {
+  const [dept, category] = path.split('/');
+  return getDepartment(dept)?.categories.find(c => c.id === category)?.label ?? p.categoryLabel;
+});
+
+/** Does this product show in this section, as its home or as an extra? */
+export const inSection = (p: Product, dept: string, category: string) => sectionsOf(p).includes(`${dept}/${category}`);
+
+/** A section's products: the ones that live there first, then the ones that also belong. */
+export function sectionProducts(products: Product[], dept: string, category: string): Product[] {
+  const path = `${dept}/${category}`;
+  const here = products.filter(p => inSection(p, dept, category));
+  return [...here.filter(p => sectionsOf(p)[0] === path), ...here.filter(p => sectionsOf(p)[0] !== path)];
+}
+
+/** A department's sections that have something in them, with their pages and how many can be bought. */
+export const sectionsIn = (d: Department, products: Product[]) => d.categories
+  .map(c => ({ ...c, href: `/shop/${d.id}/${c.id}`, products: sectionProducts(products, d.id, c.id) }))
+  .filter(c => c.products.length > 0)
+  .map(c => ({ ...c, n: countLive(c.products) }));
 
 // ─── Collections ────────────────────────────────────────────────────────────
 export type Collection = {

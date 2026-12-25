@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { PRODUCTS } from './products';
+import { sectionLabel } from './catalog';
 import { getLiveProducts } from './db';
 import { loadAllContent } from './productContent';
 
@@ -84,7 +85,7 @@ export async function loadAdminProducts(): Promise<AdminProduct[]> {
       seoTitle: p.seoTitle || '',
       seoDescription: p.seoDescription || '',
       productType: p.productType,
-      categoryLabel: p.categoryLabel,
+      categoryLabel: sectionLabel(p),
       status: p.status,
       price: p.price,
       basePrice: row?.price_gbp ?? base?.price ?? null,

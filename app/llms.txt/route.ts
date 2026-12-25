@@ -1,5 +1,5 @@
 import { getLiveProducts } from '@/lib/db';
-import { COLLECTIONS, DEPARTMENTS, categoryHref, inCollection } from '@/lib/catalog';
+import { COLLECTIONS, DEPARTMENTS, categoryHref, inCollection, sectionLabel } from '@/lib/catalog';
 import { KICKSTART_PACKS } from '@/lib/kickstart';
 import { CLIENT_PCT, REWARD_PCT } from '@/lib/referrals';
 import { service } from '@/lib/services';
@@ -73,7 +73,7 @@ export async function GET() {
     if (items.length === 0) return '';
     const lines = items.map(p => {
       const price = p.price > 0 ? ` (£${p.price.toFixed(2)})` : '';
-      return `- [${p.name}](${BASE}/products/${p.slug})${price}: ${oneLine(p.seoDescription || p.tagline)} Category: ${p.categoryLabel} (${BASE}${categoryHref(p)}).`;
+      return `- [${p.name}](${BASE}/products/${p.slug})${price}: ${oneLine(p.seoDescription || p.tagline)} Category: ${sectionLabel(p)} (${BASE}${categoryHref(p)}).`;
     });
     return `## ${d.label}\n\n${oneLine(d.description)}\n\n${lines.join('\n')}\n`;
   }).filter(Boolean);

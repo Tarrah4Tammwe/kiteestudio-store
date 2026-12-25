@@ -1,7 +1,8 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import type { Product } from '@/lib/products';
-import { DEPARTMENTS, countLive, numberWord, plural, splitByStatus } from '@/lib/catalog';
+import { DEPARTMENTS, numberWord, splitByStatus } from '@/lib/catalog';
+import DeptTiles from '@/components/DeptTiles';
+import SearchBox from '@/components/SearchBox';
 import ProductCard from './ProductCard';
 import CustomWorkBand from './CustomWorkBand';
 import Star from '@/components/Star';
@@ -20,12 +21,12 @@ export default function ShopHome({ products }: { products: Product[] }) {
     .filter((p): p is Product => !!p)
     .map(p => ({ slug: p.slug, name: p.name, price: p.price, image: p.image, line: p.tagline }));
   const chips = [
+    { href: '/shop/planners/life-planners', label: 'Life planners' },
     { href: '/shop/apps/adhd-neurodivergent', label: 'AuDHD tools' },
-    { href: '/shop/apps/business-tools', label: 'Business tools' },
-    { href: '/shop/apps/fitness-wellness', label: 'Fitness' },
-    { href: '/shop/planners', label: 'Planners' },
-    { href: '/shop/templates/coaches', label: 'Coach websites' },
-    { href: '/shop/press-kits', label: 'Press kits' },
+    { href: '/shop/apps/business-starter-kits', label: 'Business starter kits' },
+    { href: '/shop/apps/money', label: 'Money' },
+    { href: '/shop/planners/wedding-planners', label: 'Weddings' },
+    { href: '/shop/templates', label: 'Website templates' },
   ];
 
   return (
@@ -36,11 +37,7 @@ export default function ShopHome({ products }: { products: Product[] }) {
             <div className="eyebrow">The Shop</div>
             <h1>Tools that fit real life. <em>Pick where to start.</em></h1>
             <p>Offline apps and ready-to-edit websites. Buy once, download straight away, keep it forever. No accounts, no subscriptions.</p>
-            <form action="/shop" method="get" role="search" className="shop-search">
-              <label htmlFor="shop-q" className="sr-only">Search the shop</label>
-              <input id="shop-q" type="search" name="q" placeholder="Search apps and templates" autoComplete="off" />
-              <button type="submit" className="btn-gold">Search</button>
-            </form>
+            <SearchBox id="shop-q" />
             <div className="hero-chips">
               {chips.map(c => <Link key={c.href} href={c.href} className="chip">{c.label}</Link>)}
             </div>
@@ -70,24 +67,10 @@ export default function ShopHome({ products }: { products: Product[] }) {
           <div className="section-head">
             <div>
               <h2 id="depts"><Star className="sparkle" />Browse the shop</h2>
-              <p>{numberWord(DEPARTMENTS.length)} departments. Pick one, then narrow it down by category.</p>
+              <p>{numberWord(DEPARTMENTS.length)} departments. Pick one, or go straight to the section you want.</p>
             </div>
           </div>
-          <div className="dept-grid">
-            {DEPARTMENTS.map(d => {
-              const n = countLive(products.filter(d.has));
-              return (
-                <Link key={d.id} href={`/shop/${d.id}`} className="dept-tile">
-                  <div>
-                    <h3>{d.label}</h3>
-                    <p>{d.description}</p>
-                    <div className="count">{plural(n, 'product')} →</div>
-                  </div>
-                  <div className="thumb"><Image src={d.image} alt={`${d.label} from KiTee Studio`} fill sizes="(min-width:1200px) 420px, 160px" style={{ objectFit: 'cover' }} /></div>
-                </Link>
-              );
-            })}
-          </div>
+          <DeptTiles products={products} />
         </div>
       </section>
 

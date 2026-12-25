@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { Product } from '@/lib/products';
-import { COLLECTIONS, DEPARTMENTS, SORTS, countLive, inCollection, splitByStatus, type SortKey } from '@/lib/catalog';
+import { COLLECTIONS, DEPARTMENTS, SORTS, countLive, inCollection, sectionsIn, splitByStatus, type SortKey } from '@/lib/catalog';
 import ProductCard from './ProductCard';
+import SearchBox from './SearchBox';
 import Star from '@/components/Star';
 import SpoonMeter from './SpoonMeter';
 import { spoonsFor, spoonMethodFirst, type Spoons } from '@/lib/spoons';
@@ -14,7 +15,7 @@ type Crumb = { href?: string; label: string };
 // then the products. Ready-to-buy products come first; coming-soon ones sit
 // in their own section underneath so they never crowd out what can be bought.
 export default function ShopBrowse({
-  all, products: allHere, title, description, crumbs, activeHref, basePath, sort, query, chips, spoons,
+  all, products: allHere, title, description, crumbs, activeHref, basePath, sort, query, chips, groups, spoons,
 }: {
   all: Product[];
   products: Product[];
@@ -26,6 +27,8 @@ export default function ShopBrowse({
   sort: SortKey;
   query?: string;
   chips?: { href: string; label: string }[];
+  /** A department page shows its products section by section, until someone sorts or filters. */
+  groups?: { href: string; label: string; description: string; total: number; products: Product[] }[];
   spoons?: Spoons;
 }) {
   // Energy filter: only show products that take at most this many spoons.
@@ -35,6 +38,9 @@ export default function ShopBrowse({
   // spoons come first (unless they picked a price or name sort).
   const live = spoons && sort === 'featured' ? spoonMethodFirst(split.live) : split.live;
   const soon = split.soon;
+  const shelves = !spoons && sort === 'featured'
+    ? (groups ?? []).map(g => ({ ...g, live: g.products.filter(p => p.status === 'live') })).filter(g => g.total > 0)
+    : [];
   const href = (next: { sort?: SortKey; spoons?: Spoons | 0 }) => {
     const params = new URLSearchParams();
     if (query) params.set('q', query);
@@ -66,6 +72,7 @@ export default function ShopBrowse({
           </nav>
           <h1><Star className="sparkle" />{title}</h1>
           {description && <p>{description}</p>}
+          <SearchBox id="browse-q" query={query} />
         </div>
       </header>
 
@@ -73,29 +80,26 @@ export default function ShopBrowse({
         <div className="shop-layout">
           <aside className="shop-sidebar" aria-label="Shop categories">
             {DEPARTMENTS.map(d => {
-              const inDept = all.filter(d.has);
-              const cats = d.categories
-                .map(c => ({ ...c, n: countLive(inDept.filter(p => d.categoryOf(p) === c.id)) }))
-                .filter(c => c.n > 0);
+              const cats = sectionsIn(d, all).filter(c => c.n > 0);
               return (
-                <div key={d.id} className="side-group">
-                  <div className="side-title">{d.label}</div>
+                <details key={d.id} className="side-group" open={activeHref.startsWith(`/shop/${d.id}`)}>
+                  <summary className="side-title">{d.label}</summary>
                   <Link href={`/shop/${d.id}`} className={`side-link${activeHref === `/shop/${d.id}` ? ' active' : ''}`}>
-                    <span>All {d.short.toLowerCase()}</span><span className="n">{countLive(inDept)}</span>
+                    <span>All {d.short.toLowerCase()}</span><span className="n">{countLive(all.filter(d.has))}</span>
                   </Link>
                   {cats.map(c => {
-                    const href = `/shop/${d.id}/${c.id}`;
+                    const href = c.href;
                     return (
                       <Link key={c.id} href={href} className={`side-link${activeHref === href ? ' active' : ''}`}>
                         <span>{c.label}</span><span className="n">{c.n}</span>
                       </Link>
                     );
                   })}
-                </div>
+                </details>
               );
             })}
-            <div className="side-group">
-              <div className="side-title">Collections</div>
+            <details className="side-group" open={activeHref.startsWith('/shop/collections')}>
+              <summary className="side-title">By how you feel</summary>
               {COLLECTIONS.map(c => {
                 const href = `/shop/collections/${c.id}`;
                 return (
@@ -104,7 +108,7 @@ export default function ShopBrowse({
                   </Link>
                 );
               })}
-            </div>
+            </details>
           </aside>
 
           <section aria-label="Products">
@@ -148,7 +152,18 @@ export default function ShopBrowse({
               )}
             </div>
 
-            {live.length > 0 ? (
+            {live.length > 0 && shelves.length > 0 ? (
+              shelves.map(g => (
+                <section key={g.href} className="shelf-group" aria-label={g.label}>
+                  <div className="shelf-head">
+                    <h2><Link href={g.href}>{g.label}</Link></h2>
+                    {g.total > g.live.length && <Link href={g.href} className="more">See all {g.total} →</Link>}
+                  </div>
+                  <p>{g.description}</p>
+                  {g.live.length > 0 && <div className="product-grid">{g.live.map(p => <ProductCard key={p.slug} product={p} />)}</div>}
+                </section>
+              ))
+            ) : live.length > 0 ? (
               <div className="product-grid">
                 {live.map(p => <ProductCard key={p.slug} product={p} />)}
               </div>

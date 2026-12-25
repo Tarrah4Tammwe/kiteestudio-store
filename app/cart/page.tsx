@@ -6,6 +6,7 @@ import { useCart } from '@/lib/cartContext';
 import { useEffect, useState } from 'react';
 import { readOffer, clearOffer } from '@/lib/readerOfferClient';
 import { bestOffer, bundlesFor, seriesFor, seriesPercent, type PricedItem } from '@/lib/bundles';
+import { sectionLabel } from '@/lib/catalog';
 import { PRODUCTS } from '@/lib/products';
 import CartSuggestions from '@/components/CartSuggestions';
 
@@ -156,7 +157,7 @@ export default function CartPage() {
                       <Image src={item.product.image} alt={item.product.name} fill style={{ objectFit: 'cover' }} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '3px' }}>{item.product.categoryLabel}</div>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '3px' }}>{sectionLabel(item.product)}</div>
                       <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 600, color: 'var(--cream)', marginBottom: '2px' }}>{item.product.name}</div>
                       <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: unavailable.includes(item.product.slug) ? 'var(--error)' : 'var(--cream-muted)', letterSpacing: '0.06em' }}>
                         {unavailable.includes(item.product.slug) ? 'Not available yet — please remove' : 'Digital product — instant download'}

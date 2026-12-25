@@ -783,11 +783,8 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/twelve-week-revival-planner/twelve-week-revival-planner-3.jpg',
       '/images/products/twelve-week-revival-planner/twelve-week-revival-planner-4.jpg',
       '/images/products/twelve-week-revival-planner/twelve-week-revival-planner-5.jpg',
-      '/images/products/twelve-week-revival-planner/twelve-week-revival-planner-6.jpg',
-      '/images/products/twelve-week-revival-planner/twelve-week-revival-planner-7.jpg',
-      '/images/products/twelve-week-revival-planner/twelve-week-revival-planner-8.jpg',
     ],
-    video: '/videos/twelve-week-revival-planner-demo-2.mp4',
+    video: '/videos/twelve-week-revival-planner-demo.mp4',
     features: [
       'Undated, start any Monday',
       '12-week map, goals and milestones',

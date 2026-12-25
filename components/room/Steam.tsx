@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, type PointerEvent } from 'react';
-import type { View as ViewId } from '@/lib/room';
-import View, { type Sky } from './View';
+import type { Mix, Sky, View } from '@/lib/room';
+import Glass from './Glass';
+import { loadPhoto, photo } from './gl';
 import { pluck } from './sound';
 
 // Draw on a steamed-up window. The steam comes back by itself, slowly.
@@ -18,7 +19,7 @@ const DOODLES: P[][][] = [
   [round(60, t => { const r = 0.55 + 0.3 * Math.cos(6 * t); return [r * Math.cos(t), r * Math.sin(t)]; }), round(14, t => [0.13 * Math.cos(t), 0.13 * Math.sin(t)])],
 ];
 
-export default function Steam({ view, sky, rain, sound }: { view: ViewId; sky: Sky; rain: boolean; sound: boolean }) {
+export default function Steam({ files, view, sky, mix, sound }: { files: string; view: View; sky: Sky; mix: Mix; sound: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const from = useRef<P | null>(null);
   const drops = useRef<Drop[]>([]);
@@ -26,11 +27,14 @@ export default function Steam({ view, sky, rain, sound }: { view: ViewId; sky: S
   const turn = useRef(Math.floor(Math.random() * DOODLES.length));
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  const blur = useRef<HTMLCanvasElement | null>(null);
+
   const pen = () => canvas.current!.getContext('2d')!;
   const mist = (much: number) => {
     const el = canvas.current!, c = pen();
-    c.globalCompositeOperation = 'source-over';
-    c.fillStyle = `rgba(214,226,232,${much})`; c.fillRect(0, 0, el.width, el.height);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = much;
+    if (blur.current) { c.imageSmoothingQuality = 'high'; c.drawImage(blur.current, 0, 0, el.width, el.height); } else { c.fillStyle = '#CBD8DE'; c.fillRect(0, 0, el.width, el.height); }
+    c.globalAlpha = 1;
   };
   const wipe = (a: P, b: P) => {
     const el = canvas.current!, c = pen(), wide = Math.min(el.width, el.height) * 0.055;
@@ -44,13 +48,29 @@ export default function Steam({ view, sky, rain, sound }: { view: ViewId; sky: S
     }
   };
 
+  // Steam is the same view, blurred right down and milky, with a little unevenness.
+  useEffect(() => {
+    let gone = false;
+    loadPhoto(photo(files, view, sky)).then(b => {
+      if (gone) return;
+      const el = canvas.current!, step = (from: CanvasImageSource, w: number, h: number) => { const s = document.createElement('canvas'); s.width = w; s.height = h; const c = s.getContext('2d')!; c.imageSmoothingQuality = 'high'; c.drawImage(from, 0, 0, w, h); return s; };
+      let s = step(b, 256, 170); s = step(s, 64, 42); s = step(s, 18, 12);
+      const out = step(step(step(s, 40, 27), 120, 80), 480, 320), c = out.getContext('2d')!;
+      c.fillStyle = sky === 'night' ? 'rgba(112,128,158,.5)' : sky === 'dusk' ? 'rgba(196,196,210,.56)' : 'rgba(226,234,238,.62)'; c.fillRect(0, 0, 480, 320);
+      for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(${i % 2 ? '255,255,255' : '40,50,70'},${Math.random() * 0.055})`; const r = Math.random() * 1.6; c.fillRect(Math.random() * 480, Math.random() * 320, r, r); }
+      blur.current = out;
+      if (el.width) { pen().clearRect(0, 0, el.width, el.height); mist(0.97); }
+    }).catch(() => {});
+    return () => { gone = true; };
+  }, [files, view, sky]);
+
   useEffect(() => {
     const el = canvas.current!;
     let raf = 0, last = 0;
     const cover = () => {
       const r = el.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
       if (!r.width || Math.abs(el.width - r.width * d) < 2) return;
-      el.width = Math.round(r.width * d); el.height = Math.round(r.height * d); mist(0.93);
+      el.width = Math.round(r.width * d); el.height = Math.round(r.height * d); mist(0.97);
     };
     cover();
     const fit = new ResizeObserver(cover); fit.observe(el);
@@ -59,7 +79,7 @@ export default function Steam({ view, sky, rain, sound }: { view: ViewId; sky: S
       const c = pen();
       c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,.8)';
       drops.current = drops.current.filter(p => { p.y += el.height * 0.0016; c.beginPath(); c.arc(p.x + Math.sin(p.y / 21) * p.r * 0.5, p.y, p.r, 0, 7); c.fill(); return p.y < p.to; });
-      if (now - last > 900) { last = now; if (from.current === null) mist(0.012); }
+      if (now - last > 900) { last = now; if (from.current === null) mist(0.016); }
     };
     raf = requestAnimationFrame(tick);
     const held = timers.current;
@@ -79,7 +99,7 @@ export default function Steam({ view, sky, rain, sound }: { view: ViewId; sky: S
     <div>
       <p className="rm-how">Draw with your finger. The window steams up again on its own.</p>
       <div className="rm-steam">
-        <svg viewBox="-140 -110 280 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><View view={view} sky={sky} rain={rain} id="rm-st" /></svg>
+        <Glass files={files} view={view} sky={sky} mix={mix} />
         <canvas ref={canvas} role="img" aria-label="A steamed-up window you can draw on"
           onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); const p = at(e); from.current = p; wipe(p, p); }}
           onPointerMove={e => { if (!from.current) return; const p = at(e); wipe(from.current, p); from.current = p; }}

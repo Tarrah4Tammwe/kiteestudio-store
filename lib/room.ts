@@ -15,8 +15,9 @@ export const PETS: { id: PetId; label: string; home: string; stroke: string; coa
 ];
 export const petOf = (id: PetId) => PETS.find(p => p.id === id)!;
 
-export const VIEWS = [['hills', 'Hills'], ['sea', 'The sea'], ['woods', 'Woods'], ['city', 'City'], ['snow', 'Snow']] as const;
+export const VIEWS = [['hills', 'Hills'], ['sea', 'The sea'], ['woods', 'Woods'], ['city', 'City'], ['snow', 'Snow'], ['lake', 'A lake']] as const;
 export type View = (typeof VIEWS)[number][0];
+export type Sky = 'day' | 'dusk' | 'night';
 export const SOUNDS = [['rain', 'Rain on the glass'], ['thunder', 'Far-off thunder'], ['fire', 'A fire'], ['waves', 'Waves'], ['wind', 'Wind'], ['birds', 'Birdsong'], ['crickets', 'Crickets'], ['stream', 'A stream'], ['train', 'A night train'], ['city', 'The city below']] as const;
 export type SoundId = (typeof SOUNDS)[number][0];
 /** How loud each sound is, 0 to 10. A sound that isn't there is off. */
@@ -26,6 +27,7 @@ export const MOODS: { label: string; view: View; mix: Mix }[] = [
   { label: 'Cabin in the woods', view: 'woods', mix: { fire: 7, wind: 3, crickets: 3 } },
   { label: 'Snowed in', view: 'snow', mix: { fire: 8, wind: 5 } },
   { label: 'First thing in spring', view: 'hills', mix: { birds: 7, stream: 5 } },
+  { label: 'Still water', view: 'lake', mix: { stream: 3, crickets: 4, wind: 2 } },
   { label: 'Night train', view: 'city', mix: { train: 8, rain: 4 } },
   { label: 'Top floor, raining', view: 'city', mix: { rain: 8, city: 4 } },
 ];
@@ -35,6 +37,39 @@ export type Patch = [shape: number, turn: number, a: number, b: number];
 export const QUILT = 8;
 export const SHAPES = ['Plain', 'Corner', 'Curve', 'Spot', 'Stripes', 'Heart', 'Diamond', 'Paw'];
 export const WOOLS = ['#F4E3C1', '#E9B949', '#D9703A', '#B8325A', '#7A2A6B', '#2F6F73', '#6FA38A', '#2E3A6B'];
+
+// ---- Making the room your own. Each choice is [id, label, colour, second colour].
+export const WALLS = [['plum', 'Plum', '#4B1036', '#671B4B'], ['forest', 'Forest', '#1E4236', '#2B5A49'], ['midnight', 'Midnight', '#19224F', '#28356F'], ['charcoal', 'Charcoal', '#2C2A33', '#3D3A47'], ['terracotta', 'Terracotta', '#96492F', '#AF5F41'], ['ochre', 'Ochre', '#B47C2A', '#C99444'], ['sage', 'Sage', '#849C80', '#9BB196'], ['sky', 'Sky', '#82ABC2', '#9DC0D2'], ['lilac', 'Lilac', '#927EBE', '#A896D0'], ['blush', 'Blush', '#D49AA1', '#E2B2B7'], ['cream', 'Cream', '#DDCDB0', '#EBDFC8']] as const;
+export const PAPERS = [['swirl', 'Swirls'], ['leaf', 'Leaves'], ['stripe', 'Stripes'], ['star', 'Gold stars'], ['panel', 'Panelling'], ['plain', 'Plain']] as const;
+export const FLOORS = [['oak', 'Oak', '#351809', '#7B4420'], ['walnut', 'Walnut', '#1D0E08', '#4B2A18'], ['honey', 'Honey', '#7A4A20', '#C48B4C'], ['pale', 'Pale ash', '#A48A6B', '#DBC6A6'], ['grey', 'Driftwood', '#5B5752', '#99938A'], ['white', 'Painted white', '#C2BDB4', '#EFEBE3']] as const;
+/** For the curtains, and for whatever your pet sits on. */
+export const CLOTHS = [['gold', 'Gold', '#CE8A24'], ['rust', 'Rust', '#B4502A'], ['raspberry', 'Raspberry', '#B52F58'], ['rose', 'Rose', '#D993A0'], ['plum', 'Plum', '#74296A'], ['lilac', 'Lilac', '#A08CC8'], ['navy', 'Navy', '#2B3A75'], ['teal', 'Teal', '#1E7C74'], ['forest', 'Forest', '#2E6246'], ['cream', 'Cream', '#E6D8BC'], ['grey', 'Grey', '#8A8893']] as const;
+export type Style = { wall: (typeof WALLS)[number][0]; paper: (typeof PAPERS)[number][0]; floor: (typeof FLOORS)[number][0]; curtain: (typeof CLOTHS)[number][0]; fabric: (typeof CLOTHS)[number][0] };
+const look = (wall: Style['wall'], paper: Style['paper'], floor: Style['floor'], curtain: Style['curtain'], fabric: Style['fabric']): Style => ({ wall, paper, floor, curtain, fabric });
+export const THEMES: { label: string; style: Style }[] = [
+  { label: 'KiTee', style: look('plum', 'swirl', 'oak', 'gold', 'teal') },
+  { label: 'Deep forest', style: look('forest', 'leaf', 'walnut', 'cream', 'rust') },
+  { label: 'Midnight library', style: look('midnight', 'panel', 'walnut', 'raspberry', 'gold') },
+  { label: 'Sunday morning', style: look('cream', 'stripe', 'pale', 'forest', 'rose') },
+  { label: 'By the sea', style: look('sky', 'panel', 'white', 'cream', 'navy') },
+  { label: 'Old postcard', style: look('terracotta', 'star', 'honey', 'cream', 'forest') },
+  { label: 'Rose tea', style: look('blush', 'leaf', 'pale', 'raspberry', 'plum') },
+  { label: 'Moonstone', style: look('charcoal', 'star', 'grey', 'grey', 'lilac') },
+  { label: 'Lavender hour', style: look('lilac', 'swirl', 'honey', 'plum', 'cream') },
+  { label: 'Greenhouse', style: look('sage', 'panel', 'honey', 'cream', 'forest') },
+  { label: 'Marmalade', style: look('ochre', 'stripe', 'walnut', 'navy', 'raspberry') },
+  { label: 'Treehouse', style: look('forest', 'plain', 'honey', 'gold', 'cream') },
+];
+export const styleOf = (s: Style) => { const get = <T extends readonly (readonly string[])[]>(list: T, id: string) => list.find(x => x[0] === id)! as T[number]; return { wall: get(WALLS, s.wall), floor: get(FLOORS, s.floor), curtain: get(CLOTHS, s.curtain), fabric: get(CLOTHS, s.fabric) }; };
+
+/** The hue of the wall, and how strong it is, for the bar and the panels. */
+export function tint(hex: string): [number, string] {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+  const hue = !d ? 0 : 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+  const sat = d ? Math.min(0.58, d / (1 - Math.abs(2 * l - 1))) : 0;
+  // Dark yellow turns to mud, so those walls get a warm brown instead.
+  return hue > 28 && hue < 75 ? [22, `${Math.round(sat * 72)}%`] : [Math.round(hue), `${Math.round(sat * 100)}%`];
+}
 
 export type Room = {
   pet: PetId;
@@ -48,8 +83,9 @@ export type Room = {
   quilt: Patch[] | null;
   view: View;
   mix: Mix;
+  style: Style;
 };
-export const EMPTY_ROOM: Room = { pet: 'cat', names: {}, coats: {}, things: [], found: '', quilt: null, view: 'hills', mix: {} };
+export const EMPTY_ROOM: Room = { pet: 'cat', names: {}, coats: {}, things: [], found: '', quilt: null, view: 'hills', mix: {}, style: THEMES[0].style };
 
 const g = (a: string, b: string, id: string) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 const shine = (d: string, o = 0.55) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${o}" stroke-width="4" stroke-linecap="round"/>`;
@@ -149,6 +185,8 @@ export function cleanRoom(x: unknown): Room {
   if (Array.isArray(r.quilt) && r.quilt.length === QUILT * QUILT && r.quilt.every(isPatch)) out.quilt = r.quilt;
   if (VIEWS.some(v => v[0] === r.view)) out.view = r.view as View;
   for (const [id] of SOUNDS) { const v = mix[id]; if (int(v, 11) && v > 0) out.mix[id] = v; }
+  const st = dict(r.style), pick = <T extends string>(list: readonly (readonly [T, ...unknown[]])[], id: unknown, or: T): T => list.find(x => x[0] === id)?.[0] ?? or, kt = THEMES[0].style;
+  out.style = { wall: pick(WALLS, st.wall, kt.wall), paper: pick(PAPERS, st.paper, kt.paper), floor: pick(FLOORS, st.floor, kt.floor), curtain: pick(CLOTHS, st.curtain, kt.curtain), fabric: pick(CLOTHS, st.fabric, kt.fabric) };
   return out;
 }
 

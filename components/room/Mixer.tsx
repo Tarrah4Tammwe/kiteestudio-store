@@ -1,10 +1,10 @@
 'use client';
 import type { CSSProperties } from 'react';
-import { MOODS, SOUNDS, VIEWS, type Mix, type Room } from '@/lib/room';
-import View, { type Sky } from './View';
+import { MOODS, SOUNDS, VIEWS, type Mix, type Room, type Sky } from '@/lib/room';
+import { photo } from './gl';
 
 /** What's outside the window, and what you can hear. */
-export default function Mixer({ room, sky, natural, sound, onSky, onChange, onSound }: { room: Room; sky: Sky; natural: boolean; sound: boolean; onSky: (s: Sky | null) => void; onChange: (part: Partial<Room>) => void; onSound: (on: boolean) => void }) {
+export default function Mixer({ files, room, sky, natural, sound, onSky, onChange, onSound }: { files: string; room: Room; sky: Sky; natural: boolean; sound: boolean; onSky: (s: Sky | null) => void; onChange: (part: Partial<Room>) => void; onSound: (on: boolean) => void }) {
   const same = (m: Mix) => SOUNDS.every(([id]) => (m[id] ?? 0) === (room.mix[id] ?? 0));
   const set = (id: keyof Mix, v: number) => { const mix = { ...room.mix }; if (v) mix[id] = v; else delete mix[id]; onChange({ mix }); if (v) onSound(true); };
   return (
@@ -16,7 +16,7 @@ export default function Mixer({ room, sky, natural, sound, onSky, onChange, onSo
       </div>
       <p className="rm-lab">Outside</p>
       <div className="rm-views" role="group" aria-label="Outside">
-        {VIEWS.map(([id, label]) => <button key={id} type="button" aria-pressed={room.view === id} onClick={() => onChange({ view: id })}><svg viewBox="-140 -150 280 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><View view={id} sky={sky} rain={false} id={`rm-v-${id}`} /></svg><span>{label}</span></button>)}
+        {VIEWS.map(([id, label]) => <button key={id} type="button" aria-pressed={room.view === id} onClick={() => onChange({ view: id })}>{/* eslint-disable-next-line @next/next/no-img-element -- already small */}<img src={photo(files, id, sky, true)} alt="" /><span>{label}</span></button>)}
       </div>
       <div className="rm-row" role="group" aria-label="Time of day">
         <button type="button" className="rm-btn" aria-pressed={natural} onClick={() => onSky(null)}>Same as outside</button>

@@ -92,3 +92,19 @@ export function pluck(step: number, volume = 0.16) {
     o.start(t); o.stop(t + 1.2);
   });
 }
+
+let brush: GainNode | null = null;
+/** Sand moving under a rake, from 0 (still) to 1. */
+export function rustle(level: number) {
+  if (!level && !brush) return;
+  const ac = ready();
+  if (!brush) {
+    const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (0.5 + 0.5 * Math.random());
+    const n = ac.createBufferSource(), f = ac.createBiquadFilter();
+    n.buffer = b; n.loop = true; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.6;
+    brush = ac.createGain(); brush.gain.value = 0;
+    n.connect(f).connect(brush).connect(out); n.start();
+  }
+  brush.gain.setTargetAtTime(level * 0.16, ac.currentTime, level ? 0.05 : 0.12);
+}

@@ -21,5 +21,5 @@ const addSquare = (cell: number, patch: Patch): Promise<{ ok: boolean; rug: Rug 
 
 /** The room, kept with the member's place on the list so it's the same on every device. */
 export default function SavedRoom({ initial, rug }: { initial: Room; rug: Rug | null }) {
-  return <MembersRoom initial={initial} save={save} sounds="/room" rug={rug} addSquare={addSquare} />;
+  return <MembersRoom initial={initial} save={save} files="/room" rug={rug} addSquare={addSquare} />;
 }

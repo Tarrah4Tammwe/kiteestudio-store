@@ -3,10 +3,12 @@ import type { NextRequest } from 'next/server';
 import { sbAdmin } from './adminData';
 import { getSubscriber, idFromSubToken, type Subscriber } from './subscribers';
 import type { DrawerItem, Vote } from './shelf';
+import { cleanRoom, type Room } from './room';
 
 // The subscriber drawer on The Shelf, in the site_settings table:
 //   drawer:state              the freebies in the drawer, and the current vote
 //   vote:<vote id>:<sub id>   what one subscriber picked
+//   room:<sub id>             their members' room (cat, shelf, blanket)
 // People open it with the private link in their emails, which leaves a cookie
 // on that device so the shop knows they're a subscriber.
 const STATE = 'drawer:state';
@@ -52,6 +54,18 @@ export async function subscriberFromToken(token?: string): Promise<Subscriber | 
   return s?.status === 'confirmed' ? s : null;
 }
 export const subscriberFrom = (req: NextRequest) => subscriberFromToken(req.cookies.get(SUB_COOKIE)?.value);
+
+/** Throws if it can't be read, so an empty room is never saved over a full one. */
+export async function loadRoom(subId: string): Promise<Room> {
+  const { data, error } = await sbAdmin.from('site_settings').select('value').eq('key', `room:${subId}`).maybeSingle();
+  if (error) throw new Error(error.message);
+  return cleanRoom(data?.value ? JSON.parse(data.value) : null);
+}
+export async function saveRoom(subId: string, room: Room) {
+  const { error } = await sbAdmin.from('site_settings')
+    .upsert({ key: `room:${subId}`, value: JSON.stringify(room), updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if (error) throw new Error(error.message);
+}
 
 export async function castVote(voteId: string, subId: string, choice: string) {
   const { error } = await sbAdmin.from('site_settings')

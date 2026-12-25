@@ -84,7 +84,7 @@ export default async function ShelfPage() {
           <h2>The {COMMITTEE} drawer</h2>
           <p className="sh-lead">Join the {COMMITTEE_NAME} free, and you get things before anyone else does.</p>
           <ul className="sh-perks">
-            {['New free printables and tools first', 'New products a week early', 'A vote on what gets made next', `A code just for the ${COMMITTEE} every month`, `${WELCOME_PERCENT}% off your first order`].map(p => <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
+            {['A room of your own, with a cat and soothing games', 'New free printables and tools first', 'New products a week early', 'A vote on what gets made next', `A code just for the ${COMMITTEE} every month`, `${WELCOME_PERCENT}% off your first order`].map(p => <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
           </ul>
           <p>Already on the {COMMITTEE}? <Link href="/shelf/drawer" style={{ textDecoration: 'underline' }}>Open your drawer</Link></p>
         </div>

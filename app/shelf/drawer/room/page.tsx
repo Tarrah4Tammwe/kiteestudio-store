@@ -1,0 +1,21 @@
+import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import SavedRoom from '@/components/room/SavedRoom';
+import { COMMITTEE_NAME } from '@/lib/committee';
+import { SUB_COOKIE, loadRoom, subscriberFromToken } from '@/lib/drawer';
+
+export const metadata: Metadata = { title: `The ${COMMITTEE_NAME} room`, robots: { index: false, follow: true } };
+export const dynamic = 'force-dynamic';
+
+// Only for confirmed members: everyone else goes to the drawer's front door.
+export default async function RoomPage() {
+  const sub = await subscriberFromToken((await cookies()).get(SUB_COOKIE)?.value);
+  if (!sub) redirect('/shelf/drawer');
+  return (
+    <div style={{ paddingTop: 'var(--nav-h)' }}>
+      <h1 className="sr-only">The {COMMITTEE_NAME} room</h1>
+      <SavedRoom initial={await loadRoom(sub.id)} />
+    </div>
+  );
+}

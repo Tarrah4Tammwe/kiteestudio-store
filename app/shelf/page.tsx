@@ -4,6 +4,7 @@ import Link from 'next/link';
 import ShelfBrowse, { type ShelfRow } from '@/components/ShelfBrowse';
 import ShelfWish from '@/components/ShelfWish';
 import SignupForm from '@/components/SignupForm';
+import { WELCOME_PERCENT } from '@/lib/offers';
 import { getFreebie } from '@/lib/freebies';
 import { publishedGuides } from '@/lib/guides';
 import { OFFICIAL_STARTS, SHELVES, TOOLS } from '@/lib/shelf';
@@ -82,7 +83,7 @@ export default async function ShelfPage() {
           <h2>The subscriber drawer</h2>
           <p className="sh-lead">Sign up free, and you get things before anyone else does.</p>
           <ul className="sh-perks">
-            {['New free printables and tools first', 'New products a week early', 'A vote on what gets made next', 'A code just for subscribers every month', '10% off your first order'].map(p => <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
+            {['New free printables and tools first', 'New products a week early', 'A vote on what gets made next', 'A code just for subscribers every month', `${WELCOME_PERCENT}% off your first order`].map(p => <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
           </ul>
           <p>Already subscribed? <Link href="/shelf/drawer" style={{ textDecoration: 'underline' }}>Open your drawer</Link></p>
         </div>

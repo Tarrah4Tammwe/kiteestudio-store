@@ -6,7 +6,7 @@ export type ShelfId = 'life' | 'business' | 'mindset';
 export const SHELVES: { id: ShelfId; name: string; line: string; guideGroups: string[]; freebies: string[] }[] = [
   { id: 'life', name: 'AuDHD life', line: 'Autistic, ADHD or both: for the days it all feels like a lot, and the days you want to understand yourself.', guideGroups: ['nd'], freebies: ['low-spoon-day-kit'] },
   { id: 'business', name: 'Starting a business', line: 'From “I have an idea” to something real, one step at a time.', guideGroups: ['business'], freebies: ['website-launch-checklist'] },
-  { id: 'mindset', name: 'Doing it anyway', line: 'Mindset, for brains that have heard “just try harder” enough.', guideGroups: ['everyday', 'moments'], freebies: [] },
+  { id: 'mindset', name: 'Doing it anyway', line: 'Mindset, for brains that have heard “just try harder” enough.', guideGroups: ['everyday', 'moments'], freebies: ['no-streak-habit-tracker'] },
 ];
 export const isShelf = (v: unknown): v is ShelfId => SHELVES.some(s => s.id === v);
 

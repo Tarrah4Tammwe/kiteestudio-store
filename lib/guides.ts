@@ -168,16 +168,16 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'autistic-adhd-burnout-recovery',
-    title: 'Autistic and ADHD burnout: how to recover without burning out again',
-    seoTitle: 'Autistic & ADHD Burnout: How to Recover (and Not Relapse)',
-    description: 'What neurodivergent burnout feels like, the signs to look for, how recovery works in stages, and how to protect yourself once you’re through it.',
+    title: 'AuDHD burnout: how to recover without burning out again',
+    seoTitle: 'AuDHD Burnout: Signs and How to Recover (Autistic + ADHD)',
+    description: 'AuDHD burnout, also called autistic and ADHD or neurodivergent burnout: the signs, how recovery works in stages, and how to stop it happening again.',
     published: '2026-12-15',
     group: 'nd',
     minutes: 6,
     products: ['burnout-recovery-blueprint'],
     freebie: 'low-spoon-day-kit',
     blocks: [
-      { t: 'p', text: 'Neurodivergent burnout isn’t just being tired. It’s what happens when the demands on you, plus the effort of masking, add up to more than you have for too long. Skills you usually manage start to slip, your senses get louder, and rest doesn’t seem to touch it.' },
+      { t: 'p', text: 'AuDHD burnout (autistic and ADHD burnout, a kind of neurodivergent burnout) isn’t just being tired. It’s what happens when the demands on you, plus the effort of masking, add up to more than you have for too long. Skills you usually manage start to slip, your senses get louder, and rest doesn’t seem to touch it.' },
       { t: 'quote', label: 'From Tarrah', text: 'I’ve had burnout so many times. Learning about it was part of my diagnosis, and it finally explained how often it happened. For me, the catch is hyperfocus. I can work for weeks at a time and not stop, even when I’m ill. Something that feels good becomes too much, and then my brain just says no. There’s brain fog, aching muscles, and colds that put me in bed. Things I’d normally spring out of bed for feel out of reach. I feel ungrounded, “a little bit not here”, as I’ve described it many times.' },
       { t: 'h2', text: 'Signs you might be in burnout' },
       { t: 'ul', items: [

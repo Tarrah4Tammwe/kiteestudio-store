@@ -1,16 +1,12 @@
-// "Help me choose" (/help-me-choose): a few quick questions, then the three
-// products that fit best, ranked, each with one plain line on why.
+// "Help me choose" (/help-me-choose): people say what's going on, or tap it,
+// and see the products that fit best, each with one plain line on why.
 //
-// How it chooses (no AI, no guessing, nothing sent anywhere):
-// 1. "What would you like help with?" picks an AREA (money, energy, ...).
-// 2. "Which is closest?" picks a NEED inside that area. Every need has a
-//    hand-ranked list of products, each with the reason it fits.
-// 3. "How do you like to use your tools?" (app, pen on a tablet, spreadsheet)
-//    nudges the ranking. Only asked when it would change the answer.
-// 4. "Which sounds more like you?" (calm, playful, cosy) nudges it again.
-//    Also only asked when it would change the answer.
-// Only LIVE products are ever shown; a need with no live product is hidden,
-// so the finder grows by itself as new products go live.
+// This file holds what KiTee knows: every situation people come with (a NEED,
+// grouped into AREAS), the products that help with it in order, and why.
+// The choosing itself (what someone typed, energy, budget, format, variety)
+// is in lib/suggest.ts, which also runs every other suggestion in the shop.
+// Only LIVE products are ever shown, and a new product that isn't listed here
+// yet is matched from its own words, so nothing is left out.
 
 import type { Product } from './products';
 
@@ -35,7 +31,7 @@ export const FORMATS: { id: FormatId; label: string; hint: string }[] = [
 ];
 
 export const STYLES: { id: StyleId; label: string; hint: string }[] = [
-  { id: 'calm', label: 'Calm and simple', hint: 'Quiet, clear, nothing extra' },
+  { id: 'calm', label: 'Calm and simple', hint: 'Clear pages, nothing extra' },
   { id: 'playful', label: 'Playful, like a game', hint: 'Quests, streaks, progress bars' },
   { id: 'cosy', label: 'Pretty and cosy', hint: 'Something lovely to open' },
   { id: 'any', label: 'Whatever works best', hint: 'Skip this one' },
@@ -65,7 +61,7 @@ export const styleOf = (slug: string) => STYLE_OF[slug];
 export const AREAS: Area[] = [
   {
     id: 'money', label: 'My money', hint: 'Budgeting, debt, bills',
-    needQuestion: 'Which is closest to where you are with money?',
+    needQuestion: 'What’s going on with your money?',
     needs: [
       { id: 'debt', label: 'I want to pay off debt', picks: [
         { slug: 'debt-payoff-guide-tracker', why: 'It shows the date you’ll be debt-free and makes every payment feel like a win.' },
@@ -98,19 +94,29 @@ export const AREAS: Area[] = [
   },
   {
     id: 'energy', label: 'My energy', hint: 'Burnout, overwhelm, recharging',
-    needQuestion: 'Which feels most like you right now?',
+    needQuestion: 'Which of these sounds like you?',
     needs: [
       { id: 'burnout', label: 'I’m burnt out, or close to it', picks: [
+        { slug: 'life-on-pause', why: 'For the days you can’t. It sorts what can wait and writes the messages for you.' },
+        { slug: 'reduced-service', why: 'If people still need you: the easiest version of today, with the rest cancelled.' },
+        { slug: 'do-not-disturb', why: 'If resting bores you: a hotel room with a view, a sound and room service.' },
         { slug: 'burnout-recovery-blueprint', why: 'It tracks where your energy goes and builds a recovery plan sized for how you feel.' },
         { slug: 'post-diagnosis-rebuild-kit', why: 'Once you have a little energy back, it helps you rebuild days that fit your brain.' },
         { slug: 'aura-grounding-mixer', why: 'Calming sound you can put on when everything feels like too much.' },
         { slug: 'dopamine-daily-burnout-recovery-planner', why: 'A gentle undated planner for slow recovery days.' },
+        { slug: 'dopamine-daily-low-spoon-day-planner', why: 'A pen-and-tablet planner that asks for very little on low days.' },
       ] },
       { id: 'overwhelm', label: 'I get overwhelmed and need to calm down', picks: [
         { slug: 'grounding-board', why: 'Quick, guided steps to come back to your body when overwhelm hits.' },
         { slug: 'aura-grounding-mixer', why: 'Mix your own calming soundscape to turn the world down a bit.' },
         { slug: 'heat-shutdown-shield', why: 'Helps you catch overload early, before it turns into a shutdown.' },
         { slug: 'social-battery-calculator', why: 'Check your charge before you say yes to one more thing.' },
+      ] },
+      { id: 'restless', label: 'I’m restless, bored or can’t settle', picks: [
+        { slug: 'fidget-tin', why: 'Fifteen fidgets with proper sounds, for hands that need something to do.' },
+        { slug: 'dopamine-menu', why: '146 good things to do, for when you can’t think of any.' },
+        { slug: 'rabbit-hole', why: 'A way into the thing you love, and a nudge to come back out.' },
+        { slug: 'do-not-disturb', why: 'Rest with things to do in it, for brains that find resting boring.' },
       ] },
       { id: 'social', label: 'People and plans drain me fast', picks: [
         { slug: 'social-battery-calculator', why: 'Know how much charge you have before you agree to plans.' },
@@ -177,7 +183,7 @@ export const AREAS: Area[] = [
       { id: 'whole', label: 'My whole life, in one place', picks: [
         { slug: 'audhd-life-os', why: 'Every part of life in one planner, built for brains that run on capacity.' },
         { slug: 'overthinkers-everything-planner', why: 'Thirteen life areas in one playful system, so thoughts have somewhere to land.' },
-        { slug: 'type-a-ultimate-dream-planner', why: 'Thirteen life areas in one quiet, tidy system.' },
+        { slug: 'type-a-ultimate-dream-planner', why: 'Thirteen life areas in one calm, tidy system.' },
         { slug: 'the-empress-full-life-planner', why: 'A complete life planner in a beautiful, jewel-toned app.' },
         { slug: 'bramble-and-ink-wildwood-almanac', why: 'The full life planner, in a cosy fairycore world.' },
         { slug: 'audhd-all-in-one-spreadsheet', why: 'Your whole life in one spreadsheet, starting from one calm page.' },
@@ -188,17 +194,39 @@ export const AREAS: Area[] = [
         { slug: 'sidequest-planner', why: 'Turns becoming who you want to be into gentle quests.' },
         { slug: 'type-a-ultimate-dream-planner', why: 'Goals broken down across every part of life, in one place.' },
       ] },
+      { id: 'game', label: 'I want life to feel like a game', picks: [
+        { slug: 'life-quest-game-master-planner', why: 'Your whole life run like an RPG campaign, with quests to pick up.' },
+        { slug: 'quest-log-planner', why: 'Your week played as a pixel-art quest.' },
+        { slug: 'kindling-life-quest-ledger', why: 'A literary quest ledger, for people who love an old book.' },
+        { slug: 'sidequest-planner', why: 'Small side quests that add up to who you want to be.' },
+      ] },
       { id: 'daily', label: 'A simple daily routine', picks: [
         { slug: 'audhd-daily-weekly-planner', why: 'Low-demand daily and weekly pages for dual-wired days.' },
         { slug: 'audhd-week-reset-system', why: 'A routine that bends instead of breaking when the week gets messy.' },
         { slug: 'audhd-life-os', why: 'Daily plans sized to the energy you actually have.' },
         { slug: 'dopamine-daily-regulated-planner', why: 'A steady undated planner for ordinary days.' },
+        { slug: 'dopamine-daily-hyperfocus-mode-planner', why: 'Undated pen-and-tablet pages for deep focus days.' },
+        { slug: 'dopamine-daily-dopamine-rush-planner', why: 'Undated pen-and-tablet pages for your high-energy days.' },
+        { slug: 'dopamine-daily-dark-mode-brain-planner', why: 'Undated pen-and-tablet pages for night owls.' },
       ] },
-      { id: 'home', label: 'My home, reading or hobbies', picks: [
+      { id: 'class', label: 'My classes, as a teacher', picks: [
+        { slug: 'teacher-planner', why: 'Classes, lessons and marking in one calm dashboard.' },
+        { slug: 'audhd-daily-weekly-planner', why: 'Low-demand daily and weekly pages for everything outside school.' },
+        { slug: 'audhd-week-reset-system', why: 'A way back in when a school week has run away with you.' },
+      ] },
+      { id: 'home', label: 'My home and the cleaning', picks: [
+        { slug: 'gentle-home-reset', why: 'One small cleaning job at a time, matched to the energy you have.' },
         { slug: 'home-maintenance-tracker', why: 'Every repair, appliance and landlord chat, in one place.' },
+      ] },
+      { id: 'reading', label: 'The books I read', picks: [
         { slug: 'dog-eared-reading-log', why: 'A cosy log for every book you own, are reading or loved.' },
         { slug: 'ex-libris-reading-tracker', why: 'A reading tracker that feels like an old library.' },
+      ] },
+      { id: 'journal', label: 'Somewhere to write, doodle and think', picks: [
         { slug: 'inkbound', why: 'A luxe notebook and sketch pad for your tablet.' },
+        { slug: 'luminafolio', why: 'An artisan journal with a 3D cover and nine drawing tools.' },
+        { slug: 'vision-board-journal', why: 'Prompts and photo pages, for when a blank page is too blank.' },
+        { slug: 'haven-journal', why: 'If you’re writing about your health, this keeps it private and in order.' },
       ] },
     ],
   },
@@ -252,21 +280,46 @@ export const AREAS: Area[] = [
         { slug: 'coach-bold-editorial-website-template', why: 'A bolder, editorial coaching site, if you want to stand out.' },
         { slug: 'client-onboarding-kit', why: 'Once the calls are booked, welcome every client properly.' },
       ] },
-      { id: 'author', label: 'I’m an author', picks: [
+      { id: 'author', label: 'I’m an author and need a website', picks: [
         { slug: 'author-website-template', why: 'A home for your books, newsletter and readers.' },
         { slug: 'author-premium-template', why: 'The complete author site, with more pages for series and press.' },
+        { slug: 'author-website-velvetheat-template', why: 'A darker, moodier author site for spicier stories.' },
+        { slug: 'author-whimsy-website-template', why: 'A playful, colourful site for children’s and fantasy authors.' },
+      ] },
+      { id: 'booklaunch', label: 'I’m launching a book', picks: [
         { slug: 'author-launch-kit', why: 'Track your launch and royalties in one place.' },
         { slug: 'author-launch-kit-midnight-romantasy', why: 'Your whole launch in dark plum and gold, made for romantasy.' },
         { slug: 'author-launch-kit-cosy-paper', why: 'Your whole launch in a cosy paper notebook, made for cosy mysteries.' },
         { slug: 'author-launch-kit-bold-booktok', why: 'Your whole launch in hot pink and lime, made for BookTok authors.' },
-        { slug: 'author-website-velvetheat-template', why: 'A darker, moodier author site for spicier stories.' },
-        { slug: 'author-whimsy-website-template', why: 'A playful, colourful site for children’s and fantasy authors.' },
+        { slug: 'author-press-kit-warm-paper-template', why: 'One page to send to book bloggers, podcasts and shops.' },
+      ] },
+      { id: 'authorpress', label: 'I’m an author and need a press kit', picks: [
+        { slug: 'author-press-kit-modern-minimal-template', why: 'Clean and simple, so it suits almost any genre.' },
+        { slug: 'author-press-kit-zine-collage-template', why: 'Cut-and-paste collage, for books with a loud personality.' },
+        { slug: 'author-press-kit-velvetheat', why: 'For the books people whisper about.' },
+        { slug: 'author-press-kit-warm-paper-template', why: 'Warm paper textures, lovely for cosy and historical books.' },
+        { slug: 'author-press-kit-midnight-plum-template', why: 'Rich dark plum, made for romantasy and gothic.' },
+        { slug: 'author-press-kit-forest-ink-template', why: 'Deep greens and ink, for fantasy and nature writing.' },
+        { slug: 'author-press-kit-editorial-noir-template', why: 'Stark black and white, for thrillers and literary fiction.' },
+        { slug: 'author-press-kit-noir-blush-template', why: 'Moody with a soft side, for dark romance.' },
+        { slug: 'author-press-kit-fullbleed-editorial-template', why: 'Big magazine pages, if you have photos worth showing off.' },
       ] },
       { id: 'speaker', label: 'I’m a speaker', picks: [
         { slug: 'speaker-full-kit-bundle', why: 'Website and press kit together, so you look booked and ready.' },
-        { slug: 'speaker-website-template', why: 'A bold speaker site where your energy is the pitch.' },
+        { slug: 'speaker-website-template', why: 'A polished black and gold site that puts your showreel first.' },
+        { slug: 'speaker-codeblock-website-template', why: 'A speaker page you paste into the website builder you already use.' },
+        { slug: 'speaker-maximalist-website-template', why: 'A loud, joyful speaker site that’s hard to forget.' },
+        { slug: 'speaker-disruptor-website-template', why: 'A dark, high-contrast site for speakers who break the rules.' },
+      ] },
+      { id: 'speakerpress', label: 'I need a speaker press kit', picks: [
         { slug: 'speaker-press-kit-template', why: 'One page with everything an event organiser needs to say yes.' },
         { slug: 'speaker-media-kit-one-sheet-bio', why: 'A media kit, one-sheet and bio set.' },
+        { slug: 'speaker-press-kit-bold-authority-template', why: 'Big, confident type for keynotes and conferences.' },
+        { slug: 'speaker-press-kit-warm-grounded-template', why: 'Warm and human, for wellbeing and community talks.' },
+        { slug: 'speaker-press-kit-clean-corporate-template', why: 'Tidy and professional, for corporate bookers.' },
+        { slug: 'speaker-press-kit-brutalist-poster-template', why: 'Poster-loud, for speakers nobody forgets.' },
+        { slug: 'speaker-press-kit-split-portrait-template', why: 'Your photo takes half the page, so they know who they’re booking.' },
+        { slug: 'speaker-full-kit-bundle', why: 'Website and press kit together, if you need both.' },
       ] },
       { id: 'fitness', label: 'I’m a personal trainer', picks: [
         { slug: 'personal-trainer-website-template', why: 'Show your programmes, prices and results in one place.' },
@@ -277,6 +330,13 @@ export const AREAS: Area[] = [
         { slug: 'podcast-website-template', why: 'Episodes, guests and sponsors, all on your own site.' },
         { slug: 'content-calendar-generator', why: 'Plan episodes and clips around a few clear themes.' },
         { slug: 'postplanned', why: 'Plan and track the posts that promote each episode.' },
+      ] },
+      { id: 'stream', label: 'I stream', picks: [
+        { slug: 'cosy-pastel-stream-overlay-pack', why: 'Soft pastel widgets for VTubers and cosy study streams.' },
+        { slug: 'cyberpunk-stream-overlay-pack', why: 'A neon timer, task list and focus banner for your stream.' },
+        { slug: 'stargazer-stream-overlay-pack', why: 'A starry timer, task log and banner for late-night streams.' },
+        { slug: 'groovy-60s-stream-overlay-pack', why: 'A psychedelic 60s timer, task list and banner.' },
+        { slug: 'gothic-horror-stream-overlay-pack', why: 'A candlelit timer, quest ledger and banner for darker streams.' },
       ] },
       { id: 'freelancer', label: 'I’m a freelancer', picks: [
         { slug: 'freelancer-website-template', why: 'A portfolio site that wins work while you’re busy working.' },
@@ -344,6 +404,8 @@ export const AREAS: Area[] = [
         { slug: 'cozy-cabin-party-invitation', why: 'A warm, rustic invite for a cosy get-together.' },
         { slug: 'wicked-soiree-party-invitation', why: 'A gothic, grown-up invite for Halloween.' },
         { slug: 'boo-crew-party-invitation', why: 'A fun Halloween invite for kids.' },
+        { slug: 'silent-night-party-invitation', why: 'An elegant, candlelit Christmas invite.' },
+        { slug: 'harvest-haunt-party-invitation', why: 'A rustic invite for an autumn party.' },
       ] },
       { id: 'baby', label: 'A baby on the way', picks: [
         { slug: 'bump-to-birth-planner', why: 'Your pregnancy, week by week, in one calm place.' },
@@ -353,52 +415,10 @@ export const AREAS: Area[] = [
   },
 ];
 
-export type Answers = { area?: AreaId; need?: string; format?: FormatId; style?: StyleId };
-
-export type Ranked = { slug: string; why: string; score: number };
-
 /** Areas and needs that have at least one live product, with dead picks removed. */
 export function liveAreas(live: Set<string>): Area[] {
   return AREAS.map(a => ({
     ...a,
     needs: a.needs.map(n => ({ ...n, picks: n.picks.filter(p => live.has(p.slug)) })).filter(n => n.picks.length > 0),
   })).filter(a => a.needs.length > 0);
-}
-
-type Info = { format: ReturnType<typeof formatOf>; style?: string };
-
-/** Candidates for a need, plus the rest of its area as back-up (lower scores). */
-function candidates(area: Area, needId: string): Ranked[] {
-  const out = new Map<string, Ranked>();
-  const need = area.needs.find(n => n.id === needId);
-  need?.picks.forEach((p, i) => out.set(p.slug, { ...p, score: 20 - i * 3 }));
-  area.needs.filter(n => n.id !== needId).forEach(n => n.picks.forEach((p, i) => {
-    if (!out.has(p.slug)) out.set(p.slug, { ...p, score: 6 - i });
-  }));
-  return [...out.values()];
-}
-
-/** Is a follow-up question worth asking? Only if the options would change the top three. */
-export function formatsOnOffer(area: Area, needId: string, info: Record<string, Info>) {
-  const need = area.needs.find(n => n.id === needId);
-  return new Set((need?.picks ?? []).map(p => info[p.slug]?.format).filter(f => f && f !== 'web'));
-}
-export function stylesOnOffer(area: Area, needId: string) {
-  const need = area.needs.find(n => n.id === needId);
-  return new Set((need?.picks ?? []).map(p => styleOf(p.slug)).filter(Boolean));
-}
-
-export function rank(area: Area, a: Answers, info: Record<string, Info>): Ranked[] {
-  if (!a.need) return [];
-  return candidates(area, a.need)
-    .map(c => {
-      let score = c.score;
-      const f = info[c.slug]?.format;
-      if (a.format && a.format !== 'any' && f && f !== 'web') score += f === a.format ? 5 : -4;
-      const s = styleOf(c.slug);
-      if (a.style && a.style !== 'any' && s) score += s === a.style ? 2 : 0;
-      return { ...c, score };
-    })
-    .sort((x, y) => y.score - x.score)
-    .slice(0, 3);
 }

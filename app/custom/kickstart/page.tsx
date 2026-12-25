@@ -134,7 +134,7 @@ export default async function KickstartPage() {
         <div className="container ks-extras">
           <div>
             <h2>Already have some of it?</h2>
-            <p>Then only pay for the missing pieces. Tell me what you’ve got and I’ll quote for the rest.</p>
+            <p>Then only pay for the missing pieces. Tell me what you’ve got and I’ll quote for the rest. Already trading? See <Link href="/services">everything I can add to a business you’re running</Link>.</p>
             <p>Know exactly what you want built? <Link href="/custom">Custom work</Link> is the better place, and the <Link href="/custom/estimate">cost estimator</Link> gives you a price in 5 taps.</p>
           </div>
           <ul>{KICKSTART_EXTRAS.map(x => <li key={x.name}><span>{x.name}</span><strong>{x.price}</strong></li>)}</ul>
@@ -214,7 +214,7 @@ const css = `
 .ks-hero-grid > div:first-child { flex: 1 1 480px; min-width: 0; }
 .ks-crumbs { padding: 0 !important; font-size: 14px; color: var(--cream-muted); margin-bottom: 18px; }
 .ks-crumbs a { color: var(--gold); }
-.ks h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(40px, 5.2vw, 64px); line-height: 1.05; color: var(--cream); margin: 0 0 18px; text-wrap: balance; }
+.ks h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(40px, 5.2vw, max(64px, 4vw)); line-height: 1.05; color: var(--cream); margin: 0 0 18px; text-wrap: balance; }
 .ks h1 em { color: var(--gold-pure); }
 [data-theme="light"] .ks h1 em { color: var(--gold); }
 .ks-hero p { color: var(--cream-dim); font-size: 17px; line-height: 1.65; max-width: 580px; }

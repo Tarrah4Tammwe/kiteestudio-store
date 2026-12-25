@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLiveProducts } from '@/lib/db';
-import { COLLECTIONS, getDepartment } from '@/lib/catalog';
+import { COLLECTIONS, categoryHref, getDepartment, sectionsIn } from '@/lib/catalog';
 import ShopBrowse, { parseSort } from '@/components/ShopBrowse';
 import { parseSpoons } from '@/lib/spoons';
 import Star from '@/components/Star';
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `https://kiteestudio.com/shop/${d.id}`;
   return {
     title: `${d.label} — Shop`,
-    description: `${d.description} Browse ${d.label.toLowerCase()} from KiTee Studio by category.`,
+    description: `${d.description} Browse ${d.label.toLowerCase()} from KiTee Studio by section.`,
     alternates: { canonical: url },
     ...share({ title: `${d.label} — KiTee Studio`, description: d.description, path: `/shop/${d.id}`, image: d.image }),
   };
@@ -60,9 +60,10 @@ export default async function DepartmentPage({ params, searchParams }: Props) {
   if (!d) notFound();
   const all = await getLiveProducts();
   const inDept = all.filter(d.has);
+  const sections = sectionsIn(d, all);
   const chips = [
     { href: `/shop/${d.id}`, label: `All ${d.short.toLowerCase()}` },
-    ...d.categories.filter(c => inDept.some(p => d.categoryOf(p) === c.id)).map(c => ({ href: `/shop/${d.id}/${c.id}`, label: c.label })),
+    ...sections.map(c => ({ href: c.href, label: c.label })),
   ];
 
   return (
@@ -77,6 +78,7 @@ export default async function DepartmentPage({ params, searchParams }: Props) {
       sort={parseSort((await searchParams).sort)}
       spoons={parseSpoons((await searchParams).spoons)}
       chips={chips}
+      groups={sections.map(c => ({ href: c.href, label: c.label, description: c.description, total: c.n, products: c.products.filter(p => categoryHref(p) === c.href) }))}
     />
   );
 }

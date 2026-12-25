@@ -5,12 +5,14 @@ import { useCart } from '@/lib/cartContext';
 import { useState, useEffect } from 'react';
 import ThemeToggle from './ThemeToggle';
 import CalmToggle from './CalmToggle';
+import SearchBox from './SearchBox';
 
 export default function Nav() {
   const { count } = useCart();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 10);
@@ -18,7 +20,7 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', fn);
   }, []);
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => { setOpen(false); setSearching(false); }, [pathname]);
 
   const navLinks = [
     { href: '/shop', label: 'Shop' },
@@ -36,7 +38,7 @@ export default function Nav() {
 
   return (
     <>
-      <nav style={{
+      <nav className="site-nav" style={{
         position: 'fixed', top: 'var(--sale-h, 0px)', left: 0, right: 0,
         height: 'calc(var(--nav-h) - var(--sale-h, 0px))', zIndex: 100,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -47,7 +49,7 @@ export default function Nav() {
         transition: 'background 0.3s',
       }}>
         {/* Logo */}
-        <Link href="/" aria-label="KiTee Studio home" style={{ display: 'flex', alignItems: 'center' }}>
+        <Link href="/" aria-label="KiTee Studio home" style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/brand/kitee-header-gold.png" alt="KiTee Studio" width={82} height={48} className="logo-on-dark" style={{ height: '50px', width: 'auto' }} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -79,22 +81,34 @@ export default function Nav() {
             )}
           </Link>
 
+          <button type="button" className="nav-search-btn" onClick={() => { setOpen(false); setSearching(s => !s); }} aria-label={searching ? 'Close search' : 'Search the shop'} aria-expanded={searching}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">{searching ? <path d="M5 5l14 14M19 5L5 19" /> : <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></>}</svg>
+          </button>
           <CalmToggle compact />
           <ThemeToggle />
         </div>
 
         {/* Mobile */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }} className="nav-mobile">
+          <button type="button" className="nav-search-btn" onClick={() => { setOpen(false); setSearching(s => !s); }} aria-label={searching ? 'Close search' : 'Search the shop'} aria-expanded={searching}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">{searching ? <path d="M5 5l14 14M19 5L5 19" /> : <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></>}</svg>
+          </button>
           <CalmToggle iconOnly />
           <ThemeToggle />
           <Link href="/cart" style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--cream-dim)', display: 'flex', alignItems: 'center', gap: '5px' }}>
             Cart {count > 0 && <span style={{ background: 'var(--gold)', color: 'var(--black)', width: '15px', height: '15px', borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '8px', fontWeight: 700 }}>{count}</span>}
           </Link>
-          <button onClick={() => setOpen(o => !o)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '5px', padding: '12px 4px' }}>
+          <button onClick={() => { setSearching(false); setOpen(o => !o); }} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '5px', padding: '12px 4px' }}>
             {[0,1,2].map(i => <span key={i} style={{ display: 'block', width: '20px', height: '1px', background: 'var(--gold)', transition: 'all 0.2s', transform: open ? (i===0?'rotate(45deg) translateY(6px)':i===1?'scaleX(0)':'rotate(-45deg) translateY(-6px)'):'none' }} />)}
           </button>
         </div>
       </nav>
+
+      {searching && (
+        <div className="nav-search" onKeyDown={e => { if (e.key === 'Escape') setSearching(false); }}>
+          <SearchBox id="nav-q" autoFocus />
+        </div>
+      )}
 
       {/* Mobile menu */}
       {open && (
@@ -114,8 +128,23 @@ export default function Nav() {
         @media (max-width: 1279px) {
           .nav-desktop { display: none !important; }
           .nav-mobile  { display: flex !important; }
-          nav { padding: 0 20px !important; }
+          nav.site-nav { padding: 0 20px !important; }
         }
+        /* Phones: the light/dark button is its icon only, to make room for search */
+        @media (max-width: 480px) {
+          .nav-mobile { gap: 6px !important; }
+          .nav-mobile .theme-toggle { font-size: 0; padding: 0 10px; }
+        }
+        /* Small laptops: a little tighter, so everything fits beside the logo */
+        @media (min-width: 1280px) and (max-width: 1439px) {
+          .nav-desktop { gap: 11px !important; }
+          .nav-desktop a { letter-spacing: .02em !important; font-size: 13.5px !important; }
+        }
+        /* Line the menu up with the page once there is room for it */
+        @media (min-width: 1440px) {
+          nav.site-nav { padding: 0 max(var(--page-pad), calc((100vw - var(--max-w)) / 2 + var(--page-pad))) !important; }
+        }
+        @media (min-width: 1700px) { .nav-desktop { gap: 22px !important; } }
       `}</style>
     </>
   );

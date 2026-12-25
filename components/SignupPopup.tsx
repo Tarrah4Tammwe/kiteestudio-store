@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import SignupForm from './SignupForm';
+import { WELCOME_PERCENT } from '@/lib/offers';
 
 // The gentle sign-up pop-up: 10% off the first order (freebie sign-ups get
 // 15%, on their own pages). It waits until someone has had a proper look
@@ -9,7 +10,7 @@ import SignupForm from './SignupForm';
 // 30 days after it is closed. Never on checkout, Admin or sign-up pages.
 const KEY = 'kt-signup-popup';
 const QUIET_DAYS = 30;
-const SKIP = /^\/(admin|cart|success|subscribe|unsubscribe|free|shelf|custom|help-me-choose)/; // custom work clients aren't shopping for a product discount
+const SKIP = /^\/(admin|cart|success|subscribe|unsubscribe|free|shelf|custom|services|help-me-choose)/; // custom work clients aren't shopping for a product discount
 
 export default function SignupPopup() {
   const path = usePathname() || '/';
@@ -55,13 +56,13 @@ export default function SignupPopup() {
         <button className="kt-pop-close" onClick={() => setOpen(false)} aria-label="Close" autoFocus>×</button>
         <div className="kt-pop-body">
           <div className="eyebrow">A little welcome ✦</div>
-          <h2 id="kt-pop-title" className="kt-pop-title">10% off your first order</h2>
+          <h2 id="kt-pop-title" className="kt-pop-title">{WELCOME_PERCENT}% off your first order</h2>
           <p className="kt-pop-lead">Plus a few things only subscribers get:</p>
           <ul className="kt-pop-perks">
             {['A subscriber-only code every month', 'A free guide every month, picked for you', 'New products a week early, and a vote on what’s next'].map(p =>
               <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
           </ul>
-          <SignupForm source="popup" button="Send me my 10% code" compact ask wide />
+          <SignupForm source="popup" button={`Send me my ${WELCOME_PERCENT}% code`} compact ask wide />
         </div>
       </div>
       <style>{`

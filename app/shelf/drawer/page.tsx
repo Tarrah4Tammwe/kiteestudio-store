@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { DrawerLeave, DrawerExtras, DrawerLinkForm, DrawerVote } from '@/components/ShelfDrawer';
 import SignupForm from '@/components/SignupForm';
+import { WELCOME_PERCENT } from '@/lib/offers';
 import { getLiveProducts } from '@/lib/db';
 import { SUB_COOKIE, drawerState, myVote, subscriberFromToken } from '@/lib/drawer';
 import '../shelf.css';
@@ -28,7 +29,7 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
         </div>
         <div className="sh-panel">
           <h2 style={{ marginTop: 0 }}>New here?</h2>
-          <p className="sh-lead" style={{ margin: '0 0 20px' }}>Sign up free. You get new tools first, a vote on what’s made next, and 10% off your first order.</p>
+          <p className="sh-lead" style={{ margin: '0 0 20px' }}>Sign up free. You get new tools first, a vote on what’s made next, and {WELCOME_PERCENT}% off your first order.</p>
           <SignupForm source="drawer" button="Sign me up" ask={false} />
         </div>
       </div></div>

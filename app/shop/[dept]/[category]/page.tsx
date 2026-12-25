@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { share } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { getLiveProducts } from '@/lib/db';
-import { getCollection, getDepartment } from '@/lib/catalog';
+import { getCollection, getDepartment, inCollection, sectionProducts, sectionsIn } from '@/lib/catalog';
 import ShopBrowse, { parseSort } from '@/components/ShopBrowse';
 import { parseSpoons } from '@/lib/spoons';
 
@@ -45,7 +45,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const basePath = `/shop/${dept}/${category}`;
 
   if (r.kind === 'collection') {
-    const products = r.c.slugs.map(s => all.find(p => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p);
+    const products = inCollection(r.c, all);
     return (
       <ShopBrowse
         all={all}
@@ -62,11 +62,10 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   }
 
   const { d, cat } = r;
-  const inDept = all.filter(d.has);
-  const products = inDept.filter(p => d.categoryOf(p) === cat.id);
+  const products = sectionProducts(all, d.id, cat.id);
   const chips = [
     { href: `/shop/${d.id}`, label: `All ${d.short.toLowerCase()}` },
-    ...d.categories.filter(c => inDept.some(p => d.categoryOf(p) === c.id)).map(c => ({ href: `/shop/${d.id}/${c.id}`, label: c.label })),
+    ...sectionsIn(d, all).map(c => ({ href: c.href, label: c.label })),
   ];
   const title = d.id === 'templates' ? `Websites for ${cat.label.toLowerCase()}` : cat.label;
 

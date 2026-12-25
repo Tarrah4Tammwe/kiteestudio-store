@@ -44,7 +44,7 @@ export default function ShopHeroFeature({ items }: { items: FeatureItem[] }) {
               aria-label={pos === 0 ? `${it.name}: see the product` : `Show ${it.name}`}
               onClick={e => { if (pos !== 0) { e.preventDefault(); setFront(i); } }}
             >
-              <Image src={it.image} alt={pos === 0 ? `${it.name}: ${it.line}` : ''} fill sizes="(max-width:700px) 80vw, 440px" priority style={{ objectFit: 'contain' }} />
+              <Image src={it.image} alt={pos === 0 ? `${it.name}: ${it.line}` : ''} fill sizes="(max-width:700px) 80vw, (max-width:1199px) 440px, 38vw" priority style={{ objectFit: 'contain' }} />
             </Link>
           );
         })}

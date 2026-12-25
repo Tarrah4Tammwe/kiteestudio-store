@@ -5,8 +5,10 @@ import Image from 'next/image';
 import { useCart } from '@/lib/cartContext';
 import { useEffect, useState } from 'react';
 import { readOffer, clearOffer } from '@/lib/readerOfferClient';
-import { bestOffer, bundlesFor, type PricedItem } from '@/lib/bundles';
+import { bestOffer, bundlesFor, seriesFor, seriesPercent, type PricedItem } from '@/lib/bundles';
+import { sectionLabel } from '@/lib/catalog';
 import { PRODUCTS } from '@/lib/products';
+import CartSuggestions from '@/components/CartSuggestions';
 
 export default function CartPage() {
   const { items, total: savedTotal, removeItem, addItem, hasItem } = useCart();
@@ -24,7 +26,7 @@ export default function CartPage() {
   // old), so the offer shown here is exactly what checkout charges.
   const [quote, setQuote] = useState<Record<string, PricedItem & { buyable?: boolean }>>({});
   // Bundle partners are priced too, so "Goes with" only offers ones on sale now.
-  const partnerSlugs = items.flatMap(i => bundlesFor(i.product.slug).flatMap(b => b.slugs)).filter(s => !items.some(i => i.product.slug === s));
+  const partnerSlugs = items.flatMap(i => [...bundlesFor(i.product.slug).flatMap(b => b.slugs), ...(seriesFor(i.product.slug)?.slugs ?? [])]).filter(s => !items.some(i => i.product.slug === s));
   const slugKey = [...new Set([...items.map(i => i.product.slug), ...partnerSlugs])].join(',');
   useEffect(() => {
     if (!slugKey) return;
@@ -59,15 +61,31 @@ export default function CartPage() {
   const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
   const fullOf = (slug: string, fallback: number) => quote[slug]?.fullPrice ?? fallback;
 
-  // "Goes with": a product in the cart whose bundle partner isn't, yet.
-  const nudges = items.flatMap(i => bundlesFor(i.product.slug).flatMap(b => {
+  // "Goes with": what to add next to save, either a pair's missing half or
+  // another from a series that's already in the cart.
+  const pairNudges = items.flatMap(i => bundlesFor(i.product.slug).flatMap(b => {
     const missing = b.slugs.filter(s => !hasItem(s));
     if (missing.length !== 1) return [];
     const partner = PRODUCTS.find(p => p.slug === missing[0]);
-    return partner && quote[partner.slug]?.buyable ? [{ bundle: b, partner }] : [];
-  })).filter((n, i, all) => all.findIndex(m => m.partner.slug === n.partner.slug) === i).slice(0, 2);
+    return partner && quote[partner.slug]?.buyable ? [{ partner, eyebrow: `Goes with your order · ${b.percent}% off both`, why: b.why, button: `Add and save ${b.percent}%` }] : [];
+  }));
+  const seriesNudges = items.flatMap(i => {
+    const series = seriesFor(i.product.slug);
+    if (!series) return [];
+    const have = series.slugs.filter(s => hasItem(s)).length;
+    const next = seriesPercent(have + 1);
+    const partner = series.slugs.filter(s => !hasItem(s) && quote[s]?.buyable).map(s => PRODUCTS.find(p => p.slug === s)).find(Boolean);
+    if (!partner || next <= seriesPercent(have)) return [];
+    return [{ partner, eyebrow: `${series.name} · ${have + 1} ${series.one}s save ${next}%`, why: `Add one more ${series.one} and ${have === 1 ? 'both' : `all ${have + 1}`} are ${next}% off.`, button: `Add and save ${next}%` }];
+  });
+  // Only suggest something that really lowers the price of what they'd pay
+  // (a shop-wide sale can already beat it).
+  const nudges = [...seriesNudges, ...pairNudges]
+    .filter((n, i, all) => all.findIndex(m => m.partner.slug === n.partner.slug) === i)
+    .filter(n => bestOffer([...priced, quote[n.partner.slug]]).best.kind === 'bundle')
+    .slice(0, 2);
 
-  // A guide reader's saved 10% applies itself, so there's nothing to copy or remember.
+  // A guide reader's saved code applies itself, so there's nothing to copy or remember.
   useEffect(() => {
     const o = readOffer();
     if (!o) return;
@@ -126,6 +144,7 @@ export default function CartPage() {
               <p style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontStyle: 'italic', fontSize: '22px', color: 'var(--cream-dim)', marginBottom: '28px' }}>Your cart is empty</p>
               {earlyCode && <p style={{ fontSize: '16px', color: 'var(--cream)', marginBottom: '28px' }}>Early access is saved. Add something and the sale price shows here.</p>}
               <Link href="/shop" className="btn-gold">Browse the Shop</Link>
+              <p style={{ fontSize: '16px', color: 'var(--cream-dim)', marginTop: '22px' }}>Not sure what you need? <Link href="/help-me-choose" style={{ color: 'var(--gold)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Tell us what&rsquo;s going on</Link>.</p>
             </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '48px' }} className="cart-layout">
@@ -138,7 +157,7 @@ export default function CartPage() {
                       <Image src={item.product.image} alt={item.product.name} fill style={{ objectFit: 'cover' }} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '3px' }}>{item.product.categoryLabel}</div>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '3px' }}>{sectionLabel(item.product)}</div>
                       <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 600, color: 'var(--cream)', marginBottom: '2px' }}>{item.product.name}</div>
                       <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: unavailable.includes(item.product.slug) ? 'var(--error)' : 'var(--cream-muted)', letterSpacing: '0.06em' }}>
                         {unavailable.includes(item.product.slug) ? 'Not available yet — please remove' : 'Digital product — instant download'}
@@ -151,17 +170,19 @@ export default function CartPage() {
                   </div>
                 ))}
 
-                {nudges.map(({ bundle, partner }) => (
+                {nudges.map(({ partner, eyebrow, why, button }) => (
                   <div key={partner.slug} className="bundle-nudge">
                     <div className="bundle-nudge-img"><Image src={partner.image} alt={partner.name} fill style={{ objectFit: 'cover' }} /></div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="bundle-nudge-eyebrow">Goes with your order · {bundle.percent}% off both</div>
+                      <div className="bundle-nudge-eyebrow">{eyebrow}</div>
                       <div className="bundle-nudge-name"><Link href={`/products/${partner.slug}`}>{partner.name}</Link></div>
-                      <p className="bundle-nudge-why">{bundle.why}</p>
+                      <p className="bundle-nudge-why">{why}</p>
                     </div>
-                    <button onClick={() => addItem(partner)} className="btn-outline" style={{ flexShrink: 0 }}>Add for {bundle.percent}% off both</button>
+                    <button onClick={() => addItem(partner)} className="btn-outline" style={{ flexShrink: 0 }}>{button}</button>
                   </div>
                 ))}
+
+                <CartSuggestions cart={items.map(i => i.product.slug)} leaveOut={nudges.map(n => n.partner.slug)} onAdd={addItem} />
               </div>
 
               {/* Summary */}

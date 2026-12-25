@@ -3,6 +3,7 @@ import { share } from '@/lib/seo';
 import Link from 'next/link';
 import { publishedGuides, GROUP_LABELS, formatGuideDate } from '@/lib/guides';
 import SignupForm from '@/components/SignupForm';
+import { WELCOME_PERCENT } from '@/lib/offers';
 import { READER_PERCENT } from '@/lib/readerOffer';
 import './guides.css';
 
@@ -41,9 +42,11 @@ export default function GuidesPage() {
             </Link>
           ))}
         </div>
-        <div className="guide-end" style={{ maxWidth: 560 }}>
+        <div className="guide-end guide-signup">
+          <div>
           <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 30, color: 'var(--cream)', margin: '0 0 8px' }}>Get the next guide by email</h2>
-          <p style={{ color: 'var(--cream-dim)', margin: '0 0 18px' }}>A guide picked for you each month, new tools before anyone else, a subscriber-only code, and 10% off your first order.</p>
+          <p style={{ color: 'var(--cream-dim)', margin: '0 0 18px' }}>A guide picked for you each month, new tools before anyone else, a subscriber-only code, and {WELCOME_PERCENT}% off your first order.</p>
+          </div>
           <SignupForm source="guides" />
         </div>
       </div>

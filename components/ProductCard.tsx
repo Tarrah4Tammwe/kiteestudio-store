@@ -4,20 +4,22 @@ import type { Product } from '@/lib/products';
 import HoverMedia from './HoverMedia';
 import SpoonMeter from './SpoonMeter';
 import LocalPrice from './LocalPrice';
+import { sectionLabel } from '@/lib/catalog';
 import { spoonsFor, usesSpoonMethod } from '@/lib/spoons';
 
-export default function ProductCard({ product: p }: { product: Product }) {
+/** note: why this one is being suggested here, shown instead of its category and tagline. */
+export default function ProductCard({ product: p, note }: { product: Product; note?: { tag: string; why: string } }) {
   const soon = p.status !== 'live';
   return (
     <Link href={`/products/${p.slug}`} className={`product-card${soon ? ' is-soon' : ''}`}>
       <div className="product-card-img">
-        <HoverMedia image={p.image} video={p.video} alt={p.name} sizes="(max-width:560px) 50vw, (max-width:1000px) 50vw, 25vw" />
+        <HoverMedia image={p.image} video={p.video} alt={p.name} sizes="(max-width:560px) 50vw, (max-width:1000px) 50vw, 320px" />
         {p.badge && <span className="badge">{p.badge}</span>}
       </div>
       <div className="product-card-body">
-        <div className="product-card-cat">{p.categoryLabel}</div>
+        <div className="product-card-cat">{note?.tag ?? sectionLabel(p)}</div>
         <div className="product-card-name">{p.name}</div>
-        <div className="product-card-tagline">{p.tagline}</div>
+        {note ? <div className="product-card-tagline is-note">{note.why}</div> : <div className="product-card-tagline">{p.tagline}</div>}
         <div className="product-card-spoons">
           <SpoonMeter spoons={spoonsFor(p)} showLabel />
           {usesSpoonMethod(p.slug) && <span className="spoon-method-tag">Built around spoons</span>}

@@ -10,7 +10,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
   const { t } = await searchParams;
   return (
     <section style={{ minHeight: '70vh', paddingTop: 'calc(var(--nav-h) + 72px)', paddingBottom: 80 }}>
-      <div className="container" style={{ maxWidth: 560, textAlign: 'center' }}>
+      <div className="container narrow" style={{ maxWidth: 560, textAlign: 'center' }}>
         <div className="eyebrow" style={{ justifyContent: 'center' }}>Email settings</div>
         <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(34px,5vw,52px)', color: 'var(--cream)', margin: '12px 0 16px' }}>Unsubscribe</h1>
         {t ? (

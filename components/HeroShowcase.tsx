@@ -3,31 +3,24 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-// Home hero showcase: wide (4:3) listing images of our best-looking products,
-// apps and website templates, cross-fading every few seconds.
-const ROTATION = [
-  { slug: 'shop-website-template',              label: 'Shop & Artisan website' },
-  { slug: 'aura-grounding-mixer',               label: 'Aura Grounding Mixer' },
-  { slug: 'the-empress-full-life-planner',      label: 'The Empress life planner' },
-  { slug: 'life-coach-website-template',        label: 'Life Coach website' },
-  { slug: 'content-calendar-generator',         label: 'Content Calendar Generator' },
-  { slug: 'author-website-velvetheat-template', label: 'VelvetHeat author website' },
-  { slug: 'fuel-log',                           label: 'Fuel Log' },
-  { slug: 'home-maintenance-tracker',           label: 'Home Maintenance Tracker' },
-];
+// Home hero showcase: listing images of a few products, cross-fading every few
+// seconds. The page passes in the ones on sale, so names and pictures come from
+// the product data and a new product joins once it's live.
+export type ShowcaseItem = { slug: string; label: string; image: string };
 
-export default function HeroShowcase() {
+export default function HeroShowcase({ items }: { items: ShowcaseItem[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     // Low Spoon Mode: hold still on the first picture.
     if (paused || document.documentElement.dataset.calm === 'on') return;
-    const id = setInterval(() => setIndex(i => (i + 1) % ROTATION.length), 4500);
+    const id = setInterval(() => setIndex(i => (i + 1) % items.length), 4500);
     return () => clearInterval(id);
-  }, [paused]);
+  }, [paused, items.length]);
 
-  const current = ROTATION[index];
+  const current = items[index];
+  if (!current) return null;
 
   return (
     <div className="showcase" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
@@ -35,17 +28,17 @@ export default function HeroShowcase() {
       <Link href={`/products/${current.slug}`} className="showcase-window" aria-label={`See ${current.label}`}>
         <div className="showcase-bar" aria-hidden="true"><i /><i /><i /></div>
         <div className="showcase-stage">
-          {ROTATION.map((r, i) => {
+          {items.map((r, i) => {
             // Only mount the current, previous and next slides: keeps the first load light.
-            const n = ROTATION.length;
+            const n = items.length;
             if (i !== index && i !== (index + 1) % n && i !== (index - 1 + n) % n) return null;
             return (
             <Image
               key={r.slug}
-              src={`/images/products/${r.slug}/01.jpg`}
+              src={r.image}
               alt={i === index ? `${r.label}: listing preview` : ''}
               fill
-              sizes="(max-width:1050px) 92vw, 560px"
+              sizes="(max-width:1050px) 122vw, (max-width:1199px) 746px, 58vw"
               priority={i === 0}
               className={i === index ? 'on' : ''}
               style={{ objectFit: 'cover' }}
@@ -59,7 +52,7 @@ export default function HeroShowcase() {
           <span className="spark" aria-hidden="true">✦</span> {current.label} <span aria-hidden="true">→</span>
         </Link>
         <div className="showcase-dots">
-          {ROTATION.map((r, i) => (
+          {items.map((r, i) => (
             <button key={r.slug} aria-label={`Show ${r.label}`} onClick={() => setIndex(i)} className={i === index ? 'active' : ''} />
           ))}
         </div>

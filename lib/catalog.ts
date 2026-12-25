@@ -157,7 +157,7 @@ export const COLLECTIONS: Collection[] = [
     feel: "My head is too full",
     image: '/images/products/audhd-week-reset-system/audhd-week-reset-system-main.jpg',
     slugs: [
-      'the-executer', 'audhd-week-reset-system', 'the-whole-picture', 'decision-spinner', 'timetrue',
+      'the-executer', 'audhd-week-reset-system', 'the-whole-picture', 'budget-compass', 'decision-spinner', 'timetrue',
       'body-double-focus-guardian', 'writers-block-focus-timer', 'home-maintenance-tracker',
       'the-empress-full-life-planner', 'bramble-and-ink-wildwood-almanac',
       'audhd-daily-weekly-planner', 'audhd-all-in-one-spreadsheet', 'dopamine-daily-regulated-planner', 'inkbound',
@@ -172,7 +172,7 @@ export const COLLECTIONS: Collection[] = [
     image: '/images/products/gym-tracker/gym-tracker-main.jpg',
     slugs: [
       'dopamine-menu', 'fidget-tin', 'plate-quest', 'gym-tracker', 'fuel-log', 'exam-revision-sprint-timer', 'debt-payoff-guide-tracker',
-      'mindful-money-manager', 'budget-compass',
+      'mindful-money-manager',
       'life-quest-game-master-planner', 'quest-log-planner', 'sidequest-planner', 'kindling-life-quest-ledger',
     ],
     fits: p => isTool(p) && p.category !== 'business-tools' && !p.slug.startsWith('clientflow') && says(/quest|gamif|\bgames?\b|dopamine (menu|rush)|fidget|task paralysis|body[- ]doubling|vision board|twelve[- ]week|12[- ]week/)(p),

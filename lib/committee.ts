@@ -12,7 +12,10 @@ export const COMMITTEE_NAME = `KiTee ${COMMITTEE}`;
 // Only list what the shop really does today.
 export const PERKS = {
   room: 'A room of your own: choose a pet, paint the walls, pick the view, play something soothing',
-  free: 'Every free tool, printable and guide we make, with the ones that fit you at the front',
+  parcel: 'A parcel for your room on the first of every month, and they wait for you if you’re away',
+  company: 'Your pet for company while you do the thing you’ve been putting off',
+  snowed: 'Snowed In, a log cabin you can sit in while the snow comes down',
+  free: 'Every free tool, printable and guide we make, with the ones that fit you at the front, and your own shelf for the ones you pick',
   early: 'New products a week before everyone else',
   vote: 'A say in what gets made next',
   code: 'A members-only code every month',

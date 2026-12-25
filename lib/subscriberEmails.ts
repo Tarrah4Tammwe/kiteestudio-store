@@ -1,3 +1,4 @@
+import { PARCELS, parcelMonth } from './parcels';
 import { COMMITTEE, COMMITTEE_NAME } from './committee';
 import { Resend } from 'resend';
 import { EMAIL_FROM, SITE_URL } from './mail';
@@ -115,7 +116,8 @@ export function monthlyHtml(s: Subscriber, body: string, { code, parts = {}, gui
   const codeBox = code ? `${P}Your ${COMMITTEE} code this month: <strong>${MONTHLY_PERCENT}% off</strong> anything in the shop, until ${esc(code.ends)}. It's just for you and works once.</p>
       <p style="font-size:22px;letter-spacing:2px;font-family:Courier,monospace;background:#F6EEE3;border:1px dashed #B8893B;padding:12px 16px;display:inline-block;border-radius:8px">${esc(code.code)}</p>` : '';
   const ask = guide !== undefined && !reasons.length ? `${P}Want these to fit you better? <a href="${drawerUrl(s)}" style="color:#4A2545">Tell me what brings you here</a> at the top of your drawer.</p>` : '';
-  const seat = `${P}${pet ? `${esc(pet)} is keeping your seat warm.` : 'Your room is still waiting for you to pick its pet.'} <a href="${drawerUrl(s)}" style="color:#4A2545">${pet ? 'Pop in and say hello' : 'Go and choose'}</a>.</p>`;
+  const parcel = PARCELS.find(p => p.id === new Date().toISOString().slice(0, 7));
+  const seat = `${P}${parcel ? `${parcelMonth(parcel)}’s parcel for your room has come. ` : ''}${pet ? `${esc(pet)} is keeping your seat warm.` : 'Your room is still waiting for you to pick its pet.'} <a href="${drawerUrl(s)}" style="color:#4A2545">${pet ? 'Pop in and say hello' : 'Go and choose'}</a>.</p>`;
   return wrap(`${P}${hi(s)}</p>${paragraphs(body)}${theirs}${guideBox}${codeBox}${ask}${seat}${P}Tarrah ✦</p>`, s);
 }
 

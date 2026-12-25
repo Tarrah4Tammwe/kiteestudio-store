@@ -17,7 +17,7 @@ export default function CommitteeJoin({ source }: { source: string }) {
         <h2>Every {COMMITTEE} needs a Chair. Yours can be a cat.</h2>
         <p className="sh-lead">Or a pig. Or a snake. Join the {COMMITTEE_NAME} and you get a room of your own, run by whichever pet you put in charge. It’s free, and there’s more in it for you:</p>
         <ul className="sh-perks">
-          {[PERKS.free, PERKS.early, PERKS.vote, PERKS.code, PERKS.off].map(p => <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
+          {[PERKS.parcel, PERKS.company, PERKS.snowed, PERKS.free, PERKS.early, PERKS.vote, PERKS.code, PERKS.off].map(p => <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
         </ul>
       </div>
       <div className="cj-form"><SignupForm source={source} button="Save me a seat" wide /></div>

@@ -14,6 +14,7 @@ Each one is `https://images.unsplash.com/photo-<id>`.
 | city | `1480714378408-67cf0d13bc1b` | `1514565131-fce0801e5785` | `1496568816309-51d7c20e3b21` |
 | snow | `1453306458620-5bbef13a5bca` | `1483664852095-d6cc6870702d` | `1531366936337-7c912a4589a7` |
 | lake | `1516655855035-d5215bcb5604` | `1511300636408-a63a89df3482` | `1509773896068-7fd415d91e2e` |
+| north (January 2027's parcel) | `1755914305037-620c36bf75bb` | `1710762634126-4c0e8fba44d8` | `1494243762909-b498c7e440a9` |
 
 # The telescope
 
@@ -67,3 +68,14 @@ content. All from Joseph Sardin's recordings on BigSoundBank (CC0), except the g
 `rabbit-purr` is a rabbit's soft tooth purr, built from "Rat nibbling" (0185); `snake-slide` is
 scales moving through straw, from recording 1376; `dog-pant` is only the happy panting from the
 first dog clip.
+
+# Monthly parcels
+
+`lib/parcels.ts` holds one parcel a month. December 2026 to February 2027 are done, so **March 2027
+needs adding before 1 March**. If a month has none, nothing breaks: the drawer simply has no new one.
+
+# Snowed in
+
+`public/snowed-in/world.js` is one place out of Do Not Disturb version 3, built on its own so the
+paid ones never ship here. Don't rebuild it from the whole app. The sounds are Joseph Sardin's
+(BigSoundBank, CC0).

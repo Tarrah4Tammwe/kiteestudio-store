@@ -35,7 +35,7 @@ function seamless(ac: AudioContext, b: AudioBuffer): AudioBuffer {
 }
 
 /** One side of a record: slow, warm chords with a little crackle. Made here, so there's nothing to download. */
-async function record(): Promise<AudioBuffer> {
+export async function record(): Promise<AudioBuffer> {
   const bar = 4.6, bars = [[146.83, 220, 261.63, 329.63, 349.23], [98, 196, 246.94, 329.63, 440], [130.81, 196, 246.94, 293.66, 329.63], [110, 196, 261.63, 329.63, 493.88], [174.61, 220, 261.63, 329.63, 392], [98, 174.61, 246.94, 329.63, 440], [130.81, 196, 246.94, 329.63, 493.88], [110, 164.81, 220, 277.18, 392]];
   const rate = 32000, off = new OfflineAudioContext(1, Math.floor(rate * bar * bars.length), rate), warm = off.createBiquadFilter(), wobble = off.createOscillator(), drift = off.createGain();
   warm.type = 'lowpass'; warm.frequency.value = 1500; warm.connect(off.destination); wobble.frequency.value = 0.55; drift.gain.value = 3.5; wobble.connect(drift); wobble.start();

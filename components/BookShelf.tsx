@@ -9,7 +9,7 @@ const seed = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0))
 const short = (name: string) => { const cut = name.split(/(?<=\?)\s|:\s/)[0]; return cut.length > 8 ? cut : name; };
 
 /** A row of books, spines out. Tap one and it comes off the shelf, face on, with what it is and the way in. */
-export default function BookShelf({ name, items, action, end }: { name: string; items: OnShelf[]; action?: (i: OnShelf) => ReactNode; end?: ReactNode }) {
+export default function BookShelf({ name, items, action, end, empty }: { name: string; items: OnShelf[]; action?: (i: OnShelf) => ReactNode; end?: ReactNode; empty?: ReactNode }) {
   const [open, setOpen] = useState(items[0]?.id);
   const out = items.some(i => i.id === open) ? open : items[0]?.id;
   return (
@@ -36,6 +36,7 @@ export default function BookShelf({ name, items, action, end }: { name: string; 
           </li>
         );
       })}
+      {!items.length && empty && <li>{empty}</li>}
       {end && <li className="bk-end" aria-hidden="true">{end}</li>}
     </ul>
   );

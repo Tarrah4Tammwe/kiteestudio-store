@@ -2,6 +2,7 @@ import { COMMITTEE } from '@/lib/committee';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
+import OnlyMembers from '@/components/OnlyMembers';
 import RoomDoor from '@/components/room/RoomDoor';
 import { DrawerCode, DrawerExtras, DrawerName, DrawerLeave, DrawerLinkForm, DrawerReasons, DrawerVote } from '@/components/ShelfDrawer';
 import CommitteeJoin from '@/components/CommitteeJoin';
@@ -76,6 +77,8 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
             )}
           </div>
         </div>
+
+        <OnlyMembers room={room ?? EMPTY_ROOM} />
 
         {early.length > 0 && (
           <section className="dw-band">

@@ -23,7 +23,7 @@ export default function DrawerShelves({ yours, rest, kept: first, line, pet }: {
       <section className="dw-band">
         <div className="dw-shelfhead"><div><h2>Picked by you</h2><p className="sh-lead">{kept.length ? 'Yours on every device, for as long as you like.' : 'An empty shelf, all yours. Find something on The Shelf, tap Keep it, and it’ll be here.'}</p></div>
           <Link href="/shelf" className="sh-save">{kept.length ? 'Find something else' : 'Have a look round The Shelf'}</Link></div>
-        <BookShelf name="Picked by you" items={kept} action={i => has(i) && <button type="button" className="sh-text" onClick={() => change(i, false)}>Put it back</button>} />
+        <BookShelf name="Picked by you" items={kept} empty={<Link href="/shelf" className="bk-none">Your first pick goes here</Link>} action={i => has(i) && <button type="button" className="sh-text" onClick={() => change(i, false)}>Put it back</button>} />
         <p className="sh-small" role="status">{msg}</p>
       </section>
     </>

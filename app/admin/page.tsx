@@ -2075,10 +2075,13 @@ type CustomOrder = {
   files: { name: string; path: string; size: number; url?: string | null }[];
   stage: CStage; createdAt: string; updatedAt: string; waiting?: boolean;
   messages: { from: 'client' | 'shop'; text: string; at: string }[];
-  quote: { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string; fullTotal?: number; discountPct?: number } | null;
+  quote: { items: string; total: number; depositPct: number; readyBy: string; carePlan: string; sentAt: string; currency?: string; kickoff?: string; fullTotal?: number; discountPct?: number } | null;
   deposit: CPayment | null; balance: CPayment | null; note: string;
+  acceptance?: { name: string; email: string; buyer: 'business' | 'individual'; at: string; termsVersion: string; quote: string; ip: string } | null;
   referral?: { code: string; by: string; pct: number; at: string; reward?: { pct: number; amount: number; how: 'cash' | 'credit'; paidAt: string } };
 };
+const CUR_SYMBOL: Record<string, string> = { gbp: '£', usd: 'US$', cad: 'CA$', aud: 'A$', nzd: 'NZ$' };
+const cmoney = (minor: number, cur?: string) => `${CUR_SYMBOL[cur || 'gbp'] || '£'}${(minor / 100).toLocaleString('en-GB', { minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 type CustomSettings = {
   open: boolean; depositPct: number;
   tiers: { id: string; name: string; from: number; blurb: string }[];
@@ -2117,7 +2120,7 @@ function CustomOrdersView({ go, run }: { go: Go; run: Run }) {
                     <span style={{ fontWeight: 600, display: 'block' }}>{o.name}</span>
                     <span className="bo-small" style={{ display: 'block' }}>{o.kind} · {o.budget}</span>
                     <span className="bo-small" style={{ display: 'block', marginTop: 4 }}>
-                      {o.waiting ? <span className="bo-tag bad">Waiting for you</span> : o.quote ? `Quote £${(o.quote.total / 100).toLocaleString('en-GB')}` : ago(o.createdAt)}
+                      {o.waiting ? <span className="bo-tag bad">Waiting for you</span> : o.quote ? `Quote ${cmoney(o.quote.total, o.quote.currency)}` : ago(o.createdAt)}
                     </span>
                   </button>
                 ))}
@@ -2175,7 +2178,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
   const [link, setLink] = useState('');
   const [reply, setReply] = useState('');
   const [note, setNote] = useState('');
-  const [q, setQ] = useState({ items: '', total: '', depositPct: '50', readyBy: '', carePlan: '' });
+  const [q, setQ] = useState({ items: '', total: '', depositPct: '50', readyBy: '', carePlan: '', currency: 'gbp', kickoff: '' });
   const [busy, setBusy] = useState('');
   const [confirmNo, setConfirmNo] = useState(false);
 
@@ -2183,7 +2186,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
     run(() => api<{ order: CustomOrder; link: string }>(`/api/admin/custom?id=${id}`)).then(r => {
       if (!r) return;
       setO(r.order); setLink(r.link); setNote(r.order.note || '');
-      if (r.order.quote) setQ({ items: r.order.quote.items, total: String((r.order.quote.fullTotal ?? r.order.quote.total) / 100), depositPct: String(r.order.quote.depositPct), readyBy: r.order.quote.readyBy, carePlan: r.order.quote.carePlan });
+      if (r.order.quote) setQ({ items: r.order.quote.items, total: String((r.order.quote.fullTotal ?? r.order.quote.total) / 100), depositPct: String(r.order.quote.depositPct), readyBy: r.order.quote.readyBy, carePlan: r.order.quote.carePlan, currency: r.order.quote.currency || 'gbp', kickoff: r.order.quote.kickoff || '' });
       else api<{ settings: CustomSettings }>('/api/admin/custom?settings=1').then(x => setQ(v => ({ ...v, depositPct: String(x.settings.depositPct) }))).catch(() => {});
     });
   }, [id, run]);
@@ -2199,8 +2202,9 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
   }
 
   if (!o) return <div className="bo-empty">Loading…</div>;
-  const gbp = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
-  const total = Number(String(q.total).replace(/[£,\s]/g, '')) || 0;
+  const gbp = (p: number) => cmoney(p, o.quote?.currency);
+  const sym = CUR_SYMBOL[q.currency] || '£';
+  const total = Number(String(q.total).replace(/[£$,\s]/g, '')) || 0;
   const off = o?.referral?.pct || 0;
   const pays = off ? Math.round(total * (100 - off)) / 100 : total;
   const dep = Math.round(pays * (Number(q.depositPct) || 0)) / 100;
@@ -2265,19 +2269,27 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
             ) : <>
               <Field label="What’s included"><textarea rows={5} value={q.items} onChange={e => setQ({ ...q, items: e.target.value })} placeholder="e.g. 5-page website, booking form, setup guide, 2 rounds of changes" /></Field>
               <div className="bo-grid2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))' }}>
-                <Field label="Total (£)"><input inputMode="decimal" value={q.total} onChange={e => setQ({ ...q, total: e.target.value })} /></Field>
+                <Field label="Currency"><select value={q.currency} onChange={e => setQ({ ...q, currency: e.target.value })}>{Object.entries(CUR_SYMBOL).map(([c, x]) => <option key={c} value={c}>{c.toUpperCase()} ({x})</option>)}</select></Field>
+                <Field label={`Total (${sym})`}><input inputMode="decimal" value={q.total} onChange={e => setQ({ ...q, total: e.target.value })} /></Field>
                 <Field label="Deposit %"><input type="number" min={10} max={100} value={q.depositPct} onChange={e => setQ({ ...q, depositPct: e.target.value })} /></Field>
               </div>
+              <Field label="Kickoff call" hint="The date work starts. Refunds after this follow the Client Agreement."><input value={q.kickoff} onChange={e => setQ({ ...q, kickoff: e.target.value })} placeholder="e.g. Mon 12 January" /></Field>
               <Field label="Ready by" hint="A date or “3 weeks after the deposit”."><input value={q.readyBy} onChange={e => setQ({ ...q, readyBy: e.target.value })} /></Field>
               <Field label="Care plan (optional)" hint="e.g. Growth, £95 a month after handover."><input value={q.carePlan} onChange={e => setQ({ ...q, carePlan: e.target.value })} /></Field>
-              {total > 0 && off > 0 && <div className="bo-need info">Type your normal price. {o.referral!.by} referred {first}, so {off}% comes off automatically: {first} pays <strong>&nbsp;£{pays.toLocaleString('en-GB')}</strong>.</div>}
-              {total > 0 && <div className="bo-need info">{first} gets a quote page with an <strong>&nbsp;Accept and pay £{dep.toLocaleString('en-GB')}&nbsp;</strong> button. When they pay, this moves to Deposit paid by itself.</div>}
+              {total > 0 && off > 0 && <div className="bo-need info">Type your normal price. {o.referral!.by} referred {first}, so {off}% comes off automatically: {first} pays <strong>&nbsp;{sym}{pays.toLocaleString('en-GB')}</strong>.</div>}
+              {total > 0 && <div className="bo-need info">{first} gets a quote page with an <strong>&nbsp;Accept and pay {sym}{dep.toLocaleString('en-GB')}&nbsp;</strong> button. They tick to accept the Client Agreement first. When they pay, this moves to Deposit paid by itself.</div>}
               <div><button className="bo-btn primary" disabled={!!busy || !q.items.trim() || total <= 0} onClick={() => act('quote', q, `Quote sent to ${first}.`)}>{busy === 'quote' ? 'Sending…' : o.quote ? 'Send updated quote' : `Send quote to ${first}`}</button></div>
             </>}
           </section>
 
           <section className="bo-card bo-stack">
             <h2 style={{ margin: 0 }}>Payments</h2>
+            {o.acceptance ? (
+              <div className="bo-need info" style={{ display: 'block' }}>
+                <strong>Agreement accepted</strong> by {o.acceptance.name} ({o.acceptance.buyer === 'business' ? 'business' : 'individual'}) on {new Date(o.acceptance.at).toLocaleString('en-GB')}, terms v{o.acceptance.termsVersion}.
+                <details><summary className="bo-small">Exact quote they accepted</summary><div className="bo-small" style={{ whiteSpace: 'pre-wrap' }}>{o.acceptance.quote}</div></details>
+              </div>
+            ) : o.quote && !o.deposit?.paidAt ? <div className="bo-muted">Agreement not accepted yet.</div> : null}
             {!o.quote ? <div className="bo-muted">Nothing yet. Payments appear here once you send a quote.</div> : <>
               <div>Deposit: {o.deposit ? <>{gbp(o.deposit.amount)} · {o.deposit.paidAt ? <span className="bo-tag ok">Paid {when(o.deposit.paidAt)}</span> : <span className="bo-tag grey">Waiting</span>}</> : '—'}</div>
               {o.deposit && !o.deposit.paidAt && <button className="bo-btn" style={{ alignSelf: 'flex-start' }} disabled={!!busy} onClick={() => act('paid', { part: 'deposit' }, 'Deposit marked as paid.', 'paid-d')}>They paid another way</button>}
@@ -2316,7 +2328,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
 }
 
 // ─── Referrals ───────────────────────────────────────────────────────────────
-type RLine = { orderId: string; client: string; kind: string; stage: CStage; total: number | null; status: 'waiting' | 'window' | 'due' | 'paid' | 'closed'; dueFrom: string | null; pct: number; cash: number; credit: number; reward?: { amount: number; how: 'cash' | 'credit'; paidAt: string } };
+type RLine = { orderId: string; client: string; kind: string; stage: CStage; total: number | null; currency?: string; status: 'waiting' | 'window' | 'due' | 'paid' | 'closed'; dueFrom: string | null; pct: number; cash: number; credit: number; reward?: { amount: number; how: 'cash' | 'credit'; paidAt: string } };
 type RPartner = {
   code: string; name: string; email: string; status: 'pending' | 'active' | 'paused'; createdAt: string; source: string; about?: string; note?: string;
   link: string; lines: RLine[]; completed: number; partner: boolean; owed: number; soon: number; paidCash: number; credit: number;
@@ -2388,7 +2400,7 @@ function ReferralsView({ go, run, say }: { go: Go; run: Run; say: (m: string, ok
       </div>
 
       <div className="bo-grid2">
-        <section className="bo-card"><div className="bo-small">To pay now</div><div className="serif" style={{ fontSize: 30 }}>{pence(owed)}</div></section>
+        <section className="bo-card"><div className="bo-small">To pay now (pound projects)</div><div className="serif" style={{ fontSize: 30 }}>{pence(owed)}</div></section>
         <section className="bo-card"><div className="bo-small">Due after the refund window</div><div className="serif" style={{ fontSize: 30 }}>{pence(soon)}</div></section>
         <section className="bo-card"><div className="bo-small">Active partners</div><div className="serif" style={{ fontSize: 30 }}>{partners.filter(p => p.status === 'active').length}</div></section>
       </div>
@@ -2442,14 +2454,14 @@ function ReferralsView({ go, run, say }: { go: Go; run: Run; say: (m: string, ok
                   <button className="bo-btn" style={{ minHeight: 0, padding: 0, border: 0, background: 'none', fontWeight: 600 }} onClick={() => go({ name: 'project', id: l.orderId })}>{l.client} · {l.kind}</button>
                   <div className="bo-small">
                     <span className={`bo-tag ${l.status === 'due' ? 'bad' : l.status === 'paid' ? 'ok' : 'grey'}`}>{STATUS[l.status]}</span>{' '}
-                    {l.total ? `Project ${pence(l.total)} · reward ${l.pct}% = ${pence(l.cash)} cash or ${pence(l.credit)} credit` : 'No quote yet'}
+                    {l.total ? `Project ${cmoney(l.total, l.currency)} · reward ${l.pct}% = ${cmoney(l.cash, l.currency)} cash or ${cmoney(l.credit, l.currency)} credit` : 'No quote yet'}
                     {l.status === 'window' && l.dueFrom ? ` · due ${dayMonth(l.dueFrom)}` : ''}
-                    {l.reward ? ` · ${pence(l.reward.amount)} ${l.reward.how} on ${dayMonth(l.reward.paidAt)}` : ''}
+                    {l.reward ? ` · ${cmoney(l.reward.amount, l.currency)} ${l.reward.how} on ${dayMonth(l.reward.paidAt)}` : ''}
                   </div>
                 </div>
                 {l.status === 'due' && <div className="bo-row">
-                  <button className="bo-btn primary" disabled={!!busy} onClick={() => post({ action: 'pay', orderId: l.orderId, how: 'cash' }, 'Recorded.')}>I paid {pence(l.cash)}</button>
-                  <button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'pay', orderId: l.orderId, how: 'credit' }, 'Recorded.')}>They chose {pence(l.credit)} credit</button>
+                  <button className="bo-btn primary" disabled={!!busy} onClick={() => post({ action: 'pay', orderId: l.orderId, how: 'cash' }, 'Recorded.')}>I paid {cmoney(l.cash, l.currency)}</button>
+                  <button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'pay', orderId: l.orderId, how: 'credit' }, 'Recorded.')}>They chose {cmoney(l.credit, l.currency)} credit</button>
                 </div>}
               </div>
             ))}

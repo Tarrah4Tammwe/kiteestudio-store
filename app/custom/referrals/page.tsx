@@ -31,7 +31,7 @@ export default async function ReferralsPage() {
     ['How do people use my link?', `They click it and I remember it on their device for ${LINK_DAYS} days, so they can come back later. They can also mention your code when they get in touch.`],
     ['What should I say when I share it?', 'Be honest that you get a thank-you if they book, for example “I get a referral reward if you go ahead”. Advertising rules in the UK, US and most countries ask for this, and people trust it more.'],
     ['Is there a limit?', `No limit on how many people you refer. After ${PARTNER_AFTER} successful referrals you become a KiTee Partner and earn ${PARTNER_PCT}% on every referral after that. I keep bookings limited, so I only take on projects I’m right for, and a referral isn’t a promise of a booking.`],
-    ['Do you work worldwide?', 'Yes. I work with clients anywhere, all online, so you can refer anyone, wherever they are. Rewards are worked out in pounds and paid in your currency where possible.'],
+    ['Do you work worldwide?', 'Yes. I work with clients anywhere, all online, so you can refer anyone, wherever they are. Rewards are worked out in the currency the project is priced in, and paid in yours where possible.'],
   ];
   const jsonLd = [
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },

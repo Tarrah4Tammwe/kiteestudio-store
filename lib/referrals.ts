@@ -87,7 +87,8 @@ const addDays = (iso: string, d: number) => new Date(new Date(iso).getTime() + d
 
 export type RewardLine = {
   orderId: string; client: string; kind: string; stage: CustomOrder['stage'];
-  total: number | null; // pence the client pays
+  total: number | null; // what the client pays, in the quote's currency
+  currency?: string;
   status: 'waiting' | 'window' | 'due' | 'paid' | 'closed';
   dueFrom: string | null; pct: number; cash: number; credit: number;
   reward?: Reward;
@@ -108,7 +109,7 @@ export function rewardsFor(code: string, orders: CustomOrder[], now = new Date()
     const status: RewardLine['status'] = o.referral?.reward ? 'paid'
       : !paidAt ? (o.stage === 'closed' ? 'closed' : 'waiting')
       : new Date(dueFrom!) > now ? 'window' : 'due';
-    return { orderId: o.id, client: o.name, kind: o.kind, stage: o.stage, total, status, dueFrom, pct, cash, credit: Math.round(cash * CREDIT_MULTIPLIER), reward: o.referral?.reward };
+    return { orderId: o.id, currency: o.quote?.currency, client: o.name, kind: o.kind, stage: o.stage, total, status, dueFrom, pct, cash, credit: Math.round(cash * CREDIT_MULTIPLIER), reward: o.referral?.reward };
   }).sort((a, b) => ['due', 'window', 'waiting', 'paid', 'closed'].indexOf(a.status) - ['due', 'window', 'waiting', 'paid', 'closed'].indexOf(b.status));
 }
 
@@ -117,10 +118,10 @@ export function summary(code: string, orders: CustomOrder[]) {
   const completed = lines.filter(l => ['window', 'due', 'paid'].includes(l.status)).length;
   return {
     lines, completed, partner: completed >= PARTNER_AFTER,
-    owed: lines.filter(l => l.status === 'due').reduce((n, l) => n + l.cash, 0),
-    soon: lines.filter(l => l.status === 'window').reduce((n, l) => n + l.cash, 0),
-    paidCash: lines.filter(l => l.reward?.how === 'cash').reduce((n, l) => n + l.reward!.amount, 0),
-    credit: lines.filter(l => l.reward?.how === 'credit').reduce((n, l) => n + l.reward!.amount, 0),
+    owed: lines.filter(l => l.status === 'due' && (l.currency || 'gbp') === 'gbp').reduce((n, l) => n + l.cash, 0),
+    soon: lines.filter(l => l.status === 'window' && (l.currency || 'gbp') === 'gbp').reduce((n, l) => n + l.cash, 0),
+    paidCash: lines.filter(l => l.reward?.how === 'cash' && (l.currency || 'gbp') === 'gbp').reduce((n, l) => n + l.reward!.amount, 0),
+    credit: lines.filter(l => l.reward?.how === 'credit' && (l.currency || 'gbp') === 'gbp').reduce((n, l) => n + l.reward!.amount, 0),
   };
 }
 

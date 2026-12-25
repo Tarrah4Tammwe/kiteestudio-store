@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 import { sbAdmin } from '@/lib/adminData';
 import { EMAIL_FROM, SITE_URL } from '@/lib/mail';
 import { clean, esc, isEmail } from '@/lib/support';
-import { emailButton, emailWrap, gbp, getOrder, listOrders, saveOrder } from '@/lib/customOrders';
+import { emailButton, emailWrap, getOrder, money, listOrders, saveOrder } from '@/lib/customOrders';
 import {
   CLIENT_PCT, CREDIT_MULTIPLIER, PARTNER_AFTER, PARTNER_PCT, REFUND_DAYS, REWARD_PCT,
   findReferrerByEmail, freshCode, getReferrer, listReferrers, referralFor, rewardsFor, saveReferrer, shareLink, summary,
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
         const how = body.how === 'credit' ? 'credit' : 'cash';
         o.referral.reward = { pct: line.pct, amount: how === 'credit' ? line.credit : line.cash, how, paidAt: now };
         await saveOrder(o);
-        return NextResponse.json({ ok: true, message: `Recorded ${gbp(o.referral.reward.amount)} ${how === 'credit' ? 'credit' : 'paid'} to ${o.referral.by}.` });
+        return NextResponse.json({ ok: true, message: `Recorded ${money(o.referral.reward.amount, o.quote?.currency)} ${how === 'credit' ? 'credit' : 'paid'} to ${o.referral.by}.` });
       }
       // Link a project to a partner by hand (e.g. the client mentioned them on a call).
       case 'attach': {

@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/guides`, changeFrequency: 'weekly', priority: 0.8 },
     ...publishedGuides().map(g => ({ url: `${base}/guides/${g.slug}`, lastModified: new Date(g.updated || g.published), changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...LISTED_FREEBIES.map(f => ({ url: `${base}/free/${f.id}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
-    ...['contact', 'refunds', 'terms', 'privacy'].map(path => ({
+    ...['contact', 'refunds', 'terms', 'privacy', 'custom/terms'].map(path => ({
       url: `${base}/${path}`,
       changeFrequency: 'yearly' as const,
       priority: 0.3,

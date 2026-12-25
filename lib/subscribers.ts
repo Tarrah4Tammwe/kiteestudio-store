@@ -144,7 +144,7 @@ export async function unsubscribe(id: string): Promise<Subscriber | null> {
 }
 
 export async function removeSubscriber(id: string) {
-  await sbAdmin.from('site_settings').delete().eq('key', key(id));
+  await sbAdmin.from('site_settings').delete().in('key', [key(id), `room:${id}`, `rugday:${id}`]);
   await sbAdmin.from('site_settings').delete().like('key', `vote:%:${id}`);
 }
 

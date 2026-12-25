@@ -2,11 +2,12 @@ import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
+import RoomDoor from '@/components/room/RoomDoor';
 import { DrawerLeave, DrawerExtras, DrawerLinkForm, DrawerVote } from '@/components/ShelfDrawer';
 import SignupForm from '@/components/SignupForm';
 import { WELCOME_PERCENT } from '@/lib/offers';
 import { getLiveProducts } from '@/lib/db';
-import { SUB_COOKIE, drawerState, myVote, subscriberFromToken } from '@/lib/drawer';
+import { SUB_COOKIE, drawerState, loadRoom, myVote, subscriberFromToken } from '@/lib/drawer';
 import '../shelf.css';
 
 export const metadata: Metadata = { title: `Your ${COMMITTEE} drawer`, robots: { index: false, follow: true } };
@@ -30,14 +31,14 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
         </div>
         <div className="sh-panel">
           <h2 style={{ marginTop: 0 }}>New here?</h2>
-          <p className="sh-lead" style={{ margin: '0 0 20px' }}>Join the {COMMITTEE_NAME} free. You get new tools first, a vote on what’s made next, and {WELCOME_PERCENT}% off your first order.</p>
+          <p className="sh-lead" style={{ margin: '0 0 20px' }}>Join the {COMMITTEE_NAME} free. You get a room of your own with a pet and soothing games, new tools first, a vote on what’s made next, and {WELCOME_PERCENT}% off your first order.</p>
           <SignupForm source="drawer" button="Save me a seat" ask={false} />
         </div>
       </div></div>
     );
   }
 
-  const [{ items, vote }, products] = await Promise.all([drawerState(), getLiveProducts()]);
+  const [{ items, vote }, products, room] = await Promise.all([drawerState(), getLiveProducts(), loadRoom(sub.id).catch(() => null)]);
   const early = products.filter(p => p.earlyUntil);
   const mine = items.filter(i => i.live);
   const picked = vote?.open ? await myVote(vote.id, sub.id) : null;
@@ -47,6 +48,8 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
       <nav className="bc" aria-label="Breadcrumb"><Link href="/shelf">The Shelf</Link> › Your drawer</nav>
       <h1>{sub.firstName ? `${sub.firstName.split(' ')[0]}’s drawer` : 'Your drawer'}</h1>
       <p className="sh-lead">Everything here is for the {COMMITTEE_NAME}. It stays open on this device.</p>
+
+      {room && <RoomDoor room={room} />}
 
       {early.length > 0 && <>
         <h2>Yours a week early</h2>

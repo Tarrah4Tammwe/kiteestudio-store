@@ -64,7 +64,7 @@ export async function sendWelcomeEmail(s: Subscriber, freebieId?: string) {
       <p style="font-size:22px;letter-spacing:2px;font-family:Courier,monospace;background:#F6EEE3;border:1px dashed #B8893B;padding:12px 16px;display:inline-block;border-radius:8px">${esc(s.code)}</p>` : ''}
       ${f ? `<p style="font-size:16px;line-height:1.6">${esc(f.next.line)} <a href="${SITE_URL}${f.next.href}" style="color:#4A2545">${esc(f.next.label)} →</a></p>` : ''}
       <p style="font-size:16px;line-height:1.6">You'll hear from me once a month, plus a short extra when something new comes out. No spam, ever.</p>
-      <p style="font-size:16px;line-height:1.6">You also have a ${COMMITTEE} drawer: free things before anyone else, new products a week early, and a vote on what I make next. The link is just for you.</p>
+      <p style="font-size:16px;line-height:1.6">You also have a ${COMMITTEE} drawer. Inside is a room of your own, with a pet of your choosing in charge and soothing games to play, plus free things before anyone else, new products a week early, and a vote on what I make next. The link is just for you.</p>
       <p>${button(drawerUrl(s), 'Open my drawer')}</p>
       <p style="font-size:16px;line-height:1.6">Tarrah ✦</p>`, s),
   });

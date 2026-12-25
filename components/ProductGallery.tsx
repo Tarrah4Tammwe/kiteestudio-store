@@ -38,7 +38,7 @@ export default function ProductGallery({ product: p }: { product: Product }) {
   const label = (sl: Slide, i: number) => (sl.kind === 'video' ? `${p.name} demo video, shown in use with sample data` : i === 0 ? `${p.name}: ${p.tagline}` : `${p.name}, view ${i + 1} with sample data`);
 
   return (
-    <div style={{ minWidth: 0, maxWidth: '100%' }}>
+    <div className={`gallery${slides.length > 1 ? ' has-thumbs' : ''}`} style={{ minWidth: 0, maxWidth: '100%' }}>
       <div
         className="gallery-stage"
         role="region"
@@ -119,7 +119,7 @@ export default function ProductGallery({ product: p }: { product: Product }) {
               aria-label={sl.kind === 'video' ? 'Play demo video' : `View image ${i + 1}`}
               aria-current={active === i}
             >
-              <Image src={sl.kind === 'video' ? sl.poster : sl.src} alt="" fill style={{ objectFit: 'cover' }} sizes="72px" />
+              <Image src={sl.kind === 'video' ? sl.poster : sl.src} alt="" fill style={{ objectFit: 'cover' }} sizes="88px" />
               {sl.kind === 'video' && (
                 <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.45)' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="#D4AF37"><path d="M8 5v14l11-7z" /></svg>

@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import SignupForm from './SignupForm';
+import { WELCOME_PERCENT } from '@/lib/offers';
 
 export default function Footer() {
   return (
@@ -43,7 +44,7 @@ export default function Footer() {
             {/* Email sign-up */}
             <div style={{ marginTop: '28px' }}>
               <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '8px' }}>Subscriber perks, once a month</div>
-              <p style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.7, maxWidth: '300px', marginBottom: '12px' }}>10% off your first order, a subscriber-only code every month, and a free guide picked for you.</p>
+              <p style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.7, maxWidth: '300px', marginBottom: '12px' }}>{WELCOME_PERCENT}% off your first order, a subscriber-only code every month, and a free guide picked for you.</p>
               <SignupForm source="footer" button="Sign me up" compact />
             </div>
           </div>
@@ -87,10 +88,12 @@ export default function Footer() {
                 ['/', 'Studio'],
                 ['/shop', 'Shop All'],
                 ['/custom', 'Custom websites & apps'],
+                ['/custom/kickstart', 'Business Kickstart'],
+                ['/services', 'SEO, copywriting & more'],
                 ['/custom/referrals', 'Refer a client & earn'],
                 ['/about', 'About KiTee Studio'],
                 ['/guides', 'Guides'],
-                ['/free', 'Free downloads'],
+                ['/shelf', 'The Shelf (free tools)'],
                 ['/spoons', 'Spoon ratings & Low Spoon Mode'],
                 ['/contact', 'Contact'],
                 ['/refunds', 'Refund Policy'],

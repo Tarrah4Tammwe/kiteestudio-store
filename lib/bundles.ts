@@ -12,7 +12,11 @@
 // Prices stay solid: the saving is real (against the prices the products
 // always sell for on their own), never a made-up "was" price.
 
+import { SERIES } from './series';
+import { SALE } from './sale';
+
 export const BUNDLE_PERCENT = 25;
+
 
 export type Bundle = {
   id: string;
@@ -110,13 +114,26 @@ export function bundlesFor(slug: string): Bundle[] {
   return BUNDLES.filter(b => b.slugs.includes(slug));
 }
 
+// ─── Series: buy several of the same range, save more ───────────────────────
+// (Tarrah, 24 Dec: "smart discount bundles" when someone clearly picks several
+// products from the same series.) Any mix from one series counts.
+export { SERIES, seriesFor, type Series } from './series';
+
+export const SERIES_TIERS = [
+  { min: 3, percent: 25 },
+  { min: 2, percent: 15 },
+];
+export const SERIES_LINE = 'Any 2 save 15% · any 3 or more save 25%';
+export const seriesPercent = (count: number) => SERIES_TIERS.find(t => count >= t.min)?.percent ?? 0;
+
 // ─── Pricing: the single best offer for an order ────────────────────────────
 
 export type PricedItem = {
   slug: string;
   name: string;
   fullPrice: number;           // the normal price (GBP)
-  salePrice?: number | null;   // set when Admin has the product on sale
+  salePrice?: number | null;   // set while the product is on sale
+  seasonal?: boolean;          // the sale price comes from the shop-wide sale (lib/sale.ts)
 };
 
 export type CodeOffer = { code: string; type: 'percent' | 'fixed'; value: number };
@@ -128,7 +145,7 @@ export type Offer = {
   label: string;                       // e.g. "Burnout recovery pair: 25% off"
   saving: number;                      // GBP, rounded to the penny
   unit: Record<string, number>;        // slug -> what this item costs before any code
-  bundles: Bundle[];                   // bundles used (kind 'bundle')
+  bundles: AppliedBundle[];            // bundles used (kind 'bundle')
   code?: CodeOffer;                    // kind 'code': applied to the whole order
 };
 
@@ -139,19 +156,33 @@ function fullUnits(items: PricedItem[]) {
   return Object.fromEntries(items.map(i => [i.slug, i.fullPrice]));
 }
 
-// Bundles in the cart, biggest saving first, each product used once.
-export function matchBundles(items: PricedItem[]): Bundle[] {
-  const bySlug = new Map(items.map(i => [i.slug, i]));
-  const saving = (b: Bundle) => b.slugs.reduce((s, slug) => s + (bySlug.get(slug)?.fullPrice ?? 0), 0) * b.percent;
-  const candidates = BUNDLES.filter(b => b.slugs.every(s => bySlug.has(s))).sort((a, b) => saving(b) - saving(a));
-  const used = new Set<string>();
-  const out: Bundle[] = [];
-  for (const b of candidates) {
-    if (b.slugs.some(s => used.has(s))) continue;
-    b.slugs.forEach(s => used.add(s));
-    out.push(b);
-  }
-  return out;
+// A saving on a group of products: a named pair, or several from one series.
+export type AppliedBundle = Pick<Bundle, 'id' | 'name' | 'slugs' | 'percent'>;
+
+// The group savings that save this cart the most, each product used once.
+// Tries every combination of pairs, then gives each series whatever is left.
+export function matchBundles(items: PricedItem[]): AppliedBundle[] {
+  const price = new Map(items.map(i => [i.slug, pennies(i.fullPrice)]));
+  const saving = (bs: AppliedBundle[]) => bs.reduce((t, b) => t + b.slugs.reduce((s, x) => s + Math.round(price.get(x)! * b.percent / 100), 0), 0);
+  const pairs = BUNDLES.filter(b => b.slugs.every(s => price.has(s)));
+
+  const seriesFrom = (used: Set<string>): AppliedBundle[] => SERIES.flatMap(x => {
+    const slugs = x.slugs.filter(s => price.has(s) && !used.has(s));
+    const percent = seriesPercent(slugs.length);
+    return percent ? [{ id: x.id, name: x.name, slugs, percent }] : [];
+  });
+
+  let best: AppliedBundle[] = [];
+  const pick = (from: number, chosen: AppliedBundle[], used: Set<string>) => {
+    const all = [...chosen, ...seriesFrom(used)];
+    if (saving(all) > saving(best)) best = all;
+    for (let n = from; n < pairs.length; n++) {
+      if (pairs[n].slugs.some(s => used.has(s))) continue;
+      pick(n + 1, [...chosen, pairs[n]], new Set([...used, ...pairs[n].slugs]));
+    }
+  };
+  pick(0, [], new Set());
+  return best;
 }
 
 export function codeSaving(total: number, code: CodeOffer): number {
@@ -169,7 +200,7 @@ export function offersFor(items: PricedItem[], code?: CodeOffer | null): Offer[]
   if (onSale.length) {
     const unit = Object.fromEntries(items.map(i => [i.slug, onSale.includes(i) ? i.salePrice! : i.fullPrice]));
     const total = items.reduce((s, i) => s + pennies(unit[i.slug]), 0);
-    offers.push({ kind: 'sale', label: 'Sale prices', saving: pounds(full - total), unit, bundles: [] });
+    offers.push({ kind: 'sale', label: onSale.some(i => i.seasonal) ? `${SALE.name}: ${SALE.percent}% off` : 'Sale prices', saving: pounds(full - total), unit, bundles: [] });
   }
 
   const bundles = matchBundles(items);
@@ -179,7 +210,7 @@ export function offersFor(items: PricedItem[], code?: CodeOffer | null): Offer[]
       for (const s of b.slugs) unit[s] = pounds(Math.round(pennies(unit[s]) * (100 - b.percent) / 100));
     }
     const total = items.reduce((s, i) => s + pennies(unit[i.slug]), 0);
-    const label = bundles.length === 1 ? `${bundles[0].name}: ${bundles[0].percent}% off` : `${bundles.length} bundles: ${BUNDLE_PERCENT}% off each`;
+    const label = bundles.length === 1 ? `${bundles[0].name}: ${bundles[0].percent}% off` : `${bundles.length} bundle savings`;
     offers.push({ kind: 'bundle', label, saving: pounds(full - total), unit, bundles });
   }
 

@@ -54,7 +54,7 @@ export default async function BurnoutStageCheckPage() {
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Free downloads', item: 'https://kiteestudio.com/free' },
+        { '@type': 'ListItem', position: 1, name: 'The Shelf', item: 'https://kiteestudio.com/shelf' },
         { '@type': 'ListItem', position: 2, name: 'Burnout Stage Check', item: URL },
       ],
     },
@@ -65,7 +65,7 @@ export default async function BurnoutStageCheckPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <div className="container">
         <div className="bc-wrap">
-          <nav className="bc-crumbs" aria-label="Breadcrumb"><Link href="/free">Free downloads</Link> <span aria-hidden="true">›</span> Burnout Stage Check</nav>
+          <nav className="bc-crumbs" aria-label="Breadcrumb"><Link href="/shelf">The Shelf</Link> <span aria-hidden="true">›</span> Burnout Stage Check</nav>
           <div className="eyebrow">Free self-check</div>
           <h1 className="bc-h1">Am I burnt out? Take the Burnout Stage Check</h1>
           <p className="bc-lead">A free, private 2-minute check made for autistic, ADHD and AuDHD adults, by a founder who has been through burnout many times. Find out which stage you’re in right now, and what helps most at that stage.</p>

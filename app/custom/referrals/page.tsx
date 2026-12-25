@@ -119,7 +119,7 @@ export default async function ReferralsPage() {
         .rp-hero { padding: calc(var(--nav-h) + 48px) 0 52px; background: var(--hero-bg); border-bottom: 1px solid var(--border); }
         .rp-crumbs { font-size: 14px; color: var(--cream-muted); margin-bottom: 18px; }
         .rp-crumbs a { color: var(--gold); }
-        .rp-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; color: var(--cream); margin: 0 0 16px; max-width: 900px; }
+        .rp-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 5vw, max(56px, 3.8vw)); line-height: 1.08; color: var(--cream); margin: 0 0 16px; max-width: 16em; }
         .rp-hero h1 em { color: var(--gold-pure); }
         [data-theme="light"] .rp-hero h1 em { color: var(--gold); }
         .rp-hero p { color: var(--cream-dim); font-size: 18px; line-height: 1.6; max-width: 680px; }

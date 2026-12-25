@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getLiveProducts } from '@/lib/db';
-import { COLLECTIONS, DEPARTMENTS } from '@/lib/catalog';
+import { COLLECTIONS, DEPARTMENTS, sectionsIn } from '@/lib/catalog';
 import { LISTED_FREEBIES } from '@/lib/freebies';
 import { publishedGuides } from '@/lib/guides';
 
@@ -17,9 +17,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/shop`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     { url: `${base}/help-me-choose`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/custom`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${base}/custom/kickstart`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+    ...['services', 'services/seo', 'services/copywriting'].map(path => ({ url: `${base}/${path}`, changeFrequency: 'monthly' as const, priority: 0.8 })),
     { url: `${base}/custom/estimate`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/custom/referrals`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${base}/free`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${base}/shelf`, changeFrequency: 'weekly', priority: 0.8 },
+    ...['say-it-for-me', 'say-what-you-do', 'proof-jar'].map(t => ({ url: `${base}/shelf/${t}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${base}/free/burnout-stage-check`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/spoons`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.6 },
@@ -40,9 +43,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (inDept.length === 0) return [];
       return [
         { url: `${base}/shop/${d.id}`, changeFrequency: 'weekly' as const, priority: 0.85 },
-        ...d.categories
-          .filter(c => inDept.some(p => d.categoryOf(p) === c.id))
-          .map(c => ({ url: `${base}/shop/${d.id}/${c.id}`, changeFrequency: 'weekly' as const, priority: 0.75 })),
+        ...sectionsIn(d, products)
+          .map(c => ({ url: `${base}${c.href}`, changeFrequency: 'weekly' as const, priority: 0.75 })),
       ];
     }),
     { url: `${base}/shop/collections`, changeFrequency: 'monthly' as const, priority: 0.6 },

@@ -5,8 +5,10 @@ import Image from 'next/image';
 import { useCart } from '@/lib/cartContext';
 import { useEffect, useState } from 'react';
 import { readOffer, clearOffer } from '@/lib/readerOfferClient';
-import { bestOffer, bundlesFor, type PricedItem } from '@/lib/bundles';
+import { bestOffer, bundlesFor, seriesFor, seriesPercent, type PricedItem } from '@/lib/bundles';
+import { sectionLabel } from '@/lib/catalog';
 import { PRODUCTS } from '@/lib/products';
+import CartSuggestions from '@/components/CartSuggestions';
 
 export default function CartPage() {
   const { items, total: savedTotal, removeItem, addItem, hasItem } = useCart();
@@ -16,41 +18,74 @@ export default function CartPage() {
   const [consent, setConsent] = useState(false);
   const [codeInput, setCodeInput] = useState('');
   const [codeMsg, setCodeMsg] = useState('');
-  const [discount, setDiscount] = useState<{ code: string; type: 'percent' | 'fixed'; value: number } | null>(null);
+  const [discount, setDiscount] = useState<{ code: string; type: 'percent' | 'fixed' | 'early'; value: number } | null>(null);
+  // The subscribers' early sale code: kept on this device until the sale opens.
+  const [earlyCode, setEarlyCode] = useState('');
 
   // Today's real prices from the shop (the cart in this browser may be days
   // old), so the offer shown here is exactly what checkout charges.
   const [quote, setQuote] = useState<Record<string, PricedItem & { buyable?: boolean }>>({});
   // Bundle partners are priced too, so "Goes with" only offers ones on sale now.
-  const partnerSlugs = items.flatMap(i => bundlesFor(i.product.slug).flatMap(b => b.slugs)).filter(s => !items.some(i => i.product.slug === s));
+  const partnerSlugs = items.flatMap(i => [...bundlesFor(i.product.slug).flatMap(b => b.slugs), ...(seriesFor(i.product.slug)?.slugs ?? [])]).filter(s => !items.some(i => i.product.slug === s));
   const slugKey = [...new Set([...items.map(i => i.product.slug), ...partnerSlugs])].join(',');
   useEffect(() => {
     if (!slugKey) return;
-    fetch('/api/cart/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slugs: slugKey.split(',') }) })
+    fetch('/api/cart/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slugs: slugKey.split(','), code: earlyCode }) })
       .then(r => r.json())
       .then(d => setQuote(Object.fromEntries((d.items || []).map((i: PricedItem) => [i.slug, i]))))
       .catch(() => {});
-  }, [slugKey]);
+  }, [slugKey, earlyCode]);
 
   const priced: PricedItem[] = items.map(i => quote[i.product.slug] ?? { slug: i.product.slug, name: i.product.name, fullPrice: i.product.fullPrice ?? i.product.price, salePrice: i.product.salePrice ?? null });
   const total = priced.length ? priced.reduce((s, i) => s + Math.round(i.fullPrice * 100), 0) / 100 : savedTotal;
   // One offer per order, never stacked: the one that saves the most.
-  const { best, others } = bestOffer(priced, discount);
+  const { best, others } = bestOffer(priced, discount && discount.type !== 'early' ? { code: discount.code, type: discount.type, value: discount.value } : null);
   const discountAmount = best.saving;
   const payable = Math.max(0, Math.round((total - discountAmount) * 100) / 100);
   const codeNotUsed = discount && best.kind !== 'code';
+
+  async function openEarly(code: string) {
+    try {
+      const res = await fetch('/api/discounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+      const d = await res.json();
+      if (d.valid && d.type === 'early') { setEarlyCode(d.code); localStorage.setItem('kt-early', d.code); }
+      else localStorage.removeItem('kt-early'); // a finished early window is not an error to show
+    } catch { /* they can type it in */ }
+  }
+
+  // The email link is /cart?code=..., so nothing needs typing.
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('code') || localStorage.getItem('kt-early');
+    if (code) openEarly(code);
+  }, []);
   const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
   const fullOf = (slug: string, fallback: number) => quote[slug]?.fullPrice ?? fallback;
 
-  // "Goes with": a product in the cart whose bundle partner isn't, yet.
-  const nudges = items.flatMap(i => bundlesFor(i.product.slug).flatMap(b => {
+  // "Goes with": what to add next to save, either a pair's missing half or
+  // another from a series that's already in the cart.
+  const pairNudges = items.flatMap(i => bundlesFor(i.product.slug).flatMap(b => {
     const missing = b.slugs.filter(s => !hasItem(s));
     if (missing.length !== 1) return [];
     const partner = PRODUCTS.find(p => p.slug === missing[0]);
-    return partner && quote[partner.slug]?.buyable ? [{ bundle: b, partner }] : [];
-  })).filter((n, i, all) => all.findIndex(m => m.partner.slug === n.partner.slug) === i).slice(0, 2);
+    return partner && quote[partner.slug]?.buyable ? [{ partner, eyebrow: `Goes with your order · ${b.percent}% off both`, why: b.why, button: `Add and save ${b.percent}%` }] : [];
+  }));
+  const seriesNudges = items.flatMap(i => {
+    const series = seriesFor(i.product.slug);
+    if (!series) return [];
+    const have = series.slugs.filter(s => hasItem(s)).length;
+    const next = seriesPercent(have + 1);
+    const partner = series.slugs.filter(s => !hasItem(s) && quote[s]?.buyable).map(s => PRODUCTS.find(p => p.slug === s)).find(Boolean);
+    if (!partner || next <= seriesPercent(have)) return [];
+    return [{ partner, eyebrow: `${series.name} · ${have + 1} ${series.one}s save ${next}%`, why: `Add one more ${series.one} and ${have === 1 ? 'both' : `all ${have + 1}`} are ${next}% off.`, button: `Add and save ${next}%` }];
+  });
+  // Only suggest something that really lowers the price of what they'd pay
+  // (a shop-wide sale can already beat it).
+  const nudges = [...seriesNudges, ...pairNudges]
+    .filter((n, i, all) => all.findIndex(m => m.partner.slug === n.partner.slug) === i)
+    .filter(n => bestOffer([...priced, quote[n.partner.slug]]).best.kind === 'bundle')
+    .slice(0, 2);
 
-  // A guide reader's saved 10% applies itself, so there's nothing to copy or remember.
+  // A guide reader's saved code applies itself, so there's nothing to copy or remember.
   useEffect(() => {
     const o = readOffer();
     if (!o) return;
@@ -70,7 +105,8 @@ export default function CartPage() {
     try {
       const res = await fetch('/api/discounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
       const data = await res.json();
-      if (data.valid) { setDiscount({ code: data.code, type: data.type, value: data.value }); setCodeInput(''); }
+      if (data.valid && data.type === 'early') { setEarlyCode(data.code); localStorage.setItem('kt-early', data.code); setCodeInput(''); }
+      else if (data.valid) { setDiscount({ code: data.code, type: data.type, value: data.value }); setCodeInput(''); }
       else { setDiscount(null); setCodeMsg(data.error || 'Invalid or expired code'); }
     } catch { setCodeMsg('Could not check that code. Please try again.'); }
   }
@@ -82,7 +118,7 @@ export default function CartPage() {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slugs: items.map(i => i.product.slug), code: discount?.code, consent }),
+        body: JSON.stringify({ slugs: items.map(i => i.product.slug), code: discount?.code, earlyCode: earlyCode || undefined, consent }),
       });
       const data = await res.json();
       if (data.url) { window.location.href = data.url; return; }
@@ -106,7 +142,9 @@ export default function CartPage() {
           {items.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '80px 0' }}>
               <p style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontStyle: 'italic', fontSize: '22px', color: 'var(--cream-dim)', marginBottom: '28px' }}>Your cart is empty</p>
+              {earlyCode && <p style={{ fontSize: '16px', color: 'var(--cream)', marginBottom: '28px' }}>Early access is saved. Add something and the sale price shows here.</p>}
               <Link href="/shop" className="btn-gold">Browse the Shop</Link>
+              <p style={{ fontSize: '16px', color: 'var(--cream-dim)', marginTop: '22px' }}>Not sure what you need? <Link href="/help-me-choose" style={{ color: 'var(--gold)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Tell us what&rsquo;s going on</Link>.</p>
             </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '48px' }} className="cart-layout">
@@ -119,7 +157,7 @@ export default function CartPage() {
                       <Image src={item.product.image} alt={item.product.name} fill style={{ objectFit: 'cover' }} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '3px' }}>{item.product.categoryLabel}</div>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '3px' }}>{sectionLabel(item.product)}</div>
                       <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', fontWeight: 600, color: 'var(--cream)', marginBottom: '2px' }}>{item.product.name}</div>
                       <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', color: unavailable.includes(item.product.slug) ? 'var(--error)' : 'var(--cream-muted)', letterSpacing: '0.06em' }}>
                         {unavailable.includes(item.product.slug) ? 'Not available yet — please remove' : 'Digital product — instant download'}
@@ -132,17 +170,19 @@ export default function CartPage() {
                   </div>
                 ))}
 
-                {nudges.map(({ bundle, partner }) => (
+                {nudges.map(({ partner, eyebrow, why, button }) => (
                   <div key={partner.slug} className="bundle-nudge">
                     <div className="bundle-nudge-img"><Image src={partner.image} alt={partner.name} fill style={{ objectFit: 'cover' }} /></div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="bundle-nudge-eyebrow">Goes with your order · {bundle.percent}% off both</div>
+                      <div className="bundle-nudge-eyebrow">{eyebrow}</div>
                       <div className="bundle-nudge-name"><Link href={`/products/${partner.slug}`}>{partner.name}</Link></div>
-                      <p className="bundle-nudge-why">{bundle.why}</p>
+                      <p className="bundle-nudge-why">{why}</p>
                     </div>
-                    <button onClick={() => addItem(partner)} className="btn-outline" style={{ flexShrink: 0 }}>Add and save {bundle.percent}%</button>
+                    <button onClick={() => addItem(partner)} className="btn-outline" style={{ flexShrink: 0 }}>{button}</button>
                   </div>
                 ))}
+
+                <CartSuggestions cart={items.map(i => i.product.slug)} leaveOut={nudges.map(n => n.partner.slug)} onAdd={addItem} />
               </div>
 
               {/* Summary */}
@@ -189,9 +229,10 @@ export default function CartPage() {
                     <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '13px', color: 'var(--gold)' }}>−£{fmt(discountAmount)}</span>
                   </div>
                 )}
+                {earlyCode && <p className="one-offer-note">Early access is on: sale prices for subscribers.</p>}
                 {(codeNotUsed || others.length > 0) && (
                   <p className="one-offer-note">
-                    {codeNotUsed
+                    {codeNotUsed && discount.type !== 'early'
                       ? <>Your code would save £{fmt(others.find(o => o.kind === 'code')?.saving ?? 0)}. {best.label.split(':')[0]} saves you more, so we’ve used that instead and kept your code for next time.</>
                       : <>We’ve applied the offer that saves you the most.</>}
                     {' '}One offer per order.

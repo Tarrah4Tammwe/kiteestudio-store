@@ -133,7 +133,7 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
   },
   'personal-trainer-premium-template': {
     greeting: 'Your premium PT site is ready to make yours.',
-    steps: [site('the EDITABLE file'), 'Add your hero video, services, FAQs and transformations.', 'Download your finished site and put it online.'],
+    steps: [site('the EDITABLE file'), 'Add your photo, programmes, FAQs and client results.', 'Download your finished site and put it online.'],
     tip: 'Stuck on anything? Send us a message from the link below and we’ll help.',
   },
   'podcast-website-template': {
@@ -181,6 +181,41 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
     greeting: 'For the nights the heat won’t let you switch off.',
     steps: [app('Heat Sleep Reset'), 'Add it to your phone’s home screen so it’s there at bedtime.', 'Tonight, try the wind-down timer and the breathing pacer. That’s all.'],
     tip: 'Can’t sleep anyway? The app has gentle reminders that rest still counts.',
+  },
+  'life-on-pause': {
+    greeting: 'You’re here. That’s plenty for today.',
+    steps: [app('Life on Pause'), 'Tap “Pause it all”, then tap whatever’s on you.', 'On a better day, open Set up and add your person and the foods you can usually manage.'],
+    tip: 'Save it somewhere easy to reach before you need it. Your home screen is a good spot.',
+  },
+  'reduced-service': {
+    greeting: 'You’ve been carrying a lot. Let’s make today smaller.',
+    steps: [app('Reduced Service'), 'Tap everything that’s normally yours to do.', 'Choose today’s service. The board does the rest.'],
+    tip: 'The handover sheet is worth filling in on a better day, a line at a time.',
+  },
+  'do-not-disturb': {
+    greeting: 'Good evening. Your only plan is this room.',
+    steps: [app('Do Not Disturb'), 'Tap Check in, and say what you’d like to stop thinking about.', 'Pick a room. Ring the bell when you’re bored.'],
+    tip: 'Turn the sound up a little. The room with the cat has a real one.',
+  },
+  'dopamine-menu': {
+    greeting: 'Hungry for something good? The belt’s already moving.',
+    steps: [app('Dopamine Menu'), 'Tap a plate as it goes past, or tap “Surprise me”.', 'Add two or three of your own favourites in Menu.'],
+    tip: 'Print the menu for the fridge. It helps on the days your phone is the problem.',
+  },
+  'rabbit-hole': {
+    greeting: 'What are you into at the moment?',
+    steps: [app('Rabbit Hole'), 'Type it in and tap Next. Trains, moss, that one TV show, anything.', 'Tap how long you’ve got. It gives you somewhere to start.'],
+    tip: 'Before you finish, note where you’d got to. It’ll be the first thing you see next time.',
+  },
+  'fidget-tin': {
+    greeting: 'Hands, meet things.',
+    steps: [app('Fidget Tin'), 'Tap any toy. They’re all open from the start.', 'Or tap how you are, and it passes you one.'],
+    tip: 'On the strings, tap “Loop what I play”. It’s even better on a tablet.',
+  },
+  'gentle-home-reset': {
+    greeting: 'Welcome home. You only need to do one small thing today.',
+    steps: [app('Gentle Home Reset'), 'Tap the rooms you have. The jobs are already filled in.', 'Say how much energy you’ve got, then do just the first tiny step.'],
+    tip: 'Stopping after one job counts. The light in that room stays on for a week.',
   },
   'home-maintenance-tracker': {
     greeting: 'Let’s get every repair and appliance in one place.',

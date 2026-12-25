@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { confirm, getSubscriber, idFromSubToken, welcomePercent } from '@/lib/subscribers';
 import { sendWelcomeEmail } from '@/lib/subscriberEmails';
+import { WELCOME_PERCENT } from '@/lib/offers';
 import { getFreebie } from '@/lib/freebies';
 import ConfirmInterests from '@/components/ConfirmInterests';
 
@@ -14,7 +15,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   const freebie = f ? getFreebie(f) : undefined;
 
   let code: string | undefined;
-  let percent = 10;
+  let percent: number = WELCOME_PERCENT;
   let ok = false;
   let askInterests = false;
   if (id) {
@@ -32,7 +33,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
 
   return (
     <section style={{ minHeight: '70vh', paddingTop: 'calc(var(--nav-h) + 72px)', paddingBottom: 80 }}>
-      <div className="container" style={{ maxWidth: 620, textAlign: 'center' }}>
+      <div className="container narrow" style={{ maxWidth: 620, textAlign: 'center' }}>
         {ok ? (
           <>
             <div className="eyebrow" style={{ justifyContent: 'center' }}>You’re in ✦</div>
@@ -56,7 +57,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
         ) : (
           <>
             <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(34px,5vw,54px)', color: 'var(--cream)', margin: '12px 0 16px' }}>That link didn’t work</h1>
-            <p style={{ color: 'var(--cream-dim)' }}>Please use the newest confirm email we sent you, or <Link href="/free" style={{ color: 'var(--gold)' }}>sign up again</Link>.</p>
+            <p style={{ color: 'var(--cream-dim)' }}>Please use the newest confirm email we sent you, or <Link href="/shelf" style={{ color: 'var(--gold)' }}>sign up again</Link>.</p>
           </>
         )}
       </div>

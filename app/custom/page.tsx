@@ -8,6 +8,7 @@ import FounderStamp from '@/components/FounderStamp';
 import ReferralBanner from '@/components/ReferralBanner';
 import { launchOn } from '@/lib/estimate';
 import { CLIENT_PCT, REWARD_PCT } from '@/lib/referrals';
+import { service } from '@/lib/services';
 
 export const revalidate = 60;
 
@@ -91,6 +92,32 @@ export default async function CustomWorkPage() {
         </div>
       </section>
 
+      {/* For visitors who already have a site and want one thing done to it. */}
+      <section className="cw-have" aria-labelledby="have-title">
+        <div className="container">
+          <div className="section-head"><div><h2 id="have-title">Already have a website?</h2><p>Book just the part you need. It doesn’t matter who built it.</p></div><Link href="/services" className="more">All services →</Link></div>
+          <div className="cw-have-grid">
+            {[['/services/seo', 'Get found', 'SEO for Google, Bing and AI search', 'seo-check'], ['/services/copywriting', 'Get the words right', 'Copy polished, or written for you', 'words-polish'], ['/services#build', 'Add a working part', 'Booking, payments, a blog, client logins', 'blog']].map(([href, t, d, id]) => (
+              <Link key={href} href={href} className="cw-have-card"><strong>{t}</strong><span>{d}</span><b>From £{service(id)!.price} <span aria-hidden="true">→</span></b></Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* For visitors who don't know what they want built yet, only what they want to do. */}
+      <section className="cw-kick" aria-labelledby="kick-title">
+        <div className="container">
+          <div className="cw-kick-card">
+            <div>
+              <div className="eyebrow">Business Kickstart</div>
+              <h2 id="kick-title">Only have an idea? <em>That’s enough.</em></h2>
+              <p>No name, no logo, no photos, no clue where to start? You bring the idea and I’ll build the business around it, then hand you the keys. Think Shopify, but you own it outright.</p>
+            </div>
+            <Link href="/custom/kickstart" className="btn-gold">See Business Kickstart</Link>
+          </div>
+        </div>
+      </section>
+
       <section id="how" className="cw-how">
         <div className="container">
           <div className="section-head"><h2>How it works</h2></div>
@@ -156,6 +183,22 @@ export default async function CustomWorkPage() {
       </section>
 
       <style>{`
+        .cw-have { padding: 0 0 72px; }
+        .cw-have-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+        .cw-have-card { display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: 18px; background: var(--card-bg); border: 1px solid var(--border-mid); box-shadow: var(--card-shadow); transition: transform .15s, border-color .15s; }
+        .cw-have-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+        .cw-have-card strong { font-family: var(--font-display); font-weight: 700; font-size: 27px; line-height: 1.15; color: var(--cream); }
+        .cw-have-card > span { color: var(--cream-dim); font-size: 16px; line-height: 1.5; }
+        .cw-have-card b { margin-top: 8px; color: var(--gold); }
+        @media (max-width: 700px) { .cw-have { padding-bottom: 52px; } }
+        .cw-kick { padding: 0 0 72px; }
+        .cw-kick-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; padding: clamp(26px, 4vw, 44px); border-radius: 24px; background: var(--tint-bg); border: 1.5px solid var(--gold); box-shadow: var(--card-shadow); }
+        .cw-kick-card > div { flex: 1 1 420px; min-width: 0; }
+        .cw-kick h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; color: var(--cream); margin: 10px 0 10px; }
+        .cw-kick h2 em { color: var(--gold-pure); }
+        [data-theme="light"] .cw-kick h2 em { color: var(--gold); }
+        .cw-kick p { color: var(--cream-dim); font-size: 16px; line-height: 1.6; max-width: 620px; }
+        @media (max-width: 700px) { .cw-kick { padding-bottom: 52px; } .cw-kick-card > div { flex-basis: 100%; } }
         .cw-refer { padding: 0 0 72px; }
         .cw-refer-card { max-width: 780px; margin: 0 auto; text-align: center; padding: clamp(28px, 4vw, 44px); border-radius: 160px 160px 24px 24px; background: var(--tint-bg); border: 1px solid var(--border); box-shadow: var(--card-shadow); }
         .cw-refer .eyebrow { justify-content: center; }
@@ -167,7 +210,7 @@ export default async function CustomWorkPage() {
         .cw-hero { padding: calc(var(--nav-h) + 64px) 0 56px; background: var(--hero-bg); border-bottom: 1px solid var(--border); }
         .cw-hero-grid { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
         .cw-hero-grid > div:first-child { flex: 1 1 480px; min-width: 0; }
-        .cw-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(38px, 5vw, 60px); line-height: 1.06; color: var(--cream); margin: 14px 0 18px; }
+        .cw-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(38px, 5vw, max(60px, 4vw)); line-height: 1.06; color: var(--cream); margin: 14px 0 18px; }
         .cw-hero h1 em { color: var(--gold-pure); }
         [data-theme="light"] .cw-hero h1 em { color: var(--gold); }
         .cw-hero p { color: var(--cream-dim); font-size: 17px; line-height: 1.65; max-width: 580px; }

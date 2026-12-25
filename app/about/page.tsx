@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 const MAKES = [
   { b: 'Tools for neurodivergent life:', text: 'burnout recovery, unmasking, post-diagnosis rebuilding and low spoon days.', href: '/shop/apps' },
-  { b: 'Everyday planners and trackers:', text: 'money, food, fitness and the whole of life in one place.', href: '/shop/apps' },
-  { b: 'Kits for big life moments:', text: 'a new baby, a wedding, a new year.', href: '/shop' },
+  { b: 'Everyday planners and trackers:', text: 'money, food, fitness and the whole of life in one place.', href: '/shop/planners' },
+  { b: 'Kits for big life moments:', text: 'a new baby, a wedding, a new year.', href: '/shop/planners' },
   { b: 'Website templates and custom work', text: 'for coaches, authors, freelancers and creatives.', href: '/shop/templates' },
 ];
 
@@ -69,7 +69,7 @@ export default function AboutPage() {
           </div>
           <div className="guide-end" style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
             <Link href="/shop" className="btn btn-gold">Find your tool</Link>
-            <Link href="/free" className="btn btn-outline">Free downloads</Link>
+            <Link href="/shelf" className="btn btn-outline">Free tools</Link>
             <Link href="/custom" className="btn btn-outline">Work with me</Link>
           </div>
         </div>

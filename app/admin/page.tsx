@@ -1,6 +1,8 @@
 'use client';
-import { zipSync } from 'fflate';
+import { unzipSync, zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { OWNER_KEY } from '@/components/VisitBeacon';
+import { SHELVES, WISH_CHOICES, type Pick } from '@/lib/shelf';
 
 // ─── KiTee Studio back office ────────────────────────────────────────────────
 // One place to run the shop: Today (what needs you), Products (everything
@@ -20,6 +22,7 @@ type View =
   | { name: 'custom' }
   | { name: 'project'; id: string }
   | { name: 'subscribers' }
+  | { name: 'shelf' }
   | { name: 'referrals' }
   | { name: 'settings' };
 
@@ -107,7 +110,7 @@ function hashToView(h: string): View {
   if (a === 'orders' && b) return { name: 'order', key: decodeURIComponent(b) };
   if (a === 'support' && b) return { name: 'thread', id: b };
   if (a === 'custom' && b) return { name: 'project', id: b };
-  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support' || a === 'custom' || a === 'subscribers' || a === 'referrals') return { name: a } as View;
+  if (a === 'orders' || a === 'codes' || a === 'settings' || a === 'support' || a === 'custom' || a === 'subscribers' || a === 'referrals' || a === 'shelf') return { name: a } as View;
   return { name: 'today' };
 }
 
@@ -315,6 +318,7 @@ export default function AdminPage() {
     { label: 'Custom orders', v: { name: 'custom' }, match: ['custom', 'project'] },
     { label: 'Referrals', v: { name: 'referrals' }, match: ['referrals'] },
     { label: 'Subscribers', v: { name: 'subscribers' }, match: ['subscribers'] },
+    { label: 'The Shelf', v: { name: 'shelf' }, match: ['shelf'] },
     { label: 'Discount codes', v: { name: 'codes' }, match: ['codes'] },
     { label: 'Shop settings', v: { name: 'settings' }, match: ['settings'] },
   ];
@@ -363,6 +367,7 @@ export default function AdminPage() {
           {view.name === 'custom' && <CustomOrdersView go={go} run={run} />}
           {view.name === 'project' && <CustomOrderView key={view.id} id={view.id} go={go} run={run} say={say} />}
           {view.name === 'subscribers' && <SubscribersView run={run} say={say} />}
+          {view.name === 'shelf' && <ShelfView run={run} />}
           {view.name === 'referrals' && <ReferralsView go={go} run={run} say={say} />}
           {view.name === 'settings' && <SettingsView run={run} />}
         </main>
@@ -445,6 +450,9 @@ function OrganicCard({ o }: { o: Organic }) {
   const STATUS = { good: ['Growing', '#E3F0E0', '#2F5A2A'], watch: ['Keep an eye on it', '#FBF3E2', '#7A5A12'], act: ['Needs action', '#FCE4DA', '#8A3A1A'] } as const;
   const [label, bg, fg] = STATUS[o.status];
   const max = Math.max(1, ...o.daily.map(d => d.organic));
+  // Days are counted in UTC and listed oldest first, so the last one is today.
+  const lastSeen = o.daily.map(d => d.organic > 0).lastIndexOf(true);
+  const daysQuiet = lastSeen < 0 ? null : o.daily.length - 1 - lastSeen;
   const next = o.daysSinceGuide === null || o.daysSinceGuide > 7
     ? `Publish the next guide. The target is one a week${o.nextGuide ? `, and one is scheduled for ${new Date(o.nextGuide + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : ''}.`
     : o.missingSeoCount > 0 ? `${o.missingSeoCount} live product${o.missingSeoCount === 1 ? ' needs' : 's need'} a search title and description, so Google knows what to show them for.`
@@ -456,6 +464,7 @@ function OrganicCard({ o }: { o: Organic }) {
         <div>
           <h2 id="organic" style={{ margin: 0 }}>Organic growth <span className="bo-small" style={{ fontWeight: 400 }}>· our top priority</span></h2>
           <div className="bo-muted">Visitors we earn for free from Google, other search engines, AI assistants and Pinterest.</div>
+          <div className="bo-small">Your own visits from this device aren’t counted.</div>
         </div>
         <span className="bo-tag" style={{ background: bg, color: fg, fontSize: 13, padding: '4px 12px' }}>{label}</span>
       </div>
@@ -464,6 +473,7 @@ function OrganicCard({ o }: { o: Organic }) {
           <div className="serif" style={{ fontSize: 40, lineHeight: 1 }}>{o.visits}</div>
           <div className="bo-small">organic visits in the last 7 days{o.change !== null ? <> · <strong style={{ color: o.change >= 0 ? '#2F5A2A' : '#8A3A1A' }}>{o.change >= 0 ? '+' : ''}{o.change}%</strong> on the week before</> : ''}</div>
           <div className="bo-small">{o.allVisits} visits from everywhere</div>
+          {daysQuiet !== null && <div className="bo-small">Latest organic visit: <strong>{daysQuiet === 0 ? 'today' : daysQuiet === 1 ? 'yesterday' : `${daysQuiet} days ago`}</strong></div>}
         </div>
         <div aria-label="Organic visits, last 14 days" role="img" style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 54, flex: '1 1 200px', maxWidth: 360 }}>
           {o.daily.map(d => <div key={d.date} title={`${d.date}: ${d.organic}`} style={{ flex: 1, height: `${Math.max(4, (d.organic / max) * 100)}%`, background: d.organic ? '#4A2545' : '#EADFD3', borderRadius: 3 }} />)}
@@ -477,7 +487,7 @@ function OrganicCard({ o }: { o: Organic }) {
         </div>
         <div>
           <div className="bo-small" style={{ fontWeight: 600 }}>Pages they landed on</div>
-          {o.topPages.length ? o.topPages.map(p => <div key={p.path} className="bo-small"><a href={p.path} target="_blank" rel="noreferrer">{p.path}</a> · {p.visits}</div>) : <div className="bo-small">Appears once visits come in.</div>}
+          {o.topPages.length ? o.topPages.map(p => <div key={p.path} className="bo-small"><a href={p.path} target="_blank" rel="noreferrer">{p.path === '/' ? 'Home page' : p.path}</a> · {p.visits}</div>) : <div className="bo-small">Appears once visits come in.</div>}
         </div>
         <div>
           <div className="bo-small" style={{ fontWeight: 600 }}>What grows it</div>
@@ -498,7 +508,11 @@ function TodayView({ go, run, onLoaded }: { go: Go; run: Run; onLoaded: (t: Toda
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const load = useCallback(async () => {
     const t = await run(() => api<Today>('/api/admin/today'));
-    if (t) { setData(t); setTasks(null); onLoaded(t); }
+    if (t) {
+      // Only a signed-in Admin gets this far, so stop counting this device's visits.
+      try { localStorage.setItem(OWNER_KEY, '1'); } catch { /* storage blocked */ }
+      setData(t); setTasks(null); onLoaded(t);
+    }
   }, [run, onLoaded]);
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1016,7 +1030,7 @@ function GoLive({ products, onDone }: { products: AdminProduct[]; onDone: () => 
 }
 
 // ─── Connect every download file at once ─────────────────────────────────────
-// Pick the "1 Live on store" folder. Every "<product>/Customer download"
+// Pick ZIPs, or the "1 Live on store" folder. Every "<product>/Customer download"
 // folder inside is matched to a product by name. Only real deliverables are
 // picked: a packaged delivery .zip on its own, otherwise the app/template
 // files and guides. Listing material, build scripts, backups and old copies
@@ -1033,11 +1047,34 @@ const NOT_FOR_CUSTOMERS_DIR = /(^|[\/\s_-])(listings?|alt[-_ ]?text|captures?|sc
 const NOT_FOR_CUSTOMERS_FILE = /(^|[\s_-])(listing|alt[-_ ]?text|capture|screenshot|mockup|etsy|backup|old|draft|v\d+[-_]backup)([\s_.-]|$)/i;
 const CUSTOMER_TYPES = /\.(zip|html?|pdf|xlsx|xlsm|xls|docx|pptx|csv|epub|numbers|pages|key)$/i;
 const isReadme = (n: string) => /^read[ -_]?me.*\.(txt|pdf)$/i.test(n);
-const relOf = (f: File) => {
-  const parts = ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).split('/');
+const relOf = (path: string) => {
+  const parts = path.split('/');
   const i = parts.findIndex(x => /^customer downloads?$/i.test(x.trim()));
   return { folder: i >= 1 ? parts[i - 1] : '', rel: parts.slice(i + 1).join('/') };
 };
+
+// ZIPs picked directly. A pack that holds "<product>/Customer download" folders
+// is opened up here; any other ZIP is one product's own delivery file, matched
+// by its file name ("Fidget-Tin-Delivery (1).zip" is Fidget Tin).
+const PACKED = /(^|\/)customer downloads?\/[^/]/i;
+const zipLabel = (name: string) => name.replace(/\.zip$/i, '').replace(/\s*\(\d+\)$/, '').replace(/[-_ ]*delivery$/i, '').replace(/[-_]+/g, ' ').trim() || name;
+type Picked = { folder: string; rel: string; file: File };
+async function openZips(list: File[]): Promise<Picked[]> {
+  const out: Picked[] = [];
+  for (const f of list) {
+    let inside: Record<string, Uint8Array> = {};
+    try { inside = unzipSync(new Uint8Array(await f.arrayBuffer()), { filter: e => PACKED.test(e.name) }); }
+    catch { throw new Error(`${f.name} could not be opened. Please download it again.`); }
+    const packed = Object.entries(inside);
+    if (!packed.length) { out.push({ folder: zipLabel(f.name), rel: f.name, file: f }); continue; }
+    for (const [path, data] of packed) {
+      const { folder, rel } = relOf(path);
+      const name = rel.split('/').pop() || 'file';
+      out.push({ folder, rel, file: new File([data as BlobPart], name, { type: /\.zip$/i.test(name) ? 'application/zip' : '', lastModified: f.lastModified }) });
+    }
+  }
+  return out;
+}
 
 function pickDeliverables(files: { file: File; rel: string }[]): BulkFile[] {
   const ok = (x: { file: File; rel: string }) => {
@@ -1057,6 +1094,9 @@ function guessSlug(folder: string, products: AdminProduct[]) {
   const f = norm(folder);
   const exact = products.find(p => norm(p.name) === f || norm(p.slug) === f);
   if (exact) return exact.slug;
+  // "Author Launch Kit Cosy Paper" is the Cosy Paper Edition, not the original kit.
+  const longer = products.filter(p => norm(p.name).includes(f));
+  if (longer.length === 1) return longer[0].slug;
   const part = products.filter(p => f.includes(norm(p.name)) || norm(p.name).includes(f));
   return part.length === 1 ? part[0].slug : '';
 }
@@ -1074,12 +1114,21 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
   const willSend = (r: BulkRow) => !!r.slug && r.files.some(f => f.use) && (!already(r) || r.replace);
   const say = (folder: string, ok: boolean | null, text: string) => setLog(l => ({ ...l, [folder]: { ok, text } }));
 
-  const pick = (list: File[]) => {
+  const pickFolder = (list: File[]) => show(
+    list.map(file => ({ ...relOf((file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name), file })),
+    'No "Customer download" folders were found in there. Pick the "1 Live on store" folder, or use Choose ZIP files instead.',
+  );
+  const pickZips = async (list: File[]) => {
+    if (!list.length) return;
+    try { show(await openZips(list), 'Nothing to save was found in there.'); }
+    catch (e) { setRows(null); setResult(null); setNote((e as Error).message); }
+  };
+
+  const show = (list: Picked[], none: string) => {
     const groups = new Map<string, { file: File; rel: string }[]>();
-    for (const f of list) {
-      const { folder, rel } = relOf(f);
+    for (const { folder, rel, file } of list) {
       if (!folder || !rel || junk(rel.split('/').pop() || '')) continue;
-      groups.set(folder, [...(groups.get(folder) || []), { file: f, rel }]);
+      groups.set(folder, [...(groups.get(folder) || []), { file, rel }]);
     }
     const r = Array.from(groups.entries()).map(([folder, fs]) => ({
       folder, slug: guessSlug(folder, products), open: false, replace: false,
@@ -1089,7 +1138,7 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
     setLog({});
     setResult(null);
     setRows(r);
-    setNote(r.length ? '' : 'No "Customer download" folders with files were found in that folder. Pick the "1 Live on store" folder.');
+    setNote(r.length ? '' : none);
   };
 
   const update = (i: number, f: (r: BulkRow) => BulkRow) => setRows(rs => rs!.map((x, j) => (j === i ? f(x) : x)));
@@ -1136,16 +1185,23 @@ function BulkFiles({ products, onDone }: { products: AdminProduct[]; onDone: () 
         <div className="bo-muted">
           <strong>{withFile} of {products.length} products have a download file saved.</strong>{' '}
           {missing ? `${missing} live product${missing === 1 ? ' has' : 's have'} none yet. ` : ''}
-          Choose your <strong>1 Live on store</strong> folder. Each product’s <em>Customer download</em> folder is matched up, and only the real customer files are picked: a ready-made delivery zip on its own, otherwise the app or template and its guide. Listing material, scripts, backups and old copies are always left out. Click a product to see exactly what customers will get.
+          Choose one ZIP, or as many as you like, and each one is matched to its product. You can also pick your whole <strong>1 Live on store</strong> folder: only the real customer files in each <em>Customer download</em> folder are used. Click a product to see exactly what customers will get.
         </div>
-        <div className="bo-small" style={{ marginTop: 6 }}>Your browser will ask whether to “upload” the folder. That only lets this page look inside it. Nothing is sent until you press the Connect button, and products that already have the same file are skipped.</div>
+        <div className="bo-small" style={{ marginTop: 6 }}>Nothing is sent until you press Save, and products that already have the same file are skipped. If you pick a folder, your browser may ask whether to “upload” it. That only lets this page look inside.</div>
       </div>
-      <label className="bo-btn" style={{ alignSelf: 'flex-start', position: 'relative' }}>
-        Choose folder…
+      <div className="bo-row">
+      <label className="bo-btn primary" style={{ position: 'relative' }}>
+        Choose ZIP files…
+        <input type="file" multiple accept=".zip,application/zip,application/x-zip-compressed" disabled={busy} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
+          onChange={e => { const f = Array.from(e.target.files || []); e.target.value = ''; pickZips(f); }} />
+      </label>
+      <label className="bo-btn" style={{ position: 'relative' }}>
+        Choose a folder…
         <input type="file" multiple style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
           ref={el => { if (el) { el.setAttribute('webkitdirectory', ''); el.setAttribute('directory', ''); } }}
-          onChange={e => { const f = Array.from(e.target.files || []); e.target.value = ''; pick(f); }} />
+          onChange={e => { const f = Array.from(e.target.files || []); e.target.value = ''; pickFolder(f); }} />
       </label>
+      </div>
       {rows && rows.length > 0 && (
         <>
           <div className="bo-list">
@@ -1827,6 +1883,88 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
         body={<>“{subject}” goes to {audience.length} confirmed subscriber{audience.length === 1 ? '' : 's'} ({groupLabel}) now{addCode ? ', each with their own 15% code' : ''}. Emails can’t be unsent.</>} />}
       {asking && asking !== 'send' && <Confirm title="Remove this subscriber?" yes="Remove" danger busy={busy} onNo={() => setAsking(null)} onYes={() => remove(asking.remove)}
         body={<>{asking.remove.email} is deleted from your list completely. Use this if someone asks you to delete their details.</>} />}
+    </div>
+  );
+}
+
+// ─── The Shelf ───────────────────────────────────────────────────────────────
+// Books and links for /shelf, and the answers to "What do you wish existed?".
+type Wish = { id: string; choice?: string; text?: string; email?: string; from?: 'finder'; at: string };
+const NEW_PICK: Pick = { id: '', shelf: 'life', kind: 'book', title: '', by: '', url: '', note: '', live: false };
+
+function ShelfView({ run }: { run: Run }) {
+  const [picks, setPicks] = useState<Pick[] | null>(null);
+  const [wishes, setWishes] = useState<Wish[]>([]);
+  const [edit, setEdit] = useState<Pick | null>(null);
+  const [asking, setAsking] = useState<Pick | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const r = await run(() => api<{ picks: Pick[]; wishes: Wish[] }>('/api/admin/shelf'));
+    if (r) { setPicks(r.picks); setWishes(r.wishes); }
+  }, [run]);
+  useEffect(() => { load(); }, [load]);
+
+  async function save(p: Pick, live: boolean) {
+    setBusy(true);
+    const ok = await run(() => api('/api/admin/shelf', { method: 'POST', json: { ...p, live } }), live ? 'On the shelf.' : 'Saved. It isn’t showing in the shop.');
+    setBusy(false);
+    if (ok) { setEdit(null); load(); }
+  }
+  async function remove(q: string, msg: string) {
+    setBusy(true);
+    const ok = await run(() => api(`/api/admin/shelf?${q}`, { method: 'DELETE' }), msg);
+    setBusy(false); setAsking(null);
+    if (ok) { setEdit(null); load(); }
+  }
+  const shelfName = (id: string) => SHELVES.find(s => s.id === id)?.name;
+  const set = (x: Partial<Pick>) => setEdit(e => e && { ...e, ...x });
+  const form = edit && (
+    <section className="bo-card bo-stack">
+      <h2 style={{ margin: 0 }}>{edit.id ? edit.title : 'Add a book or link'}</h2>
+      <div className="bo-row" style={{ gap: 12, flexWrap: 'wrap' }}>
+        <Field label="Shelf"><select value={edit.shelf} onChange={e => set({ shelf: e.target.value as Pick['shelf'] })}>{SHELVES.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+        <Field label="It’s a"><select value={edit.kind} onChange={e => set({ kind: e.target.value as Pick['kind'] })}><option value="book">Book</option><option value="link">Link</option></select></Field>
+      </div>
+      <Field label="Title"><input value={edit.title} onChange={e => set({ title: e.target.value })} /></Field>
+      <Field label={edit.kind === 'book' ? 'Author' : 'What it is, e.g. YouTube channel'}><input value={edit.by} onChange={e => set({ by: e.target.value })} /></Field>
+      <Field label={edit.kind === 'book' ? 'Web address (optional)' : 'Web address'}><input value={edit.url} onChange={e => set({ url: e.target.value })} placeholder="https://" /></Field>
+      <Field label="In your words: why it’s here, and who should skip it"><textarea rows={3} value={edit.note} onChange={e => set({ note: e.target.value })} /></Field>
+      <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+        <button className="bo-btn primary" disabled={busy || !edit.title.trim() || !edit.note.trim()} onClick={() => save(edit, true)}>Put it on the shelf</button>
+        <button className="bo-btn" disabled={busy || !edit.title.trim()} onClick={() => save(edit, false)}>{edit.live ? 'Take it off the shelf' : 'Save for later'}</button>
+        {edit.id && <button className="bo-btn danger" disabled={busy} onClick={() => setAsking(edit)}>Delete</button>}
+        <button className="bo-btn" onClick={() => setEdit(null)}>Cancel</button>
+      </div>
+    </section>
+  );
+  const list = (live: boolean) => (picks || []).filter(p => p.live === live).map(p => edit?.id === p.id ? <div key={p.id}>{form}</div> : (
+    <div key={p.id} className="bo-item" style={{ cursor: 'default' }}>
+      <span style={{ flex: 1, minWidth: 0 }}><span style={{ fontWeight: 600 }}>{p.title}</span><br /><span className="bo-small">{p.by} · {shelfName(p.shelf)}</span></span>
+      <button className="bo-btn" onClick={() => setEdit(p)}>{live ? 'Change' : 'I rate this'}</button>
+    </div>
+  ));
+
+  return (
+    <div className="bo-stack" style={{ gap: 20 }}>
+      <div className="bo-between" style={{ alignItems: 'center' }}>
+        <div><h1>The Shelf</h1><div className="bo-muted">Your books and links, and what people wish existed.</div></div>
+        <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}><a className="bo-btn" href="/shelf" target="_blank" rel="noopener noreferrer">See it ↗</a><button className="bo-btn primary" onClick={() => setEdit(NEW_PICK)}>Add a book or link</button></div>
+      </div>
+      {edit && !edit.id && form}
+      <section className="bo-card bo-stack">
+        <h2 style={{ margin: 0 }}>What people wish existed ({wishes.length})</h2>
+        {wishes.length > 0 && <div className="bo-row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="bo-tag">Couldn’t find it on Help me choose: {wishes.filter(w => w.from === 'finder').length}</span>{WISH_CHOICES.map(c => <span key={c.id} className="bo-tag grey">{c.label}: {wishes.filter(w => w.choice === c.id).length}</span>)}</div>}
+        {picks && !wishes.length && <div className="bo-empty">No wishes yet. They’ll appear here as people send them.</div>}
+        <div className="bo-list">{wishes.map(w => (
+          <div key={w.id} className="bo-item" style={{ cursor: 'default' }}>
+            <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}><span style={{ fontWeight: 600 }}>{w.text || WISH_CHOICES.find(c => c.id === w.choice)?.label || w.choice}</span><br /><span className="bo-small">{ago(w.at)}{w.from === 'finder' ? ' · couldn’t find it on Help me choose' : ''}{w.text && w.choice ? ` · also picked “${WISH_CHOICES.find(c => c.id === w.choice)?.label || w.choice}”` : ''}{w.email ? ` · tell them if we make it: ${w.email}` : ''}</span></span>
+            <button className="bo-btn" disabled={busy} onClick={() => remove(`wish=${w.id}`, 'Wish removed.')}>Remove</button>
+          </div>
+        ))}</div>
+      </section>
+      <section className="bo-card bo-stack"><h2 style={{ margin: 0 }}>On the shelf now</h2>{!picks && <div className="bo-empty">Loading…</div>}<div className="bo-list">{list(true)}</div></section>
+      <section className="bo-card bo-stack"><h2 style={{ margin: 0 }}>Suggestions for you</h2><div className="bo-muted">Nobody sees these. If you know one and rate it, tap it and add a line in your own words.</div><div className="bo-list">{list(false)}</div></section>
+      {asking && <Confirm title="Delete this?" yes="Delete" danger busy={busy} onNo={() => setAsking(null)} onYes={() => remove(`pick=${encodeURIComponent(asking.id)}`, 'Deleted.')} body={<>“{asking.title}” is removed from the shelf and from this list.</>} />}
     </div>
   );
 }

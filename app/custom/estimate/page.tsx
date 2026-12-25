@@ -49,7 +49,7 @@ export default async function EstimatePage() {
           <nav className="ce-crumbs" aria-label="Breadcrumb"><Link href="/custom">Custom work</Link> <span aria-hidden="true">›</span> Cost estimate</nav>
           <div className="eyebrow">Free, no sign-up</div>
           <h1>What will my website cost? <em>Five taps, an honest answer.</em></h1>
-          <p>Tell me roughly what you need and your price range appears straight away, with what’s included. If it feels right, ask for an exact quote. If not, no harm done.</p>
+          <p>Tell me roughly what you need and your price range appears straight away, with what’s included. If it feels right, ask for an exact quote. If not, no harm done. Only have an idea so far? <Link href="/custom/kickstart">Start with Business Kickstart</Link>.</p>
           <ReferralBanner />
         </div>
       </section>
@@ -76,10 +76,11 @@ export default async function EstimatePage() {
         .ce-hero { padding: calc(var(--nav-h) + 48px) 0 40px; background: var(--hero-bg); border-bottom: 1px solid var(--border); }
         .ce-crumbs { font-size: 14px; color: var(--cream-muted); margin-bottom: 18px; }
         .ce-crumbs a { color: var(--gold); }
-        .ce-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; color: var(--cream); margin: 14px 0 16px; max-width: 860px; }
+        .ce-hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 5vw, max(56px, 3.8vw)); line-height: 1.08; color: var(--cream); margin: 14px 0 16px; max-width: 15.4em; }
         .ce-hero h1 em { color: var(--gold-pure); }
         [data-theme="light"] .ce-hero h1 em { color: var(--gold); }
         .ce-hero p { color: var(--cream-dim); font-size: 17px; line-height: 1.65; max-width: 640px; }
+        .ce-hero p a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
         .ce-sec { padding: 56px 0; }
         .ce-faq-sec { border-top: 1px solid var(--border); }
         .ce-faq { max-width: 960px; }

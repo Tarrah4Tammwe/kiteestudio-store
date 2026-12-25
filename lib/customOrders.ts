@@ -44,7 +44,7 @@ export type CustomOrder = {
   referral?: Referral; // who sent them, and the partner's reward once paid
 };
 
-export const KINDS = ['Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Something else'];
+export const KINDS = ['Business Kickstart', 'Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Add-on service', 'Something else'];
 export const BUDGETS = ['Under £500', '£500–£1,000', '£1,000–£2,500', '£2,500–£5,000', '£5,000+', 'Not sure yet'];
 export const TIMELINES = ['No rush', 'Within a month', 'Within 2–3 months', 'I have a fixed date'];
 

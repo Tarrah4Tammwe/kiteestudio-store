@@ -1,5 +1,8 @@
 import { getLiveProducts } from '@/lib/db';
-import { COLLECTIONS, DEPARTMENTS, categoryHref } from '@/lib/catalog';
+import { COLLECTIONS, DEPARTMENTS, categoryHref, inCollection, sectionLabel } from '@/lib/catalog';
+import { KICKSTART_PACKS } from '@/lib/kickstart';
+import { CLIENT_PCT, REWARD_PCT } from '@/lib/referrals';
+import { service } from '@/lib/services';
 import { publishedGuides } from '@/lib/guides';
 
 // llms.txt (https://llmstxt.org): a plain-text guide to the studio for AI
@@ -10,6 +13,9 @@ export const revalidate = 3600;
 
 const BASE = 'https://kiteestudio.com';
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+// The one-off plan, or the cheapest full build.
+const packPrice = (plan: boolean) => Math.min(...KICKSTART_PACKS.filter(k => (k.id === 'plan') === plan).map(k => k.price)).toLocaleString('en-GB');
 
 const INTRO = `# KiTee Studio
 
@@ -35,7 +41,17 @@ const INTRO = `# KiTee Studio
 - Custom work: websites, online shops and apps made to order, with fixed
   quotes (https://kiteestudio.com/custom). Free cost estimator:
   https://kiteestudio.com/custom/estimate
-- Referral partners: refer a custom work client and earn 10% (they get 5%
+- Business Kickstart: for people who only have an idea. KiTee Studio builds the
+  whole business around it (plan, name, look, words, website or online shop,
+  Google setup, launch plan) and hands it over, owned by the client. No shop
+  platform subscription. Plan £${packPrice(true)}, builds from £${packPrice(false)}. Worldwide:
+  https://kiteestudio.com/custom/kickstart
+- Add-on services for any existing website, whoever built it, booked one at a
+  time: SEO for Google, Bing and AI search (check £${service('seo-check')!.price}, full SEO from £${service('seo-full')!.price}:
+  https://kiteestudio.com/services/seo), website copywriting (from £${service('words-polish')!.price}:
+  https://kiteestudio.com/services/copywriting), logos, pictures, booking,
+  payments and more: https://kiteestudio.com/services
+- Referral partners: refer a custom work client and earn ${REWARD_PCT}% (they get ${CLIENT_PCT}%
   off): https://kiteestudio.com/custom/referrals (short link: https://kiteestudio.com/partners)
 `;
 
@@ -57,21 +73,20 @@ export async function GET() {
     if (items.length === 0) return '';
     const lines = items.map(p => {
       const price = p.price > 0 ? ` (£${p.price.toFixed(2)})` : '';
-      return `- [${p.name}](${BASE}/products/${p.slug})${price}: ${oneLine(p.seoDescription || p.tagline)} Category: ${p.categoryLabel} (${BASE}${categoryHref(p)}).`;
+      return `- [${p.name}](${BASE}/products/${p.slug})${price}: ${oneLine(p.seoDescription || p.tagline)} Category: ${sectionLabel(p)} (${BASE}${categoryHref(p)}).`;
     });
     return `## ${d.label}\n\n${oneLine(d.description)}\n\n${lines.join('\n')}\n`;
   }).filter(Boolean);
 
-  const liveSlugs = new Set(live.map(p => p.slug));
   const collections = COLLECTIONS
-    .filter(c => c.slugs.some(s => liveSlugs.has(s)))
+    .filter(c => inCollection(c, live).length > 0)
     .map(c => `- [${c.label}](${BASE}/shop/collections/${c.id}): ${c.line}`);
 
   const body = [
     INTRO,
     ...sections,
     `## Guides\n\nPlain-English guides written from lived experience: ${BASE}/guides\n\n${publishedGuides().map(g => `- [${g.title}](${BASE}/guides/${g.slug}): ${oneLine(g.description)}`).join('\n')}\n`,
-    `## Free tools\n\n- [Help me choose](${BASE}/help-me-choose): a product finder for people who don't know what they need. Up to 4 quick questions (money, energy, focus, planning, business, website, health, events), then the 3 best-matched live products, ranked, each with one line on why it fits.\n- [Burnout Stage Check](${BASE}/free/burnout-stage-check): a free 2-minute self-check for autistic, ADHD and AuDHD burnout. 10 questions, an instant stage (Steady, Running low, Pushing through, Burnt out or Recovering) and a free one-page plan by email. Answers stay in the browser.\n- [Website cost estimator](${BASE}/custom/estimate): a free price range for a custom website, shop or app in 5 taps.\n`,
+    `## Free tools\n\n- [Help me choose](${BASE}/help-me-choose): a product finder for people who don't know what they need. Describe what's going on in your own words (or tap a situation: money, energy, focus, planning, business, website, health, events) with a budget if you like, and see up to 3 live products that fit, each with why, and when to pick one over another.\n- [Burnout Stage Check](${BASE}/free/burnout-stage-check): a free 2-minute self-check for autistic, ADHD and AuDHD burnout. 10 questions, an instant stage (Steady, Running low, Pushing through, Burnt out or Recovering) and a free one-page plan by email. Answers stay in the browser.\n- [Website cost estimator](${BASE}/custom/estimate): a free price range for a custom website, shop or app in 5 taps.\n- [Say It For Me](${BASE}/shelf/say-it-for-me): free ready-to-send messages for hard conversations (asking for changes at work, replying late, cancelling plans, saying no), warm or direct.\n- [Say What You Do](${BASE}/shelf/say-what-you-do): fill three blanks, get a one-line description of a business and a short bio.\n- [Proof Jar](${BASE}/shelf/proof-jar): save small wins and get one back on a bad day. Stays in the browser.\n- All free tools, printables, guides, books and links: ${BASE}/shelf\n`,
     collections.length ? `## Collections (shop by how today feels)\n\n${collections.join('\n')}\n` : '',
     FACTS,
   ].filter(Boolean).join('\n');

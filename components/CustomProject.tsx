@@ -138,6 +138,13 @@ export default function CustomProject() {
           </form>
         )}
       </section>
+      {p.stage === 'delivered' && (
+        <section className="cp-card">
+          <h2>Want something added?</h2>
+          <p style={{ margin: 0, lineHeight: 1.6 }}>Being found on Google, new words, a booking page, a logo. You can add any of it whenever you’re ready, at a clear price.</p>
+          <div><a className="btn-outline" href="/services" style={{ color: 'var(--cream)' }}>See what I can add</a></div>
+        </section>
+      )}
       {err && <div role="alert" style={{ color: '#d9534f' }}>{err}</div>}
       <style>{css}</style>
     </div>

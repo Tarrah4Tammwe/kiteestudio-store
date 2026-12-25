@@ -58,6 +58,26 @@ export const FREEBIES: Freebie[] = [
     seoTitle: 'Free Website Launch Checklist for Coaches and Creatives (Printable)',
     seoDescription: 'A free printable website launch checklist for coaches, authors and small businesses: the pages you need, SEO basics, and a launch week plan.',
   },
+  {
+    id: 'no-streak-habit-tracker',
+    title: 'No-Streak Habit Tracker',
+    short: 'A free printable habit tracker with no dates, so there’s nothing to miss.',
+    description: [
+      'Most habit trackers work until the first missed day. Then there’s a gap in the row, and it’s easier to stop than to look at it. This one has no dates and no streak to break.',
+      'Give each habit three sizes: one for a hard day, one for a normal day and one for a good day. Did it, at any size? Colour a star. Come back after two weeks away and every star you earned is still there.',
+    ],
+    includes: [
+      'One page with room for four habits, each with 24 stars to colour',
+      'A hard-day, normal-day and good-day size for every habit',
+      'A short how-to page with a filled-in example',
+      'Fits both A4 and US Letter paper',
+    ],
+    file: '/freebies/no-streak-habit-tracker.pdf',
+    cover: '/freebies/no-streak-habit-tracker-cover.jpg',
+    next: { label: 'Explore Gamify Your Life', href: '/shop/collections/gamify-your-life', line: 'Planners that turn everyday jobs into quests, with no guilt for the days you skip.' },
+    seoTitle: 'Free Printable Habit Tracker With No Streaks, for AuDHD and ADHD',
+    seoDescription: 'A free printable habit tracker with no dates and no streaks to break. Pick a hard-day, normal-day and good-day size for each habit, then colour a star.',
+  },
 ];
 
 // One emailed plan for each Burnout Stage Check result. Hidden: people get

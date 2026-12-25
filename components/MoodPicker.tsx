@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { COLLECTIONS } from '@/lib/catalog';
+import { COLLECTIONS, countLive, inCollection, plural } from '@/lib/catalog';
 import type { Product } from '@/lib/products';
 
 // Compact, at-a-glance "how are you today?" picker. Built for low-energy visits:
@@ -24,7 +24,6 @@ const ICONS: Record<string, JSX.Element> = {
 };
 
 export default function MoodPicker({ products }: { products: Product[] }) {
-  const known = new Set(products.map(p => p.slug));
   return (
     <section className="mood-section" aria-labelledby="mood-h">
       <div className="container">
@@ -34,12 +33,12 @@ export default function MoodPicker({ products }: { products: Product[] }) {
         </div>
         <div className="mood-grid">
           {COLLECTIONS.map(c => {
-            const n = c.slugs.filter(s => known.has(s)).length;
+            const n = countLive(inCollection(c, products));
             return (
               <Link key={c.id} href={`/shop/collections/${c.id}`} className={`mood-tile mood-${c.id}`}>
                 <span className="mood-icon">{ICONS[c.id]}</span>
                 <span className="mood-feel">{c.feel}</span>
-                <span className="mood-go">{n} tools <span aria-hidden="true">→</span></span>
+                <span className="mood-go">{plural(n, 'tool')} <span aria-hidden="true">→</span></span>
               </Link>
             );
           })}

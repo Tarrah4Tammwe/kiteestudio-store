@@ -47,6 +47,7 @@ const STYLE_OF: Record<string, Exclude<StyleId, 'any'>> = {
   'mists-focus-companion': 'cosy', 'aura-grounding-mixer': 'cosy', 'inkbound': 'cosy', 'luminafolio': 'cosy',
   'dog-eared-reading-log': 'cosy', 'ex-libris-reading-tracker': 'cosy', 'vision-board-journal': 'cosy', 'vision-board-builder': 'cosy',
   'audhd-life-os': 'calm', 'type-a-ultimate-dream-planner': 'calm', 'the-whole-picture': 'calm', 'simple-bookkeeping': 'calm',
+  'budget-compass': 'cosy', 'feast-and-famine-income-tracker': 'cosy',
   'neurodivergent-budget-tracker': 'calm', 'mindful-money-manager': 'calm', 'audhd-daily-weekly-planner': 'calm',
   'dopamine-daily-regulated-planner': 'calm', 'timetrue': 'calm', 'grounding-board': 'calm', 'audhd-all-in-one-spreadsheet': 'calm',
 };
@@ -70,15 +71,23 @@ export const AREAS: Area[] = [
         { slug: 'mindful-money-manager', why: 'It helps you spot the spending habits that keep pulling you back into debt.' },
       ] },
       { id: 'overview', label: 'I don’t know where my money goes', picks: [
+        { slug: 'budget-compass', why: 'One number for what you can spend today, and a map of where the rest went.' },
         { slug: 'the-whole-picture', why: 'Your spending, bills and budget finally sit in one view, so nothing sneaks up on you.' },
         { slug: 'mindful-money-manager', why: 'It gently shows your spending patterns, with no guilt and no lectures.' },
         { slug: 'neurodivergent-budget-tracker', why: 'It turns all the numbers into one safe-to-spend figure you can actually remember.' },
         { slug: 'debt-payoff-guide-tracker', why: 'If debt is part of the picture, this turns it into a plan with an end date.' },
       ] },
       { id: 'calm', label: 'Money makes me anxious and I avoid it', picks: [
+        { slug: 'budget-compass', why: 'Made for people who stop looking. Come back after weeks, type your balance, carry on.' },
         { slug: 'neurodivergent-budget-tracker', why: 'Made for the days money feels loud: one number to check, nothing else.' },
         { slug: 'mindful-money-manager', why: 'Kind, simple check-ins that help you face money a little at a time.' },
         { slug: 'the-whole-picture', why: 'Seeing everything in one calm view takes away the fear of the unknown.' },
+      ] },
+      { id: 'uneven', label: 'My income goes up and down', picks: [
+        { slug: 'feast-and-famine-income-tracker', why: 'Turns every job into weeks you’re covered for, with the tax taken off first.' },
+        { slug: 'budget-compass', why: 'For the day to day: what you can spend until the next money comes in.' },
+        { slug: 'multi-income-profit-tracker', why: 'If it comes from a few places, see what each one really earns you.' },
+        { slug: 'pricing-calculator', why: 'Prices that cover the thin months too.' },
       ] },
       { id: 'season', label: 'Christmas and gift spending', picks: [
         { slug: 'holiday-planner-bundle', why: 'The app does the gift maths and the PDF planner holds the rest of the season.' },
@@ -86,6 +95,7 @@ export const AREAS: Area[] = [
         { slug: 'the-whole-picture', why: 'Keep the rest of your money steady while the season tries to eat it.' },
       ] },
       { id: 'side', label: 'Money from my business or side hustles', picks: [
+        { slug: 'feast-and-famine-income-tracker', why: 'For income that comes in lumps: see how many weeks each job buys you.' },
         { slug: 'multi-income-profit-tracker', why: 'See what you actually kept from each income stream, not just what came in.' },
         { slug: 'simple-bookkeeping', why: 'Income, expenses and where you stand, without learning accounting software.' },
         { slug: 'pricing-calculator', why: 'Check your prices really cover your time and costs.' },

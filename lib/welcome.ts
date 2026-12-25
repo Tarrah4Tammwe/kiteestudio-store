@@ -102,8 +102,13 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
     tip: 'Headphones make a big difference. How-To-Use.pdf has more ideas for using it.',
   },
   'budget-compass': {
-    greeting: 'Welcome. Let’s see where your money actually goes, without the spreadsheet.',
-    steps: [app('Budget Compass'), 'Add this week’s spending. Rough numbers are fine.', 'Look at the category breakdown and jot one thought in the journal tab.'],
+    greeting: 'Welcome. You don’t have to catch up on anything first.',
+    steps: [app('Budget Compass'), 'Type in what’s in your account and when you’re next paid.', 'Add the bills due before then. The number in the middle is what you can spend today.'],
+    tip: bookmark,
+  },
+  'feast-and-famine-income-tracker': {
+    greeting: 'Welcome. Let’s see how many weeks you’re already covered for.',
+    steps: [app('Feast & Famine'), 'Type in what you have now and what a normal week costs you.', 'Add anyone who owes you money. When they pay, the app splits it for you.'],
     tip: bookmark,
   },
   'life-coach-website-template': {

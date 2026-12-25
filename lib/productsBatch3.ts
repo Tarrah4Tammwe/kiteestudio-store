@@ -105,7 +105,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/life-quest-game-master-planner/life-quest-game-master-planner-7.jpg',
       '/images/products/life-quest-game-master-planner/life-quest-game-master-planner-8.jpg',
     ],
-    video: '/videos/life-quest-game-master-planner-demo-2.mp4',
+    video: '/videos/life-quest-game-master-planner-demo-3.mp4',
     features: [
       'Campaigns with milestones for your big goals',
       'Daily bounty board of three quests',
@@ -174,7 +174,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/kindling-life-quest-ledger/kindling-life-quest-ledger-4.jpg',
       '/images/products/kindling-life-quest-ledger/kindling-life-quest-ledger-5.jpg',
     ],
-    video: '/videos/kindling-life-quest-ledger-demo-2.mp4',
+    video: '/videos/kindling-life-quest-ledger-demo-3.mp4',
     features: [
       'Nine pre-written life paths with clear rungs',
       'Write what you can point at for each rung',
@@ -364,7 +364,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/teacher-planner/teacher-planner-8.jpg',
       '/images/products/teacher-planner/teacher-planner-9.jpg',
     ],
-    video: '/videos/teacher-planner-demo-2.mp4',
+    video: '/videos/teacher-planner-demo-3.mp4',
     features: [
       'Daily dashboard with attendance and grade charts',
       'Weekly lesson planner by subject',
@@ -399,7 +399,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/cyberpunk-stream-overlay-pack/cyberpunk-stream-overlay-pack-6.jpg',
       '/images/products/cyberpunk-stream-overlay-pack/cyberpunk-stream-overlay-pack-7.jpg',
     ],
-    video: '/videos/cyberpunk-stream-overlay-pack-demo-2.mp4',
+    video: '/videos/cyberpunk-stream-overlay-pack-demo-3.mp4',
     features: [
       'Focus timer (Browser Source 340 × 420)',
       'Task Commander task list (310 × 400)',
@@ -434,7 +434,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/gothic-horror-stream-overlay-pack/gothic-horror-stream-overlay-pack-6.jpg',
       '/images/products/gothic-horror-stream-overlay-pack/gothic-horror-stream-overlay-pack-7.jpg',
     ],
-    video: '/videos/gothic-horror-stream-overlay-pack-demo-2.mp4',
+    video: '/videos/gothic-horror-stream-overlay-pack-demo-3.mp4',
     features: [
       'Ritual focus timer (340 × 420)',
       'Quest Ledger task list (310 × 400)',
@@ -470,7 +470,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/cosy-pastel-stream-overlay-pack/cosy-pastel-stream-overlay-pack-7.jpg',
       '/images/products/cosy-pastel-stream-overlay-pack/cosy-pastel-stream-overlay-pack-8.jpg',
     ],
-    video: '/videos/cosy-pastel-stream-overlay-pack-demo-2.mp4',
+    video: '/videos/cosy-pastel-stream-overlay-pack-demo-3.mp4',
     features: [
       'Cosy focus timer (340 × 420)',
       'Task list with chat tasks (310 × 400)',
@@ -506,7 +506,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/groovy-60s-stream-overlay-pack/groovy-60s-stream-overlay-pack-7.jpg',
       '/images/products/groovy-60s-stream-overlay-pack/groovy-60s-stream-overlay-pack-8.jpg',
     ],
-    video: '/videos/groovy-60s-stream-overlay-pack-demo-2.mp4',
+    video: '/videos/groovy-60s-stream-overlay-pack-demo-3.mp4',
     features: [
       'Mandala focus timer (340 × 420)',
       'Retro task list (310 × 400)',
@@ -541,7 +541,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/stargazer-stream-overlay-pack/stargazer-stream-overlay-pack-6.jpg',
       '/images/products/stargazer-stream-overlay-pack/stargazer-stream-overlay-pack-7.jpg',
     ],
-    video: '/videos/stargazer-stream-overlay-pack-demo-2.mp4',
+    video: '/videos/stargazer-stream-overlay-pack-demo-3.mp4',
     features: [
       'Astrolabe focus timer (340 × 420)',
       'Star-chart task log (310 × 400)',
@@ -1311,7 +1311,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/coach-bold-editorial-website-template/coach-bold-editorial-website-template-9.jpg',
       '/images/products/coach-bold-editorial-website-template/coach-bold-editorial-website-template-10.jpg',
     ],
-    video: '/videos/coach-bold-editorial-website-template-demo-2.mp4',
+    video: '/videos/coach-bold-editorial-website-template-demo-3.mp4',
     features: [
       'Built-in Edit Site panel, no code',
       'Hero, about, programmes, gallery and press',
@@ -1349,7 +1349,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/author-whimsy-website-template/author-whimsy-website-template-9.jpg',
       '/images/products/author-whimsy-website-template/author-whimsy-website-template-10.jpg',
     ],
-    video: '/videos/author-whimsy-website-template-demo-2.mp4',
+    video: '/videos/author-whimsy-website-template-demo-3.mp4',
     features: [
       'Built-in Edit Site panel, no code',
       'Home, About, Books, Events, Press and Contact',
@@ -1387,7 +1387,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/speaker-maximalist-website-template/speaker-maximalist-website-template-9.jpg',
       '/images/products/speaker-maximalist-website-template/speaker-maximalist-website-template-10.jpg',
     ],
-    video: '/videos/speaker-maximalist-website-template-demo-2.mp4',
+    video: '/videos/speaker-maximalist-website-template-demo-3.mp4',
     features: [
       'Built-in Edit Site panel, no code',
       'Talks, stats, press and stages',
@@ -1424,7 +1424,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/speaker-disruptor-website-template/speaker-disruptor-website-template-8.jpg',
       '/images/products/speaker-disruptor-website-template/speaker-disruptor-website-template-9.jpg',
     ],
-    video: '/videos/speaker-disruptor-website-template-demo-2.mp4',
+    video: '/videos/speaker-disruptor-website-template-demo-3.mp4',
     features: [
       'Built-in Edit Site panel, no code',
       'Keynotes, workshops and stats',
@@ -1495,7 +1495,7 @@ export const BATCH3_PRODUCTS: Product[] = [
       '/images/products/speaker-media-kit-one-sheet-bio/speaker-media-kit-one-sheet-bio-5.jpg',
       '/images/products/speaker-media-kit-one-sheet-bio/speaker-media-kit-one-sheet-bio-6.jpg',
     ],
-    video: '/videos/speaker-media-kit-one-sheet-bio-demo-2.mp4',
+    video: '/videos/speaker-media-kit-one-sheet-bio-demo-3.mp4',
     features: [
       'Media kit you edit in your browser',
       'One-sheet template in Word',

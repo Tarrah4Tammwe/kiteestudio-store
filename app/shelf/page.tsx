@@ -1,3 +1,4 @@
+import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -80,14 +81,14 @@ export default async function ShelfPage() {
       </section>
       <section className="sh-join" id="join"><div className="container sh-two">
         <div>
-          <h2>The subscriber drawer</h2>
-          <p className="sh-lead">Sign up free, and you get things before anyone else does.</p>
+          <h2>The {COMMITTEE} drawer</h2>
+          <p className="sh-lead">Join the {COMMITTEE_NAME} free, and you get things before anyone else does.</p>
           <ul className="sh-perks">
-            {['New free printables and tools first', 'New products a week early', 'A vote on what gets made next', 'A code just for subscribers every month', `${WELCOME_PERCENT}% off your first order`].map(p => <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
+            {['New free printables and tools first', 'New products a week early', 'A vote on what gets made next', `A code just for the ${COMMITTEE} every month`, `${WELCOME_PERCENT}% off your first order`].map(p => <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
           </ul>
-          <p>Already subscribed? <Link href="/shelf/drawer" style={{ textDecoration: 'underline' }}>Open your drawer</Link></p>
+          <p>Already on the {COMMITTEE}? <Link href="/shelf/drawer" style={{ textDecoration: 'underline' }}>Open your drawer</Link></p>
         </div>
-        <SignupForm source="shelf" button="Sign me up" ask={false} />
+        <SignupForm source="shelf" button="Save me a seat" ask={false} />
       </div></section>
     </div>
   );

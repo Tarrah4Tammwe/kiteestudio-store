@@ -1,4 +1,5 @@
 'use client';
+import { COMMITTEE_NAME } from '@/lib/committee';
 import Link from 'next/link';
 import LocalPrice from '@/components/LocalPrice';
 import Image from 'next/image';
@@ -229,7 +230,7 @@ export default function CartPage() {
                     <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '13px', color: 'var(--gold)' }}>−£{fmt(discountAmount)}</span>
                   </div>
                 )}
-                {earlyCode && <p className="one-offer-note">Early access is on: sale prices for subscribers.</p>}
+                {earlyCode && <p className="one-offer-note">Early access is on: sale prices for the {COMMITTEE_NAME}.</p>}
                 {(codeNotUsed || others.length > 0) && (
                   <p className="one-offer-note">
                     {codeNotUsed && discount.type !== 'early'

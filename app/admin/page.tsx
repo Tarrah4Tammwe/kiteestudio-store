@@ -1,4 +1,5 @@
 'use client';
+import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
 import { unzipSync, zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { OWNER_KEY } from '@/components/VisitBeacon';
@@ -217,7 +218,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return <label className="bo-field">{label}{children}{hint && <span className="bo-hint">{hint}</span>}</label>;
 }
 function StatusTag({ s }: { s: string }) {
-  if (s === 'early') return <span className="bo-tag ok">Subscribers first</span>;
+  if (s === 'early') return <span className="bo-tag ok">{COMMITTEE} first</span>;
   return s === 'live' ? <span className="bo-tag live">Live</span> : <span className="bo-tag soon">Coming soon</span>;
 }
 function Confirm({ title, body, yes, danger, onYes, onNo, busy }: { title: string; body: ReactNode; yes: string; danger?: boolean; busy?: boolean; onYes: () => void; onNo: () => void }) {
@@ -318,7 +319,7 @@ export default function AdminPage() {
     { label: 'Support', v: { name: 'support' }, match: ['support', 'thread'] },
     { label: 'Custom orders', v: { name: 'custom' }, match: ['custom', 'project'] },
     { label: 'Referrals', v: { name: 'referrals' }, match: ['referrals'] },
-    { label: 'Subscribers', v: { name: 'subscribers' }, match: ['subscribers'] },
+    { label: COMMITTEE_NAME, v: { name: 'subscribers' }, match: ['subscribers'] },
     { label: 'The Shelf', v: { name: 'shelf' }, match: ['shelf'] },
     { label: 'Discount codes', v: { name: 'codes' }, match: ['codes'] },
     { label: 'Shop settings', v: { name: 'settings' }, match: ['settings'] },
@@ -1518,7 +1519,7 @@ function ProductView({ slug, go, run, say }: { slug: string; go: Go; run: Run; s
           <section className="bo-card bo-stack" style={{ gap: 10 }}>
             <h2 style={{ margin: 0 }}>In the shop</h2>
             <div role="radiogroup" aria-label="Who can see it" className="bo-stack" style={{ gap: 8 }}>
-              {([['live', 'Live: people can buy it'], ['early', p.earlyUntil ? `Subscribers first: opens to everyone on ${new Date(p.earlyUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : 'Subscribers first: opens to everyone after a week'], ['coming-soon', 'Coming soon: shown, can’t buy']] as const).map(([v, l]) => (
+              {([['live', 'Live: people can buy it'], ['early', p.earlyUntil ? `${COMMITTEE} first: opens to everyone on ${new Date(p.earlyUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : `${COMMITTEE} first: opens to everyone after a week`], ['coming-soon', 'Coming soon: shown, can’t buy']] as const).map(([v, l]) => (
                 <label key={v} className={`bo-radio${d.status === v ? ' on' : ''}`}>
                   <input type="radio" name="status" checked={d.status === v} onChange={() => set('status', v)} /> {l}
                 </label>
@@ -1817,7 +1818,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
     setBusy(true);
     const r = await run(() => api<{ sent: number; failed: number }>('/api/admin/subscribers', { method: 'POST', json: { action: 'send', subject, body, group, addCode, extra } }));
     setBusy(false); setAsking(null);
-    if (r) { say(r.failed ? `Sent to ${r.sent}. ${r.failed} didn’t go through.` : `Sent to ${r.sent} subscriber${r.sent === 1 ? '' : 's'}.`, !r.failed); setSubject(''); setBody(''); load(); }
+    if (r) { say(r.failed ? `Sent to ${r.sent}. ${r.failed} didn’t go through.` : `Sent to ${r.sent} ${r.sent === 1 ? 'person' : 'people'}.`, !r.failed); setSubject(''); setBody(''); load(); }
   }
   async function remove(sub: Sub) {
     setBusy(true);
@@ -1829,7 +1830,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
   return (
     <div className="bo-stack" style={{ gap: 20 }}>
       <div className="bo-between" style={{ alignItems: 'center' }}>
-        <div><h1>Subscribers</h1><div className="bo-muted">People who signed up for a freebie or your monthly email.</div></div>
+        <div><h1>{COMMITTEE_NAME}</h1><div className="bo-muted">People who signed up for a freebie or your monthly email.</div></div>
         <a className="bo-btn" href="/api/admin/subscribers?format=csv">Download list (CSV)</a>
       </div>
       <div className="bo-row" style={{ gap: 12, flexWrap: 'wrap' }}>
@@ -1853,11 +1854,11 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
         <Field label="Message"><textarea rows={10} value={body} onChange={e => setBody(e.target.value)} placeholder={'Hi! Here’s what’s new this month…\n\nNew guide: https://kiteestudio.com/guides/…'} /></Field>
         <label className="bo-row" style={{ gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
           <input type="checkbox" checked={addCode} onChange={e => setAddCode(e.target.checked)} style={{ marginTop: 4 }} />
-          <span>Add this month’s subscriber code<br /><span className="bo-small">15% off, lasts 7 days. Each person gets their own code that works once, so it can’t be passed around. Made for you when you send.</span></span>
+          <span>Add this month’s {COMMITTEE} code<br /><span className="bo-small">15% off, lasts 7 days. Each person gets their own code that works once, so it can’t be passed around. Made for you when you send.</span></span>
         </label>
         <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
           <button className="bo-btn" onClick={test} disabled={busy || !subject || body.length < 10}>Send me a test</button>
-          <button className="bo-btn primary" onClick={() => setAsking('send')} disabled={busy || !subject || body.length < 10 || !audience.length}>Send to {audience.length} subscriber{audience.length === 1 ? '' : 's'}</button>
+          <button className="bo-btn primary" onClick={() => setAsking('send')} disabled={busy || !subject || body.length < 10 || !audience.length}>Send to {audience.length} {audience.length === 1 ? 'person' : 'people'}</button>
         </div>
       </section>
 
@@ -1867,7 +1868,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
       </div>
       <section className="bo-card" style={{ padding: '8px 18px' }}>
         {!subs && <div className="bo-empty">Loading…</div>}
-        {subs && shown.length === 0 && <div className="bo-empty">{show === 'confirmed' ? '✦ No confirmed subscribers yet. They’ll appear here once someone signs up and confirms.' : 'Nobody has signed up yet.'}</div>}
+        {subs && shown.length === 0 && <div className="bo-empty">{show === 'confirmed' ? '✦ Nobody confirmed yet. They’ll appear here once someone signs up and confirms.' : 'Nobody has signed up yet.'}</div>}
         <div className="bo-list">
           {shown.map(s => (
             <div key={s.id} className="bo-item" style={{ cursor: 'default' }}>
@@ -1885,8 +1886,8 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
       </section>
 
       {asking === 'send' && <Confirm title="Send this email?" yes={`Send to ${audience.length}`} busy={busy} onNo={() => setAsking(null)} onYes={sendAll}
-        body={<>“{subject}” goes to {audience.length} confirmed subscriber{audience.length === 1 ? '' : 's'} ({groupLabel}) now{addCode ? ', each with their own 15% code' : ''}. Emails can’t be unsent.</>} />}
-      {asking && asking !== 'send' && <Confirm title="Remove this subscriber?" yes="Remove" danger busy={busy} onNo={() => setAsking(null)} onYes={() => remove(asking.remove)}
+        body={<>“{subject}” goes to {audience.length} confirmed {audience.length === 1 ? 'person' : 'people'} ({groupLabel}) now{addCode ? ', each with their own 15% code' : ''}. Emails can’t be unsent.</>} />}
+      {asking && asking !== 'send' && <Confirm title="Remove this person?" yes="Remove" danger busy={busy} onNo={() => setAsking(null)} onYes={() => remove(asking.remove)}
         body={<>{asking.remove.email} is deleted from your list completely. Use this if someone asks you to delete their details.</>} />}
     </div>
   );
@@ -2600,7 +2601,7 @@ function DrawerCard({ run }: { run: Run }) {
     setBusy(false); setAsking(null);
     if (ok) { setEdit(null); setDraft(null); load(); }
   }
-  const saveItem = (live: boolean) => act(() => api('/api/admin/drawer', { method: 'POST', json: { action: 'item', ...edit, live } }), live ? 'In the drawer.' : 'Saved. Subscribers can’t see it.');
+  const saveItem = (live: boolean) => act(() => api('/api/admin/drawer', { method: 'POST', json: { action: 'item', ...edit, live } }), live ? 'In the drawer.' : `Saved. The ${COMMITTEE} can’t see it.`);
   async function addFile(files: File[]) {
     const file = files[0];
     if (!file) return;
@@ -2621,10 +2622,10 @@ function DrawerCard({ run }: { run: Run }) {
     <>
       <section className="bo-card bo-stack">
         <div className="bo-between" style={{ alignItems: 'center' }}>
-          <h2 style={{ margin: 0 }}>The subscriber drawer</h2>
+          <h2 style={{ margin: 0 }}>The {COMMITTEE} drawer</h2>
           <button className="bo-btn" onClick={() => setEdit({ ...NEW_DRAWER_ITEM, month: new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) })}>Add a freebie</button>
         </div>
-        <div className="bo-muted">Free things only subscribers can open. To give subscribers a product first, open it in Products and pick “Subscribers first”.</div>
+        <div className="bo-muted">Free things only the {COMMITTEE} can open. To give the {COMMITTEE} a product first, open it in Products and pick “{COMMITTEE} first”.</div>
         {edit && (
           <div className="bo-stack">
             <Field label="Title"><input value={edit.title} onChange={e => set({ title: e.target.value })} /></Field>
@@ -2652,7 +2653,7 @@ function DrawerCard({ run }: { run: Run }) {
         ))}</div>
       </section>
       <section className="bo-card bo-stack">
-        <h2 style={{ margin: 0 }}>What subscribers are voting on</h2>
+        <h2 style={{ margin: 0 }}>What the {COMMITTEE} is voting on</h2>
         {d?.vote && <>
           <div><strong>{d.vote.question}</strong> <span className="bo-small">{d.vote.open ? 'Open now' : 'Ended'} · {total} vote{total === 1 ? '' : 's'}</span></div>
           <div className="bo-list">{d.vote.options.map(o => <div key={o.id} className="bo-item" style={{ cursor: 'default' }}><span style={{ flex: 1 }}>{o.label}</span><strong>{d.counts[o.id] || 0}</strong></div>)}</div>

@@ -193,7 +193,7 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
                 {open && <label>Anything I should know? <span className="est-opt">(optional)</span>
                   <textarea rows={3} value={f.note} onChange={e => setF({ ...f, note: e.target.value })} placeholder="What you do, a site you love, a date you’re working to" />
                 </label>}
-                <label className="est-tick"><input type="checkbox" checked={tips} onChange={e => setTips(e.target.checked)} /> Also send me {EMAILS}. I can unsubscribe any time.</label>
+                <label className="est-tick"><input type="checkbox" checked={tips} onChange={e => setTips(e.target.checked)} /> Also send me {EMAILS}. I can leave any time, in one click.</label>
                 <input tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={f.website} onChange={e => setF({ ...f, website: e.target.value })} style={{ position: 'absolute', left: -9999, width: 1, height: 1 }} />
                 {err && <div role="alert" className="est-err">{err}</div>}
                 {open && <button type="submit" className="btn-gold est-btn" disabled={!!busy}>{busy === 'quote' ? 'Sending…' : 'Get my exact quote ✦'}</button>}

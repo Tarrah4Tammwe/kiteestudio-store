@@ -38,3 +38,12 @@ export const KICKSTART_EXTRAS: { name: string; price: string }[] = [
 ];
 
 export const kickstartPack = (id: string | null | undefined) => KICKSTART_PACKS.find(p => p.id === id);
+
+// January offer on Kickstart, for service businesses, led by cleaning. It's the
+// Essentials package at its normal price with extras included, never a price
+// cut. It shows while launchOn() (lib/estimate.ts) is true and bookings are open.
+export const CLEAN_START = {
+  id: 'clean-start', name: 'The Clean Start', pack: 'essentials',
+  extras: ['A quote form made for your service, so customers send you the details you need to price the job', 'A matching price list, ready to send', 'Your first month of care (hosting kept running, updates, backups and small changes)'],
+};
+export const CLEAN_START_URL = '/custom/kickstart/cleaning-business';

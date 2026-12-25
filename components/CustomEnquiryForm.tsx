@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { readReferral } from './ReferralBanner';
-import { kickstartPack } from '@/lib/kickstart';
+import { useReferral, readReferral } from './ReferralBanner';
+import { launchOn } from '@/lib/estimate';
+import { CLEAN_START, kickstartPack } from '@/lib/kickstart';
 import { SERVICE_KIND, SERVICES, priceText, service } from '@/lib/services';
 
 const KINDS = ['Business Kickstart', 'Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Something else'];
@@ -27,20 +28,25 @@ export default function CustomEnquiryForm({ kickstart = false, services }: { kic
   const [err, setErr] = useState('');
   const [done, setDone] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  // "Claim it" on the New Year Launch offer links here with ?offer=new-year-launch.
-  const [offer, setOffer] = useState(false);
+  // "Claim this offer" links here with ?offer=new-year-launch or ?offer=clean-start.
+  const [offer, setOffer] = useState<'' | 'new-year-launch' | 'clean-start'>('');
+  const referral = useReferral();
   // "Start here" on a Kickstart package links here with ?pack=<id>.
   const [pack, setPack] = useState('');
   useEffect(() => { if (kickstart) setPack(kickstartPack(new URLSearchParams(location.search).get('pack'))?.name || ''); }, [kickstart]);
   useEffect(() => {
     const onHash = () => {
-      if (new URLSearchParams(location.search).get('offer') === 'new-year-launch' || location.hash === '#new-year-launch') {
-        setOffer(true); setKind('Website'); setBudget(b => (b === 'Not sure yet' ? '£500–£1,000' : b));
+      if (!launchOn()) return;
+      const wanted = new URLSearchParams(location.search).get('offer');
+      if (kickstart) {
+        if (wanted === CLEAN_START.id) { setOffer('clean-start'); setKind('Business Kickstart'); setPack(''); setBudget(b => (b === 'Not sure yet' ? '£500–£1,000' : b)); }
+      } else if (wanted === 'new-year-launch' || location.hash === '#new-year-launch') {
+        setOffer('new-year-launch'); setKind('Website'); setBudget(b => (b === 'Not sure yet' ? '£500–£1,000' : b));
       }
     };
     onHash(); window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
-  }, []);
+  }, [kickstart]);
 
   function addFiles(list: FileList | null) {
     if (!list) return;
@@ -56,7 +62,7 @@ export default function CustomEnquiryForm({ kickstart = false, services }: { kic
     const fd = new FormData();
     fd.set('kind', kind); fd.set('budget', budget); fd.set('timeline', timeline);
     Object.entries(f).forEach(([k, v]) => fd.set(k, v));
-    if (offer) fd.set('description', `[New Year Launch offer] ${f.description}`);
+    if (offer) { fd.set('offer', offer); fd.set('description', `[${offer === 'clean-start' ? `${CLEAN_START.name} offer, Kickstart Essentials` : 'New Year Launch offer'}] ${f.description}`); }
     else if (pack && kind === 'Business Kickstart') fd.set('description', `[Kickstart: ${pack}] ${f.description}`);
     if (services) fd.set('description', `[Asked for: ${picked.map(id => { const s = service(id); return s ? `${s.name}, ${priceText(s)}` : 'Not sure yet'; }).join('; ')}] ${f.description}`);
     files.forEach(x => fd.append('files', x));
@@ -78,12 +84,23 @@ export default function CustomEnquiryForm({ kickstart = false, services }: { kic
     </div>
   );
 
+  // One offer per project: the January extras take the place of a partner's 5%.
+  const swap = referral && <span>You get these extras instead of the {referral.pct}% off from {referral.name}’s link, as it’s one offer per project. {referral.name} still gets their thank-you. Prefer the {referral.pct}%? Tap Remove.</span>;
+
   return (
     <form onSubmit={submit} className="cef">
-      {offer && (
+      {offer === 'new-year-launch' && (
         <div className="cef-offer" role="status">
           <strong>✦ New Year Launch claimed</strong>
-          <span>Your small business website (up to 5 pages), built in 10 focused working days once I have your words and photos, with your first month of care included. Book by 31 January. <button type="button" onClick={() => setOffer(false)}>Remove</button></span>
+          <span>Your small business website (up to 5 pages), built in 10 focused working days once I have your words and photos, with your first month of care included. Book by 31 January. <button type="button" onClick={() => setOffer('')}>Remove</button></span>
+          {swap}
+        </div>
+      )}
+      {offer === 'clean-start' && (
+        <div className="cef-offer" role="status">
+          <strong>✦ {CLEAN_START.name} claimed</strong>
+          <span>Kickstart Essentials, plus a quote form made for your service, a matching price list and your first month of care. Book by 31 January. <button type="button" onClick={() => setOffer('')}>Remove</button></span>
+          {swap}
         </div>
       )}
       {pack && kind === 'Business Kickstart' && (

@@ -8,6 +8,7 @@ import FounderStamp from '@/components/FounderStamp';
 import { Dome, Medal, type MedalIcon } from '@/components/Medal';
 import ReferralBanner from '@/components/ReferralBanner';
 import { launchOn } from '@/lib/estimate';
+import { CLEAN_START } from '@/lib/kickstart';
 import { CLIENT_PCT, REWARD_PCT } from '@/lib/referrals';
 import { service } from '@/lib/services';
 
@@ -116,6 +117,7 @@ export default async function CustomWorkPage() {
               <div className="eyebrow">Business Kickstart</div>
               <h2 id="kick-title">Only have an idea? <em>That’s enough.</em></h2>
               <p>No name, no logo, no photos, no clue where to start? You bring the idea and I’ll build the business around it, then hand you the keys. Think Shopify, but you own it outright.</p>
+              {launch && <p className="cw-kick-jan"><strong>January offer:</strong> starting a cleaning or other service business? <Link href="/custom/kickstart/cleaning-business">See {CLEAN_START.name}</Link>, with extras included until 31 January.</p>}
             </div>
             <Link href="/custom/kickstart" className="btn-gold">See Business Kickstart</Link>
           </div>
@@ -169,7 +171,7 @@ export default async function CustomWorkPage() {
             <div><strong>Do I own it?</strong><span>Yes. Once the final payment is in, the code and design are yours.</span></div>
             <div><strong>What if I’m not techy?</strong><span>That’s who I build for. Every project comes with a plain-English guide.</span></div>
             <div><strong>What’s included in the price?</strong><span>Everything listed in your quote, plus 2 rounds of changes. Anything extra is quoted first, never added by surprise.</span></div>
-            <div><strong>Do you pay for referrals?</strong><span>Yes. Know someone who needs a website or app? Send them my way: they get {CLIENT_PCT}% off, and you earn {REWARD_PCT}% once their project is paid. <Link href="/custom/referrals">How referrals work</Link>.</span></div>
+            <div><strong>Do you pay for referrals?</strong><span>Yes. Know someone who needs a website or app, or wants to start a business? Send them my way: they get {CLIENT_PCT}% off, and you earn {REWARD_PCT}% once their project is paid. <Link href="/custom/referrals">How referrals work</Link>.</span></div>
             <div><strong>Can I change my mind?</strong><span>Yes. Cancel before our kickoff call and you get your deposit back, minus a small booking fee (10% of the price) that reserves your place. After that, refunds follow clear stages. It’s all in the <Link href="/custom/terms">Client Agreement</Link>.</span></div>
           </div>
         </div>
@@ -181,7 +183,7 @@ export default async function CustomWorkPage() {
           <div className="cw-refer-card">
             <div className="eyebrow">Refer &amp; earn</div>
             <h2 id="refer-title">Not after a project yourself?</h2>
-            <p>You might know someone who is. Send them my way: they get {CLIENT_PCT}% off, and you earn {REWARD_PCT}% once their project is paid.</p>
+            <p>You might know someone who needs a website, or has a business idea they can’t get off the ground. Send them my way: they get {CLIENT_PCT}% off, and you earn {REWARD_PCT}% once their project is paid.</p>
             <Link href="/custom/referrals" className="btn-gold">Refer someone</Link>
           </div>
         </div>
@@ -203,6 +205,9 @@ export default async function CustomWorkPage() {
         .cw-kick h2 em { color: var(--gold-pure); }
         [data-theme="light"] .cw-kick h2 em { color: var(--gold); }
         .cw-kick p { color: var(--cream-dim); font-size: 16px; line-height: 1.6; max-width: 620px; }
+        .cw-kick .cw-kick-jan { margin-top: 12px; }
+        .cw-kick-jan strong { color: var(--cream); }
+        .cw-kick-jan a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
         @media (max-width: 700px) { .cw-kick { padding-bottom: 52px; } .cw-kick-card > div { flex-basis: 100%; } }
         .cw-refer { padding: 0 0 72px; }
         .cw-refer-card { max-width: 780px; margin: 0 auto; text-align: center; padding: clamp(28px, 4vw, 44px); border-radius: 160px 160px 24px 24px; background: var(--tint-bg); border: 1px solid var(--border); box-shadow: var(--card-shadow); }

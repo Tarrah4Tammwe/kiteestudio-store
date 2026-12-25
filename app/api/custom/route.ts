@@ -7,6 +7,8 @@ import { clientIp, consume } from '@/lib/rateLimit';
 import { clean, esc, isEmail } from '@/lib/support';
 import { notifyCustomPayment } from '@/lib/customPaid';
 import { TERMS_VERSION } from '@/lib/clientTerms';
+import { launchOn } from '@/lib/estimate';
+import { CLEAN_START } from '@/lib/kickstart';
 import { referralFor } from '@/lib/referrals';
 import { SERVICE_KIND } from '@/lib/services';
 import {
@@ -18,6 +20,8 @@ export const dynamic = 'force-dynamic';
 const resend = new Resend(process.env.RESEND_API_KEY!);
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-06-20' });
 
+// January offers a visitor can claim on the form.
+const OFFERS = ['new-year-launch', CLEAN_START.id];
 const MAX_FILES = 3;
 const MAX_TOTAL = 4 * 1024 * 1024; // Vercel caps a request at about 4.5 MB
 const OK_TYPES: Record<string, string> = {
@@ -109,13 +113,15 @@ export async function POST(req: NextRequest) {
     messages: [{ from: 'client', text: description, at: now }],
     quote: null, deposit: null, balance: null, note: '',
   };
-  const ref = clean(form.get('ref'), 40);
-  if (ref) { const r = await referralFor(ref, email); if ('referral' in r) o.referral = r.referral; }
+  const offer = String(form.get('offer') || '');
+  if (launchOn() && OFFERS.includes(offer)) o.offer = offer;
+  const r = await referralFor(clean(form.get('ref'), 40), email, { offer: !!o.offer });
+  if ('referral' in r) o.referral = r.referral;
   await saveOrder(o, true);
 
   await Promise.allSettled([
     tellOwner(`New custom ${kind.toLowerCase()} enquiry from ${name}`,
-      `<p style="font-size:16px;line-height:1.6"><strong>${esc(name)}</strong> would like a <strong>${esc(kind.toLowerCase())}</strong>.<br>Budget: ${esc(budget)} · Timing: ${esc(timeline)}${o.referral ? ` · Referred by ${esc(o.referral.by)} (${o.referral.pct}% off)` : ''}${files.length ? ` · ${files.length} file${files.length > 1 ? 's' : ''}` : ''}</p>
+      `<p style="font-size:16px;line-height:1.6"><strong>${esc(name)}</strong> would like a <strong>${esc(kind.toLowerCase())}</strong>.<br>Budget: ${esc(budget)} · Timing: ${esc(timeline)}${o.referral ? ` · Referred by ${esc(o.referral.by)} (${o.referral.pct ? `${o.referral.pct}% off` : 'took the January offer instead of the 5%'})` : ''}${files.length ? ` · ${files.length} file${files.length > 1 ? 's' : ''}` : ''}</p>
        <blockquote style="border-left:3px solid #B8893B;margin:0;padding:8px 16px;white-space:pre-wrap;font-size:15px">${esc(description)}</blockquote>
        ${emailButton(`${SITE_URL}/admin#/custom/${id}`, 'Open it in your back office')}`),
     resend.emails.send({

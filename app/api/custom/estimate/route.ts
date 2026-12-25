@@ -44,7 +44,8 @@ export async function POST(req: NextRequest) {
   const settings = await getSettings();
   const e = estimate(answers, settings.tiers, settings.depositPct);
   if (!e.timing.ok) return NextResponse.json({ error: 'That date is too soon for this project. Please pick a later date.' }, { status: 400 });
-  const launch = launchOn() && fitsLaunch(answers, e);
+  // One offer per project: a referred client gets their 5%, not the launch extras too.
+  const launch = !body.ref && launchOn() && fitsLaunch(answers, e);
   const first = esc(name.split(' ')[0]);
   const action = body.action === 'quote' && settings.open ? 'quote' : 'email';
 
@@ -82,21 +83,22 @@ export async function POST(req: NextRequest) {
     messages: [{ from: 'client', text: description, at: now }],
     quote: null, deposit: null, balance: null, note: '',
   };
-  if (body.ref) { const r = await referralFor(body.ref, email); if ('referral' in r) o.referral = r.referral; }
+  const r = await referralFor(body.ref, email, { offer: launch });
+  if ('referral' in r) o.referral = r.referral;
   await saveOrder(o, true);
 
   const owner = await ownerEmail();
   await Promise.allSettled([
     owner && resend.emails.send({
       from: EMAIL_FROM, to: owner, subject: `New estimate request from ${name}: ${type.label.toLowerCase()}`,
-      html: emailWrap(`<p style="font-size:16px;line-height:1.6"><strong>${esc(name)}</strong> used the cost estimator and asked for an exact quote.${o.referral ? ` Referred by <strong>${esc(o.referral.by)}</strong> (${o.referral.pct}% off, taken off your quote automatically).` : ''}</p>
+      html: emailWrap(`<p style="font-size:16px;line-height:1.6"><strong>${esc(name)}</strong> used the cost estimator and asked for an exact quote.${o.referral ? ` Referred by <strong>${esc(o.referral.by)}</strong> (${o.referral.pct ? `${o.referral.pct}% off, taken off your quote automatically` : 'they get the January offer instead of the 5%'}).` : ''}</p>
         <blockquote style="border-left:3px solid #B8893B;margin:0;padding:8px 16px;white-space:pre-wrap;font-size:15px">${esc(description)}</blockquote>
         ${emailButton(`${SITE_URL}/admin#/custom/${id}`, 'Open it in your back office')}`),
     }),
     resend.emails.send({
       from: EMAIL_FROM, to: email, subject: 'Your estimate, and your exact quote is on its way ✦',
       html: emailWrap(`<p style="font-size:16px;line-height:1.6">Hi ${first},<br><br>Thank you! Here’s your estimate:</p>${estimateHtml(e, launch)}
-        ${o.referral ? `<p style="font-size:16px;line-height:1.6">Because ${esc(o.referral.by.split(' ')[0])} sent you, ${o.referral.pct}% comes off your quote.</p>` : ''}<p style="font-size:16px;line-height:1.6">I read every request myself and I’ll reply within 2 working days with any questions and your exact quote. It all lives on your private project page:</p>
+        ${o.referral?.pct ? `<p style="font-size:16px;line-height:1.6">Because ${esc(o.referral.by.split(' ')[0])} sent you, ${o.referral.pct}% comes off your quote.</p>` : ''}<p style="font-size:16px;line-height:1.6">I read every request myself and I’ll reply within 2 working days with any questions and your exact quote. It all lives on your private project page:</p>
         ${emailButton(`${SITE_URL}/custom/project?t=${encodeURIComponent(projectToken(id))}`, 'Open your project page')}
         <p style="font-size:15px;line-height:1.6">Tarrah, KiTee Studio</p>`),
     }),

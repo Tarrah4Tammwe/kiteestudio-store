@@ -46,12 +46,15 @@ const INTRO = `# KiTee Studio
   Google setup, launch plan) and hands it over, owned by the client. No shop
   platform subscription. Plan £${packPrice(true)}, builds from £${packPrice(false)}. Worldwide:
   https://kiteestudio.com/custom/kickstart
+  Starting a cleaning business (name, website with a quote form, Google setup):
+  https://kiteestudio.com/custom/kickstart/cleaning-business
 - Add-on services for any existing website, whoever built it, booked one at a
   time: SEO for Google, Bing and AI search (check £${service('seo-check')!.price}, full SEO from £${service('seo-full')!.price}:
   https://kiteestudio.com/services/seo), website copywriting (from £${service('words-polish')!.price}:
   https://kiteestudio.com/services/copywriting), logos, pictures, booking,
   payments and more: https://kiteestudio.com/services
-- Referral partners: refer a custom work client and earn ${REWARD_PCT}% (they get ${CLIENT_PCT}%
+- Referral partners: refer a client for custom work or Business
+  Kickstart and earn ${REWARD_PCT}% (they get ${CLIENT_PCT}%
   off): https://kiteestudio.com/custom/referrals (short link: https://kiteestudio.com/partners)
 `;
 

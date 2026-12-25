@@ -42,7 +42,7 @@ export const DEPARTMENTS: Department[] = [
     label: 'Apps',
     short: 'Apps',
     description: 'Offline apps you download once and keep. No accounts, no subscriptions, nothing to log in to.',
-    image: '/images/products/plate-quest/plate-quest-main.jpg',
+    image: '/images/products/the-whole-picture/the-whole-picture-main.jpg',
     categories: APP_CATEGORIES.map(c => ({ id: c.id, label: c.label, description: c.description })),
     has: p => p.productType === 'app',
     categoryOf: p => p.category,
@@ -72,7 +72,7 @@ export const DEPARTMENTS: Department[] = [
     label: 'Press Kits',
     short: 'Press Kits',
     description: 'Media kits and one-sheets for authors and speakers, in styles that match your brand.',
-    image: '/images/products/author-press-kit-zine-collage-template/author-press-kit-zine-collage-template-main.jpg',
+    image: '/images/products/speaker-press-kit-split-portrait-template/speaker-press-kit-split-portrait-template-main.jpg',
     categories: [
       { id: 'authors', label: 'Author press kits', description: 'Media kits that get your book in front of hosts, shops and press.' },
       { id: 'speakers', label: 'Speaker press kits', description: 'One-sheets and media kits that get you booked.' },

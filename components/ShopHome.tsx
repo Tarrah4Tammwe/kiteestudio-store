@@ -83,7 +83,7 @@ export default function ShopHome({ products }: { products: Product[] }) {
                     <p>{d.description}</p>
                     <div className="count">{plural(n, 'product')} →</div>
                   </div>
-                  <div className="thumb"><Image src={d.image} alt={`${d.label} from KiTee Studio`} fill sizes="(min-width:1200px) 320px, 112px" style={{ objectFit: 'cover' }} /></div>
+                  <div className="thumb"><Image src={d.image} alt={`${d.label} from KiTee Studio`} fill sizes="(min-width:1200px) 420px, 160px" style={{ objectFit: 'cover' }} /></div>
                 </Link>
               );
             })}

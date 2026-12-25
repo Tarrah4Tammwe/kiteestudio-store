@@ -61,7 +61,7 @@ function jumble({ home, edges }: Tangle, { w, h }: Board): P[] {
   return best;
 }
 
-const DONE = ['Untangled. The cat has seen nothing.', 'All smooth. That was lovely to watch.', 'Not a knot in sight.', 'Wound up beautifully, in the good way.', 'Every thread has somewhere to be.', 'Order has been restored to the wool.'];
+const DONE = ['Untangled. The Chair saw nothing.', 'All smooth. That was lovely to watch.', 'Not a knot in sight.', 'Wound up beautifully, in the good way.', 'Every thread has somewhere to be.', 'Order has been restored to the wool.'];
 
 export default function Wool({ sound }: { sound: boolean }) {
   const [size, setSize] = useState(0);

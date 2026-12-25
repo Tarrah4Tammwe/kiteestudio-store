@@ -31,7 +31,7 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
         </div>
         <div className="sh-panel">
           <h2 style={{ marginTop: 0 }}>New here?</h2>
-          <p className="sh-lead" style={{ margin: '0 0 20px' }}>Join the {COMMITTEE_NAME} free. You get a room of your own with a cat and soothing games, new tools first, a vote on what’s made next, and {WELCOME_PERCENT}% off your first order.</p>
+          <p className="sh-lead" style={{ margin: '0 0 20px' }}>Join the {COMMITTEE_NAME} free. You get a room of your own with a pet and soothing games, new tools first, a vote on what’s made next, and {WELCOME_PERCENT}% off your first order.</p>
           <SignupForm source="drawer" button="Save me a seat" ask={false} />
         </div>
       </div></div>

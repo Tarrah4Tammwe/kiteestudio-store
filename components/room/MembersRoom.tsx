@@ -1,13 +1,31 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { COATS, FINDS, MINUTES, findById, todaysFind, type Find, type Room } from '@/lib/room';
-import Scene, { FindArt, type Sky } from './Scene';
+import { FINDS, MINUTES, PETS, PET_LINES, findById, petOf, todaysFind, type Find, type Patch, type Room, type Rug } from '@/lib/room';
+import Scene, { FindArt } from './Scene';
+import type { Sky } from './View';
+import { PET_ART, PORTRAIT } from './Pets';
 import Wool from './Wool';
 import Blanket from './Blanket';
-import { Loop, pluck, type Clips } from './sound';
+import Links from './Links';
+import Pairs from './Pairs';
+import Lanterns from './Lanterns';
+import Steam from './Steam';
+import BigRug from './BigRug';
+import Mixer from './Mixer';
+import { Speakers, pluck } from './sound';
 import './room.css';
 
-type Panel = 'wool' | 'blanket' | 'shelf' | 'cat' | null;
+type Game = 'links' | 'pairs' | 'lanterns' | 'steam' | 'wool' | 'blanket' | 'rug';
+type Panel = Game | 'games' | 'shelf' | 'pet' | 'mixer' | null;
+const GAMES: { id: Game; title: string; line: string; art: ReactNode }[] = [
+  { id: 'links', title: 'The missing link', line: 'Three little word puzzles, new every day', art: <><rect x="4" y="30" width="38" height="40" rx="9" fill="#FBF1DA" /><rect x="58" y="30" width="38" height="40" rx="9" fill="#FBF1DA" /><rect x="33" y="38" width="34" height="24" rx="12" fill="none" stroke="#E9B949" strokeWidth="9" /><path d="M14 44h12M14 56h10M74 44h12M76 56h10" stroke="#7A2A6B" strokeWidth="5" strokeLinecap="round" /></> },
+  { id: 'pairs', title: 'Pairs', line: 'Turn over two that match, peek if you like', art: <><rect x="12" y="18" width="42" height="60" rx="7" fill="#2F6F73" transform="rotate(-9 33 48)" stroke="#F6DC8C" strokeWidth="3" /><rect x="46" y="20" width="42" height="60" rx="7" fill="#FBF1DA" transform="rotate(8 67 50)" /><path d="M68 62c-14-9-8-20 0-13 8-7 14 4 0 13z" fill="#B8325A" /></> },
+  { id: 'lanterns', title: 'Sky lanterns', line: 'Write it down, let it go', art: <><path d="M34 14h32q14 24 0 58H34Q20 38 34 14z" fill="#F2784B" /><path d="M42 14q-8 28 0 58M58 14q8 28 0 58" stroke="#FFD08A" strokeWidth="3" fill="none" /><path d="M36 72h28" stroke="#7A3014" strokeWidth="5" strokeLinecap="round" /><path d="M50 76q7 8 0 16-7-8 0-16z" fill="#FFE08A" /></> },
+  { id: 'steam', title: 'The steamed-up window', line: 'Draw with a finger, watch it drip', art: <><path d="M14 92V46a36 36 0 0 1 72 0v46z" fill="#BFD3DC" stroke="#C8973A" strokeWidth="6" /><path d="M50 74c-24-15-14-36 0-23 14-13 24 8 0 23z" fill="none" stroke="#3E7FA0" strokeWidth="6" strokeLinejoin="round" /><path d="M50 76v10" stroke="#3E7FA0" strokeWidth="4" strokeLinecap="round" /></> },
+  { id: 'wool', title: 'Untangle the wool', line: 'Drag until nothing crosses', art: <><circle cx="50" cy="50" r="37" fill="#B8325A" /><path d="M18 38q32-26 64 0M14 54q36-28 72 0M20 70q30-24 60 0M36 16q-24 34 0 68M52 13q-20 36 2 74" stroke="#F3A6BC" strokeWidth="4" fill="none" strokeLinecap="round" /><path d="M78 76q14 6 16 16" stroke="#B8325A" strokeWidth="5" fill="none" strokeLinecap="round" /></> },
+  { id: 'blanket', title: 'Make a blanket', line: 'Design one your pet will use', art: <>{['#B8325A', '#E9B949', '#2F6F73', '#FBF1DA', '#7A2A6B', '#D9703A', '#6FA38A', '#B8325A', '#2E3A6B'].map((c, i) => <rect key={i} x={12 + (i % 3) * 26} y={12 + Math.floor(i / 3) * 26} width="25" height="25" rx="3" fill={c} />)}</> },
+  { id: 'rug', title: 'The big rug', line: 'Made by all of us, a square a day', art: <><ellipse cx="50" cy="52" rx="46" ry="32" fill="#E9B949" /><ellipse cx="50" cy="52" rx="39" ry="26" fill="#A31F4F" /><path d="M50 27v50M12 52h76M31 30v44M69 30v44" stroke="#FBF1DA" strokeWidth="3" strokeDasharray="5 4" /></> },
+];
 
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const skyNow = (): Sky => { const h = new Date().getHours(); return h >= 7 && h < 16 ? 'day' : h >= 5 && h < 20 ? 'dusk' : 'night'; };
@@ -26,13 +44,19 @@ function Sheet({ title, onClose, wide, children }: { title: string; onClose: () 
 }
 
 /** The members-only room. `save` keeps it, and says whether that worked. */
-export default function MembersRoom({ initial, save, clips }: { initial: Room; save: (r: Room) => Promise<boolean>; clips: Clips }) {
+export default function MembersRoom({ initial, save, sounds, rug: firstRug, addSquare }: {
+  initial: Room; save: (r: Room) => Promise<boolean>;
+  /** The folder the recordings are in. */
+  sounds: string;
+  rug: Rug | null; addSquare: (cell: number, p: Patch) => Promise<{ ok: boolean; rug: Rug | null }>;
+}) {
   const [room, setRoom] = useState(initial);
+  const [rug, setRug] = useState(firstRug);
   const [panel, setPanel] = useState<Panel>(null);
   const [tall, setTall] = useState(false);
-  const [sky, setSky] = useState<Sky | null>(null);
+  const [natural, setNatural] = useState<Sky | null>(null);
+  const [chosen, setChosen] = useState<Sky | null>(null);
   const [lamp, setLamp] = useState(true);
-  const [rain, setRain] = useState(false);
   const [sound, setSound] = useState(false);
   const [asleep, setAsleep] = useState(false);
   const [happy, setHappy] = useState(false);
@@ -41,44 +65,54 @@ export default function MembersRoom({ initial, save, clips }: { initial: Room; s
   const [said, setSaid] = useState('');
   const [lost, setLost] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
-  const loops = useRef<{ purr: Loop; rain: Loop } | null>(null);
+  const speakers = useRef<Speakers | null>(null);
+  const now = useRef(initial);
   const calm = useRef<ReturnType<typeof setTimeout>>(undefined);
   const doze = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const spoken = useRef<number[]>([]);
+  const spoken = useRef<string[]>([]);
   const lines = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const saving = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const sky = chosen ?? natural, pet = petOf(room.pet), named = room.names[room.pet], who = named || 'The Chair';
 
+  // Saved a moment after the last change, so dragging a slider is one save.
+  const keep = useCallback(() => { clearTimeout(saving.current); saving.current = undefined; void save(now.current).then(ok => setLost(!ok)); }, [save]);
   const change = useCallback((part: Partial<Room>) => {
-    setRoom(r => { const next = { ...r, ...part }; void save(next).then(ok => setLost(!ok)); return next; });
-  }, [save]);
+    now.current = { ...now.current, ...part };
+    setRoom(now.current);
+    clearTimeout(saving.current); saving.current = setTimeout(keep, 500);
+  }, [keep]);
   const say = useCallback((text: string, ms = 7000) => { setSaid(text); clearTimeout(lines.current); lines.current = setTimeout(() => setSaid(''), ms); }, []);
 
   useEffect(() => {
-    setSky(skyNow());
+    setNatural(skyNow());
     setFind(todaysFind(initial, localDay()));
-    loops.current = { purr: new Loop(clips.purr), rain: new Loop(clips.rain) };
-    if (!initial.cat) setPanel('cat');
+    speakers.current = new Speakers(sounds);
+    if (!Object.keys(initial.names).length && !initial.found) setPanel('pet');
     const fit = new ResizeObserver(([e]) => setTall(e.contentRect.width / e.contentRect.height < 1.08));
     if (frame.current) fit.observe(frame.current);
-    return () => { fit.disconnect(); loops.current?.purr.to(0, 0.1); loops.current?.rain.to(0, 0.1); [calm, doze, lines].forEach(t => clearTimeout(t.current)); };
+    const clock = setInterval(() => setNatural(skyNow()), 60000);
+    const leave = () => { if (saving.current) keep(); };
+    window.addEventListener('pagehide', leave);
+    return () => { leave(); window.removeEventListener('pagehide', leave); clearInterval(clock); fit.disconnect(); speakers.current?.hush(); [calm, doze, lines].forEach(t => clearTimeout(t.current)); };
     // Runs once: the room is set up from what was saved.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const wake = useCallback(() => { setAsleep(false); clearTimeout(doze.current); doze.current = setTimeout(() => setAsleep(true), 25000); }, []);
   useEffect(() => { wake(); }, [wake, panel]);
-  useEffect(() => { loops.current?.rain.to(rain && sound ? 0.55 : 0, 1.6); }, [rain, sound]);
-  useEffect(() => { if (!sound) loops.current?.purr.to(0, 0.2); }, [sound]);
+  useEffect(() => { speakers.current?.mix(sound ? room.mix : {}); }, [room.mix, sound]);
+  useEffect(() => { speakers.current?.pet(room.pet, sound && happy); }, [room.pet, sound, happy]);
 
-  const strokeEnd = () => { clearTimeout(calm.current); calm.current = setTimeout(() => { setHappy(false); loops.current?.purr.to(0, 2.4); }, 1400); };
+  const strokeEnd = () => { clearTimeout(calm.current); calm.current = setTimeout(() => setHappy(false), 1400); };
   const stroke = () => {
-    if (!happy) { setHappy(true); wake(); navigator.vibrate?.([12, 60, 12, 60, 12]); if (sound) loops.current?.purr.to(0.9, 0.8); }
+    if (!happy) { setHappy(true); wake(); navigator.vibrate?.([12, 60, 12, 60, 12]); }
     strokeEnd();
   };
   const minutes = () => {
-    const left = MINUTES.map((_, i) => i).filter(i => !spoken.current.includes(i));
-    const i = left[Math.floor(Math.random() * left.length)];
-    spoken.current = [...spoken.current, i].slice(-(MINUTES.length - 6));
-    say(MINUTES[i]);
+    const all = [...MINUTES, ...PET_LINES[room.pet]], left = all.filter(l => !spoken.current.includes(l));
+    const line = left[Math.floor(Math.random() * left.length)];
+    spoken.current = [...spoken.current, line].slice(-20);
+    say(line);
   };
   const openFind = () => {
     if (!find) return;
@@ -88,41 +122,66 @@ export default function MembersRoom({ initial, save, clips }: { initial: Room; s
   };
   const name = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const cat = String(new FormData(e.currentTarget).get('cat') || '').trim().slice(0, 24);
-    change({ cat }); setPanel(null);
-    say(cat ? `${cat} has accepted the position. By sitting on it.` : 'The Chair has accepted the position. By sitting on it.');
+    const typed = String(new FormData(e.currentTarget).get('pet') || '').trim().slice(0, 24), names = { ...room.names };
+    if (typed) names[room.pet] = typed; else delete names[room.pet];
+    change({ names }); setPanel(null);
+    say(`${typed || 'The Chair'} has accepted the position. By sitting on it.`);
+  };
+  // Keep what's typed for this pet before showing the next one.
+  const form = useRef<HTMLFormElement>(null);
+  const swap = (id: Room['pet']) => {
+    const typed = String(form.current ? new FormData(form.current).get('pet') || '' : '').trim().slice(0, 24), names = { ...room.names };
+    if (typed) names[room.pet] = typed;
+    setHappy(false); change({ pet: id, names });
   };
   const shift = (by: number) => {
     const from = room.things.indexOf(looking!), to = from + by;
     if (to < 0 || to >= room.things.length) return;
     const things = [...room.things]; things.splice(to, 0, ...things.splice(from, 1)); change({ things });
   };
-  const seen = looking ? findById(looking) : null, who = room.cat || 'The Chair';
+  const stitch = async (cell: number, p: Patch) => {
+    const r = await addSquare(cell, p);
+    if (r.rug) setRug(r.rug);
+    return r.ok;
+  };
+  const seen = looking ? findById(looking) : null;
+  const shelf = () => { setLooking(null); setPanel('shelf'); };
+  const close = () => { setPanel(null); setLooking(null); };
+  const games = GAMES.filter(g => g.id !== 'rug' || rug);
+  const title = GAMES.find(g => g.id === panel)?.title;
 
   return (
     <div className="rm" ref={frame}>
-      {sky && <Scene tall={tall} room={room} sky={sky} rain={rain} lamp={lamp} asleep={asleep} happy={happy} find={find}
-        onWool={() => setPanel('wool')} onBlanket={() => setPanel('blanket')} onShelf={() => { setLooking(null); setPanel('shelf'); }} onFind={openFind}
-        onLamp={() => setLamp(l => !l)} onRain={() => setRain(r => !r)} onSign={minutes} onStroke={stroke} onStrokeEnd={strokeEnd} />}
+      {sky && <Scene tall={tall} room={room} rug={rug} sky={sky} lamp={lamp} asleep={asleep} happy={happy} find={find} on={{
+        wool: () => setPanel('wool'), blanket: () => setPanel('blanket'), window: () => setPanel('steam'), lanterns: () => setPanel('lanterns'), rug: () => setPanel(rug ? 'rug' : 'games'),
+        shelf, find: openFind, lamp: () => setLamp(l => !l), sign: minutes, stroke, strokeEnd }} />}
 
       <p className={`rm-minutes${said ? ' is-up' : ''}`} role="status">{said}</p>
 
       <div className="rm-bar">
         {find && <button type="button" className="rm-btn is-main" onClick={openFind}>{who} brought you something</button>}
-        <button type="button" className="rm-btn" onClick={() => setPanel('wool')}>Untangle wool</button>
-        <button type="button" className="rm-btn" onClick={() => setPanel('blanket')}>Make a blanket</button>
-        <button type="button" className="rm-btn" onClick={() => { setLooking(null); setPanel('shelf'); }}>My shelf</button>
-        <button type="button" className="rm-btn" onClick={() => setPanel('cat')}>The cat</button>
-        <button type="button" className="rm-btn" aria-pressed={rain} onClick={() => setRain(r => !r)}>Rain</button>
+        <button type="button" className="rm-btn" onClick={() => setPanel('games')}>Games</button>
+        <button type="button" className="rm-btn" onClick={() => setPanel('mixer')}>Weather and sounds</button>
+        <button type="button" className="rm-btn" onClick={shelf}>My shelf</button>
+        <button type="button" className="rm-btn" onClick={() => setPanel('pet')}>My pet</button>
         <button type="button" className="rm-btn" aria-pressed={sound} onClick={() => setSound(s => !s)}>Sound {sound ? 'on' : 'off'}</button>
       </div>
       {lost && <p className="rm-lost" role="alert">That didn’t save. Check your connection, then change anything to try again.</p>}
 
-      {panel === 'wool' && <Sheet wide title="Untangle the wool" onClose={() => setPanel(null)}><Wool sound={sound} /></Sheet>}
-      {panel === 'blanket' && <Sheet wide title={`A blanket for ${room.cat || 'the Chair'}`} onClose={() => setPanel(null)}>
-        <Blanket quilt={room.quilt} sound={sound} onGive={q => { change({ quilt: q }); setPanel(null); say(q ? `${who} approves. That is the highest honour available.` : `${who} has returned the blanket. Slightly furry.`); }} />
+      {panel === 'games' && <Sheet wide title="What do you fancy?" onClose={close}>
+        <div className="rm-games">{games.map(g => <button key={g.id} type="button" onClick={() => setPanel(g.id)}><svg viewBox="0 0 100 100" aria-hidden="true">{g.art}</svg><span><strong>{g.title}</strong>{g.line}</span></button>)}</div>
       </Sheet>}
-      {panel === 'shelf' && <Sheet wide title="Your shelf" onClose={() => { setPanel(null); setLooking(null); }}>
+      {title && <Sheet wide title={panel === 'blanket' ? `A blanket for ${named || 'the Chair'}` : title} onClose={close}>
+        {panel === 'links' && <Links day={localDay()} sound={sound} />}
+        {panel === 'pairs' && <Pairs sound={sound} />}
+        {panel === 'lanterns' && <Lanterns sound={sound} />}
+        {panel === 'steam' && <Steam view={room.view} sky={sky ?? 'day'} rain={!!room.mix.rain} sound={sound} />}
+        {panel === 'wool' && <Wool sound={sound} />}
+        {panel === 'rug' && rug && <BigRug rug={rug} sound={sound} onAdd={stitch} />}
+        {panel === 'blanket' && <Blanket quilt={room.quilt} who={named || 'the Chair'} sound={sound} onGive={q => { change({ quilt: q }); setPanel(null); say(!q ? `${who} has returned the blanket. Slightly warm.` : room.pet === 'pig' ? 'A pig in a blanket. The Chair has heard that one, and approves.' : `${who} approves. That is the highest honour available.`); }} />}
+      </Sheet>}
+      {panel === 'mixer' && sky && <Sheet wide title="Weather and sounds" onClose={close}><Mixer room={room} sky={sky} natural={!chosen} sound={sound} onSky={setChosen} onChange={change} onSound={setSound} /></Sheet>}
+      {panel === 'shelf' && <Sheet wide title="Your shelf" onClose={close}>
         {seen && (
           <div className="rm-find">
             <svg viewBox="-6 -4 112 112" aria-hidden="true"><FindArt find={seen} uid="b" /></svg>
@@ -136,12 +195,15 @@ export default function MembersRoom({ initial, save, clips }: { initial: Room; s
           {room.things.map(id => { const f = findById(id)!; return <button key={id} type="button" aria-label={f.name} aria-pressed={looking === id} onClick={() => setLooking(id)}><svg viewBox="-6 -4 112 104" aria-hidden="true"><FindArt find={f} uid="l" /></svg></button>; })}
         </div>
       </Sheet>}
-      {panel === 'cat' && <Sheet title={room.cat ? 'The cat' : 'Every CommitTee needs a chair'} onClose={() => setPanel(null)}>
-        <form onSubmit={name} className="rm-form">
-          <p className="rm-how">{room.cat ? 'Change your mind any time. The cat does.' : 'This one has already sat down. Who are they?'}</p>
-          <div className="rm-coats" role="group" aria-label="Coat">{COATS.map(c => <button key={c.id} type="button" className="rm-btn" aria-pressed={room.coat === c.id} onClick={() => change({ coat: c.id })}><i data-coat={c.id} />{c.label}</button>)}</div>
-          <label>Name<input name="cat" maxLength={24} defaultValue={room.cat} autoComplete="off" placeholder="You can leave this empty" /></label>
-          <button type="submit" className="rm-btn is-main">{room.cat ? 'Save' : 'Take a seat'}</button>
+      {panel === 'pet' && <Sheet wide title={named ? 'Who’s in the chair?' : 'Every CommitTee needs a Chair'} onClose={close}>
+        <p className="rm-how">{Object.keys(room.names).length ? 'Swap whenever you like. Everyone keeps their name and their spot.' : 'Pick whoever you’d like to come and see. You can swap any time.'}</p>
+        <div className="rm-pets" role="group" aria-label="Pet">
+          {PETS.map(p => <button key={p.id} type="button" aria-pressed={room.pet === p.id} onClick={() => swap(p.id)}><svg viewBox="-190 -372 380 392" aria-hidden="true"><g transform={PORTRAIT[p.id]}>{PET_ART[p.id]({ coat: room.coats[p.id] ?? p.coats[0][0], asleep: false, happy: false, quilt: null })}</g></svg><span>{room.names[p.id] || p.label}</span></button>)}
+        </div>
+        <form ref={form} onSubmit={name} className="rm-form" key={room.pet}>
+          <h3>{pet.label}<small>{pet.home}</small></h3>
+          <div className="rm-coats" role="group" aria-label="Colour">{pet.coats.map(([id, label, a, b]) => <button key={id} type="button" className="rm-btn" aria-pressed={(room.coats[room.pet] ?? pet.coats[0][0]) === id} onClick={() => change({ coats: { ...room.coats, [room.pet]: id } })}><i style={{ background: `linear-gradient(120deg, ${a} 55%, ${b} 0)` }} />{label}</button>)}</div>
+          <div className="rm-send"><label>Name<input name="pet" maxLength={24} defaultValue={named} autoComplete="off" placeholder="You can leave this empty" /></label><button type="submit" className="rm-btn is-main">{named ? 'Save' : 'Take a seat'}</button></div>
         </form>
       </Sheet>}
     </div>

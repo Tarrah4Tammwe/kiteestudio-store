@@ -1,15 +1,15 @@
 import type { KeyboardEvent, ReactNode } from 'react';
-import { findById, type Find, type Room } from '@/lib/room';
-import Cat from './Cat';
+import { findById, petOf, type Find, type Room, type Rug } from '@/lib/room';
+import Home from './Home';
+import { Square } from './QuiltArt';
+import View, { type Sky } from './View';
 
 // The drawing of the room. Everything sits in groups that are placed twice:
 // once for wide screens and once for tall ones.
-export type Sky = 'day' | 'dusk' | 'night';
 const PLACES = {
-  wide: { box: '0 0 1600 900', floor: 655, sign: [800, 96, 1], window: [300, 330, 1], shelf: [1300, 330, 1], lamp: [545, 800, 1], chair: [800, 812, 1], wool: [285, 806, 1], box2: [1300, 800, 1], find: [1050, 830, 1] },
-  tall: { box: '0 0 800 1280', floor: 960, sign: [400, 78, 0.86], window: [190, 350, 0.86], shelf: [580, 350, 0.9], lamp: [118, 1010, 0.92], chair: [410, 1096, 1], wool: [128, 1215, 0.82], box2: [672, 1212, 0.82], find: [412, 1218, 1] },
+  wide: { box: '0 0 1600 900', floor: 655, sign: [800, 96, 1], window: [300, 330, 1], shelf: [1300, 330, 1], lamp: [474, 800, 1], lantern: [1042, 214, 1], chair: [800, 812, 1], wool: [285, 806, 1], box2: [1300, 800, 1], find: [1090, 846, 1] },
+  tall: { box: '0 0 800 1280', floor: 960, sign: [400, 78, 0.86], window: [190, 350, 0.86], shelf: [580, 350, 0.9], lamp: [92, 1010, 0.92], lantern: [388, 236, 0.6], chair: [410, 1096, 1], wool: [128, 1215, 0.82], box2: [672, 1212, 0.82], find: [412, 1222, 1] },
 } as const;
-const SKIES: Record<Sky, [string, string, string]> = { day: ['#6FB6DE', '#CFE9F2', '#7FB08A'], dusk: ['#4B3B8F', '#F19A6B', '#4A5A6A'], night: ['#0D1238', '#33407F', '#1C2C45'] };
 
 export function FindArt({ find, uid }: { find: Find; uid: string }) {
   return <g dangerouslySetInnerHTML={{ __html: find.art.replaceAll('#ID', `f-${uid}-${find.id}`) }} />;
@@ -20,17 +20,17 @@ function Thing({ label, onUse, children, className = '' }: { label: string; onUs
   return <g className={`rm-thing ${className}`} role="button" tabIndex={0} aria-label={label} onClick={onUse} onKeyDown={key}>{children}</g>;
 }
 
-export default function Scene({ tall, room, sky, rain, lamp, asleep, happy, find, onWool, onBlanket, onShelf, onFind, onLamp, onRain, onSign, onStroke, onStrokeEnd }: {
-  tall: boolean; room: Room; sky: Sky; rain: boolean; lamp: boolean; asleep: boolean; happy: boolean; find: Find | null;
-  onWool: () => void; onBlanket: () => void; onShelf: () => void; onFind: () => void; onLamp: () => void; onRain: () => void; onSign: () => void; onStroke: () => void; onStrokeEnd: () => void;
+export default function Scene({ tall, room, rug, sky, lamp, asleep, happy, find, on }: {
+  tall: boolean; room: Room; rug: Rug | null; sky: Sky; lamp: boolean; asleep: boolean; happy: boolean; find: Find | null;
+  on: Record<'wool' | 'blanket' | 'shelf' | 'find' | 'lamp' | 'window' | 'sign' | 'rug' | 'lanterns' | 'stroke' | 'strokeEnd', () => void>;
 }) {
   const at = PLACES[tall ? 'tall' : 'wide'];
   const put = ([x, y, s]: readonly [number, number, number] | readonly number[]) => `translate(${x} ${y}) scale(${s})`;
-  const [top, low, hill] = SKIES[sky], who = room.cat || 'the Chair';
+  const pet = petOf(room.pet), who = room.names[room.pet] || 'the Chair';
   const shelf = room.things.slice(0, 12).map(findById).filter((f): f is Find => !!f);
   const starburst = 'M0-30l5 18 13-13-7 17 24-4-23 9 23 10-24-4 7 17-13-13-5 18-5-18-13 13 7-17-24 4 23-10-23-9 24 4-7-17 13 13z';
   return (
-    <svg className={`rm-scene${lamp ? ' has-lamp' : ''}`} viewBox={at.box} preserveAspectRatio="xMidYMax meet" role="group" aria-label={`Your room. ${who} is in the armchair.`}>
+    <svg className={`rm-scene${lamp ? ' has-lamp' : ''}`} viewBox={at.box} preserveAspectRatio="xMidYMax meet" role="group" aria-label={`Your room. ${who} is at home.`}>
       <defs>
         <pattern id="rm-paper" width="420" height="420" patternUnits="userSpaceOnUse">
           <rect width="420" height="420" fill="#5B1743" />
@@ -39,14 +39,19 @@ export default function Scene({ tall, room, sky, rain, lamp, asleep, happy, find
         </pattern>
         <pattern id="rm-boards" width="260" height="60" patternUnits="userSpaceOnUse"><rect width="260" height="60" fill="#8A5230" /><path d="M0 1h260M0 31h260M80 0v30M200 30v30" stroke="#5E3219" strokeWidth="2.500" /><path d="M20 14h40M120 18h90M30 46h110" stroke="#9E6440" strokeWidth="2" /></pattern>
         <linearGradient id="rm-shade" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#14041A" stopOpacity=".5" /><stop offset=".45" stopColor="#14041A" stopOpacity="0" /></linearGradient>
-        <linearGradient id="rm-sky" x1="0" y1="0" x2="0" y2="1"><stop stopColor={top} /><stop offset="1" stopColor={low} /></linearGradient>
+        <linearGradient id="rm-bed" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#D9476D" /><stop offset="1" stopColor="#7A1E44" /></linearGradient>
+        <linearGradient id="rm-bed2" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#A9713A" /><stop offset="1" stopColor="#5E3219" /></linearGradient>
+        <linearGradient id="rm-water" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#8FE0E6" /><stop offset="1" stopColor="#1F6F93" /></linearGradient>
+        <linearGradient id="rm-viv" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#F3D79A" /><stop offset="1" stopColor="#4F7F58" /></linearGradient>
+        <linearGradient id="rm-dry" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#8FC7D8" /><stop offset="1" stopColor="#F6DDB0" /></linearGradient>
         <linearGradient id="rm-velvet" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#2F9486" /><stop offset=".55" stopColor="#16655F" /><stop offset="1" stopColor="#0B3F40" /></linearGradient>
         <linearGradient id="rm-seat" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#3AA493" /><stop offset="1" stopColor="#125A55" /></linearGradient>
         <linearGradient id="rm-gold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#F6DC8C" /><stop offset=".5" stopColor="#C8973A" /><stop offset="1" stopColor="#8F6110" /></linearGradient>
         <linearGradient id="rm-wood" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#B4733D" /><stop offset="1" stopColor="#6E3E1C" /></linearGradient>
         <radialGradient id="rm-glow"><stop stopColor="#FFE3A0" stopOpacity=".62" /><stop offset=".45" stopColor="#FFC46B" stopOpacity=".22" /><stop offset="1" stopColor="#FFC46B" stopOpacity="0" /></radialGradient>
-        <radialGradient id="rm-rug"><stop stopColor="#D9476D" /><stop offset=".62" stopColor="#A31F4F" /><stop offset=".64" stopColor="#E9B949" /><stop offset=".72" stopColor="#E9B949" /><stop offset=".74" stopColor="#2E3A6B" /><stop offset="1" stopColor="#232C55" /></radialGradient>
+        <radialGradient id="rm-shadow"><stop stopColor="#14041A" stopOpacity=".5" /><stop offset="1" stopColor="#14041A" stopOpacity="0" /></radialGradient>
         <radialGradient id="rm-ball" cx=".35" cy=".3"><stop stopColor="#fff" stopOpacity=".4" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#16041A" stopOpacity=".45" /></radialGradient>
+        <clipPath id="rm-round"><ellipse rx="404" ry="80" /></clipPath>
         <clipPath id="rm-pane"><path d="M-130 190V-60A130 130 0 0 1 130-60V190z" /></clipPath>
       </defs>
 
@@ -55,21 +60,25 @@ export default function Scene({ tall, room, sky, rain, lamp, asleep, happy, find
       <rect x="-1600" y={at.floor} width="4800" height="1400" fill="url(#rm-boards)" />
       <rect x="-1600" y={at.floor} width="4800" height="70" fill="#14041A" fillOpacity=".28" />
       <path d={`M-1600 ${at.floor - 46}h4800v46h-4800z`} fill="#3E0F2E" /><path d={`M-1600 ${at.floor - 46}h4800M-1600 ${at.floor - 4}h4800`} stroke="#C8A464" strokeWidth="4" />
-      <ellipse cx={at.chair[0]} cy={at.chair[1] + 8} rx="430" ry="88" fill="#14041A" fillOpacity=".35" />
-      <ellipse cx={at.chair[0]} cy={at.chair[1]} rx="425" ry="84" fill="url(#rm-rug)" />
+      <ellipse cx={at.chair[0]} cy={at.chair[1] + 8} rx="432" ry="96" fill="#14041A" fillOpacity=".35" />
+      <Thing label="The big rug that every member adds to" onUse={on.rug}>
+        <g transform={`translate(${at.chair[0]} ${at.chair[1]})`}>
+          <ellipse rx="425" ry="90" fill="#E9B949" /><ellipse rx="415" ry="86" fill="#7A2A6B" />
+          <g clipPath="url(#rm-round)">
+            <rect x="-410" y="-82" width="820" height="164" fill="#A31F4F" />
+            <g transform="translate(-405 -81) scale(8.1 1.62)">{rug?.squares.map((p, i) => p && <g key={i} transform={`translate(${(i % 10) * 10} ${Math.floor(i / 10) * 10})`}><Square p={p} /></g>)}</g>
+            <path d="M-405-64.800h810M-405-48.600h810M-405-32.400h810M-405-16.200h810M-405 0h810M-405 16.200h810M-405 32.400h810M-405 48.600h810M-405 64.800h810" stroke="#2A0820" strokeOpacity=".28" strokeWidth="2.500" strokeDasharray="7 6" />
+          </g>
+          <ellipse rx="425" ry="90" fill="url(#rm-shadow)" />
+        </g>
+      </Thing>
 
-      <Thing label={rain ? 'Stop the rain' : 'Make it rain'} onUse={onRain}>
+      <Thing label="Draw on the steamed-up window" onUse={on.window}>
         <g transform={put(at.window)}>
           <path d="M-152 212V-60A152 152 0 0 1 152-60V212z" fill="url(#rm-gold)" />
           <path d="M-138 198V-60A138 138 0 0 1 138-60V198z" fill="#4A2A18" />
           <g clipPath="url(#rm-pane)">
-            <rect x="-140" y="-200" width="280" height="400" fill="url(#rm-sky)" />
-            {sky === 'day' ? <circle cx="58" cy="-96" r="30" fill="#FFE9A8" /> : <><circle cx="58" cy="-96" r="28" fill="#FFF3CF" /><circle cx="47" cy="-103" r="25" fill={top} /></>}
-            {sky === 'night' && [[-90, -120], [-50, -160], [-20, -70], [-100, -30], [10, -150], [96, -30], [30, -20], [-60, 10]].map(([x, y], i) => <circle key={i} className="rm-star" cx={x} cy={y} r={i % 3 ? 2 : 3} fill="#FFF3CF" style={{ animationDelay: `${i * 0.7}s` }} />)}
-            {rain && <rect x="-140" y="-200" width="280" height="400" fill="#26304A" fillOpacity={sky === 'day' ? 0.5 : 0.35} />}
-            <path d="M-140 110q70-60 150-20t140-30v150h-290z" fill={hill} /><path d="M-140 150q90-40 170-10t120-20v90h-290z" fill={hill} style={{ filter: 'brightness(.75)' }} />
-            <g fill="#2B1B33"><path d="M34 108h40v44H34zM30 110l24-24 24 24z" /></g><rect x="46" y="120" width="13" height="13" fill={sky === 'day' ? '#DCEFF4' : '#FFD36E'} />
-            {rain && <g className="rm-rain" stroke="#E4F1FA" strokeOpacity=".6" strokeWidth="2.500" strokeLinecap="round">{Array.from({ length: 44 }, (_, i) => <path key={i} d={`M${-136 + ((i * 67) % 280)} ${-230 + ((i * 113) % 420)}l-4 24`} style={{ animationDelay: `${-((i * 37) % 100) / 100}s` }} />)}</g>}
+            <View view={room.view} sky={sky} rain={!!room.mix.rain} id="rm-out" />
           </g>
           <path d="M0-198V198M-130 40H130" stroke="#C8973A" strokeWidth="9" /><path d="M-130-60a130 130 0 0 1 260 0" fill="none" stroke="#C8973A" strokeWidth="5" />
           <path d="M-176 198h352v20h-352z" fill="url(#rm-gold)" />
@@ -78,7 +87,11 @@ export default function Scene({ tall, room, sky, rain, lamp, asleep, happy, find
         </g>
       </Thing>
 
-      <Thing label="Hear from the Chair" onUse={onSign}>
+      <Thing label="Let a lantern go" onUse={on.lanterns}>
+        <g transform={put(at.lantern)}><g className="rm-hang"><path d="M0-1100V-62" stroke="#C8A464" strokeWidth="3" /><circle r="110" fill="url(#rm-glow)" /><rect x="-20" y="-66" width="40" height="10" rx="4" fill="url(#rm-gold)" /><path d="M-22-56h44q30 24 30 56t-30 56h-44q-30-24-30-56t30-56z" fill="#F2784B" /><path d="M-12-56q-16 56 0 112M12-56q16 56 0 112M-47-24h94M-52 0H52M-47 24h94" stroke="#FFD08A" strokeOpacity=".75" strokeWidth="3" fill="none" /><rect x="-20" y="55" width="40" height="9" rx="4" fill="url(#rm-gold)" /><path d="M0 64v34M-6 66v24M6 66v24" stroke="#E9B949" strokeWidth="4" strokeLinecap="round" /></g></g>
+      </Thing>
+
+      <Thing label="Hear from the Chair" onUse={on.sign}>
         <g transform={put(at.sign)}>
           <path d="M-120-46L0-84l120 38" fill="none" stroke="#C8A464" strokeWidth="3" /><circle cx="0" cy="-84" r="6" fill="#F6DC8C" />
           <rect x="-196" y="-48" width="392" height="96" rx="14" fill="url(#rm-gold)" /><rect x="-186" y="-38" width="372" height="76" rx="9" fill="#34092A" />
@@ -87,7 +100,7 @@ export default function Scene({ tall, room, sky, rain, lamp, asleep, happy, find
         </g>
       </Thing>
 
-      <Thing label={`Your shelf. ${room.things.length} ${room.things.length === 1 ? 'thing' : 'things'} on it.`} onUse={onShelf}>
+      <Thing label={`Your shelf. ${room.things.length} ${room.things.length === 1 ? 'thing' : 'things'} on it.`} onUse={on.shelf}>
         <g transform={put(at.shelf)}>
           <path d="M-190 200V-60A190 164 0 0 1 190-60V200z" fill="#2A0820" stroke="url(#rm-gold)" strokeWidth="12" />
           {[-52, 68, 188].map((y, r) => (
@@ -100,7 +113,7 @@ export default function Scene({ tall, room, sky, rain, lamp, asleep, happy, find
         </g>
       </Thing>
 
-      <Thing label={lamp ? 'Turn the lamp off' : 'Turn the lamp on'} onUse={onLamp}>
+      <Thing label={lamp ? 'Turn the lamp off' : 'Turn the lamp on'} onUse={on.lamp}>
         <g transform={put(at.lamp)}>
           <ellipse cx="0" cy="2" rx="60" ry="13" fill="#8F6110" /><ellipse cx="0" cy="-3" rx="60" ry="12" fill="url(#rm-gold)" />
           <rect x="-6" y="-330" width="12" height="326" fill="url(#rm-gold)" />
@@ -111,21 +124,12 @@ export default function Scene({ tall, room, sky, rain, lamp, asleep, happy, find
       </Thing>
 
       <g transform={put(at.chair)}>
-        <path d="M-150 10l-12-44h34l-4 44zM150 10l12-44h-34l4 44z" fill="#4A2412" />
-        <path d="M-176-60V-330A176 186 0 0 1 176-330V-60z" fill="url(#rm-velvet)" stroke="#0B3537" strokeWidth="4" />
-        <path d="M-152-80V-326A152 160 0 0 1 152-326V-80" fill="none" stroke="url(#rm-gold)" strokeWidth="5" strokeDasharray="1 11" strokeLinecap="round" />
-        <path d={starburst} transform="translate(0 -440) scale(1.05)" fill="url(#rm-gold)" />
-        <path d="M-160-150h320v70h-320z" fill="#0E4C4A" />
-        <rect x="-158" y="-136" width="316" height="66" rx="26" fill="url(#rm-seat)" /><path d="M-138-124q138-16 276 0" stroke="#7FD3C2" strokeOpacity=".45" strokeWidth="5" fill="none" strokeLinecap="round" />
-        <g className="rm-thing rm-cat" role="button" tabIndex={0} aria-label={`Stroke ${who}`} onPointerMove={onStroke} onPointerDown={onStroke} onPointerLeave={onStrokeEnd} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onStroke(); } }}>
-          <g transform="translate(0 -112) scale(.98)"><Cat coat={room.coat} asleep={asleep} happy={happy} quilt={room.quilt} /></g>
-        </g>
-        {[-1, 1].map(s => <g key={s} transform={`scale(${s} 1)`}><path d="M142-30V-186q0-42 44-42t44 42V-18q0 14-18 14h-56q-14 0-14-26z" fill="url(#rm-velvet)" stroke="#0B3537" strokeWidth="4" /><circle cx="186" cy="-184" r="27" fill="#1B7A71" stroke="url(#rm-gold)" strokeWidth="5" /><circle cx="186" cy="-184" r="7" fill="url(#rm-gold)" /></g>)}
-        <path d="M-146-72h292v52q0 16-18 16h-256q-18 0-18-16z" fill="url(#rm-velvet)" stroke="#0B3537" strokeWidth="4" />
-        <g><rect x="-104" y="-58" width="208" height="42" rx="7" fill="url(#rm-gold)" /><rect x="-99" y="-53" width="198" height="32" rx="4" fill="none" stroke="#7A4F0C" strokeOpacity=".55" strokeWidth="2" /><text textAnchor="middle" y="-28" fill="#3A1F05" fontSize={room.cat.length > 15 ? 17 : 25} fontWeight="700" fontFamily="var(--font-display, Georgia, serif)">{room.cat ? `${room.cat}${room.cat.length > 15 ? '' : ', Chair'}` : 'The Chair'}</text></g>
+        <Home key={room.pet} room={room} asleep={asleep} happy={happy} touch={art => (
+          <g className="rm-thing rm-pet" role="button" tabIndex={0} aria-label={`${pet.stroke} ${who}`} onPointerMove={on.stroke} onPointerDown={on.stroke} onPointerLeave={on.strokeEnd} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); on.stroke(); } }}>{art}</g>
+        )} />
       </g>
 
-      <Thing label="Untangle the wool" onUse={onWool}>
+      <Thing label="Untangle the wool" onUse={on.wool}>
         <g transform={put(at.wool)}>
           <ellipse cx="0" cy="6" rx="140" ry="20" fill="#14041A" fillOpacity=".4" />
           {[[-52, -98, 50, '#E9B949'], [42, -106, 56, '#B8325A'], [0, -146, 46, '#6FA38A'], [84, -78, 38, '#F4E3C1']].map(([x, y, r, c], i) => <g key={i} transform={`translate(${x} ${y}) scale(${(r as number) / 50})`}><circle r="50" fill={c as string} /><path d="M-44-20Q0-50 44-20M-49 0Q0-34 49 0M-44 22Q0-10 44 22M-20-44Q-50 0-20 44M0-49Q-28 0 4 49" fill="none" stroke="#2A0820" strokeOpacity=".32" strokeWidth="4" /><circle r="50" fill="url(#rm-ball)" /></g>)}
@@ -134,7 +138,7 @@ export default function Scene({ tall, room, sky, rain, lamp, asleep, happy, find
         </g>
       </Thing>
 
-      <Thing label="Make a blanket" onUse={onBlanket}>
+      <Thing label="Make a blanket" onUse={on.blanket}>
         <g transform={put(at.box2)}>
           <ellipse cx="0" cy="6" rx="140" ry="20" fill="#14041A" fillOpacity=".4" />
           {['#B8325A', '#F4E3C1', '#2F6F73', '#E9B949'].map((c, i) => <g key={c}><rect x={-104 + (i % 2) * 8} y={-96 - i * 27} width={200 - i * 9} height="29" rx="13" fill={c} /><path d={`M${-90 + (i % 2) * 8} ${-81 - i * 27}h${172 - i * 9}`} stroke="#2A0820" strokeOpacity=".25" strokeWidth="3" strokeDasharray="8 8" /></g>)}
@@ -147,7 +151,7 @@ export default function Scene({ tall, room, sky, rain, lamp, asleep, happy, find
       {lamp && <circle cx={at.lamp[0]} cy={at.lamp[1] - 370} r="560" fill="url(#rm-glow)" pointerEvents="none" />}
 
       {find && (
-        <Thing label={`${who} has brought you something. Have a look.`} onUse={onFind} className="rm-gift">
+        <Thing label={`${who} has brought you something. Have a look.`} onUse={on.find} className="rm-gift">
           <g transform={put(at.find)}><ellipse cx="0" cy="2" rx="52" ry="10" fill="#14041A" fillOpacity=".45" /><circle cy="-48" r="86" fill="url(#rm-glow)" /><g className="rm-bob" ><g transform="translate(-48 -98) scale(.96)"><FindArt find={find} uid="g" /></g></g></g>
         </Thing>
       )}

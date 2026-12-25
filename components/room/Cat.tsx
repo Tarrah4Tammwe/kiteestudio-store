@@ -1,6 +1,7 @@
-import type { Coat, Patch } from '@/lib/room';
+import type { Patch } from '@/lib/room';
 import QuiltArt from './QuiltArt';
 
+type Coat = 'ginger' | 'black' | 'grey' | 'white' | 'calico';
 const FUR: Record<Coat, { a: string; b: string; dark: string; belly: string; line: string }> = {
   ginger: { a: '#F2A65A', b: '#CB6F2B', dark: '#B45A1E', belly: '#FCE7CB', line: '#5B2A0E' },
   black: { a: '#4B4256', b: '#241D2E', dark: '#17111F', belly: '#5D5369', line: '#0E0914' },
@@ -10,8 +11,8 @@ const FUR: Record<Coat, { a: string; b: string; dark: string; belly: string; lin
 };
 
 /** The Chair. Sits with its feet at 0,0, about 300 wide and 330 tall. */
-export default function Cat({ coat, asleep, happy, quilt }: { coat: Coat; asleep: boolean; happy: boolean; quilt: Patch[] | null }) {
-  const c = FUR[coat], eye = coat === 'black' ? '#F4C542' : coat === 'white' ? '#5FA9CF' : '#6E9B45';
+export default function Cat({ coat, asleep, happy, quilt }: { coat: string; asleep: boolean; happy: boolean; quilt: Patch[] | null }) {
+  const c = FUR[coat as Coat] ?? FUR.ginger, eye = coat === 'black' ? '#F4C542' : coat === 'white' ? '#5FA9CF' : '#6E9B45';
   const tabby = coat === 'ginger' || coat === 'grey';
   return (
     <g>

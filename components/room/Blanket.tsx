@@ -4,7 +4,7 @@ import { QUILT, SHAPES, WOOLS, type Patch } from '@/lib/room';
 import QuiltArt, { Square } from './QuiltArt';
 import { pluck } from './sound';
 
-const NAMES = ['cream', 'gold', 'orange', 'raspberry', 'plum', 'teal', 'sage', 'navy'];
+export const WOOL_NAMES = ['cream', 'gold', 'orange', 'raspberry', 'plum', 'teal', 'sage', 'navy'];
 const blank = (): Patch[] => Array.from({ length: QUILT * QUILT }, (_, i) => [0, 0, (i + Math.floor(i / QUILT)) % 2 ? 0 : 1, 0]);
 
 // The same square seen in a mirror: which way each shape faces afterwards.
@@ -31,7 +31,7 @@ function surprise(): Patch[] {
   return out;
 }
 
-export default function Blanket({ quilt, sound, onGive }: { quilt: Patch[] | null; sound: boolean; onGive: (q: Patch[] | null) => void }) {
+export default function Blanket({ quilt, who, sound, onGive }: { quilt: Patch[] | null; who: string; sound: boolean; onGive: (q: Patch[] | null) => void }) {
   const [cells, setCells] = useState<Patch[]>(quilt ?? blank);
   const [past, setPast] = useState<Patch[][]>([]);
   const [shape, setShape] = useState(2);
@@ -80,7 +80,7 @@ export default function Blanket({ quilt, sound, onGive }: { quilt: Patch[] | nul
           <div key={label}>
             <p className="rm-lab">{label}</p>
             <div className="rm-swatches is-dots" role="group" aria-label={label}>
-              {WOOLS.map((w, i) => <button key={w} type="button" aria-label={NAMES[i]} title={NAMES[i]} aria-pressed={value === i} onClick={() => set(i)} style={{ background: w }} />)}
+              {WOOLS.map((w, i) => <button key={w} type="button" aria-label={WOOL_NAMES[i]} title={WOOL_NAMES[i]} aria-pressed={value === i} onClick={() => set(i)} style={{ background: w }} />)}
             </div>
           </div>
         ))}
@@ -91,7 +91,7 @@ export default function Blanket({ quilt, sound, onGive }: { quilt: Patch[] | nul
           <button type="button" className="rm-btn" disabled={!past.length} onClick={() => { setCells(past[past.length - 1]); setPast(p => p.slice(0, -1)); }}>Undo</button>
         </div>
         <div className="rm-row">
-          <button type="button" className="rm-btn is-main" onClick={() => onGive(cells)}>Give it to the cat</button>
+          <button type="button" className="rm-btn is-main" onClick={() => onGive(cells)}>Give it to {who}</button>
           {quilt && <button type="button" className="rm-btn" onClick={() => onGive(null)}>Take it back</button>}
         </div>
       </div>

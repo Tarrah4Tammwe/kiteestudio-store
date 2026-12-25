@@ -1,30 +1,36 @@
-// The room's sounds. The cat and the rain are recordings (Joseph Sardin,
-// BigSoundBank.com, CC0). The plucks are made here. Nothing plays until asked.
-export type Clips = { purr: string; rain: string };
+import type { Mix, PetId, SoundId } from '@/lib/room';
 
-let ctx: AudioContext | null = null;
+// The room's sounds: recordings by Joseph Sardin (BigSoundBank.com, CC0), apart
+// from the plucks and the snake, which are made. Nothing plays until asked, and
+// each recording is only fetched the first time it's wanted.
+const PET_CLIP: Record<PetId, string> = { cat: 'purr', dog: 'dog', rabbit: 'rabbit', gecko: 'crickets', axolotl: 'bubble', parrot: 'parrot', pig: 'pig', chicken: 'chicken', snake: 'snake' };
+/** Evens the recordings out, so the same slider position sounds about as loud. */
+const TRIM: Record<SoundId, number> = { rain: 0.8, thunder: 1, fire: 1, waves: 0.9, wind: 0.8, birds: 0.8, crickets: 0.7, stream: 0.7, train: 0.9, city: 0.8 };
+
+let ctx: AudioContext | null = null, out: AudioNode;
 const ready = () => {
-  ctx ??= new AudioContext();
+  if (!ctx) {
+    ctx = new AudioContext();
+    // Several sounds at full volume shouldn't crackle.
+    const limit = ctx.createDynamicsCompressor();
+    limit.threshold.value = -9; limit.ratio.value = 12;
+    limit.connect(ctx.destination); out = limit;
+  }
   if (ctx.state === 'suspended') void ctx.resume();
   return ctx;
 };
 
-async function bytes(src: string): Promise<ArrayBuffer> {
-  if (!src.startsWith('data:')) return (await fetch(src)).arrayBuffer();
-  const raw = atob(src.slice(src.indexOf(',') + 1));
-  return Uint8Array.from(raw, c => c.charCodeAt(0)).buffer;
-}
-
 /** Fold the end of a clip over its start, so the loop has no seam to hear. */
-function seamless(ac: AudioContext, b: AudioBuffer, fade = 2.5): AudioBuffer {
+function seamless(ac: AudioContext, b: AudioBuffer): AudioBuffer {
+  const fade = Math.min(2.5, b.duration * 0.12);
   const f = Math.floor(fade * b.sampleRate), n = b.length - f;
-  const out = ac.createBuffer(1, n, b.sampleRate), from = b.getChannelData(0), to = out.getChannelData(0);
+  const loop = ac.createBuffer(1, n, b.sampleRate), from = b.getChannelData(0), to = loop.getChannelData(0);
   to.set(from.subarray(0, n));
   for (let i = 0; i < f; i++) { const t = (i / f) * (Math.PI / 2); to[i] = from[i] * Math.sin(t) + from[n + i] * Math.cos(t); }
-  return out;
+  return loop;
 }
 
-export class Loop {
+class Loop {
   private gain?: GainNode;
   private loading?: Promise<void>;
   private want = 0;
@@ -35,16 +41,41 @@ export class Loop {
     if (!volume && !this.gain) return;
     const ac = ready();
     this.loading ??= (async () => {
-      const buffer = seamless(ac, await ac.decodeAudioData(await bytes(this.src)));
+      const buffer = seamless(ac, await ac.decodeAudioData(await (await fetch(this.src)).arrayBuffer()));
       const node = ac.createBufferSource();
       this.gain = ac.createGain();
       this.gain.gain.value = 0;
       node.buffer = buffer; node.loop = true;
-      node.connect(this.gain).connect(ac.destination);
+      node.connect(this.gain).connect(out);
       node.start();
     })().catch(() => { this.loading = undefined; });
     void this.loading.then(() => this.gain?.gain.setTargetAtTime(this.want, ac.currentTime, seconds / 3));
   }
+}
+
+/** Everything the room can play, from the recordings in one folder. */
+export class Speakers {
+  private loops = new Map<string, Loop>();
+  constructor(private folder: string) {}
+  private loop(clip: string) {
+    let l = this.loops.get(clip);
+    if (!l) this.loops.set(clip, l = new Loop(`${this.folder}/${clip}.mp3`));
+    return l;
+  }
+  mix(levels: Mix) {
+    for (const id of Object.keys(TRIM) as SoundId[]) {
+      const v = levels[id] ?? 0;
+      if (v || this.loops.has(id)) this.loop(id).to((v / 10) ** 1.4 * TRIM[id], 1.4);
+    }
+  }
+  // A pet's own voice is kept apart from the mixer, as the gecko and the garden share the crickets.
+  pet(id: PetId, on: boolean) {
+    const key = `pet:${id}`;
+    let l = this.loops.get(key);
+    if (!l) { if (!on) return; this.loops.set(key, l = new Loop(`${this.folder}/${PET_CLIP[id]}.mp3`)); }
+    l.to(on ? 0.9 : 0, on ? 0.6 : 2);
+  }
+  hush() { this.loops.forEach(l => l.to(0, 0.1)); }
 }
 
 const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
@@ -57,7 +88,7 @@ export function pluck(step: number, volume = 0.16) {
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(volume * v, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1 / m);
-    o.connect(g).connect(ac.destination);
+    o.connect(g).connect(out);
     o.start(t); o.stop(t + 1.2);
   });
 }

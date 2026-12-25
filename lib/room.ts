@@ -1,12 +1,33 @@
 // The members' room (/shelf/drawer/room): what each KiTee CommitTee member's
-// room remembers, and the little finds the cat brings them.
-export type Coat = 'ginger' | 'black' | 'grey' | 'white' | 'calico';
-export const COATS: { id: Coat; label: string }[] = [
-  { id: 'ginger', label: 'Ginger' },
-  { id: 'black', label: 'Black' },
-  { id: 'grey', label: 'Grey tabby' },
-  { id: 'white', label: 'White' },
-  { id: 'calico', label: 'Calico' },
+// room remembers, and the little finds their pet brings them.
+export type PetId = 'cat' | 'dog' | 'rabbit' | 'gecko' | 'axolotl' | 'parrot' | 'pig' | 'chicken' | 'snake';
+/** Coats are [id, label, two colours for its swatch]. The drawings are in components/room/Pets.tsx. */
+export const PETS: { id: PetId; label: string; home: string; stroke: string; coats: [string, string, string, string][] }[] = [
+  { id: 'cat', label: 'Cat', home: 'An armchair, naturally', stroke: 'Stroke', coats: [['ginger', 'Ginger', '#E08A3E', '#FCE7CB'], ['black', 'Black', '#241D2E', '#4B4256'], ['grey', 'Grey tabby', '#9AA1B0', '#5B6375'], ['white', 'White', '#FFFFFF', '#DDD3D6'], ['calico', 'Calico', '#DB8038', '#3A2C33']] },
+  { id: 'dog', label: 'Dog', home: 'The good spot by the fire', stroke: 'Stroke', coats: [['golden', 'Golden', '#E5B066', '#B97A33'], ['chocolate', 'Chocolate', '#7A4A30', '#C99870'], ['black', 'Black', '#25212C', '#77707F'], ['spotty', 'Spotty', '#FFFFFF', '#3A3038'], ['grey', 'Grey', '#98A2AF', '#EEF1F4']] },
+  { id: 'rabbit', label: 'Rabbit', home: 'A hutch full of hay, with its own garden', stroke: 'Stroke', coats: [['sand', 'Sandy', '#DDB780', '#FFF6E4'], ['white', 'White', '#FFFFFF', '#F0B4BB'], ['grey', 'Grey', '#959BAA', '#EFF1F5'], ['brown', 'Brown', '#8C5E3E', '#E9CFAF'], ['dutch', 'Black and white', '#2A2530', '#FFFFFF']] },
+  { id: 'gecko', label: 'Gecko', home: 'A warm vivarium with a good branch', stroke: 'Tickle', coats: [['leopard', 'Spotted', '#F6CB52', '#5A3512'], ['crested', 'Flame', '#EF8A4C', '#7E2A17'], ['green', 'Green', '#8FCB5A', '#D9573F'], ['blue', 'Blue', '#6CC7D6', '#F2B13C'], ['cream', 'Cream', '#F7E9CF', '#B98558']] },
+  { id: 'axolotl', label: 'Axolotl', home: 'A tank with plants and bubbles', stroke: 'Wave at', coats: [['pink', 'Pink', '#FBD3DC', '#E0476E'], ['gold', 'Gold', '#FBE3A1', '#E37A4C'], ['white', 'White', '#FFFFFF', '#F07A9B'], ['wild', 'Wild', '#7C7F62', '#9B4B6B'], ['blue', 'Blue', '#A9C4EA', '#7B4FB0']] },
+  { id: 'parrot', label: 'Parrot', home: 'A perch with a view, and the cage door always open', stroke: 'Scratch', coats: [['green', 'Green', '#6CC04A', '#F4C531'], ['scarlet', 'Scarlet', '#EF4B3E', '#2864B8'], ['blue', 'Blue', '#3FA0E0', '#F8BF2F'], ['grey', 'Grey', '#B9BFCA', '#C62F3B'], ['white', 'White', '#FFFFFF', '#F9E48A']] },
+  { id: 'pig', label: 'Pig', home: 'A sty with deep straw and a tin roof', stroke: 'Scratch', coats: [['pink', 'Pink', '#F8BFC6', '#E88A9B'], ['spotty', 'Spotty', '#F8CFC9', '#4A3B44'], ['ginger', 'Ginger', '#D98A4E', '#9C5226'], ['black', 'Black', '#4A4350', '#262029'], ['belted', 'Belted', '#3B3440', '#F8CFC9']] },
+  { id: 'chicken', label: 'Chicken', home: 'A coop, with the best nest in it', stroke: 'Stroke', coats: [['russet', 'Russet', '#C8703A', '#8A3F1D'], ['white', 'White', '#FFFFFF', '#E3DCD6'], ['black', 'Black', '#3B3645', '#2F6F73'], ['gold', 'Gold', '#EDB955', '#C07F2A'], ['speckled', 'Speckled', '#F1EDEE', '#5B5563']] },
+  { id: 'snake', label: 'Snake', home: 'A heated tank with a flat rock to lie on', stroke: 'Admire', coats: [['corn', 'Corn', '#EE8B4A', '#B7352B'], ['green', 'Green', '#7CC35E', '#2F7D45'], ['royal', 'Royal', '#B98A4E', '#3E2A22'], ['pearl', 'Pearl', '#FBF3E2', '#F0C04C'], ['blue', 'Blue', '#6BA9DD', '#28508F']] },
+];
+export const petOf = (id: PetId) => PETS.find(p => p.id === id)!;
+
+export const VIEWS = [['hills', 'Hills'], ['sea', 'The sea'], ['woods', 'Woods'], ['city', 'City'], ['snow', 'Snow']] as const;
+export type View = (typeof VIEWS)[number][0];
+export const SOUNDS = [['rain', 'Rain on the glass'], ['thunder', 'Far-off thunder'], ['fire', 'A fire'], ['waves', 'Waves'], ['wind', 'Wind'], ['birds', 'Birdsong'], ['crickets', 'Crickets'], ['stream', 'A stream'], ['train', 'A night train'], ['city', 'The city below']] as const;
+export type SoundId = (typeof SOUNDS)[number][0];
+/** How loud each sound is, 0 to 10. A sound that isn't there is off. */
+export type Mix = Partial<Record<SoundId, number>>;
+export const MOODS: { label: string; view: View; mix: Mix }[] = [
+  { label: 'Storm by the sea', view: 'sea', mix: { rain: 6, thunder: 5, waves: 6, wind: 3 } },
+  { label: 'Cabin in the woods', view: 'woods', mix: { fire: 7, wind: 3, crickets: 3 } },
+  { label: 'Snowed in', view: 'snow', mix: { fire: 8, wind: 5 } },
+  { label: 'First thing in spring', view: 'hills', mix: { birds: 7, stream: 5 } },
+  { label: 'Night train', view: 'city', mix: { train: 8, rain: 4 } },
+  { label: 'Top floor, raining', view: 'city', mix: { rain: 8, city: 4 } },
 ];
 
 /** One square of the blanket: shape, turn (0-3), main colour, second colour. */
@@ -16,15 +37,19 @@ export const SHAPES = ['Plain', 'Corner', 'Curve', 'Spot', 'Stripes', 'Heart', '
 export const WOOLS = ['#F4E3C1', '#E9B949', '#D9703A', '#B8325A', '#7A2A6B', '#2F6F73', '#6FA38A', '#2E3A6B'];
 
 export type Room = {
-  cat: string;
-  coat: Coat;
+  pet: PetId;
+  /** Each pet keeps its own name and coat, so swapping never loses one. */
+  names: Partial<Record<PetId, string>>;
+  coats: Partial<Record<PetId, string>>;
   /** Finds on the member's shelf, in the order they keep them. */
   things: string[];
-  /** The last day (on the member's own clock) the cat brought something. */
+  /** The last day (on the member's own clock) their pet brought something. */
   found: string;
   quilt: Patch[] | null;
+  view: View;
+  mix: Mix;
 };
-export const EMPTY_ROOM: Room = { cat: '', coat: 'ginger', things: [], found: '', quilt: null };
+export const EMPTY_ROOM: Room = { pet: 'cat', names: {}, coats: {}, things: [], found: '', quilt: null, view: 'hills', mix: {} };
 
 const g = (a: string, b: string, id: string) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 const shine = (d: string, o = 0.55) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${o}" stroke-width="4" stroke-linecap="round"/>`;
@@ -54,7 +79,7 @@ export const FINDS: Find[] = [
     art: `${g('#A9B4BE', '#57636F', '#ID')}<path d="M10 82Q6 54 38 48t52 26q4 24-40 24T10 82z" fill="url(##ID)"/><path d="M30 49q14 22 8 48l10 1q6-26-8-50z" fill="#F2F0EA"/>${shine('M20 66q6-8 14-10', 0.4)}` },
   { id: 'bell', name: 'A small bell', line: 'It fell off a collar. The Chair says it was pushed.',
     art: `${g('#FBE08F', '#B57F14', '#ID')}<circle cx="50" cy="60" r="36" fill="url(##ID)"/><path d="M15 58q35 14 70 0v9q-35 14-70 0z" fill="#8F6110"/><circle cx="50" cy="80" r="6" fill="#4A3005"/><path d="M48 80h4v17h-4z" fill="#4A3005"/><path d="M40 24q0-14 10-14t10 14" fill="none" stroke="#B57F14" stroke-width="6"/>${shine('M27 46q6-11 17-13', 0.8)}` },
-  { id: 'envelope', name: 'A very small letter', line: 'It says: you are doing better than you think. Signed with a paw.',
+  { id: 'envelope', name: 'A very small letter', line: 'It says: you are doing better than you think. Signed by the Chair.',
     art: `<rect x="8" y="42" width="84" height="56" rx="5" fill="#FBF1DA"/><path d="M8 94l32-28h20l32 28q0 4-6 4H14q-6 0-6-4z" fill="#EBDAB4"/><path d="M8 46l42 32 42-32q-1-4-6-4H14q-5 0-6 4z" fill="#F6E7C4" stroke="#CDB681" stroke-width="2"/><circle cx="50" cy="74" r="11" fill="#B8325A"/><path d="M50 81c-9-7-5-13 0-9 5-4 9 2 0 9z" fill="#F8CBD6"/>` },
   { id: 'crayon', name: 'The good crayon', line: 'Everyone had a favourite. This was it.',
     art: `<g transform="rotate(14 50 60)"><path d="M34 26l10-20h12l10 20z" fill="#D9703A"/><rect x="34" y="26" width="32" height="70" fill="#E8864D"/><rect x="34" y="38" width="32" height="46" fill="#F4E3C1"/><path d="M34 44h32M34 78h32" stroke="#D9703A" stroke-width="3"/><path d="M40 61q5-8 10 0t10 0" stroke="#D9703A" stroke-width="4" fill="none"/><path d="M36 26h6v70h-6z" fill="#fff" fill-opacity=".28"/></g>` },
@@ -96,26 +121,40 @@ export const FINDS: Find[] = [
 const IDS = new Set(FINDS.map(f => f.id));
 export const findById = (id: string) => FINDS.find(f => f.id === id);
 
-/** What the cat has today: nothing if it already brought something, or once everything is on the shelf. */
+/** What the pet has today: nothing if it already brought something, or once everything is on the shelf. */
 export function todaysFind(room: Room, today: string, seed = Math.random()): Find | null {
   if (room.found === today) return null;
   const left = FINDS.filter(f => !room.things.includes(f.id));
   return left.length ? left[Math.floor(seed * left.length)] : null;
 }
 
+const int = (v: unknown, max: number): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) < max;
+export const isPatch = (p: unknown): p is Patch => Array.isArray(p) && p.length === 4 && int(p[0], SHAPES.length) && int(p[1], 4) && int(p[2], WOOLS.length) && int(p[3], WOOLS.length);
+const dict = (v: unknown) => ({ ...(v && typeof v === 'object' ? v : {}) }) as Record<string, unknown>;
+
 /** Only ever keep a well-formed room, whatever a browser sends. */
 export function cleanRoom(x: unknown): Room {
-  const r = (x && typeof x === 'object' ? x : {}) as Partial<Record<keyof Room, unknown>>;
-  const int = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < max;
-  const patch = (p: unknown): p is Patch => Array.isArray(p) && p.length === 4 && int(p[0], SHAPES.length) && int(p[1], 4) && int(p[2], WOOLS.length) && int(p[3], WOOLS.length);
-  return {
-    cat: typeof r.cat === 'string' ? r.cat.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24) : '',
-    coat: COATS.some(c => c.id === r.coat) ? (r.coat as Coat) : 'ginger',
-    things: Array.isArray(r.things) ? [...new Set(r.things.filter((t): t is string => IDS.has(t as string)))] : [],
-    found: typeof r.found === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.found) ? r.found : '',
-    quilt: Array.isArray(r.quilt) && r.quilt.length === QUILT * QUILT && r.quilt.every(patch) ? (r.quilt as Patch[]) : null,
-  };
+  const r = dict(x), names = dict(r.names), coats = dict(r.coats), mix = dict(r.mix);
+  const out: Room = { ...EMPTY_ROOM, names: {}, coats: {}, mix: {} };
+  // The first version of the room only had a cat.
+  names.cat ??= r.cat; coats.cat ??= r.coat;
+  if (PETS.some(p => p.id === r.pet)) out.pet = r.pet as PetId;
+  for (const p of PETS) {
+    const n = names[p.id];
+    if (typeof n === 'string') { const t = n.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24); if (t) out.names[p.id] = t; }
+    if (p.coats.some(c => c[0] === coats[p.id])) out.coats[p.id] = coats[p.id] as string;
+  }
+  if (Array.isArray(r.things)) out.things = [...new Set(r.things.filter((t): t is string => IDS.has(t as string)))];
+  if (typeof r.found === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.found)) out.found = r.found;
+  if (Array.isArray(r.quilt) && r.quilt.length === QUILT * QUILT && r.quilt.every(isPatch)) out.quilt = r.quilt;
+  if (VIEWS.some(v => v[0] === r.view)) out.view = r.view as View;
+  for (const [id] of SOUNDS) { const v = mix[id]; if (int(v, 11) && v > 0) out.mix[id] = v; }
+  return out;
 }
+
+/** The rug every member adds to, one square a day. */
+export const RUG = 10;
+export type Rug = { number: number; squares: (Patch | null)[]; mine: number[]; canAdd: boolean };
 
 /** What the Chair has to say. Never the same one twice in a row. */
 export const MINUTES = [
@@ -138,9 +177,22 @@ export const MINUTES = [
   'Proposal to be louder was defeated.',
   'A vote was held. The warm spot won.',
   'The committee found your email. It can wait.',
-  'Matters arising: one cat, slowly.',
+  'Matters arising: one Chair, slowly.',
   'The Chair has heard both sides and is going back to sleep.',
   'Resolved: half done is a kind of done.',
   'You have the floor. The Chair has the chair.',
   'Attendance is optional. It always was.',
 ];
+
+/** And what it says when it's a particular sort of Chair. */
+export const PET_LINES: Record<PetId, string[]> = {
+  cat: ['The Chair knocked item three off the table. Dealt with.', 'The Chair asked to be let out, then in, then noted.', 'Purr-suant to the last meeting, nothing has changed.'],
+  dog: ['The Chair moves to go for a walk. The Chair moves again, nearer the door.', 'These are ruff minutes. Tidy them later.', 'Every member present was a good member.'],
+  rabbit: ['Any other bunny business?', 'The Chair has eaten the agenda, and some of the table.', 'The Chair is all ears.'],
+  gecko: ['The Chair is holding on to its position. By the toes.', 'Motion stuck. So is the Chair, to the glass.', 'A small tail of success was shared.'],
+  axolotl: ['Proposal to grow up: declined, for life.', 'You can ask a lot of an axolotl.', 'Water under the Chair.'],
+  parrot: ['Could you repeat that? Could you repeat that?', 'The Chair polly-tely declines.', 'The Chair has been winging it. It went well.'],
+  pig: ['Pigs in blankets is a way of life, not a snack.', 'The Chair is hogging the floor.', 'Sty as long as you like.'],
+  chicken: ['The Chair is brooding on it.', 'Several good ideas are currently being sat on.', 'The Chair did not cross the road. It had a meeting.'],
+  snake: ['The minutes are a bit long. So is the Chair.', 'Hiss-tory will be kind to this meeting.', 'Fangs for coming.'],
+};

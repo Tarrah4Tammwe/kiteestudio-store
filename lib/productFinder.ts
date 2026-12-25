@@ -306,7 +306,7 @@ export const AREAS: Area[] = [
       ] },
       { id: 'speaker', label: 'I’m a speaker', picks: [
         { slug: 'speaker-full-kit-bundle', why: 'Website and press kit together, so you look booked and ready.' },
-        { slug: 'speaker-website-template', why: 'A bold speaker site where your energy is the pitch.' },
+        { slug: 'speaker-website-template', why: 'A polished black and gold site that puts your showreel first.' },
         { slug: 'speaker-codeblock-website-template', why: 'A speaker page you paste into the website builder you already use.' },
         { slug: 'speaker-maximalist-website-template', why: 'A loud, joyful speaker site that’s hard to forget.' },
         { slug: 'speaker-disruptor-website-template', why: 'A dark, high-contrast site for speakers who break the rules.' },

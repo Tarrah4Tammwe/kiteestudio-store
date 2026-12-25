@@ -1,3 +1,4 @@
+import { COMMITTEE_NAME } from '@/lib/committee';
 import type { Metadata } from 'next';
 import { share } from '@/lib/seo';
 import Link from 'next/link';
@@ -50,6 +51,9 @@ export default function AboutPage() {
             <p>After my AuDHD diagnosis, I went looking for tools that would actually help. I found PDFs, Notion templates and worksheets scattered across five apps and three subscriptions. Every one wanted an account, a login or a monthly fee. None of them worked on the days I needed them most.</p>
             <p>So I started building what I needed, and that turned into making small apps in a single file that work offline, keep your data on your own device, and are yours to keep. And I didn’t stop at products for AuDHD: there are everyday apps, planners, business tools, website templates, and custom creations made to your request. I truly just love creating stuff and putting the power back in people’s hands.</p>
             <p>I’m very tactile. I need to write things down, tick things off, and sometimes say them out loud. A PDF that just gives me information doesn’t help with the practical stuff, and I collected so many that they just gathered dust on my computer. Phone apps worked for a while, until the subscriptions added up. The biggest problem was how scattered everything was. Even the very specific things I needed never came in a format that worked for my brain. So I started playing around, and being ADHD, it became my hyperfixation. I’ve spent the past year teaching myself everything I can, and now I can’t stop creating.</p>
+
+            <h2>Why KiTee?</h2>
+            <p>People call me Tee. Words are my thing, and I love a play on words. The studio started with me wanting to make digital business “kits”, so: Kit, plus Tee. It also sounds like “kitty”, which is cute, because I love animals. Hence, KiTee Studio was born. (And yes, that’s why the people on my monthly email are the {COMMITTEE_NAME}.)</p>
 
             <h2>What KiTee Studio makes</h2>
             <ul>{MAKES.map(m => <li key={m.b}><strong>{m.b}</strong> {m.text} <Link href={m.href} style={{ color: 'var(--gold)' }}>Browse →</Link></li>)}</ul>

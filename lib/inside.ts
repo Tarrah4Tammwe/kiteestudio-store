@@ -444,6 +444,7 @@ export const INSIDE: Record<string, InsidePart[]> = {
   'dopamine-daily-dopamine-rush-planner': DOPAMINE_DAILY,
   'twelve-week-revival-planner': [
     whole('weekly-pages', 'Twelve weeks of plan, habits and review'),
+    whole('daily-pages', 'A page for every one of the 84 days'),
     section('goals', 'Three goals with checkpoints at weeks 4, 8 and 12'),
     section('habit-tracker', 'A 12-week habit tracker, plus one each week'),
     section('budget', 'A 12-week budget with income, expenses and savings'),

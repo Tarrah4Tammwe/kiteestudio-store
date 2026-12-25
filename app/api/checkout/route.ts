@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
-import { getLiveProducts, pricedItem } from '@/lib/db';
+import { canBuy, getLiveProducts, pricedItem } from '@/lib/db';
+import { subscriberFrom } from '@/lib/drawer';
 import { findDiscountCode } from '@/lib/discounts';
 import { isEarlyCode, withEarlyAccess } from '@/lib/salePricing';
 import { bestOffer, type CodeOffer } from '@/lib/bundles';
@@ -32,9 +33,11 @@ export async function POST(req: NextRequest) {
     const uniqueSlugs = [...new Set(slugs.filter((s): s is string => typeof s === 'string'))].slice(0, 50);
     const products = uniqueSlugs.map(slug => catalogue.find(p => p.slug === slug));
 
+    // Products in their subscriber week need the subscriber's own cookie.
+    const subscriber = products.some(p => p?.earlyUntil) && !!(await subscriberFrom(req));
     const unavailable = uniqueSlugs.filter((slug, i) => {
       const p = products[i];
-      return !p || p.status !== 'live' || !(p.price > 0);
+      return !p || !canBuy(p, subscriber);
     });
     if (unavailable.length) {
       return NextResponse.json({ error: 'Some items in your cart are not available to buy yet. Please remove them and try again.', unavailable }, { status: 400 });

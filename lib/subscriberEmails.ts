@@ -11,6 +11,7 @@ const address = EMAIL_FROM.match(/<([^>]+)>/)?.[1] || EMAIL_FROM;
 export const NEWS_FROM = `Tarrah at KiTee Studio <${address}>`;
 
 export const unsubscribeUrl = (s: Subscriber) => `${SITE_URL}/unsubscribe?t=${encodeURIComponent(subToken(s.id))}`;
+export const drawerUrl = (s: Subscriber) => `${SITE_URL}/shelf/open?t=${encodeURIComponent(subToken(s.id))}`;
 const oneClickUrl = (s: Subscriber) => `${SITE_URL}/api/unsubscribe?t=${encodeURIComponent(subToken(s.id))}`;
 
 // Lets Gmail and Apple Mail show their own "Unsubscribe" button (one click).
@@ -21,7 +22,7 @@ export const unsubscribeHeaders = (s: Subscriber) => ({
 
 export function wrap(body: string, s: Subscriber | null) {
   const foot = s
-    ? `You're getting this because you signed up at kiteestudio.com. <a href="${unsubscribeUrl(s)}" style="color:#8A7A86">Unsubscribe</a> any time, in one click.`
+    ? `You're getting this because you signed up at kiteestudio.com. <a href="${drawerUrl(s)}" style="color:#8A7A86">Open your subscriber drawer</a> (this link is just for you). <a href="${unsubscribeUrl(s)}" style="color:#8A7A86">Unsubscribe</a> any time, in one click.`
     : 'KiTee Studio · kiteestudio.com';
   return `<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:32px 20px;color:#2B1F2A">
   <div style="font-size:22px;color:#4A2545;margin-bottom:20px">KiTee Studio ✦</div>${body}
@@ -61,8 +62,22 @@ export async function sendWelcomeEmail(s: Subscriber, freebieId?: string) {
       ${s.code ? `<p style="font-size:16px;line-height:1.6">And a welcome gift: <strong>${welcomePercent(s)}% off</strong> anything in the shop with this code, until ${ends}.</p>
       <p style="font-size:22px;letter-spacing:2px;font-family:Courier,monospace;background:#F6EEE3;border:1px dashed #B8893B;padding:12px 16px;display:inline-block;border-radius:8px">${esc(s.code)}</p>` : ''}
       ${f ? `<p style="font-size:16px;line-height:1.6">${esc(f.next.line)} <a href="${SITE_URL}${f.next.href}" style="color:#4A2545">${esc(f.next.label)} →</a></p>` : ''}
-      <p style="font-size:16px;line-height:1.6">You'll hear from me about once a month, with new guides, new tools and one useful tip. No spam, ever.</p>
+      <p style="font-size:16px;line-height:1.6">You'll hear from me once a month, plus a short extra when something new comes out. No spam, ever.</p>
+      <p style="font-size:16px;line-height:1.6">You also have a subscriber drawer: free things before anyone else, new products a week early, and a vote on what I make next. The link is just for you.</p>
+      <p>${button(drawerUrl(s), 'Open my drawer')}</p>
       <p style="font-size:16px;line-height:1.6">Tarrah ✦</p>`, s),
+  });
+}
+
+// Asked for at /shelf/drawer.
+export async function sendDrawerLink(s: Subscriber) {
+  return resend.emails.send({
+    from: NEWS_FROM, to: s.email, headers: unsubscribeHeaders(s),
+    subject: 'Your subscriber drawer link',
+    html: wrap(`<p style="font-size:16px;line-height:1.6">${hi(s)}</p>
+      <p style="font-size:16px;line-height:1.6">Here's the link you asked for. It's just for you, and it keeps the drawer open on whatever device you use it on.</p>
+      <p>${button(drawerUrl(s), 'Open my drawer')}</p>
+      <p style="font-size:14px;line-height:1.6;color:#6B5A66">Didn't ask for this? You can ignore it.</p>`, s),
   });
 }
 

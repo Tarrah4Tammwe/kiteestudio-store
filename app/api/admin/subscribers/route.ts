@@ -70,7 +70,9 @@ export async function POST(req: NextRequest) {
 
   if (body.action !== 'send') return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
   const group = clean(body.group, 20) || 'all';
-  const to = (await listSubscribers()).filter(s => s.status === 'confirmed' &&
+  // A short extra only goes to people who agreed to extras, not just the monthly email.
+  const extra = body.extra === true;
+  const to = (await listSubscribers()).filter(s => s.status === 'confirmed' && (!extra || !!s.extras) &&
     (group === 'all' ? true : group === 'none' ? !s.interests?.length : !!s.interests?.includes(group)));
   if (!to.length) return NextResponse.json({ error: 'Nobody confirmed is in that group yet, so there’s no one to send to.' }, { status: 400 });
   const ends = endsLabel();

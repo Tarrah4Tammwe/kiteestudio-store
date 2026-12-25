@@ -1,5 +1,6 @@
 'use client';
 import { useState, type FormEvent } from 'react';
+import { consentText } from '@/lib/consent';
 import InterestPicker from './InterestPicker';
 
 // Email sign-up used on freebie pages, at the end of guides, and in the footer.
@@ -50,7 +51,7 @@ export default function SignupForm({ freebie, source, button = 'Send it to me', 
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }} />
       <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', color: 'var(--cream-dim)', fontSize: compact ? 12 : 14, lineHeight: 1.5 }}>
         <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} style={{ marginTop: 3, accentColor: 'var(--gold)' }} />
-        <span>{freebie ? 'Send me the freebie and' : 'Send me'} KiTee Studio’s monthly email. I can unsubscribe any time. <a href="/privacy" style={{ color: 'var(--gold)' }}>Privacy</a></span>
+        <span>{consentText(!!freebie)} <a href="/privacy" style={{ color: 'var(--gold)' }}>Privacy</a></span>
       </label>
       <button className="btn-gold" type="submit" disabled={state === 'busy'} style={compact ? { padding: '10px 16px', fontSize: 11 } : undefined}>
         {state === 'busy' ? 'Sending…' : button}

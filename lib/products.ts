@@ -57,6 +57,7 @@ export type Product = {
   mockupCount?: number;
   seoTitle?: string;
   seoDescription?: string;
+  earlyUntil?: string;     // subscribers can buy it now, everyone else from this date (set by getLiveProducts, see lib/early.ts)
   fullPrice?: number;      // normal price from Admin (set by getLiveProducts); `price` is the sale price while on sale
   salePrice?: number | null;
 };

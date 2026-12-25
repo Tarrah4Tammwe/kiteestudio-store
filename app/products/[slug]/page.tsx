@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // Coming-soon products are reachable via internal links but aren't
     // finished listings yet — keep them out of search results until they
     // go live, rather than indexing a thin/pre-launch page.
-    robots: p.status === 'live' ? undefined : { index: false, follow: true },
+    robots: p.status === 'live' || p.earlyUntil ? undefined : { index: false, follow: true },
     openGraph: {
       title, description, url, type: 'website',
       images: p.imageWide
@@ -248,7 +248,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <AddToCartSection product={p} />
 
               <p style={{ marginTop: '14px', fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.08em', color: 'var(--cream-muted)' }}>
-                {p.status === 'live'
+                {p.status === 'live' || p.earlyUntil
                   ? <>Digital product — instant download after purchase. <Link href="/refunds" style={{ textDecoration: 'underline' }}>Refund policy</Link></>
                   : 'Not available to buy yet — check back soon.'}
               </p>

@@ -43,8 +43,8 @@ export default function Footer() {
             </div>
             {/* Email sign-up */}
             <div style={{ marginTop: '28px' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '8px' }}>Subscriber perks, once a month</div>
-              <p style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.7, maxWidth: '300px', marginBottom: '12px' }}>{WELCOME_PERCENT}% off your first order, a subscriber-only code every month, and a free guide picked for you.</p>
+              <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '8px' }}>Subscriber perks</div>
+              <p style={{ fontSize: '15px', color: 'var(--cream-dim)', lineHeight: 1.7, maxWidth: '300px', marginBottom: '12px' }}>{WELCOME_PERCENT}% off your first order, a subscriber-only code every month, new tools a week early, and a free guide picked for you.</p>
               <SignupForm source="footer" button="Sign me up" compact />
             </div>
           </div>

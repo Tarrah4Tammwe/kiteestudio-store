@@ -2,7 +2,7 @@
 import { unzipSync, zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { OWNER_KEY } from '@/components/VisitBeacon';
-import { SHELVES, WISH_CHOICES, type Pick } from '@/lib/shelf';
+import { SHELVES, WISH_CHOICES, type DrawerItem, type Pick, type Vote } from '@/lib/shelf';
 
 // ─── KiTee Studio back office ────────────────────────────────────────────────
 // One place to run the shop: Today (what needs you), Products (everything
@@ -50,7 +50,7 @@ type Task = {
 type AdminProduct = {
   slug: string; dbId: string | null; name: string; tagline: string; description: string;
   image: string; gallery: string[]; features: string[]; seoTitle: string; seoDescription: string;
-  productType: string; categoryLabel: string; status: 'live' | 'coming-soon';
+  productType: string; categoryLabel: string; status: 'live' | 'coming-soon' | 'early'; earlyUntil?: string;
   price: number; basePrice: number | null; salePrice: number | null; file: string | null;
   edited: boolean; missing: string[];
 };
@@ -217,6 +217,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return <label className="bo-field">{label}{children}{hint && <span className="bo-hint">{hint}</span>}</label>;
 }
 function StatusTag({ s }: { s: string }) {
+  if (s === 'early') return <span className="bo-tag ok">Subscribers first</span>;
   return s === 'live' ? <span className="bo-tag live">Live</span> : <span className="bo-tag soon">Coming soon</span>;
 }
 function Confirm({ title, body, yes, danger, onYes, onNo, busy }: { title: string; body: ReactNode; yes: string; danger?: boolean; busy?: boolean; onYes: () => void; onNo: () => void }) {
@@ -840,7 +841,7 @@ function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }
     if (q && !`${p.name} ${p.categoryLabel}`.toLowerCase().includes(q.toLowerCase())) return false;
     if (show === 'live') return p.status === 'live';
     if (show === 'soon') return p.status === 'coming-soon';
-    if (show === 'missing-file') return p.status === 'live' && !p.file;
+    if (show === 'missing-file') return p.status !== 'coming-soon' && !p.file;
     if (show === 'needs') return p.missing.length > 0;
     return true;
   }), [items, show, q]);
@@ -849,7 +850,7 @@ function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }
     all: items?.length || 0,
     live: items?.filter(p => p.status === 'live').length || 0,
     soon: items?.filter(p => p.status === 'coming-soon').length || 0,
-    'missing-file': items?.filter(p => p.status === 'live' && !p.file).length || 0,
+    'missing-file': items?.filter(p => p.status !== 'coming-soon' && !p.file).length || 0,
   }), [items]);
 
   return (
@@ -878,7 +879,7 @@ function ProductsView({ go, run, filter }: { go: Go; run: Run; filter?: string }
                 <span className="bo-small">{p.categoryLabel}{p.missing.length ? ` · Missing: ${p.missing.join(', ')}` : ''}</span>
               </span>
               <span className="bo-row" style={{ gap: 8, justifyContent: 'flex-end' }}>
-                {p.status === 'live' && !p.file && <span className="bo-tag bad">No file</span>}
+                {p.status !== 'coming-soon' && !p.file && <span className="bo-tag bad">No file</span>}
                 <StatusTag s={p.status} />
                 <span style={{ fontWeight: 600, minWidth: 64, textAlign: 'right' }}>
                   {p.salePrice ? <><s className="bo-small">{pounds(p.basePrice)}</s> {pounds(p.salePrice)}</> : pounds(p.price)}
@@ -1336,7 +1337,7 @@ function WelcomeEditor({ slug, run }: { slug: string; run: Run }) {
 // ─── One product ─────────────────────────────────────────────────────────────
 type Draft = {
   name: string; tagline: string; description: string; features: string; seoTitle: string; seoDescription: string;
-  image: string; gallery: string[]; price: string; salePrice: string; status: 'live' | 'coming-soon';
+  image: string; gallery: string[]; price: string; salePrice: string; status: 'live' | 'coming-soon' | 'early';
 };
 const toDraft = (p: AdminProduct): Draft => ({
   name: p.name, tagline: p.tagline, description: p.description, features: p.features.join('\n'),
@@ -1494,7 +1495,7 @@ function ProductView({ slug, go, run, say }: { slug: string; go: Go; run: Run; s
             ) : (
               <div className="bo-file none">
                 <div style={{ fontWeight: 600 }}>No file yet</div>
-                <div className="bo-small" style={{ width: '100%' }}>{p.status === 'live' ? 'Buyers are told their file is “on its way”. Add it below, then resend from their order.' : 'Add the file before you set this product live.'}</div>
+                <div className="bo-small" style={{ width: '100%' }}>{p.status !== 'coming-soon' ? 'Buyers are told their file is “on its way”. Add it below, then resend from their order.' : 'Add the file before you set this product live.'}</div>
               </div>
             )}
             <DropZone label={p.file ? 'Drop a new version here to replace it' : 'Drop the customer file here'} onFiles={uploadDownload} />
@@ -1517,13 +1518,13 @@ function ProductView({ slug, go, run, say }: { slug: string; go: Go; run: Run; s
           <section className="bo-card bo-stack" style={{ gap: 10 }}>
             <h2 style={{ margin: 0 }}>In the shop</h2>
             <div role="radiogroup" aria-label="Who can see it" className="bo-stack" style={{ gap: 8 }}>
-              {([['live', 'Live: people can buy it'], ['coming-soon', 'Coming soon: shown, can’t buy']] as const).map(([v, l]) => (
+              {([['live', 'Live: people can buy it'], ['early', p.earlyUntil ? `Subscribers first: opens to everyone on ${new Date(p.earlyUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : 'Subscribers first: opens to everyone after a week'], ['coming-soon', 'Coming soon: shown, can’t buy']] as const).map(([v, l]) => (
                 <label key={v} className={`bo-radio${d.status === v ? ' on' : ''}`}>
                   <input type="radio" name="status" checked={d.status === v} onChange={() => set('status', v)} /> {l}
                 </label>
               ))}
             </div>
-            {d.status === 'live' && !p.file && <div className="bo-small" style={{ color: '#8A3A1A' }}>Heads up: this is live but has no download file yet.</div>}
+            {d.status !== 'coming-soon' && !p.file && <div className="bo-small" style={{ color: '#8A3A1A' }}>Heads up: this is live but has no download file yet.</div>}
           </section>
 
           <section className="bo-card bo-stack">
@@ -1775,7 +1776,7 @@ function CodesView({ run }: { run: Run }) {
 // people (they clicked the link in their email) get the monthly email.
 type Sub = {
   id: string; email: string; firstName?: string; source: string; status: 'pending' | 'confirmed' | 'unsubscribed';
-  createdAt: string; confirmedAt?: string; code?: string; codeUsed?: boolean; freebies: string[]; interests?: string[];
+  createdAt: string; confirmedAt?: string; code?: string; codeUsed?: boolean; freebies: string[]; interests?: string[]; extras?: boolean;
 };
 const SUB_GROUPS = [
   { id: 'nd', label: 'Neurodivergent life' }, { id: 'everyday', label: 'Everyday planning' },
@@ -1792,6 +1793,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
   const [asking, setAsking] = useState<'send' | { remove: Sub } | null>(null);
   const [group, setGroup] = useState('all');
   const [addCode, setAddCode] = useState(true);
+  const [extra, setExtra] = useState(false);
 
   const load = useCallback(() => {
     run(() => api<{ subscribers: Sub[]; lastSend: typeof last }>('/api/admin/subscribers')).then(r => { if (r) { setSubs(r.subscribers); setLast(r.lastSend); } });
@@ -1802,7 +1804,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
   const bought = confirmed.filter(s => s.codeUsed).length;
   const shown = (subs || []).filter(s => show === 'all' || s.status === 'confirmed');
   const inGroup = (s: Sub, g: string) => g === 'all' ? true : g === 'none' ? !s.interests?.length : !!s.interests?.includes(g);
-  const audience = confirmed.filter(s => inGroup(s, group));
+  const audience = confirmed.filter(s => inGroup(s, group) && (!extra || s.extras));
   const groupLabel = group === 'all' ? 'everyone' : group === 'none' ? 'people who didn’t pick' : SUB_GROUPS.find(g => g.id === group)?.label;
 
   async function test() {
@@ -1813,7 +1815,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
   }
   async function sendAll() {
     setBusy(true);
-    const r = await run(() => api<{ sent: number; failed: number }>('/api/admin/subscribers', { method: 'POST', json: { action: 'send', subject, body, group, addCode } }));
+    const r = await run(() => api<{ sent: number; failed: number }>('/api/admin/subscribers', { method: 'POST', json: { action: 'send', subject, body, group, addCode, extra } }));
     setBusy(false); setAsking(null);
     if (r) { say(r.failed ? `Sent to ${r.sent}. ${r.failed} didn’t go through.` : `Sent to ${r.sent} subscriber${r.sent === 1 ? '' : 's'}.`, !r.failed); setSubject(''); setBody(''); load(); }
   }
@@ -1837,8 +1839,11 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
       </div>
 
       <section className="bo-card bo-stack">
-        <h2 style={{ margin: 0 }}>Write this month’s email</h2>
+        <h2 style={{ margin: 0 }}>Write an email</h2>
         <div className="bo-muted">Goes to confirmed subscribers in the group you pick. Leave a blank line between paragraphs. Links starting https:// become clickable. Every email ends with your name and a one-click unsubscribe link.{last && <> Last sent: “{last.subject}” on {new Date(last.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} to {last.sent} people.</>}</div>
+        <Field label="What kind" hint={extra ? 'Only goes to people who agreed to extras. Best kept for real news.' : undefined}><select value={extra ? 'extra' : 'monthly'} onChange={e => { const x = e.target.value === 'extra'; setExtra(x); setAddCode(!x); }}>
+          <option value="monthly">This month’s email</option><option value="extra">A short extra (something new is out)</option>
+        </select></Field>
         <Field label="Send to"><select value={group} onChange={e => setGroup(e.target.value)}>
           <option value="all">Everyone ({confirmed.length})</option>
           {SUB_GROUPS.map(g => <option key={g.id} value={g.id}>{g.label} ({confirmed.filter(s => inGroup(s, g.id)).length})</option>)}
@@ -1962,6 +1967,7 @@ function ShelfView({ run }: { run: Run }) {
           </div>
         ))}</div>
       </section>
+      <DrawerCard run={run} />
       <section className="bo-card bo-stack"><h2 style={{ margin: 0 }}>On the shelf now</h2>{!picks && <div className="bo-empty">Loading…</div>}<div className="bo-list">{list(true)}</div></section>
       <section className="bo-card bo-stack"><h2 style={{ margin: 0 }}>Suggestions for you</h2><div className="bo-muted">Nobody sees these. If you know one and rate it, tap it and add a line in your own words.</div><div className="bo-list">{list(false)}</div></section>
       {asking && <Confirm title="Delete this?" yes="Delete" danger busy={busy} onNo={() => setAsking(null)} onYes={() => remove(`pick=${encodeURIComponent(asking.id)}`, 'Deleted.')} body={<>“{asking.title}” is removed from the shelf and from this list.</>} />}
@@ -2569,5 +2575,102 @@ function SettingsView({ run }: { run: Run }) {
         <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noreferrer">Google Drive: KiTee Studio Products ↗</a>
       </section>
     </div>
+  );
+}
+
+// The subscriber drawer: freebies only subscribers get, and the current vote.
+const NEW_DRAWER_ITEM: DrawerItem = { id: '', title: '', line: '', month: '', live: false };
+
+function DrawerCard({ run }: { run: Run }) {
+  const [d, setD] = useState<{ items: DrawerItem[]; vote: Vote | null; counts: Record<string, number> } | null>(null);
+  const [edit, setEdit] = useState<DrawerItem | null>(null);
+  const [upload, setUpload] = useState<number | null>(null);
+  const [draft, setDraft] = useState<{ question: string; options: string } | null>(null);
+  const [asking, setAsking] = useState<'end' | DrawerItem | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const r = await run(() => api<NonNullable<typeof d>>('/api/admin/drawer'));
+    if (r) setD(r);
+  }, [run]);
+  useEffect(() => { load(); }, [load]);
+
+  async function act(fn: () => Promise<unknown>, msg: string) {
+    setBusy(true);
+    const ok = await run(async () => { await fn(); return true; }, msg);
+    setBusy(false); setAsking(null);
+    if (ok) { setEdit(null); setDraft(null); load(); }
+  }
+  const saveItem = (live: boolean) => act(() => api('/api/admin/drawer', { method: 'POST', json: { action: 'item', ...edit, live } }), live ? 'In the drawer.' : 'Saved. Subscribers can’t see it.');
+  async function addFile(files: File[]) {
+    const file = files[0];
+    if (!file) return;
+    setUpload(0);
+    const path = await run(async () => {
+      const s = await api<{ uploadUrl: string; path: string }>('/api/admin/drawer', { method: 'POST', json: { action: 'upload', filename: file.name } });
+      await uploadWithProgress(s.uploadUrl, file, setUpload);
+      return s.path;
+    });
+    setUpload(null);
+    if (path) setEdit(e => e && { ...e, file: path, url: undefined });
+  }
+  const set = (x: Partial<DrawerItem>) => setEdit(e => e && { ...e, ...x });
+  const options = (draft?.options || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const total = Object.values(d?.counts || {}).reduce((a, b) => a + b, 0);
+
+  return (
+    <>
+      <section className="bo-card bo-stack">
+        <div className="bo-between" style={{ alignItems: 'center' }}>
+          <h2 style={{ margin: 0 }}>The subscriber drawer</h2>
+          <button className="bo-btn" onClick={() => setEdit({ ...NEW_DRAWER_ITEM, month: new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) })}>Add a freebie</button>
+        </div>
+        <div className="bo-muted">Free things only subscribers can open. To give subscribers a product first, open it in Products and pick “Subscribers first”.</div>
+        {edit && (
+          <div className="bo-stack">
+            <Field label="Title"><input value={edit.title} onChange={e => set({ title: e.target.value })} /></Field>
+            <Field label="One line about it"><input value={edit.line} onChange={e => set({ line: e.target.value })} /></Field>
+            <Field label="Month"><input value={edit.month} onChange={e => set({ month: e.target.value })} /></Field>
+            {edit.file ? <div className="bo-between"><span>File: {edit.file.split('/').pop()}</span><button className="bo-btn" onClick={() => set({ file: undefined })}>Use a different one</button></div> : <>
+              {upload === null ? <DropZone label="Add the file" onFiles={addFile} /> : <div className="bo-empty">Uploading {upload}%</div>}
+              <Field label="Or a web address"><input value={edit.url || ''} onChange={e => set({ url: e.target.value })} placeholder="https://" /></Field>
+            </>}
+            <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+              <button className="bo-btn primary" disabled={busy || upload !== null || !edit.title.trim() || !(edit.file || edit.url)} onClick={() => saveItem(true)}>Put it in the drawer</button>
+              <button className="bo-btn" disabled={busy || upload !== null || !edit.title.trim()} onClick={() => saveItem(false)}>{edit.live ? 'Take it out' : 'Save for later'}</button>
+              {edit.id && <button className="bo-btn danger" disabled={busy} onClick={() => setAsking(edit)}>Delete</button>}
+              <button className="bo-btn" onClick={() => setEdit(null)}>Cancel</button>
+            </div>
+          </div>
+        )}
+        {!d && <div className="bo-empty">Loading…</div>}
+        {d && !d.items.length && !edit && <div className="bo-empty">Empty so far.</div>}
+        <div className="bo-list">{d?.items.filter(i => i.id !== edit?.id).map(i => (
+          <div key={i.id} className="bo-item" style={{ cursor: 'default' }}>
+            <span style={{ flex: 1, minWidth: 0 }}><span style={{ fontWeight: 600 }}>{i.title}</span><br /><span className="bo-small">{i.month}{i.live ? '' : ' · not showing yet'}</span></span>
+            <button className="bo-btn" onClick={() => setEdit(i)}>Change</button>
+          </div>
+        ))}</div>
+      </section>
+      <section className="bo-card bo-stack">
+        <h2 style={{ margin: 0 }}>What subscribers are voting on</h2>
+        {d?.vote && <>
+          <div><strong>{d.vote.question}</strong> <span className="bo-small">{d.vote.open ? 'Open now' : 'Ended'} · {total} vote{total === 1 ? '' : 's'}</span></div>
+          <div className="bo-list">{d.vote.options.map(o => <div key={o.id} className="bo-item" style={{ cursor: 'default' }}><span style={{ flex: 1 }}>{o.label}</span><strong>{d.counts[o.id] || 0}</strong></div>)}</div>
+        </>}
+        {draft ? <>
+          <Field label="Question"><input value={draft.question} onChange={e => setDraft({ ...draft, question: e.target.value })} /></Field>
+          <Field label="Options" hint="One per line, 2 to 5."><textarea rows={5} value={draft.options} onChange={e => setDraft({ ...draft, options: e.target.value })} /></Field>
+          <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+            <button className="bo-btn primary" disabled={busy || !draft.question.trim() || options.length < 2 || options.length > 5} onClick={() => act(() => api('/api/admin/drawer', { method: 'POST', json: { action: 'vote', question: draft.question, options } }), 'The vote is open.')}>Start this vote</button>
+            <button className="bo-btn" onClick={() => setDraft(null)}>Cancel</button>
+          </div>
+        </> : d && <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          {d.vote?.open ? <button className="bo-btn" onClick={() => setAsking('end')}>End this vote</button>
+            : <button className="bo-btn primary" onClick={() => setDraft({ question: 'What should KiTee Studio make next?', options: '' })}>Start a new vote</button>}
+        </div>}
+      </section>
+      {asking === 'end' && <Confirm title="End this vote?" yes="End it" busy={busy} onNo={() => setAsking(null)} onYes={() => act(() => api('/api/admin/drawer', { method: 'POST', json: { action: 'end-vote' } }), 'Vote ended.')} body={<>Nobody can vote after this. The result stays here until you start another.</>} />}
+      {asking && asking !== 'end' && <Confirm title="Delete this?" yes="Delete" danger busy={busy} onNo={() => setAsking(null)} onYes={() => act(() => api(`/api/admin/drawer?id=${encodeURIComponent(asking.id)}`, { method: 'DELETE' }), 'Deleted.')} body={<>“{asking.title}” and its file are deleted from the drawer.</>} />}
+    </>
   );
 }

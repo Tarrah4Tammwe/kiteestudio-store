@@ -32,7 +32,8 @@ export type AdminProduct = {
   seoDescription: string;
   productType: string;
   categoryLabel: string;
-  status: 'live' | 'coming-soon';
+  status: 'live' | 'coming-soon' | 'early';   // early = subscribers first, until earlyUntil
+  earlyUntil?: string;
   price: number;                  // what the shop charges now
   basePrice: number | null;       // Admin price (before sale)
   salePrice: number | null;
@@ -86,7 +87,8 @@ export async function loadAdminProducts(): Promise<AdminProduct[]> {
       seoDescription: p.seoDescription || '',
       productType: p.productType,
       categoryLabel: sectionLabel(p),
-      status: p.status,
+      status: p.earlyUntil ? 'early' : p.status,
+      earlyUntil: p.earlyUntil,
       price: p.price,
       basePrice: row?.price_gbp ?? base?.price ?? null,
       salePrice: row?.sale_price_gbp ?? null,

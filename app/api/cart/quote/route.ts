@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getLiveProducts, pricedItem } from '@/lib/db';
+import { canBuy, getLiveProducts, pricedItem } from '@/lib/db';
+import { subscriberFrom } from '@/lib/drawer';
 import { withEarlyAccess } from '@/lib/salePricing';
 
 // The cart asks here for today's real prices (normal and sale) of what's in
@@ -12,10 +13,11 @@ export async function POST(req: NextRequest) {
   if (!Array.isArray(slugs)) return NextResponse.json({ items: [] });
   const wanted = [...new Set(slugs.filter((s): s is string => typeof s === 'string'))].slice(0, 50);
   const catalogue = await getLiveProducts();
+  const subscriber = catalogue.some(p => p.earlyUntil && wanted.includes(p.slug)) && !!(await subscriberFrom(req));
   const items = wanted.flatMap(slug => {
     const p = catalogue.find(x => x.slug === slug);
     if (!p) return [];
-    return [{ ...withEarlyAccess(pricedItem(p), early), price: p.price, buyable: p.status === 'live' && p.price > 0 }];
+    return [{ ...withEarlyAccess(pricedItem(p), early), price: p.price, buyable: canBuy(p, subscriber) }];
   });
   return NextResponse.json({ items });
 }

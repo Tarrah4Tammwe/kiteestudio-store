@@ -26,7 +26,7 @@ export default function ProductCard({ product: p, note }: { product: Product; no
         </div>
         <div className="product-card-footer">
           {soon
-            ? <span className="soon-label">Coming soon</span>
+            ? <span className="soon-label">{p.earlyUntil ? 'Subscribers first' : 'Coming soon'}</span>
             : <span className="product-card-price">£{money(p.price)} <LocalPrice gbp={p.price} /></span>}
           <span className="product-card-cta">View →</span>
         </div>

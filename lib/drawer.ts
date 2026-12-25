@@ -64,6 +64,19 @@ export async function loadRoom(subId: string): Promise<Room> {
   if (error) throw new Error(error.message);
   return cleanRoom(data?.value ? JSON.parse(data.value) : null);
 }
+/** The name each member gave the pet in their room, for the monthly email. */
+export async function petNames(): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sbAdmin.from('site_settings').select('key,value').like('key', 'room:%').order('key').range(from, from + 999);
+    if (error) throw new Error(error.message);
+    for (const r of (data || []) as { key: string; value: string }[]) {
+      const room = cleanRoom(JSON.parse(r.value)), name = room.names[room.pet];
+      if (name) out.set(r.key.slice(5), name);
+    }
+    if (!data || data.length < 1000) return out;
+  }
+}
 export async function saveRoom(subId: string, room: Room) {
   const { error } = await sbAdmin.from('site_settings')
     .upsert({ key: `room:${subId}`, value: JSON.stringify(room), updated_at: new Date().toISOString() }, { onConflict: 'key' });

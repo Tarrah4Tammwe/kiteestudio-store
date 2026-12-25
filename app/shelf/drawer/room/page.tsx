@@ -17,7 +17,7 @@ export default async function RoomPage() {
   return (
     <div style={{ paddingTop: 'var(--nav-h)' }}>
       <h1 className="sr-only">The {COMMITTEE_NAME} room</h1>
-      <SavedRoom initial={room} rug={rug} />
+      <SavedRoom initial={room} rug={rug} member={sub.firstName ?? ''} />
     </div>
   );
 }

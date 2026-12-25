@@ -1,13 +1,17 @@
-import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
+import { COMMITTEE } from '@/lib/committee';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import RoomDoor from '@/components/room/RoomDoor';
-import { DrawerLeave, DrawerExtras, DrawerLinkForm, DrawerVote } from '@/components/ShelfDrawer';
-import SignupForm from '@/components/SignupForm';
-import { WELCOME_PERCENT } from '@/lib/offers';
+import { DrawerCode, DrawerExtras, DrawerName, DrawerLeave, DrawerLinkForm, DrawerReasons, DrawerVote } from '@/components/ShelfDrawer';
+import CommitteeJoin from '@/components/CommitteeJoin';
+import ProductCard from '@/components/ProductCard';
+import ShelfThing from '@/components/ShelfArt';
+import { sectionLabel } from '@/lib/catalog';
 import { getLiveProducts } from '@/lib/db';
 import { SUB_COOKIE, drawerState, loadRoom, myVote, subscriberFromToken } from '@/lib/drawer';
+import { freeFor, productsFor, reasonsInWords, reasonsOf, type Free } from '@/lib/forYou';
+import { boughtBy, welcomeCodeLeft } from '@/lib/subscribers';
 import '../shelf.css';
 
 export const metadata: Metadata = { title: `Your ${COMMITTEE} drawer`, robots: { index: false, follow: true } };
@@ -21,62 +25,85 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
 
   if (!sub) {
     return (
-      <div className="sh-page"><div className="container sh-tool">
+      <div className="sh-page"><div className="container dw">
         <nav className="bc" aria-label="Breadcrumb"><Link href="/shelf">The Shelf</Link> › {COMMITTEE} drawer</nav>
         <h1>The {COMMITTEE} drawer</h1>
-        <p className="sh-lead">{link === 'old' ? 'That link didn’t open the drawer. Ask for a new one below.' : 'It opens with the private link in your emails.'}</p>
-        <div className="sh-panel">
-          <h2 style={{ marginTop: 0 }}>Already on the {COMMITTEE}?</h2>
+        <div className="dw-card dw-in">
+          <div>
+            <h2>Already on the {COMMITTEE}?</h2>
+            <p className="sh-lead" style={{ marginTop: 8 }}>{link === 'old' ? 'That link didn’t open the drawer. Ask for a new one here.' : 'Your drawer opens with a private link. We’ll email you yours.'}</p>
+          </div>
           <DrawerLinkForm />
         </div>
-        <div className="sh-panel">
-          <h2 style={{ marginTop: 0 }}>New here?</h2>
-          <p className="sh-lead" style={{ margin: '0 0 20px' }}>Join the {COMMITTEE_NAME} free. You get a room of your own with a pet and soothing games, new tools first, a vote on what’s made next, and {WELCOME_PERCENT}% off your first order.</p>
-          <SignupForm source="drawer" button="Save me a seat" ask={false} />
-        </div>
+        <CommitteeJoin source="drawer" />
       </div></div>
     );
   }
 
-  const [{ items, vote }, products, room] = await Promise.all([drawerState(), getLiveProducts(), loadRoom(sub.id).catch(() => null)]);
+  const [{ items, vote }, products, room, code, owned] = await Promise.all([
+    drawerState(), getLiveProducts(), loadRoom(sub.id).catch(() => null), welcomeCodeLeft(sub).catch(() => null), boughtBy(sub).catch(() => []),
+  ]);
+  const reasons = reasonsOf(sub);
+  const { yours, rest } = freeFor(sub, items);
   const early = products.filter(p => p.earlyUntil);
-  const mine = items.filter(i => i.live);
+  const bySlug = new Map(products.map(p => [p.slug, p]));
+  const picks = productsFor(reasons, products, { owned });
   const picked = vote?.open ? await myVote(vote.id, sub.id) : null;
 
   return (
-    <div className="sh-page"><div className="container sh-tool">
-      <nav className="bc" aria-label="Breadcrumb"><Link href="/shelf">The Shelf</Link> › Your drawer</nav>
-      <h1>{sub.firstName ? `${sub.firstName.split(' ')[0]}’s drawer` : 'Your drawer'}</h1>
-      <p className="sh-lead">Everything here is for the {COMMITTEE_NAME}. It stays open on this device.</p>
+    <div className="sh-page dw dw-member">
+      <div className="container">
+        <nav className="bc" aria-label="Breadcrumb"><Link href="/shelf">The Shelf</Link> › Your drawer</nav>
+        <div className="dw-hi"><h1>{sub.firstName ? `${sub.firstName}’s drawer` : 'Your drawer'}</h1><DrawerName key={sub.firstName} name={sub.firstName ?? ''} /></div>
+        <DrawerReasons picked={sub.interests ?? []} />
 
-      {room && <RoomDoor room={room} />}
-
-      {early.length > 0 && <>
-        <h2>Yours a week early</h2>
-        <div className="sh-dr">{early.map(p => (
-          <div key={p.slug} className="sh-panel">
-            <h3>{p.name}</h3><p>{p.tagline}</p>
-            <p className="sh-small">Opens to everyone on {day(p.earlyUntil!)}.</p>
-            <Link className="btn-gold" href={`/products/${p.slug}`}>See it first</Link>
+        <div className="dw-top" style={vote?.open || code ? undefined : { gridTemplateColumns: '1fr' }}>
+          {room && <RoomDoor room={room} />}
+          <div className="dw-side">
+            {vote?.open && <section className="dw-card"><h2>{vote.question}</h2><DrawerVote vote={vote} picked={picked} /></section>}
+            {code && (
+              <section className="dw-card dw-code">
+                <h2>{code.percent}% off your first order</h2>
+                <code>{code.code}</code><DrawerCode code={code.code} />
+                <p>Works once, until {day(code.ends)}.</p>
+              </section>
+            )}
           </div>
-        ))}</div>
-      </>}
-
-      <h2>Free for you</h2>
-      {mine.length === 0 && <p className="sh-lead" style={{ marginTop: 0 }}>Nothing in here yet. We’ll email you when the first one lands.</p>}
-      <div className="sh-dr">{mine.map(i => (
-        <div key={i.id} className="sh-panel">
-          {i.month && <p className="sh-small">{i.month}</p>}
-          <h3>{i.title}</h3><p>{i.line}</p>
-          {i.file ? <a className="btn-gold" href={`/api/shelf/drawer/${i.id}`}>Download it</a> : <a className="btn-gold" href={i.url} target="_blank" rel="noopener noreferrer">Open it</a>}
         </div>
-      ))}</div>
 
-      {vote?.open && <><h2>{vote.question}</h2><DrawerVote vote={vote} picked={picked} /></>}
+        {early.length > 0 && (
+          <section className="dw-band">
+            <h2>Yours a week early</h2>
+            <p className="sh-lead">Nobody outside the {COMMITTEE} can buy {early.length > 1 ? 'these' : 'this'} yet.</p>
+            <div className="product-grid">{early.map(p => <ProductCard key={p.slug} product={p} note={{ tag: `Opens to everyone on ${day(p.earlyUntil!)}`, why: p.tagline }} />)}</div>
+          </section>
+        )}
+      </div>
 
-      <h2>Your emails</h2>
-      <DrawerExtras on={!!sub.extras} />
-      <DrawerLeave />
-    </div></div>
+      <div className="sh-case dw-band"><div className="container">
+        <h2>Free for you</h2>
+        <p className="sh-lead">{rest.length ? `Yours to use and keep${reasons.length ? `, chosen for ${reasonsInWords(reasons)}` : ''}.` : 'Everything free we’ve made so far. Yours to use and keep.'}</p>
+        <Shelf items={yours} name="Free for you" />
+        {rest.length > 0 && <section className="dw-band"><h2>The rest of the free things</h2><p className="sh-lead">In case one of these is just what you need today.</p><Shelf items={rest} name="The rest of the free things" /></section>}
+      </div></div>
+
+      <div className="container">
+        {picks.length > 0 && (
+          <section className="dw-band">
+            <h2>From the shop, for you</h2>
+            <p className="sh-lead">{owned.length ? 'These change every month, and leave out what you already have.' : 'These change every month.'}</p>
+            <div className="product-grid">{picks.map(k => { const p = bySlug.get(k.slug)!; return <ProductCard key={p.slug} product={p} note={{ tag: sectionLabel(p), why: k.why }} />; })}</div>
+          </section>
+        )}
+        <section className="dw-foot">
+          <div><h2>Your emails</h2><DrawerExtras on={!!sub.extras} /></div>
+          <DrawerLeave />
+        </section>
+      </div>
+    </div>
   );
 }
+
+const Shelf = ({ items, name }: { items: Free[]; name: string }) => (
+  <div className="sh-row sh-wrap" tabIndex={0} role="group" aria-label={name}>{items.map((i, n) => <ShelfThing key={i.id} item={i} n={n} />)}</div>
+);

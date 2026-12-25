@@ -222,6 +222,18 @@ export const MINUTES = [
   'Attendance is optional. It always was.',
 ];
 
+/** Lines for a member who has told us what to call them. */
+export const NAME_LINES: ((name: string) => string)[] = [
+  n => `The Chair recognises ${n}.`,
+  n => `Let the record show that ${n} sat down.`,
+  n => `Motion to leave ${n} in peace. Carried.`,
+  n => `${n} has been excused from everything else today.`,
+  n => `Item one: ${n}. Item two: snacks.`,
+  n => `The Chair has saved ${n} the good end of the rug.`,
+  n => `${n} seconds the nap.`,
+  n => `Present: ${n}. Correct.`,
+];
+
 /** And what it says when it's a particular sort of Chair. */
 export const PET_LINES: Record<PetId, string[]> = {
   cat: ['The Chair knocked item three off the table. Dealt with.', 'The Chair asked to be let out, then in, then noted.', 'Purr-suant to the last meeting, nothing has changed.'],

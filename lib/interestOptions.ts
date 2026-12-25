@@ -5,4 +5,5 @@ export const INTEREST_OPTIONS = [
   { id: 'everyday', label: 'Everyday planning' },
   { id: 'moments', label: 'Big life moments' },
   { id: 'business', label: 'My business or creative work' },
-];
+] as const;
+export type ReasonId = (typeof INTEREST_OPTIONS)[number]['id'];

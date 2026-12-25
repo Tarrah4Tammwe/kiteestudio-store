@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
   if (unauthorized) return unauthorized;
 
   // Subscribers' one-off welcome codes are listed on the Subscribers page instead.
-  const { data, error } = await sb.from('discount_codes').select('*').not('code', 'like', 'WELCOME-%').not('code', 'like', 'SUBS-%').not('code', 'like', 'READER-%').order('created_at', { ascending: false });
+  const { data, error } = await sb.from('discount_codes').select('*').not('code', 'like', 'WELCOME-%').not('code', 'like', 'SUBS-%').not('code', 'like', 'SEAT-%').not('code', 'like', 'READER-%').order('created_at', { ascending: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ codes: data });
 }

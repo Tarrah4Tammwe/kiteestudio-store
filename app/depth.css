@@ -121,7 +121,7 @@ html[data-theme="light"] .est-cards button { background: linear-gradient(170deg,
 html[data-theme="light"] .est-cards { gap: 16px 12px; }
 html[data-theme="light"] .est-cards button:not(:disabled):hover { transform: translateY(-2px); }
 html[data-theme="light"] .est-cards button[aria-pressed="true"] { background: linear-gradient(170deg, var(--t-tint), var(--t-lite)); border-color: var(--t-deep); box-shadow: inset 0 0 0 1.5px var(--t-deep), 0 2px 0 var(--t-deep); transform: translateY(2px); }
-html[data-theme="light"] :is(.sh-votes button) { background: linear-gradient(170deg, #fff, #FBEAF4); border: 1.5px solid #DFA9C7; box-shadow: inset 0 1px 0 #fff, 0 4px 0 #DFA9C7, 0 12px 18px -12px #6B1A4A; }
+html[data-theme="light"] :is(.sh-votes button:not([aria-pressed="true"])) { background: linear-gradient(170deg, #fff, #FBEAF4); border: 1.5px solid #DFA9C7; box-shadow: inset 0 1px 0 #fff, 0 4px 0 #DFA9C7, 0 12px 18px -12px #6B1A4A; }
 
 /* 6. Jewel panels: the big invitations, dark and glossy in both themes */
 html :is(.cw-refer-card, .cwb-inner > div, .cw-kick-card) {

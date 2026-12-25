@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
-import { FINDS, MINUTES, PETS, PET_LINES, findById, petOf, styleOf, tint, todaysFind, type Find, type Patch, type Room, type Rug, type Sky } from '@/lib/room';
+import { FINDS, MINUTES, PETS, NAME_LINES, PET_LINES, findById, petOf, styleOf, tint, todaysFind, type Find, type Patch, type Room, type Rug, type Sky } from '@/lib/room';
 import Scene, { FindArt, layout } from './Scene';
 import { photo } from './gl';
 import Glass from './Glass';
@@ -55,13 +55,17 @@ function Sheet({ title, onClose, wide, side, back = 'Back to the room', children
 }
 
 /** The members-only room. `save` keeps it, and says whether that worked. */
-export default function MembersRoom({ initial, save, files, rug: firstRug, addSquare }: {
+export default function MembersRoom({ initial, save, files, rug: firstRug, addSquare, member = '', saveMember }: {
   initial: Room; save: (r: Room) => Promise<boolean>;
   /** The folder the recordings and the photographs are in. */
   files: string;
+  /** What to call the member, and how to change it. */
+  member?: string; saveMember?: (name: string) => Promise<boolean>;
   rug: Rug | null; addSquare: (cell: number, p: Patch) => Promise<{ ok: boolean; rug: Rug | null }>;
 }) {
   const [room, setRoom] = useState(initial);
+  const [me, setMe] = useState(member);
+  const [you, setYou] = useState(member);
   const [rug, setRug] = useState(firstRug);
   const [panel, setPanel] = useState<Panel>(null);
   const [size, setSize] = useState<[number, number]>([1600, 900]);
@@ -99,6 +103,7 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
     setFind(todaysFind(initial, localDay()));
     speakers.current = new Speakers(files);
     if (!Object.keys(initial.names).length && !initial.found) setPanel('pet');
+    else if (member) lines.current = setTimeout(() => say(`${initial.names[initial.pet] || 'The Chair'} recognises ${member}.`), 1200);
     const fit = new ResizeObserver(([e]) => setSize([e.contentRect.width, e.contentRect.height - 74]));
     if (frame.current) fit.observe(frame.current);
     const clock = setInterval(() => setNatural(skyNow()), 60000);
@@ -120,7 +125,7 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
     strokeEnd();
   };
   const minutes = () => {
-    const all = [...MINUTES, ...PET_LINES[room.pet]], left = all.filter(l => !spoken.current.includes(l));
+    const all = [...MINUTES, ...PET_LINES[room.pet], ...(me ? NAME_LINES.map(l => l(me)) : [])], left = all.filter(l => !spoken.current.includes(l));
     const line = left[Math.floor(Math.random() * left.length)];
     spoken.current = [...spoken.current, line].slice(-20);
     say(line);
@@ -136,7 +141,9 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
     const typed = String(new FormData(e.currentTarget).get('pet') || '').trim().slice(0, 24), names = { ...room.names };
     if (typed) names[room.pet] = typed; else delete names[room.pet];
     change({ names }); setPanel(null);
-    say(`${typed || 'The Chair'} has accepted the position. By sitting on it.`);
+    const mine = you.trim();
+    if (saveMember && mine !== me) { setMe(mine); saveMember(mine).then(ok => { if (!ok) { setMe(me); say('Your name didn’t save. Please try again in a minute.'); } }); }
+    say(`${typed || 'The Chair'} has accepted the position${mine && mine !== me ? `, and is pleased to meet ${mine}` : '. By sitting on it'}.`);
   };
   // Keep what's typed for this pet before showing the next one.
   const form = useRef<HTMLFormElement>(null);
@@ -168,7 +175,7 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
         <Glass files={files} view={room.view} sky={sky} mix={room.mix} lamp={lamp} still={!!panel} style={{ width: `calc(${x1 - x0} * ${fit})`, height: `calc(${y1 - y0} * ${fit})`, left: `calc(50cqw + ${x0 - w / 2} * ${fit})`, bottom: `calc(${h - y1} * ${fit})` }} />
         <Walls files={files} plan={plan} style={room.style} view={room.view} sky={sky} lamp={lamp} />
       </div>}
-      {sky && <Scene at={plan} picture={photo(files, room.view, sky, true)} room={room} rug={rug} sky={sky} lamp={lamp} asleep={asleep} happy={happy} find={find} on={{
+      {sky && <Scene at={plan} member={me} picture={photo(files, room.view, sky, true)} room={room} rug={rug} sky={sky} lamp={lamp} asleep={asleep} happy={happy} find={find} on={{
         wool: () => setPanel('wool'), blanket: () => setPanel('blanket'), window: () => setPanel('steam'), lanterns: () => setPanel('lanterns'), rug: () => setPanel(rug ? 'rug' : 'games'),
         stars: () => setPanel('stars'), music: () => setPanel('music'), sand: () => setPanel('sand'), jigsaw: () => setPanel('jigsaw'),
         shelf, find: openFind, lamp: () => setLamp(l => !l), sign: minutes, stroke, strokeEnd }} />}
@@ -226,7 +233,7 @@ export default function MembersRoom({ initial, save, files, rug: firstRug, addSq
         <form ref={form} onSubmit={name} className="rm-form" key={room.pet}>
           <h3>{pet.label}<small>{pet.home}</small></h3>
           <div className="rm-coats" role="group" aria-label="Colour">{pet.coats.map(([id, label, a, b]) => <button key={id} type="button" className="rm-btn" aria-pressed={(room.coats[room.pet] ?? pet.coats[0][0]) === id} onClick={() => change({ coats: { ...room.coats, [room.pet]: id } })}><i style={{ background: `linear-gradient(120deg, ${a} 55%, ${b} 0)` }} />{label}</button>)}</div>
-          <div className="rm-send"><label>Name<input name="pet" maxLength={24} defaultValue={named} autoComplete="off" placeholder="You can leave this empty" /></label><button type="submit" className="rm-btn is-main">{named ? 'Save' : 'Take a seat'}</button></div>
+          <div className="rm-send"><label>{saveMember ? `The ${pet.label.toLowerCase()}’s name` : 'Name'}<input name="pet" maxLength={24} defaultValue={named} autoComplete="off" placeholder="You can leave this empty" /></label>{saveMember && <label>And what should we call you?<input name="me" maxLength={30} value={you} onChange={e => setYou(e.target.value)} autoComplete="nickname" /></label>}<button type="submit" className="rm-btn is-main">{named ? 'Save' : 'Take a seat'}</button></div>
         </form>
       </Sheet>}
     </div>

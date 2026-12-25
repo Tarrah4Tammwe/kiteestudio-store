@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { clientIp, consume } from '@/lib/rateLimit';
-import { cleanInterests, isEmail, upsertSignup } from '@/lib/subscribers';
+import { cleanInterests, cleanName, isEmail, upsertSignup } from '@/lib/subscribers';
 import { sendConfirmEmail, sendWelcomeEmail } from '@/lib/subscriberEmails';
 import { getFreebie } from '@/lib/freebies';
 import { clean } from '@/lib/support';
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
 
   const freebie = getFreebie(clean(body.freebie, 60))?.id;
   const source = freebie || clean(body.source, 40) || 'website';
-  const s = await upsertSignup({ email, firstName: clean(body.firstName, 60) || undefined, source, freebie, interests: cleanInterests(body.interests) });
+  const s = await upsertSignup({ email, firstName: cleanName(body.firstName) || undefined, source, freebie, interests: cleanInterests(body.interests) });
 
   const sent = await (s.status === 'confirmed' ? sendWelcomeEmail(s, freebie) : sendConfirmEmail(s, freebie)).catch(e => ({ error: e }));
   if (sent.error) {

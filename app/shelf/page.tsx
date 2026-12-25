@@ -1,11 +1,10 @@
-import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
+import { COMMITTEE } from '@/lib/committee';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import ShelfBrowse, { type ShelfRow } from '@/components/ShelfBrowse';
 import ShelfWish from '@/components/ShelfWish';
-import SignupForm from '@/components/SignupForm';
-import { WELCOME_PERCENT } from '@/lib/offers';
+import CommitteeJoin from '@/components/CommitteeJoin';
 import { getFreebie } from '@/lib/freebies';
 import { publishedGuides } from '@/lib/guides';
 import { OFFICIAL_STARTS, SHELVES, TOOLS } from '@/lib/shelf';
@@ -79,16 +78,9 @@ export default async function ShelfPage() {
         </div>
         <ShelfWish />
       </section>
-      <section className="sh-join" id="join"><div className="container sh-two">
-        <div>
-          <h2>The {COMMITTEE} drawer</h2>
-          <p className="sh-lead">Join the {COMMITTEE_NAME} free, and you get things before anyone else does.</p>
-          <ul className="sh-perks">
-            {['A room of your own, with a pet and soothing games', 'New free printables and tools first', 'New products a week early', 'A vote on what gets made next', `A code just for the ${COMMITTEE} every month`, `${WELCOME_PERCENT}% off your first order`].map(p => <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
-          </ul>
-          <p>Already on the {COMMITTEE}? <Link href="/shelf/drawer" style={{ textDecoration: 'underline' }}>Open your drawer</Link></p>
-        </div>
-        <SignupForm source="shelf" button="Save me a seat" ask={false} />
+      <section className="sh-join" id="join"><div className="container">
+        <CommitteeJoin source="shelf" />
+        <p style={{ paddingBottom: 48 }}>Already on the {COMMITTEE}? <Link href="/shelf/drawer" style={{ textDecoration: 'underline' }}>Open your drawer</Link></p>
       </div></section>
     </div>
   );

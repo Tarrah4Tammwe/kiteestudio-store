@@ -36,8 +36,8 @@ function Thing({ label, onUse, children, className = '' }: { label: string; onUs
 
 type On = Record<'wool' | 'blanket' | 'shelf' | 'find' | 'lamp' | 'window' | 'sign' | 'rug' | 'lanterns' | 'stars' | 'music' | 'sand' | 'jigsaw' | 'stroke' | 'strokeEnd', () => void>;
 
-export default function Scene({ at, room, rug, sky, lamp, asleep, happy, find, picture, on }: {
-  at: Layout; room: Room; rug: Rug | null; sky: Sky; lamp: boolean; asleep: boolean; happy: boolean; find: Find | null;
+export default function Scene({ at, member, room, rug, sky, lamp, asleep, happy, find, picture, on }: {
+  at: Layout; member: string; room: Room; rug: Rug | null; sky: Sky; lamp: boolean; asleep: boolean; happy: boolean; find: Find | null;
   /** What's on the lid of the jigsaw box. */
   picture: string; on: On;
 }) {
@@ -188,7 +188,7 @@ export default function Scene({ at, room, rug, sky, lamp, asleep, happy, find, p
             <path d="M-120-46L0-84l120 38" fill="none" stroke="#C8A464" strokeWidth="3" /><circle cx="0" cy="-84" r="6" fill="#F6DC8C" />
             <g className="rm-solid"><rect x="-196" y="-48" width="392" height="96" rx="14" fill="url(#rm-gold)" /></g><rect x="-186" y="-38" width="372" height="76" rx="9" fill="var(--deep)" />
             <text textAnchor="middle" y="0" fill="#F6DC8C" fontSize="37" fontWeight="700" fontFamily="var(--font-display, Georgia, serif)">KiTee CommitTee</text>
-            <text textAnchor="middle" y="25" fill="#EBD9BC" fontSize="17" fontFamily="var(--font-body, sans-serif)">Now in session, sort of</text>
+            <text textAnchor="middle" y="25" fill="#EBD9BC" fontSize="17" fontFamily="var(--font-body, sans-serif)">{member ? `${member}’s room` : 'Now in session, sort of'}</text>
           </g>
         </Thing>
         {home('pet')}

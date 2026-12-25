@@ -1,13 +1,10 @@
 'use client';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { Pick } from '@/lib/shelf';
+import ShelfThing, { COLOURS, type OnShelf } from './ShelfArt';
 
-export type ShelfItem = { id: string; name: string; type: string; line: string; href?: string; cover?: string; face?: [string, string, string]; by?: string; external?: boolean };
-export type ShelfRow = { id: string; name: string; line: string; items: ShelfItem[]; picks: Pick[]; official?: { place: string; name: string; url: string }[] };
+export type ShelfRow = { id: string; name: string; line: string; items: OnShelf[]; picks: Pick[]; official?: { place: string; name: string; url: string }[] };
 
-const COLOURS = ['#6B1A4A', '#1E3A6E', '#8A4B12', '#2F5D50', '#A3472F', '#4D1035'];
 const KEY = 'kt-shelf';
 
 // The bookcase. Everything is in the page from the start (search engines and
@@ -40,26 +37,11 @@ export default function ShelfBrowse({ rows }: { rows: ShelfRow[] }) {
             <h2>{r.name}</h2>
             <p>{r.line}</p>
             <div className="sh-row" tabIndex={0} role="group" aria-label={r.name}>
-              {r.items.map((i, n) => {
-                const art = i.cover
-                  ? <Image className="sh-cover" src={i.cover} alt="" width={162} height={216} />
-                  : i.face
-                    ? <span className="sh-tab"><span><strong>{i.name}</strong><em>{i.face[0]}</em><em>{i.face[1]}</em><u>{i.face[2]}</u></span></span>
-                    : <span className="sh-book" style={{ background: `linear-gradient(90deg,rgba(0,0,0,.35) 0 5px,rgba(255,255,255,.14) 7px 11px,transparent 14px),${COLOURS[n % COLOURS.length]}`, height: 196 + (n % 3) * 10 }}>{i.name}<i>{i.by || 'KiTee Studio'}</i></span>;
-                const stage = { className: 'sh-stage', 'aria-hidden': true, tabIndex: -1 } as const;
-                return (
-                  <div key={i.id} className="sh-item">
-                    {!i.href ? <span {...stage}>{art}</span> : i.external ? <a {...stage} href={i.href} target="_blank" rel="noopener noreferrer">{art}</a> : <Link {...stage} href={i.href}>{art}</Link>}
-                    <div className="sh-ledge" />
-                    <div className="sh-cap">
-                      <span className="sh-type">{i.type}</span>
-                      <h3>{!i.href ? i.name : i.external ? <a href={i.href} target="_blank" rel="noopener noreferrer">{i.name}</a> : <Link href={i.href}>{i.name}</Link>}</h3>
-                      <p>{i.line}</p>
-                      <button type="button" className="sh-save" aria-pressed={saved.includes(i.id)} aria-label={`${saved.includes(i.id) ? 'Saved' : 'Save'}: ${i.name}`} onClick={() => toggle(i.id)}>{saved.includes(i.id) ? 'Saved' : 'Save'}</button>
-                    </div>
-                  </div>
-                );
-              })}
+              {r.items.map((i, n) => (
+                <ShelfThing key={i.id} item={i} n={n}>
+                  <button type="button" className="sh-save" aria-pressed={saved.includes(i.id)} aria-label={`${saved.includes(i.id) ? 'Saved' : 'Save'}: ${i.name}`} onClick={() => toggle(i.id)}>{saved.includes(i.id) ? 'Saved' : 'Save'}</button>
+                </ShelfThing>
+              ))}
             </div>
             {r.picks.length > 0 && <Picks picks={r.picks} shelf={r.id} />}
             {r.official && (

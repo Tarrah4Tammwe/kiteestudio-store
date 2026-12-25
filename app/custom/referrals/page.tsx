@@ -5,15 +5,16 @@ import ReferralApplyForm from '@/components/ReferralApplyForm';
 import FounderStamp from '@/components/FounderStamp';
 import LocalPrice from '@/components/LocalPrice';
 import { getSettings } from '@/lib/customOrders';
+import { KICKSTART_PACKS } from '@/lib/kickstart';
 import { CLIENT_PCT, CREDIT_MULTIPLIER, LINK_DAYS, PARTNER_AFTER, PARTNER_PCT, REFUND_DAYS, REWARD_PCT } from '@/lib/referrals';
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Refer a client, earn 10%: referral partners',
-  description: `Know someone who needs a website or app? Send them to KiTee Studio. They get ${CLIENT_PCT}% off, and you earn ${REWARD_PCT}% of their project, rising to ${PARTNER_PCT}% as a KiTee Partner.`,
+  description: `Know someone who needs a website or app, or wants to start a business? Send them to KiTee Studio. They get ${CLIENT_PCT}% off, and you earn ${REWARD_PCT}% of their project, rising to ${PARTNER_PCT}% as a KiTee Partner.`,
   alternates: { canonical: 'https://kiteestudio.com/custom/referrals' },
-  ...share({ title: 'Refer a client to KiTee Studio and earn 10%', description: `They get ${CLIENT_PCT}% off their website or app. You earn ${REWARD_PCT}% once it’s paid.`, path: '/custom/referrals' }),
+  ...share({ title: 'Refer a client to KiTee Studio and earn 10%', description: `They get ${CLIENT_PCT}% off their website, app or Business Kickstart. You earn ${REWARD_PCT}% once it’s paid.`, path: '/custom/referrals' }),
 };
 
 const pounds = (n: number) => `£${Math.round(n).toLocaleString('en-GB')}`;
@@ -21,11 +22,18 @@ const CREDIT_PCT = REWARD_PCT * CREDIT_MULTIPLIER;
 
 export default async function ReferralsPage() {
   const s = await getSettings();
-  const examples = ['site', 'site-plus', 'shop'].map(id => s.tiers.find(t => t.id === id)!).filter(Boolean).map(t => {
+  const projects = [
+    ...KICKSTART_PACKS.filter(p => p.id !== 'plan').map(p => ({ name: `Business Kickstart: ${p.name}`, from: p.price })),
+    ...['site', 'site-plus', 'shop'].flatMap(id => s.tiers.filter(t => t.id === id)),
+  ];
+  const examples = projects.map(t => {
     const pays = t.from * (100 - CLIENT_PCT) / 100;
     return { name: t.name, price: t.from, save: t.from - pays, earn: pays * REWARD_PCT / 100, partner: pays * PARTNER_PCT / 100 };
   });
   const faqs: [string, string][] = [
+    ['What counts as a referral?', 'The big projects: websites, online shops, apps, add-on services such as SEO, and Business Kickstart, where I build a whole business from someone’s idea. The ready-made tools and templates in the shop aren’t part of it.'],
+    ['What if they start with the Kickstart Plan?', `Your referral carries on. You earn on the Plan, and on the build if they go ahead, and they get their ${CLIENT_PCT}% on both. The two together count as one referral.`],
+    ['Can they use a seasonal offer too?', `It’s one offer per project. If they choose a seasonal offer, it takes the place of their ${CLIENT_PCT}%. You still earn your full reward.`],
     ['Do I need to be a client?', 'No. Anyone can refer: past clients, friends, and people whose work puts them in front of business owners, such as bookkeepers, accountants, virtual assistants, coaches and therapists.'],
     ['When do I get paid?', `Once the person you referred has paid for their project in full and the ${REFUND_DAYS}-day refund window has passed. Cash goes by bank transfer. Or take ${CREDIT_PCT}% as credit towards your own website, app or care plan.`],
     ['How do people use my link?', `They click it and I remember it on their device for ${LINK_DAYS} days, so they can come back later. They can also mention your code when they get in touch.`],
@@ -47,8 +55,8 @@ export default async function ReferralsPage() {
       <section className="rp-hero">
         <div className="container">
           <div className="rp-crumbs"><Link href="/custom">Custom work</Link> › Referral partners</div>
-          <h1>Know someone who needs a website? <em>Send them my way and earn {REWARD_PCT}%.</em></h1>
-          <p>They get {CLIENT_PCT}% off a website or app made properly, around how they work. You get {REWARD_PCT}% of what they pay, as cash or credit. No selling and no admin: just share your link.</p>
+          <h1>Know someone who needs a website, or has a business idea? <em>Send them my way and earn {REWARD_PCT}%.</em></h1>
+          <p>They get {CLIENT_PCT}% off a website, an app or a <Link href="/custom/kickstart">Business Kickstart</Link>, where I build the whole business around their idea. You get {REWARD_PCT}% of what they pay, as cash or credit. No selling and no admin: just share your link.</p>
           <div className="rp-ctas"><a href="#apply" className="btn-gold">Get my referral link</a><a href="#how" className="btn-outline">How it works</a></div>
         </div>
       </section>
@@ -88,9 +96,9 @@ export default async function ReferralsPage() {
           <h2>Who makes a great partner</h2>
           <ul className="rp-who">
             <li><strong>Past clients</strong>People see your website and ask who made it.</li>
-            <li><strong>Bookkeepers, accountants and VAs</strong>Every new small business asks you who can build their website.</li>
+            <li><strong>Bookkeepers, accountants and VAs</strong>Every new small business asks you who can build their website or get them set up.</li>
             <li><strong>Coaches, therapists and practitioners</strong>You know others in your field who need bookings and enquiries online.</li>
-            <li><strong>Community and group organisers</strong>Your members ask for recommendations all the time.</li>
+            <li><strong>Community and group organisers</strong>Your members ask for recommendations, or have a business idea they can’t get started on.</li>
           </ul>
         </div>
       </section>
@@ -111,7 +119,7 @@ export default async function ReferralsPage() {
         <div className="container rp-faq">
           <h2>Partner terms, in plain English</h2>
           <div className="rp-faq-grid">{faqs.map(([q, a]) => <div key={q}><strong>{q}</strong><span>{a}</span></div>)}</div>
-          <p className="rp-small">The small print: rewards are a percentage of what the referred client actually pays (after their {CLIENT_PCT}% discount, excluding any tax and care plans). The discount is for a client’s first project only. You can’t refer yourself or your own business. If a project is refunded, no reward is due. I may pause a link that’s used in spam or misleading ways. Rewards are your own income for tax purposes. KiTee Studio is based in the UK.</p>
+          <p className="rp-small">The small print: rewards are a percentage of what the referred client actually pays (after their {CLIENT_PCT}% discount, excluding any tax and care plans). The programme covers custom work, services and Business Kickstart, not products from the shop. The discount is for a client’s first project only (a Kickstart Plan and the build that follows count as one) and can’t be combined with another offer. You can’t refer yourself or your own business. If a project is refunded, no reward is due. I may pause a link that’s used in spam or misleading ways. Rewards are your own income for tax purposes. KiTee Studio is based in the UK.</p>
         </div>
       </section>
 
@@ -123,6 +131,7 @@ export default async function ReferralsPage() {
         .rp-hero h1 em { color: var(--gold-pure); }
         [data-theme="light"] .rp-hero h1 em { color: var(--gold); }
         .rp-hero p { color: var(--cream-dim); font-size: 18px; line-height: 1.6; max-width: 680px; }
+        .rp-hero p a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
         .rp-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
         .rp-sec { padding: 64px 0; }
         .rp-alt { background: var(--surface, transparent); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }

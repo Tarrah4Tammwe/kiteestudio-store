@@ -2225,7 +2225,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
           <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px', border: 0, background: 'none' }} onClick={() => go({ name: 'custom' })}>← All custom orders</button>
           <h1>{o.name} · {o.kind}</h1>
           <div className="bo-muted">{o.email} · {o.budget} · {o.timeline} · sent {ago(o.createdAt)}</div>
-          {o.referral && <div style={{ marginTop: 6 }}><span className="bo-tag soon">Referred by {o.referral.by} · {o.referral.pct}% off</span></div>}
+          {o.referral && <div style={{ marginTop: 6 }}><span className="bo-tag soon">Referred by {o.referral.by} · {o.referral.pct ? `${o.referral.pct}% off` : 'January offer instead of 5%'}</span></div>}
         </div>
         <div className="bo-row">
           <span className="bo-tag grey" style={{ fontSize: 14, padding: '6px 12px' }}>{stageLabel}</span>
@@ -2359,7 +2359,7 @@ function ProjectReferralCard({ o, setO, run, say }: { o: CustomOrder; setO: (fn:
     <section className="bo-card bo-stack">
       <h2 style={{ margin: 0 }}>Referral</h2>
       {o.referral ? <>
-        <div>Referred by <strong>{o.referral.by}</strong> (code {o.referral.code}). {first} gets {o.referral.pct}% off.</div>
+        <div>Referred by <strong>{o.referral.by}</strong> (code {o.referral.code}). {o.referral.pct ? `${first} gets ${o.referral.pct}% off.` : `${first} took the January offer instead of the 5%, so nothing comes off the price.`}</div>
         <div className="bo-small">{o.referral.reward ? `Reward recorded: ${pence(o.referral.reward.amount)} ${o.referral.reward.how} on ${dayMonth(o.referral.reward.paidAt)}.` : 'Their reward shows in Referrals once this is paid in full.'}</div>
         {!o.quote && !o.referral.reward && <div><button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'detach', orderId: o.id }, 'Referral removed.')}>Remove referral</button></div>}
       </> : o.quote ? <div className="bo-muted">No referral. (A referral has to be added before the quote, so the discount is in it.)</div> : <>
@@ -2402,7 +2402,7 @@ function ReferralsView({ go, run, say }: { go: Go; run: Run; say: (m: string, ok
   return (
     <div className="bo-stack" style={{ gap: 20 }}>
       <div className="bo-between">
-        <div><h1>Referrals</h1><div className="bo-muted">People who send clients your way. Their friends get 5% off. You pay them 10% (15% once they’re a KiTee Partner) after the client has paid in full and 30 days have passed.</div></div>
+        <div><h1>Referrals</h1><div className="bo-muted">People who send clients your way, for custom work, services or Kickstart (not shop tools). Their friends get 5% off. You pay them 10% (15% once they’re a KiTee Partner) after the client has paid in full and 30 days have passed.</div></div>
         <div className="bo-row"><button className="bo-btn" onClick={() => window.open('/custom/referrals', '_blank')}>View partner page ↗</button></div>
       </div>
 

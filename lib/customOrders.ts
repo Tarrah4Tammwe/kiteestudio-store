@@ -41,6 +41,7 @@ export type CustomOrder = {
   balance: Payment | null;
   acceptance?: Acceptance | null;
   note: string; // Tarrah's private notes
+  offer?: string; // the January offer they claimed, if any
   referral?: Referral; // who sent them, and the partner's reward once paid
 };
 

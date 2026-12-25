@@ -31,7 +31,8 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
   const answers: Answers | null = type ? { type, size, extras, content, when, ...(when === 'date' ? { date } : {}) } : null;
   const est = useMemo(() => (answers ? estimate(answers, tiers, depositPct) : null), [type, size, extras, content, when, date, tiers, depositPct]); // eslint-disable-line react-hooks/exhaustive-deps
   const carePrice = est ? care.find(c => c.id === est.care)?.price : undefined;
-  const showLaunch = launch && answers && est && fitsLaunch(answers, est);
+  const referral = useReferral();
+  const showLaunch = launch && !referral && answers && est && fitsLaunch(answers, est);
   const needDate = when === 'date' && !parseDate(date);
   const tooSoon = !!est && !est.timing.ok;
   const today = new Date().toISOString().slice(0, 10);
@@ -49,7 +50,6 @@ export default function CostEstimator({ tiers, care, depositPct, open, launch }:
   }, []);
 
   const local = useLocalCurrency();
-  const referral = useReferral();
 
   const toggle = (id: ExtraId) => setExtras(x => (x.includes(id) ? x.filter(y => y !== id) : [...x, id]));
 

@@ -1412,6 +1412,11 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/audhd-week-reset-system/audhd-week-reset-system-2.jpg',
       '/images/products/audhd-week-reset-system/audhd-week-reset-system-3.jpg',
       '/images/products/audhd-week-reset-system/audhd-week-reset-system-4.jpg',
+      '/images/products/audhd-week-reset-system/audhd-week-reset-system-5.jpg',
+      '/images/products/audhd-week-reset-system/audhd-week-reset-system-6.jpg',
+      '/images/products/audhd-week-reset-system/audhd-week-reset-system-7.jpg',
+      '/images/products/audhd-week-reset-system/audhd-week-reset-system-8.jpg',
+      '/images/products/audhd-week-reset-system/audhd-week-reset-system-9.jpg',
     ],
     video: '/videos/audhd-week-reset-system-demo-2.mp4',
     features: [
@@ -1552,6 +1557,10 @@ const ALL_PRODUCTS: Product[] = [
     gallery: [
       '/images/products/decision-spinner/decision-spinner-2.jpg',
       '/images/products/decision-spinner/decision-spinner-3.jpg',
+      '/images/products/decision-spinner/decision-spinner-4.jpg',
+      '/images/products/decision-spinner/decision-spinner-5.jpg',
+      '/images/products/decision-spinner/decision-spinner-6.jpg',
+      '/images/products/decision-spinner/decision-spinner-7.jpg',
     ],
     video: '/videos/decision-spinner-demo-2.mp4',
     features: [
@@ -1757,6 +1766,9 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/pricing-calculator/pricing-calculator-2.jpg',
       '/images/products/pricing-calculator/pricing-calculator-3.jpg',
       '/images/products/pricing-calculator/pricing-calculator-4.jpg',
+      '/images/products/pricing-calculator/pricing-calculator-5.jpg',
+      '/images/products/pricing-calculator/pricing-calculator-6.jpg',
+      '/images/products/pricing-calculator/pricing-calculator-7.jpg',
     ],
     video: '/videos/pricing-calculator-demo-2.mp4',
     features: [
@@ -1790,6 +1802,8 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/simple-bookkeeping/simple-bookkeeping-2.jpg',
       '/images/products/simple-bookkeeping/simple-bookkeeping-3.jpg',
       '/images/products/simple-bookkeeping/simple-bookkeeping-4.jpg',
+      '/images/products/simple-bookkeeping/simple-bookkeeping-5.jpg',
+      '/images/products/simple-bookkeeping/simple-bookkeeping-6.jpg',
     ],
     video: '/videos/simple-bookkeeping-demo-2.mp4',
     features: [
@@ -2968,6 +2982,7 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/aura-grounding-mixer/aura-grounding-mixer-2.jpg',
       '/images/products/aura-grounding-mixer/aura-grounding-mixer-3.jpg',
       '/images/products/aura-grounding-mixer/aura-grounding-mixer-4.jpg',
+      '/images/products/aura-grounding-mixer/aura-grounding-mixer-5.jpg',
     ],
     video: '/videos/aura-grounding-mixer-demo-2.mp4',
     sound: 'Brown noise, a cosmic hum and binaural tones, mixed live',
@@ -3311,6 +3326,12 @@ const ALL_PRODUCTS: Product[] = [
       '/images/products/vision-board-builder/vision-board-builder-2.jpg',
       '/images/products/vision-board-builder/vision-board-builder-3.jpg',
       '/images/products/vision-board-builder/vision-board-builder-4.jpg',
+      '/images/products/vision-board-builder/vision-board-builder-5.jpg',
+      '/images/products/vision-board-builder/vision-board-builder-6.jpg',
+      '/images/products/vision-board-builder/vision-board-builder-7.jpg',
+      '/images/products/vision-board-builder/vision-board-builder-8.jpg',
+      '/images/products/vision-board-builder/vision-board-builder-9.jpg',
+      '/images/products/vision-board-builder/vision-board-builder-10.jpg',
     ],
     video: '/videos/vision-board-builder-demo-2.mp4',
     features: [

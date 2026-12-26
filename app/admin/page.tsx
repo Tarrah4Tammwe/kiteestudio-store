@@ -1061,7 +1061,7 @@ const relOf = (path: string) => {
 // is opened up here; any other ZIP is one product's own delivery file, matched
 // by its file name ("Fidget-Tin-Delivery (1).zip" is Fidget Tin).
 const PACKED = /(^|\/)customer downloads?\/[^/]/i;
-const zipLabel = (name: string) => name.replace(/\.zip$/i, '').replace(/\s*\(\d+\)$/, '').replace(/[-_ ]*delivery$/i, '').replace(/[-_]+/g, ' ').trim() || name;
+const zipLabel = (name: string) => name.replace(/\.zip$/i, '').replace(/\s*\(\d+\)$/, '').replace(/[-_ ]*delivery([-_ ]*v\d+)?$/i, '').replace(/[-_]+/g, ' ').trim() || name;
 type Picked = { folder: string; rel: string; file: File };
 async function openZips(list: File[]): Promise<Picked[]> {
   const out: Picked[] = [];

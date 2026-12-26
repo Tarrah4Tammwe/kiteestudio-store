@@ -5,7 +5,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 import { IMAGES_BUCKET, ensureBuckets, safeFileName, sbAdmin } from '@/lib/adminData';
 import { EMAIL_FROM, SITE_URL } from '@/lib/mail';
 import { clean, esc, isEmail } from '@/lib/support';
-import { KINDS, emailButton, emailWrap, getOrder, newId, reviewToken, saveOrder, type CustomOrder } from '@/lib/customOrders';
+import { emailButton, emailWrap, getOrder, newId, reviewToken, saveOrder, type CustomOrder } from '@/lib/customOrders';
 import { canPortfolio, canReview, emptyShowcase, safeUrl } from '@/lib/showcase';
 
 export const dynamic = 'force-dynamic';
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     if (!isEmail(email)) return NextResponse.json({ error: 'Check their email address.' }, { status: 400 });
     const now = new Date().toISOString();
     const o: CustomOrder = {
-      id: newId(), name, email, kind: KINDS.includes(body.kind) ? body.kind : 'Website',
+      id: newId(), name, email, kind: clean(body.kind, 60) || 'Website and back office platform',
       budget: 'Added by you', timeline: 'Finished', link: '', description: '', files: [],
       stage: 'delivered', createdAt: now, updatedAt: now, messages: [],
       quote: null, deposit: null, balance: null, note: '', showcase: emptyShowcase(),
@@ -51,6 +51,13 @@ export async function POST(req: NextRequest) {
   let warning: string | undefined;
 
   switch (body.action) {
+    case 'kind': {
+      const kind = clean(body.kind, 60);
+      if (!kind) return NextResponse.json({ error: 'Type what kind of project it is.' }, { status: 400 });
+      o.kind = kind;
+      await saveOrder(o, stillWaiting(o));
+      return NextResponse.json({ showcase: s, kind });
+    }
     case 'upload': {
       const name = safeFileName(String(body.filename || 'picture'));
       if (!/\.(jpe?g|png|webp)$/i.test(name)) return NextResponse.json({ error: 'Pictures must be JPG, PNG or WebP.' }, { status: 400 });

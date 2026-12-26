@@ -4,7 +4,7 @@ wipe(); BOX=(-190,-372,190,24); EYES=(-96,-304,96,-176); co=sys.argv[1]
 body_f=union(ell((0,.2,.72),(.9,.78,.76)),(ell((0,-.03,1.3),(.6,.56,.8)),.35),(mir(ell((.66,0,.52),(.42,.62,.52),rot(0,0,-14))),.12),
   (mir(tube([(.31,-.3,1.3),(.29,-.55,.75),(.27,-.68,.2)],[.24,.185,.165])),.1),(mir(ell((.27,-.82,.14),(.215,.28,.155))),.06),(mir(ell((.76,-.7,.13),(.25,.38,.145),rot(0,0,16))),.08))
 body=Shape(body_f,(-1.5,-1.4,-.1),(1.5,1.3,2.3))
-c0=(.285,-.49,2.5); er=.165
+c0=(.285,-.425,2.5); er=.162
 head_u=union(ell((0,.08,2.42),(.68,.66,.62)),(mir(ell((.3,-.25,2.18),(.36,.38,.3))),.2),(ell((0,-.62,2.2),(.27,.4,.2)),.12),(mir(ell((.13,-.82,2.12),(.17,.2,.16))),.08),(ell((0,-.7,1.98),(.17,.22,.09)),.07),(mir(ell((.27,-.5,2.72),(.13,.1,.07))),.08))
 head_f=cut(head_u,mir(ell(c0,(er*1.02,)*3)),.05)
 head=Shape(head_f,(-1.1,-1.35,1.5),(1.1,1,3.2),.025)
@@ -42,7 +42,7 @@ O={}; g=hexc('#888')
 O['bs']=mesh(body.v,body.t,'body',skin,g); O['b']=strands(B,'body',F,g,.0078); O['ts']=mesh(tail.v,tail.t,'tail',skin,g); O['t']=strands(T,'tail',F,g,.0075)
 O['hs']=mesh(head.v,head.t,'head',skin,g); O['h']=strands(H,'head',F,g,.0062); O['es']=mesh(ears.v,ears.t,'head',skin,g); O['e']=strands(Q,'head',F,g,.0066)
 gl=mat('eye',attr=1,rough=.08,coat=1,coatr=.02,spec=.6); dark=mat('dark',color=hexc('#1c0f10'),rough=.45); black=mat('nose',color=hexc('#1B1417' if co!='chocolate' else '#3A1F17'),rough=.3,coat=.5,coatr=.2,bump=('noise',70,.25))
-LIDS=eyes(head_u,c0,er,eyecol(*irs[co],.7,1,None,.98),12,skin,F,gl,dark,flow_h,length=.055,lidline='#D9CBE0' if co in('black',) else None)
+LIDS=eyes(head_u,c0,er,eyecol(*irs[co],.86,1,None,.98),18,skin,F,gl,dark,flow_h,length=.06,droop=.8,tilt=-.05,low=.6,rim=0,lidline='#D9CBE0' if co in('black',) else None)
 nz=Shape(cut(union(ell((0,-1.0,2.33),(.15,.12,.095)),(ell((0,-1.03,2.27),(.07,.09,.07)),.05),k=.04),mir(ell((.075,-1.12,2.31),(.03,.05,.025))),.02),(-.25,-1.25,2.1),(.25,-.8,2.55),.01); mesh(nz.v,nz.t,'head',black)
 wire([(0,-1.075,2.2),(0,-1.06,2.13),(0,-1.03,2.08)],[.01,.01],'awake',dark,0); wire([(0,-1.075,2.2),(0,-1.06,2.13),(0,-1.03,2.08)],[.01,.01],'asleep',dark,0)
 for s in(1,-1):

@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { sbAdmin } from './adminData';
-import { pictureFor } from './pickPictures';
+import { pictureFor, siteLook } from './pickPictures';
 import type { Pick } from './shelf';
 
 // Server side of The Shelf, in the site_settings key/value table (no migration):
@@ -46,10 +46,10 @@ export async function allPicks(): Promise<Pick[]> {
   return data?.value ? JSON.parse(data.value) : FIRST_PICKS;
 }
 
-/** What the shop shows: live, with a line in Tarrah's own words, and its real picture where there is one. */
+/** What the shop shows: live, with a line in Tarrah's own words, and its real cover, or the website's own colours and logo. */
 export async function livePicks(): Promise<Pick[]> {
   const all = await allPicks().catch(() => FIRST_PICKS);
-  return Promise.all(all.filter(p => p.live && p.note.trim()).map(async p => ({ ...p, picture: await pictureFor(p) })));
+  return Promise.all(all.filter(p => p.live && p.note.trim()).map(async p => (p.kind === 'book' ? { ...p, picture: await pictureFor(p) } : { ...p, site: await siteLook(p) })));
 }
 
 export async function savePicks(picks: Pick[]) {

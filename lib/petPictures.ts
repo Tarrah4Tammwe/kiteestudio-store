@@ -30,9 +30,9 @@ export const PET_LAYERS: Record<string, Record<string, readonly [number, number,
   },
   'cat': {
     'asleep': [-86.2,
-      -300.8,
-      172.5,
-      104.4
+      -299.5,
+      171.9,
+      101.9
     ],
     'body': [-115.6,
       -214.5,
@@ -40,9 +40,9 @@ export const PET_LAYERS: Record<string, Record<string, readonly [number, number,
       228.8
     ],
     'happy': [-86.2,
-      -300.8,
-      172.5,
-      104.4
+      -299.5,
+      171.9,
+      101.9
     ],
     'head': [-105.6,
       -342.6,
@@ -52,9 +52,9 @@ export const PET_LAYERS: Record<string, Record<string, readonly [number, number,
   },
   'dog': {
     'asleep': [-96.2,
-      -304.5,
-      192.5,
-      125.0
+      -303.9,
+      191.9,
+      124.4
     ],
     'body': [-115.0,
       -217.0,
@@ -62,14 +62,14 @@ export const PET_LAYERS: Record<string, Record<string, readonly [number, number,
       228.8
     ],
     'happy': [-96.2,
-      -304.5,
-      192.5,
-      130.6
+      -303.9,
+      191.9,
+      128.1
     ],
     'head': [-105.6,
-      -309.5,
-      208.1,
-      130.0
+      -310.1,
+      211.9,
+      131.2
     ],
     'tail': [50.0,
       -173.9,
@@ -94,9 +94,9 @@ export const PET_LAYERS: Record<string, Record<string, readonly [number, number,
       130.0
     ],
     'head': [-107.5,
-      -334.0,
-      215.0,
-      166.5
+      -335.0,
+      215.5,
+      167.5
     ],
     'tail': [120.5,
       -133.0,
@@ -105,9 +105,9 @@ export const PET_LAYERS: Record<string, Record<string, readonly [number, number,
     ]
   },
   'chicken': {
-    'asleep': [-55.5,
+    'asleep': [-56.0,
       -280.0,
-      111.5,
+      112.0,
       66.0
     ],
     'body': [-148.0,
@@ -115,15 +115,15 @@ export const PET_LAYERS: Record<string, Record<string, readonly [number, number,
       296.5,
       268.0
     ],
-    'happy': [-55.5,
+    'happy': [-56.0,
       -280.0,
-      111.5,
+      112.0,
       66.0
     ],
-    'head': [-55.5,
+    'head': [-56.0,
       -346.0,
-      111.0,
-      158.5
+      112.0,
+      160.5
     ],
     'tail': [57.0,
       -252.0,

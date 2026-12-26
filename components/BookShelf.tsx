@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import Cover, { COLOURS, useReal, type OnShelf } from './ShelfArt';
 
 const LINE = 19;      // letters of a name that fit down one line of a spine
@@ -8,13 +8,15 @@ const seed = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0))
 /** The part of a name that goes down the spine: "Low Spoon Days: a printable kit" is "Low Spoon Days". */
 const short = (name: string) => { const cut = name.split(/(?<=\?)\s|:\s/)[0]; return cut.length > 8 ? cut : name; };
 
-/** A book on the shelf: turned to show its real cover where there is one, else spine out. */
-function Spine({ i, n, title, pick }: { i: OnShelf; n: number; title: string; pick: () => void }) {
+/** A book on the shelf: turned to show its real cover where there is one, else spine out. A link’s spine is in the website’s own colours, with its logo at the foot. */
+function Spine({ i, colour, title, pick }: { i: OnShelf; colour: string; title: string; pick: () => void }) {
   const h = seed(i.id), lines = Math.min(3, Math.ceil(title.length / LINE)), real = useReal(i.picture);
   const button = { type: 'button' as const, 'aria-expanded': false, 'aria-label': `${i.name}. ${i.type}${i.ad ? '. Ad' : ''}`, onClick: pick };
   // eslint-disable-next-line @next/next/no-img-element
-  if (real.src) return <button {...button} className="bk-real"><img ref={real.ref} className={`sh-real${i.kind === 'Book' ? '' : ' is-wide'}`} src={real.src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={real.onError} />{i.kind !== 'Book' && <small>{title}</small>}{i.ad && <b className="bk-ad">Ad</b>}</button>;
-  return <button {...button} className={`bk-spine is-${h % 4}`} style={{ width: 28 + lines * 21, height: 200 + (h % 5) * 9, backgroundColor: COLOURS[(h + n) % COLOURS.length] }}><span>{title}</span><small>{i.ad ? 'Ad' : i.kind}</small></button>;
+  if (real.src) return <button {...button} className="bk-real"><img ref={real.ref} className="sh-real" src={real.src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={real.onError} />{i.ad && <b className="bk-ad">Ad</b>}</button>;
+  // eslint-disable-next-line @next/next/no-img-element
+  if (i.site) return <button {...button} className={`bk-spine is-site${i.site.dark ? ' is-dark' : ''}`} style={{ width: Math.max(58, 28 + lines * 21), height: 212 + (h % 4) * 9, '--from': i.site.from, '--to': i.site.to } as CSSProperties}><span>{title}</span><img src={i.site.logo} alt="" width={40} height={40} /><small>{i.ad ? 'Ad' : i.kind}</small></button>;
+  return <button {...button} className={`bk-spine is-${h % 4}`} style={{ width: 28 + lines * 21, height: 200 + (h % 5) * 9, backgroundColor: colour }}><span>{title}</span><small>{i.ad ? 'Ad' : i.kind}</small></button>;
 }
 
 /** A row of books, spines out. Tap one and it comes off the shelf, face on, with what it is and the way in. */
@@ -32,14 +34,15 @@ export default function BookShelf({ name, items, action, end, empty }: { name: s
     };
     look(); const w = new ResizeObserver(look); w.observe(ul); return () => w.disconnect();
   }, [end, items.length, out]);
+  const first = seed(name) % COLOURS.length;   // steps of three from here, so neighbours never match
   return (
     <ul className="bk" aria-label={name} ref={row}>
       {items.map((i, n) => {
-        const colour = COLOURS[(seed(i.id) + n) % COLOURS.length], on = i.id === out;
+        const colour = COLOURS[(first + n * 3) % COLOURS.length], on = i.id === out;
         const go = { className: 'bk-go', children: i.file ? 'Get it' : i.external ? 'Open it ↗' : i.kind === 'Guide' ? 'Read it' : 'Open it' };
         return (
           <li key={i.id} className={on ? 'is-out' : ''}>
-            {!on && <Spine i={i} n={n} title={short(i.name)} pick={() => setOpen(i.id)} />}
+            {!on && <Spine i={i} colour={colour} title={short(i.name)} pick={() => setOpen(i.id)} />}
             {/* Always in the page, so search engines and people without JavaScript can read every one. */}
             <div className="bk-out" hidden={!on}>
               <span className="bk-face" aria-hidden="true"><Cover item={i} colour={colour} /></span>

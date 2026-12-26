@@ -4,11 +4,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ShelfBrowse, { type ShelfRow } from '@/components/ShelfBrowse';
 import Bookend from '@/components/room/Bookend';
-import MadeFor from '@/components/MadeFor';
 import ShelfWish from '@/components/ShelfWish';
 import CommitteeJoin from '@/components/CommitteeJoin';
 import { getFreebie } from '@/lib/freebies';
 import { publishedGuides } from '@/lib/guides';
+import { PEOPLE, personPath } from '@/lib/people';
+import { freebieOnShelf, guideOnShelf, shelfFor, toolOnShelf } from '@/lib/personShelf';
 import { OFFICIAL_STARTS, SHELVES, TOOLS, pickOnShelf } from '@/lib/shelf';
 import { livePicks } from '@/lib/shelfStore';
 import { share, SITE } from '@/lib/seo';
@@ -34,16 +35,24 @@ export default async function ShelfPage() {
   const rows: ShelfRow[] = SHELVES.map((s, n) => ({
     id: s.id, name: s.name, line: s.line,
     items: [
-      ...TOOLS.filter(t => t.shelf === s.id).map(t => ({ id: t.id, name: t.name, kind: 'Tool', type: 'Free tool', line: t.line, href: t.href, cover: t.cover, face: t.face })),
-      ...s.freebies.map(getFreebie).filter(f => !!f).map(f => ({ id: f.id, name: f.title, kind: 'Print', type: 'Free printable, by email', line: f.short, href: `/free/${f.id}`, cover: f.cover })),
+      // Tarrah’s picks go near the front: real covers and well-known colours catch the eye first.
+      ...TOOLS.filter(t => t.shelf === s.id).slice(0, 2).map(toolOnShelf),
       ...picks.filter(p => p.shelf === s.id).map(pickOnShelf),
-      ...guides.filter(g => s.guideGroups.includes(g.group)).map(g => ({ id: `guide-${g.slug}`, name: g.title, kind: 'Guide', type: 'Guide', line: g.description, href: `/guides/${g.slug}` })),
+      ...TOOLS.filter(t => t.shelf === s.id).slice(2).map(toolOnShelf),
+      ...s.freebies.map(getFreebie).filter(f => !!f).map(freebieOnShelf),
+      ...guides.filter(g => s.guideGroups.includes(g.group)).map(guideOnShelf),
     ],
     end: <Bookend pet={ends[n % ends.length]} coats={{}} quilt={null} />,
     official: s.id === 'business' ? OFFICIAL_STARTS : undefined,
   }));
 
-  const own = rows.flatMap(r => r.items.filter(i => i.href && !('external' in i && i.external)));
+  // The same books, put together for one kind of person.
+  const people: ShelfRow[] = PEOPLE.map((p, n) => ({
+    id: p.id, name: p.name, line: p.says, items: shelfFor(p, picks, guides), page: personPath(p.id),
+    end: <Bookend pet={ends[n % ends.length]} coats={{}} quilt={null} />,
+  }));
+
+  const own = rows.flatMap(r => r.items.filter(i => i.href && !i.external));
   const jsonLd = [
     {
       '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'The Shelf', url: `${SITE}/shelf`, description: DESC,
@@ -65,9 +74,7 @@ export default async function ShelfPage() {
         <h1>The Shelf</h1>
         <p>Free tools, guides, books and links for AuDHD brains and people starting something of their own. Take what you need. No account needed.</p>
       </header>
-      <MadeFor title="Which one’s you today?" line="Every door has something free behind it that was made for exactly that." />
-      <h2 className="container sh-all">Or browse the whole bookcase</h2>
-      <ShelfBrowse rows={rows} />
+      <ShelfBrowse rows={rows} people={people} />
       <section className="container sh-two" id="wish">
         <div>
           <h2>What do you wish existed?</h2>

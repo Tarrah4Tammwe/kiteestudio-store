@@ -5,7 +5,7 @@ body_f=union(ell((0,.2,.8),(1.2,.95,.9)),(ell((0,-.05,1.3),(.82,.7,.72)),.3),(mi
   (mir(cap((.4,-.5,1.1),(.38,-.8,.3),.25,.19)),.12),(mir(ell((.88,-.66,.24),(.26,.42,.22),rot(0,0,14))),.1))
 hoof_f=mir(union(cut(ell((.38,-.86,.13),(.2,.23,.17)),cap((.38,-1.12,-.05),(.38,-1.05,.3),.03,.02),.02),cut(ell((.9,-1.04,.13),(.21,.2,.16)),cap((.93,-1.28,-.05),(.93,-1.2,.3),.03,.02),.02),k=.01))
 body=Shape(body_f,(-1.6,-1.4,-.1),(1.6,1.4,2.3)); hoof=Shape(hoof_f,(-1.3,-1.4,-.1),(1.3,-.5,.5),.018)
-c0=(.44,-.62,2.52); er=.15
+c0=(.42,-.565,2.52); er=.168
 head_u=union(ell((0,.05,2.42),(.92,.76,.74)),(mir(ell((.46,-.3,2.14),(.4,.42,.34))),.22),(cap((0,-.55,2.26),(0,-1.0,2.24),.37,.33,(1.1,1,.86)),.16),(ell((0,-.6,1.9),(.26,.26,.14)),.12))
 disc=ell((0,-1.03,2.25),(.4,.12,.31)); head_u=union(head_u,(disc,.05)); nos=mir(ell((.135,-1.17,2.25),(.06,.13,.1)))
 head_u=cut(head_u,nos,.04); head_f=cut(head_u,mir(ell(c0,(er*1.02,)*3)),.05)
@@ -43,7 +43,7 @@ O['bs']=mesh(body.v,body.t,'body',skin,g); O['b']=strands(B,'body',F,g,.0036); O
 O['hs']=mesh(head.v,head.t,'head',skin,g); O['h']=strands(H,'head',F,g,.0032); O['es']=mesh(ears.v,ears.t,'head',skin,g); O['e']=strands(Q,'head',F,g,.003); O['u']=strands(U,'head',F,g,.006)
 hf=mat('hoof',color=hexc(C[co][3]),rough=.35,coat=.3,coatr=.3,bump=('noise',30,.2)); mesh(hoof.v,hoof.t,'body',hf)
 gl=mat('eye',attr=1,rough=.08,coat=1,coatr=.02,spec=.6); dark=mat('dark',color=hexc('#2a1216'),rough=.45)
-LIDS=eyes(head_u,c0,er,eyecol('#5A3420' if co!='belted' else '#6F93B0','#1d0c06',.76,1,None,.98),10,skin,None,gl,dark,flow_h,length=.0,lidline='#D9CBE0' if co in('black','belted') else None,line='#2a1216',puff=.8)
+LIDS=eyes(head_u,c0,er,eyecol('#5A3420' if co!='belted' else '#6F93B0','#1d0c06',.87,1,None,.98),18,skin,None,gl,dark,flow_h,length=.0,droop=.8,tilt=-.03,low=.6,rim=0,lidline='#D9CBE0' if co in('black','belted') else None,line='#2a1216',puff=.8)
 for s in(1,-1):
     wire([onto(head_f,s*x,z)+A(0,-.004,0) for x,z in((.02,1.93),(.16,1.925),(.3,1.97),(.4,2.06))],[.013,.014,.012,.004],'awake',dark,0); wire([onto(head_f,s*x,z)+A(0,-.004,0) for x,z in((.02,1.93),(.16,1.925),(.3,1.97),(.4,2.06))],[.013,.014,.012,.004],'asleep',dark,0)
     lash=[onto(head_f,s*(c0[0]+dx),c0[2]+er*.86+dz) for dx,dz in((.05,0),(.1,-.02))]

@@ -2,19 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import BookShelf from '@/components/BookShelf';
-import MadeFor from '@/components/MadeFor';
 import PeopleTool from '@/components/PeopleTool';
 import ProductCard from '@/components/ProductCard';
-import type { OnShelf } from '@/components/ShelfArt';
 import { sectionLabel } from '@/lib/catalog';
 import { COMMITTEE_NAME } from '@/lib/committee';
 import { getLiveProducts } from '@/lib/db';
-import { getFreebie } from '@/lib/freebies';
 import { publishedGuides } from '@/lib/guides';
 import { PEOPLE, personPath } from '@/lib/people';
 import { PEOPLE_TOOLS } from '@/lib/peopleTools';
+import { shelfFor } from '@/lib/personShelf';
 import { share, SITE } from '@/lib/seo';
-import { TOOLS, pickOnShelf } from '@/lib/shelf';
 import { livePicks } from '@/lib/shelfStore';
 import { recommend } from '@/lib/suggest';
 import '../../shelf.css';
@@ -43,17 +40,7 @@ export default async function MadeForPage({ params }: Props) {
   const p = PEOPLE.find(x => x.id === who);
   if (!p) notFound();
   const [all, picks] = await Promise.all([getLiveProducts(), livePicks()]);
-  const guides = publishedGuides();
-
-  const free: OnShelf[] = [
-    ...picks.filter(k => k.people?.includes(p.id)).map(pickOnShelf),
-    ...p.free.map((id): OnShelf | null => {
-      const t = TOOLS.find(x => x.id === id), f = getFreebie(id);
-      if (t) return { id: t.id, name: t.name, kind: 'Tool', type: 'Free tool', line: t.line, href: t.href, cover: t.cover, face: t.face };
-      return f ? { id: f.id, name: f.title, kind: 'Print', type: 'Free printable, by email', line: f.short, href: `/free/${f.id}`, cover: f.cover } : null;
-    }).filter(x => !!x),
-    ...p.guides.map(slug => guides.find(g => g.slug === slug)).filter(g => !!g).map((g): OnShelf => ({ id: `guide-${g.slug}`, name: g.title, kind: 'Guide', type: 'Guide', line: g.description, href: `/guides/${g.slug}` })),
-  ];
+  const free = shelfFor(p, picks, publishedGuides()).filter(i => i.href !== personPath(p.id));
   const live = all.filter(x => x.status === 'live');
   const shop = recommend({ needs: p.needs }, live, 4).map(k => ({ why: k.why, product: live.find(x => x.slug === k.slug)! }));
 
@@ -78,16 +65,9 @@ export default async function MadeForPage({ params }: Props) {
     <div className="sh-page ff">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <header className="container ff-head">
-        <div>
-          <nav className="ff-bc" aria-label="Breadcrumb"><Link href="/shelf">The Shelf</Link> › {p.name}</nav>
-          <h1>{p.h1}</h1>
-          <p className="sh-lead">{p.lead}</p>
-        </div>
-        <figure>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/shelf/for/${p.id}.webp`} alt="" width={1200} height={800} fetchPriority="high" />
-          <figcaption>{p.says}</figcaption>
-        </figure>
+        <nav className="ff-bc" aria-label="Breadcrumb"><Link href="/shelf">The Shelf</Link> › {p.name}</nav>
+        <h1>{p.h1}</h1>
+        <p className="sh-lead">{p.lead}</p>
       </header>
 
       <section className="container" aria-label={p.tool}>
@@ -129,7 +109,10 @@ export default async function MadeForPage({ params }: Props) {
         <div>{p.faq.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
       </section>
 
-      <div className="ff-gap"><MadeFor not={p.id} title="Know somebody who’d want one of these?" /></div>
+      <nav className="container ff-gap" aria-labelledby="ff-others">
+        <h2 id="ff-others">Know somebody who’d want one of these?</h2>
+        <ul className="ff-others">{PEOPLE.filter(x => x.id !== p.id).map(x => <li key={x.id}><Link href={personPath(x.id)}><b>{x.name}</b> {x.tool}</Link></li>)}</ul>
+      </nav>
       <p className="container ff-join">New free things land here as we make them. <Link href="/shelf#join">Join the {COMMITTEE_NAME}</Link> and they come to you, with a room of your own and a pet to run it.</p>
     </div>
   );

@@ -4,7 +4,7 @@ wipe(); BOX=(-190,-372,190,24); EYES=(-62,-280,62,-214); co=sys.argv[1]
 C=dict(russet=('#C96F33','#8E3F18','#E39A52','#4A1F10'),white=('#FFFDFA','#F0E6E0','#FFFFFF','#E6DAD4'),black=('#2C2834','#1B1822','#3C3A4A','#1E5F63'),gold=('#EDB04C','#C67C26','#F8D184','#8A5216'),speckled=('#F1ECEC','#B9B1BA','#FFFFFF','#3D3745'))
 A_,B_,W_,D_=map(hexc,C[co])
 body_f=union(ell((0,.2,.86),(1.28,1.1,.86)),(cap((0,-.1,1.2),(0,-.14,2.2),.78,.42),.3)); body=Shape(body_f,(-1.5,-1.3,-.1),(1.5,1.5,2.7))
-c0=(.27,-.46,2.6); er=.125
+c0=(.26,-.435,2.6); er=.132
 head_u=union(ell((0,-.1,2.52),(.52,.5,.5)),(cap((0,-.1,1.75),(0,-.1,2.3),.52,.44),.15)); head_f=cut(head_u,mir(ell(c0,(er*1.02,)*3)),.03); head=Shape(head_f,(-.8,-.9,1.2),(.8,.8,3.2),.022)
 wing_f=mir(ell((1.1,-.12,.98),(.26,.62,.6),rot(10,0,-20))); wing=Shape(wing_f,(-1.6,-1,.3),(1.6,.8,1.7),.03)
 P=mat('plume',attr=1,rough=.78,sheen=.5,spec=.12); skin=mat('skin',attr=1,rough=.7)
@@ -36,7 +36,7 @@ up=lambda p: np.maximum(cap((0,-.5,2.46),(0,-.9,2.36),.15,.015,(1.05,1,.85))(p),
 for f in(up,lo): m=Shape(f,(-.25,-1,2.1),(.25,-.3,2.75),.009); mesh(m.v,m.t,'head',beak)
 gl=mat('eye',attr=1,rough=.08,coat=1,coatr=.02,spec=.6); dark=mat('dark',color=hexc('#1c0a0a'),rough=.45)
 def flow_h(p): return down(p)
-L=eyes(head_u,c0,er,eyecol('#C8742A','#4A1E08',.68,1,None,.98),14,redskin,None,gl,dark,flow_h,length=.012,line='#1c0a0a',puff=.9,droop=0,hood=.02,rim=.7)
+L=eyes(head_u,c0,er,eyecol('#C8742A','#4A1E08',.76,1,None,.98),14,redskin,None,gl,dark,flow_h,length=.012,line='#1c0a0a',puff=.9,droop=.9,tilt=-.02,low=.78,hood=.018,rim=0,inn=.62)
 for o,_ in L: o['layer']='none'
 # tail plumes
 r=np.radians(np.linspace(-20,64,9)); base=np.stack([.95+.05*np.arange(9)/9,np.full(9,.7),1.0+0*r],-1); 

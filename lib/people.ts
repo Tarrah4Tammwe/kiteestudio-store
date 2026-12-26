@@ -5,11 +5,11 @@
 // guide comes out or a product goes on sale. A guide shows from the day it's published.
 //
 // To add someone: a line here, their tool in lib/peopleTools.ts, a line in TOOLS
-// (lib/shelf.ts), and two pictures in public/shelf/for (docs/room-photos.md says where from).
+// (lib/shelf.ts).
 
 export type Person = {
   id: string; name: string;
-  /** What they'd say, on their door. */
+  /** What they'd say, on their shelf. */
   says: string;
   h1: string; lead: string; seoTitle: string; seoDescription: string;
   /** Their tool: what it's called, and one line on it. */

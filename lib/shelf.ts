@@ -35,19 +35,23 @@ export const TOOLS: ShelfTool[] = [
   { id: 'money-words', shelf: 'life', for: ['everyday', 'nd'], name: 'Money, in Words', line: 'Ask for more time, a refund, or the money you’re owed, without ringing anyone.', href: '/shelf/for/money', face: ['Need more time', 'You owe me', 'Write it'] },
 ];
 
+/** What a link's book is bound in: the website's own colours and logo. */
+export type Site = { from: string; to: string; dark: boolean /* dark ink, for a light cover */; logo: string };
+
 export type Pick = {
   id: string; shelf: ShelfId; kind: 'book' | 'link';
   title: string; by: string;       // author, or what kind of site it is
   url: string;                     // https only; may be empty for a book
   note: string;                    // Tarrah's own words. Needed before it can go live.
   live: boolean;
-  picture?: string;                // the real cover, or the site’s own share picture (https)
+  picture?: string;                // a book's real cover, or a link's logo (https)
+  site?: Site;                     // worked out for links as they go on the shelf, never saved
   people?: string[];               // also on these people’s pages (lib/people.ts)
   ad?: boolean;                    // an earning link: always labelled “Ad” before anyone taps it
 };
 
 /** A book or link, as it stands on a shelf. */
-export const pickOnShelf = (p: Pick) => ({ id: p.id, name: p.title, by: p.by, kind: p.kind === 'book' ? 'Book' : 'Link', type: p.kind === 'book' ? `Tarrah’s pick · by ${p.by}` : `Tarrah’s pick · ${p.by}`, line: p.note, href: p.url || undefined, external: true, picture: p.picture, ad: p.ad });
+export const pickOnShelf = (p: Pick) => ({ id: p.id, name: p.title, by: p.by, kind: p.kind === 'book' ? 'Book' : 'Link', type: p.kind === 'book' ? `Tarrah’s pick · by ${p.by}` : `Tarrah’s pick · ${p.by}`, line: p.note, href: p.url || undefined, external: true, picture: p.kind === 'book' ? p.picture : undefined, site: p.site, ad: p.ad });
 
 // Official pages, listed as facts rather than as recommendations.
 export const OFFICIAL_STARTS = [

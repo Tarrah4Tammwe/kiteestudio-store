@@ -4,7 +4,7 @@ wipe(); BOX=(-190,-372,190,24); EYES=(-86,-300,86,-198)
 body_f=union(ell((0,.2,.72),(.92,.8,.78)),(ell((0,-.02,1.3),(.56,.54,.8)),.35),(mir(ell((.66,0,.52),(.44,.62,.54),rot(0,0,-14))),.12),
   (mir(tube([(.27,-.3,1.3),(.25,-.55,.75),(.22,-.68,.2)],[.22,.165,.14])),.1),(mir(ell((.22,-.8,.13),(.185,.25,.14))),.06),(mir(ell((.68,-.7,.12),(.23,.36,.13),rot(0,0,14))),.08))
 body=Shape(body_f,(-1.4,-1.4,-.1),(1.4,1.3,2.3))
-c0=(.31,-.5,2.4); er=.185
+c0=(.31,-.435,2.4); er=.195
 head_u=union(ell((0,.05,2.36),(.76,.68,.62)),(mir(ell((.4,-.28,2.14),(.36,.38,.3))),.2),(mir(ell((.135,-.68,2.11),(.19,.16,.14))),.07),(ell((0,-.62,2.27),(.17,.24,.16)),.14),(ell((0,-.62,1.98),(.15,.14,.1)),.08))
 head_f=cut(head_u,mir(ell(c0,(er*1.02,)*3)),.05)
 head=Shape(head_f,(-1.15,-1.1,1.5),(1.15,1,3.1),.025)
@@ -56,7 +56,7 @@ O['bs']=mesh(body.v,body.t,'body',skin,g); O['b']=strands(B,'body',F,g,.0078); O
 O['hs']=mesh(head.v,head.t,'head',skin,g); O['h']=strands(H,'head',F,g,.0062); O['es']=mesh(ears.v,ears.t,'head',skin,g); O['e']=strands(Q,'head',F,g,.0058)
 gl=mat('eye',attr=1,rough=.08,coat=1,coatr=.02,spec=.6); dark=mat('dark',color=hexc('#1c0f10'),rough=.45); pink=mat('nose',color=hexc('#DD8088'),rough=.42,sss=.4,sssr=(.3,.1,.08),ssss=.08,coat=.25,coatr=.3,bump=('noise',60,.15))
 co=sys.argv[1]
-LIDS=eyes(head_u,c0,er,eyecol(*eyesof[co],.74,.9,None,.98),14,skin,F,gl,dark,flow_h,length=.06,lidline='#D9CBE0' if co in('black',) else None)
+LIDS=eyes(head_u,c0,er,eyecol(*eyesof[co],.74,.9,None,.98),14,skin,F,gl,dark,flow_h,length=.065,droop=.88,tilt=.035,low=.74,rim=0,lidline='#D9CBE0' if co in('black',) else None)
 nz=Shape(union(ell((0,-.86,2.255),(.085,.05,.032)),(ell((0,-.862,2.215),(.04,.045,.036)),.04),k=.04),(-.2,-1.05,2.1),(.2,-.65,2.4),.008); mesh(nz.v,nz.t,'head',pink)
 wire([(0,-.885,2.19),(0,-.885,2.14),(0,-.87,2.1)],[.009,.009],'head',dark,0)
 for s in(1,-1): wire([(0,-.872,2.105),(s*.075,-.885,2.05),(s*.17,-.845,2.03),(s*.24,-.78,2.06)],[.009,.01,.009,.004],'head',dark,0)

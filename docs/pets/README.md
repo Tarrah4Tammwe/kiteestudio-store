@@ -26,3 +26,7 @@ so all nine need to be there, or their places will be missing from the list. The
 kept here because they're big: the owner's project files have a copy (`members-room/pets-source/out`).
 
 Fur takes one to two minutes a colour. Skin, scales and feathers take 15 seconds or so.
+
+Eyes sit in the face, never on it: a lid above (`droop`), a lid below (`low`), no ring all the way
+round (`rim=0`), and a pupil that nearly fills the eye. If they look like marbles, move them back
+into the head first, then make `low` smaller, which brings the lower lid up.

@@ -199,7 +199,7 @@ def scene(box,px=200,ex=0.0):
 def onto(f,x,z,y0=-1.6,y1=.6):
     """Where a line going straight back from the viewer first meets a shape."""
     y=np.linspace(y0,y1,440); p=np.stack([0*y+x,y,0*y+z],-1); i=np.argmax(f(p)<0); return A(x,y[i],z)
-def eyes(uncut,c,er,look,yaw,skin,F,gl,dark,flow,length=.06,r0=.0066,n=26000,puff=.96,lash=1.0,line='#1c0f10',rim=1.0,both=True,ballr=(1,1,1),hood=.03,droop=.84,lidline=None,tilt=-.05):
+def eyes(uncut,c,er,look,yaw,skin,F,gl,dark,flow,length=.06,r0=.0066,n=26000,puff=.96,lash=1.0,line='#1c0f10',rim=1.0,both=True,ballr=(1,1,1),hood=.03,droop=.84,lidline=None,tilt=-.05,low=0,inn=.97):
     """Open eyes on the layer 'awake', shut ones on 'happy' and 'asleep'. Gives back the fur on the lids, to be coloured."""
     res=[]
     for s in((1,-1) if both else (1,)):
@@ -215,12 +215,12 @@ def eyes(uncut,c,er,look,yaw,skin,F,gl,dark,flow,length=.06,r0=.0066,n=26000,puf
         if F is not None: lp,ln,Lh=fur(lid,n,length if callable(length) else (lambda p:length+0*p[:,0]),flow,keep=near,lift=.4,clump=.5,wild=.2,clumps=.03)
         if droop:
             arc=lambda x: er*(droop*np.sqrt(np.clip(1-(x*.93)**2,0,1))+tilt*s*x)  # follows the eye; tilt above 0 lifts the outer corner
-            cutz=lambda p: (p-cc)@up-arc(((p-cc)@side)/er)
-            top=Shape(union(uncut,(ell(cc,(er*1.0,)*3),.1)),cc-g,cc+g,.012); kv=(np.linalg.norm(top.v-cc,axis=1)<er*1.4)&(cutz(top.v)>0); o=mesh(top.v,top.t[kv[top.t].all(1)],'awake',skin,hexc('#888')); res.append((o,top.v))
+            cutz=lambda p: np.maximum((p-cc)@up-arc(((p-cc)@side)/er), (-((p-cc)@up)-er*low*np.sqrt(np.clip(1-(((p-cc)@side)/er*.93)**2,0,1))) if low else -9)  # low: a lower lid, so the eye is an almond and not a ball
+            top=Shape(union(uncut,(ell(cc,(er*(1.05 if low else 1.0),)*3),.1)),cc-g*1.25,cc+g*1.25,.012); kv=(np.linalg.norm(top.v-cc,axis=1)<(er*1.05+.125 if low else er*1.4))&(cutz(top.v)>0); o=mesh(top.v,top.t[kv[top.t].all(1)],'awake',skin,hexc('#888')); res.append((o,top.v))
             if F is not None:
                 up_,un,Uh=fur(top,int(n*.8),lambda p:.75*length+0*p[:,0],flow,keep=lambda p:near(p)*(cutz(p)>0),lift=.4,clump=.45,wild=.18,clumps=.04); res.append((strands(Uh,'awake',F,hexc('#888'),r0),up_))
             q=[]
-            for x in np.linspace(-.97,.97,15): a_=cc+side*x*er+up*arc(x); q.append(onto(top.f,a_[0],a_[2])+f*.016)
+            for x in np.linspace(-(inn if s>0 else .97),(.97 if s>0 else inn),15): a_=cc+side*x*er+up*arc(x); q.append(onto(top.f,a_[0],a_[2])+f*.016)
             wire(q,[.008,hood*.9,hood,hood,hood,hood*.9,.008],'awake',dark,hexc(line),60)
         for st,u in(('happy',1),('asleep',-1)):
             o=mesh(lid.v,tt,st,skin,hexc('#888')); res.append((o,lid.v))
@@ -241,7 +241,7 @@ def render(path,show,cast=None,spp=48,pct=100,cutout=()):
 def wipe():
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.preferences.addon_enable(module='cycles')
 
-def out(pet,coat,box,eyes,spp=20,pct=80,states=('happy','asleep'),only=None,parts=(('tail',{'tail'},{'body','head'}),('body',{'body'},{'head','tail'}),('head',{'head','awake'},set()))):
+def out(pet,coat,box,eyes,spp=20,pct=int(os.environ.get('PCT',80)),states=('happy','asleep'),only=None,parts=(('tail',{'tail'},{'body','head'}),('body',{'body'},{'head','tail'}),('head',{'head','awake'},set()))):
     """Every picture one coat needs: tail, body and head apart, and the face with its eyes shut."""
     from PIL import Image
     d=f'/tmp/pets/out/{pet}'; os.makedirs(d,exist_ok=True); only=only or (os.environ.get('ONLY','').split() or None); s=bpy.context.scene; W,H=box[2]-box[0],box[3]-box[1]

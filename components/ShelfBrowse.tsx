@@ -6,7 +6,7 @@ import BookShelf from './BookShelf';
 import type { OnShelf } from './ShelfArt';
 import { keep, unkeep } from './keep';
 
-export type ShelfRow = { id: string; name: string; line: string; items: OnShelf[]; end?: ReactNode; official?: { place: string; name: string; url: string }[] };
+export type ShelfRow = { id: string; name: string; line: string; items: OnShelf[]; end?: ReactNode; /** Their own page, on a shelf put together for one kind of person. */ page?: string; official?: { place: string; name: string; url: string }[] };
 
 const KEY = 'kt-shelf';
 const onDevice = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } };
@@ -16,7 +16,7 @@ const saveOnDevice = (ids: string[]) => { try { localStorage.setItem(KEY, JSON.s
 // people without JavaScript see it all); the filters, opening a book and keeping
 // one are extras on top. What a member keeps goes in their drawer; anybody
 // else's stays on this device, and moves into the drawer once they join.
-export default function ShelfBrowse({ rows }: { rows: ShelfRow[] }) {
+export default function ShelfBrowse({ rows, people }: { rows: ShelfRow[]; people: ShelfRow[] }) {
   const [show, setShow] = useState('all');
   const [saved, setSaved] = useState<string[]>([]);
   const [member, setMember] = useState(false);
@@ -37,7 +37,7 @@ export default function ShelfBrowse({ rows }: { rows: ShelfRow[] }) {
   };
   const visible = show === 'saved'
     ? rows.map(r => ({ ...r, items: r.items.filter(i => saved.includes(i.id)), official: undefined })).filter(r => r.items.length)
-    : rows.filter(r => show === 'all' || r.id === show);
+    : show === 'all' ? rows : [...rows, ...people].filter(r => r.id === show);
   const filters = [{ id: 'all', name: 'Everything' }, ...rows, { id: 'saved', name: member ? 'In my drawer' : 'Saved' }];
   const button = (i: OnShelf) => {
     const on = saved.includes(i.id), words = member ? (on ? 'In my drawer' : 'Keep it') : on ? 'Saved' : 'Save';
@@ -46,9 +46,15 @@ export default function ShelfBrowse({ rows }: { rows: ShelfRow[] }) {
 
   return (
     <>
-      <div className="container sh-pills" role="group" aria-label="Choose a shelf">
-        {filters.map(f => <button key={f.id} type="button" aria-pressed={show === f.id} onClick={() => setShow(f.id)}>{f.name}</button>)}
-        {member && <Link href="/shelf/drawer" className="sh-todrawer">Go to my drawer</Link>}
+      <div className="container sh-pick">
+        <div className="sh-pills" role="group" aria-label="Choose a shelf">
+          {filters.map(f => <button key={f.id} type="button" aria-pressed={show === f.id} onClick={() => setShow(f.id)}>{f.name}</button>)}
+          {member && <Link href="/shelf/drawer" className="sh-todrawer">Go to my drawer</Link>}
+        </div>
+        <div className="sh-who-row" role="group" aria-labelledby="sh-who">
+          <span id="sh-who">Or a shelf for you:</span>
+          <div>{people.map(f => <button key={f.id} type="button" aria-pressed={show === f.id} onClick={() => setShow(show === f.id ? 'all' : f.id)}>{f.name}</button>)}</div>
+        </div>
       </div>
       <div className="sh-case"><div className="container">
         <p className="sh-small" role="status">{msg}</p>
@@ -57,7 +63,7 @@ export default function ShelfBrowse({ rows }: { rows: ShelfRow[] }) {
         {visible.map(r => (
           <section key={r.id} className="sh-shelf" id={r.id}>
             <h2>{r.name}</h2>
-            <p>{r.line}</p>
+            <p>{r.page ? <>“{r.line}” Everything free that fits. <Link href={r.page}>There’s a whole page for you, too</Link>.</> : r.line}</p>
             <BookShelf name={r.name} items={r.items} action={button} end={r.end} />
             {r.official && (
               <>

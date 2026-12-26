@@ -2172,9 +2172,38 @@ type SData = SDetails & {
 };
 const sDetails = (s: SDetails) => ({ title: s.title, summary: s.summary, url: s.url, anonTitle: s.anonTitle, anonSummary: s.anonSummary });
 
+// Any wording is allowed; the list is only a head start.
+const KIND_IDEAS = ['Website and back office platform', 'Website', 'Online shop', 'Booking system', 'Business app', 'Personal app'];
+function KindField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <Field label="Type of project" hint="Pick one, or type your own.">
+      <input required maxLength={60} list="kind-ideas" value={value} onChange={e => onChange(e.target.value)} onFocus={e => e.target.select()} />
+      <datalist id="kind-ideas">{KIND_IDEAS.map(k => <option key={k} value={k} />)}</datalist>
+    </Field>
+  );
+}
+
+function ProjectKind({ id, kind, run, onSaved }: { id: string; kind: string; run: Run; onSaved: (kind: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (draft === null) return <div><button type="button" className="bo-btn" style={{ minHeight: 0, padding: '4px 10px' }} onClick={() => setDraft(kind)}>Change type of project</button></div>;
+  return (
+    <form className="bo-row" style={{ alignItems: 'flex-end', marginTop: 8 }} onSubmit={async e => {
+      e.preventDefault(); setBusy(true);
+      const r = await run(() => api<{ kind: string }>('/api/admin/showcase', { method: 'POST', json: { id, action: 'kind', kind: draft } }), 'Type of project saved.');
+      setBusy(false);
+      if (r) { onSaved(r.kind); setDraft(null); }
+    }}>
+      <KindField value={draft} onChange={setDraft} />
+      <button className="bo-btn primary" disabled={busy}>{busy ? 'Saving…' : 'Save type'}</button>
+      <button type="button" className="bo-btn" onClick={() => setDraft(null)}>Cancel</button>
+    </form>
+  );
+}
+
 function AddFinishedProject({ go, run }: { go: Go; run: Run }) {
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ name: '', email: '', kind: 'Website' });
+  const [f, setF] = useState({ name: '', email: '', kind: 'Website and back office platform' });
   const [busy, setBusy] = useState(false);
   if (!open) return <div><button className="bo-btn" onClick={() => setOpen(true)}>Add a finished project</button></div>;
   return (
@@ -2189,7 +2218,7 @@ function AddFinishedProject({ go, run }: { go: Go; run: Run }) {
       <div className="bo-grid2">
         <Field label="Their name"><input required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
         <Field label="Their email"><input type="email" required value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></Field>
-        <Field label="What you built"><select value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}>{['Website', 'Online shop', 'Business app', 'Personal app', 'Something else'].map(k => <option key={k}>{k}</option>)}</select></Field>
+        <KindField value={f.kind} onChange={kind => setF({ ...f, kind })} />
       </div>
       <div className="bo-row"><button className="bo-btn primary" disabled={busy}>{busy ? 'Adding…' : 'Add project'}</button><button type="button" className="bo-btn" onClick={() => setOpen(false)}>Cancel</button></div>
     </form>
@@ -2366,6 +2395,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
           <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px', border: 0, background: 'none' }} onClick={() => go({ name: 'custom' })}>← All custom orders</button>
           <h1>{o.name} · {o.kind}</h1>
           <div className="bo-muted">{o.email} · {o.budget} · {o.timeline} · sent {ago(o.createdAt)}</div>
+          <ProjectKind id={id} kind={o.kind} run={run} onSaved={kind => setO(prev => (prev ? { ...prev, kind } : prev))} />
           {o.referral && <div style={{ marginTop: 6 }}><span className="bo-tag soon">Referred by {o.referral.by} · {o.referral.pct ? `${o.referral.pct}% off` : 'January offer instead of 5%'}</span></div>}
         </div>
         <div className="bo-row">

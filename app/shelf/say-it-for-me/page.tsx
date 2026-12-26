@@ -17,7 +17,7 @@ const TOOL: ToolPage = {
     { q: 'Is it rude to send a short, direct message?', a: 'No. A clear message is easy to answer. The direct versions here still say thank you where it matters.' },
     { q: 'Is anything I type saved?', a: 'No. The name you type stays in your browser and is never sent to us.' },
   ],
-  next: { slug: 'audhd-relationships-playbook', title: 'Need words for the people closest to you?', line: 'The AuDHD Relationships Playbook helps with the bigger conversations, at your own pace.' },
+  next: { slug: 'audhd-relationships-playbook', title: 'Need words for the people closest to you?', line: 'Help with the bigger conversations, at your own pace.' },
 };
 export const metadata = toolMeta(TOOL);
 

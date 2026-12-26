@@ -260,7 +260,7 @@ export default function CartPage() {
                 </button>
 
                 <p style={{ marginTop: '14px', fontFamily: 'var(--font-mono)', fontWeight: 500, fontSize: '12px', letterSpacing: '0.08em', color: 'var(--cream-muted)', textAlign: 'center', lineHeight: 1.6 }}>
-                  Secure checkout via Stripe. Digital products, delivered by email.
+                  Secure checkout via Stripe. Digital products, ready to download as soon as you pay.
                 </p>
 
                 <div style={{ marginTop: '18px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>

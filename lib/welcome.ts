@@ -6,9 +6,9 @@ import { sbAdmin } from './adminData';
 export type Welcome = { greeting: string; steps: string[]; tip: string };
 export const WELCOME_PREFIX = 'welcome:';
 
-const app = (name: string) => `Unzip the download and open ${name} in Chrome, Safari or Edge. No install, no account.`;
+const app = (name: string) => `On a computer or Android device, unzip the download and open ${name} in Chrome, Safari or Edge. On an iPhone or iPad, use the iPhone and iPad button instead. No account needed.`;
 const bookmark = 'Bookmark it, or add it to your home screen, so it’s one tap away when you need it.';
-const site = (file: string) => `Open ${file} in your browser. The SiteFill™ editor loads by itself, so you can click any text or photo to change it.`;
+const site = (file: string) => `Open ${file} in your browser, or use the iPhone and iPad button if you’re on one. The SiteFill™ editor loads by itself, so you can click any text or photo to change it.`;
 
 const pressKit = (kind: 'author' | 'speaker'): Welcome => ({
   greeting: kind === 'author' ? 'Your press kit is ready. Let’s get your book in front of the right people.' : 'Your press kit is ready. Let’s get you booked.',
@@ -189,7 +189,7 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
   },
   'heat-wave-survival-trilogy': {
     greeting: 'Three tools for the three ways heat gets to you. Let’s get them ready before the next hot day.',
-    steps: ['Unzip the download. You’ll find three apps: Heat Fog, Heat Shutdown and Heat Sleep.', 'Open each once in Chrome, Safari or Edge, and add them to your home screen.', 'Read the warning signs in Heat Shutdown Shield now, while you’re cool.'],
+    steps: ['Unzip the download, or use the iPhone and iPad button if you’re on one. You’ll find three apps: Heat Fog, Heat Shutdown and Heat Sleep.', 'Open each one once, so you know where everything is.', 'Read the warning signs in Heat Shutdown Shield now, while you’re cool.'],
     tip: 'Each app has its own short guide in the download.',
   },
   'heat-fog-survival-kit': {
@@ -219,7 +219,7 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
   },
   'do-not-disturb': {
     greeting: 'Good evening. Your only plan is this room.',
-    steps: [`${app('Do Not Disturb')} On an iPad or iPhone, use the “Open it in your browser” link in your email.`, 'Tap Check in, and say what you’d like to stop thinking about.', 'Pick a room. Ring the bell when you’re bored.'],
+    steps: [`${app('Do Not Disturb')}`, 'Tap Check in, and say what you’d like to stop thinking about.', 'Pick a room. Ring the bell when you’re bored.'],
     tip: 'Turn the sound up a little. The room with the cat has a real one.',
   },
   'dopamine-menu': {

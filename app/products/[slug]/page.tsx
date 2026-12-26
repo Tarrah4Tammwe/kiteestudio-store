@@ -8,7 +8,10 @@ import SmartRow from '@/components/SmartRow';
 import { profileOf, suggestFor } from '@/lib/suggest';
 import { categoryHref, departmentOf, sectionLabel } from '@/lib/catalog';
 import ProductGallery from '@/components/ProductGallery';
+import { webApp } from '@/lib/webApps';
 import AddToCartSection from '@/components/AddToCartSection';
+import ProductFaq from '@/components/ProductFaq';
+import { productFaq } from '@/lib/productFaq';
 import OfferNote from '@/components/OfferNote';
 import Star from '@/components/Star';
 import SpoonMeter from '@/components/SpoonMeter';
@@ -179,7 +182,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </div>
 
       {/* Main */}
-      <section style={{ padding: '56px 0 96px', background: 'var(--black)' }}>
+      <section style={{ padding: '56px 0 72px', background: 'var(--black)' }}>
         <div className="container">
           <div className="product-page-grid">
 
@@ -252,10 +255,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   ? <>Digital product — instant download after purchase. <Link href="/refunds" style={{ textDecoration: 'underline' }}>Refund policy</Link></>
                   : 'Not available to buy yet — check back soon.'}
               </p>
+              {webApp(p.slug) && <p style={{ marginTop: '8px', fontSize: '15px', fontWeight: 600, color: 'var(--cream)' }}>Opens on iPhone, iPad, Android, Windows and Mac.</p>}
             </div>
           </div>
         </div>
       </section>
+
+      <ProductFaq faqs={productFaq(p)} />
 
       {/* Better together */}
       {(bundles.length > 0 || seriesItems.length > 1) && (

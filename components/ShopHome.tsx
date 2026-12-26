@@ -1,7 +1,7 @@
 import { Medal } from './Medal';
 import Link from 'next/link';
 import type { Product } from '@/lib/products';
-import { DEPARTMENTS, numberWord, splitByStatus } from '@/lib/catalog';
+import { DEPARTMENTS, numberWord, readyNow, splitByStatus } from '@/lib/catalog';
 import DeptTiles from '@/components/DeptTiles';
 import SearchBox from '@/components/SearchBox';
 import ProductCard from './ProductCard';
@@ -55,7 +55,7 @@ export default function ShopHome({ products }: { products: Product[] }) {
       <section className="shop-section" style={{ paddingTop: 40 }}>
         <div className="container">
           <div className="trust-strip">
-            <div><Medal i="download" /><strong>Instant download</strong><span>Your download link arrives by email as soon as you pay.</span></div>
+            <div><Medal i="download" /><strong>Instant download</strong><span>Your download button appears as soon as you pay, and we email you the link too.</span></div>
             <div><Medal i="offline" /><strong>Works offline</strong><span>Apps open in your browser. No log-ins, no data sent anywhere.</span></div>
             <div><Medal i="key" /><strong>Buy once, keep it</strong><span>No subscriptions and nothing to renew. It’s yours.</span></div>
             <div><Medal i="heart" /><strong>Made by a neurodivergent founder</strong><span>Designed around how real brains actually work.</span></div>
@@ -86,7 +86,7 @@ export default function ShopHome({ products }: { products: Product[] }) {
               <Link href="/shop/apps" className="more">See all apps →</Link>
             </div>
             <div className="product-grid full-rows">
-              {live.slice(0, 12).map(p => <ProductCard key={p.slug} product={p} />)}
+              {readyNow(live).map(p => <ProductCard key={p.slug} product={p} />)}
             </div>
           </div>
         </section>

@@ -15,7 +15,7 @@ const TOOL: ToolPage = {
     { q: 'Do I have to use it every day?', a: 'No. There are no streaks and no reminders. It will be here when you come back.' },
     { q: 'Where are my wins kept?', a: 'Only in this browser, on this device. We can’t see them. Clearing your browser’s data deletes them, and some browsers clear sites you haven’t visited for a while, so use “Copy them all” now and then to keep a spare.' },
   ],
-  next: { slug: 'the-executer', title: 'Stuck right now?', line: 'The Executer asks what kind of stuck you are, then gives you one small step at a time until you’re moving.' },
+  next: { slug: 'the-executer', title: 'Stuck right now?', line: 'It asks what kind of stuck you are, then gives you one small step at a time until you’re moving.' },
 };
 export const metadata = toolMeta(TOOL);
 

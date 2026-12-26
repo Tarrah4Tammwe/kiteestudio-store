@@ -25,7 +25,7 @@ export const STYLE_QUESTION = 'Which sounds more like you?';
 
 export const FORMATS: { id: FormatId; label: string; hint: string }[] = [
   { id: 'app', label: 'On my laptop, tablet or phone', hint: 'An app you open and tap' },
-  { id: 'pen', label: 'Writing with a pen on my tablet', hint: 'iPad, reMarkable, Boox' },
+  { id: 'pen', label: 'Writing with a pen on my tablet', hint: 'iPad, Android, reMarkable, Boox' },
   { id: 'sheet', label: 'In a spreadsheet', hint: 'Excel or Google Sheets' },
   { id: 'any', label: 'I don’t mind', hint: 'Show me the best fit' },
 ];

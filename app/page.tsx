@@ -10,7 +10,7 @@ import SearchBox from '@/components/SearchBox';
 import ProductCard from '@/components/ProductCard';
 import Star from '@/components/Star';
 import { getLiveProducts } from '@/lib/db';
-import { COLLECTIONS, DEPARTMENTS, numberWord, splitByStatus } from '@/lib/catalog';
+import { COLLECTIONS, DEPARTMENTS, numberWord, readyNow, splitByStatus } from '@/lib/catalog';
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://kiteestudio.com' },
@@ -94,12 +94,12 @@ export default async function HomePage() {
             <div className="section-head">
               <div>
                 <h2 id="ready"><Star className="sparkle" />Ready to download now</h2>
-                <p>Buy it, get the download link by email, start using it today.</p>
+                <p>Pay, press download, start using it today. Small tools and big ones, side by side.</p>
               </div>
               <Link href="/shop" className="more">See everything →</Link>
             </div>
             <div className="product-grid full-rows">
-              {live.slice(0, 12).map(p => <ProductCard key={p.slug} product={p} />)}
+              {readyNow(live).map(p => <ProductCard key={p.slug} product={p} />)}
             </div>
           </div>
         </section>
@@ -113,7 +113,7 @@ export default async function HomePage() {
             <h2 id="why-h">I find the problem. <em>Then I build the fix.</em></h2>
             <p>After my AuDHD diagnosis I went looking for tools and found PDFs, Notion templates and worksheets scattered across five apps and three subscriptions. So I built what I actually needed: single-file apps that work offline and are yours to keep.</p>
             <div className="why-sign">
-              <span className="why-avatar" aria-hidden="true">T</span>
+              <span className="why-avatar" aria-hidden="true" />
               <span><strong>Tarrah</strong> · Founder. AuDHD. Builder. Problem gremlin.</span>
             </div>
             <Link href="/about" className="more" style={{ display: 'inline-block', marginTop: 16 }}>Read my story →</Link>

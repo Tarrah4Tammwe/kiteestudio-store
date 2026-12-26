@@ -13,9 +13,9 @@ export function buildDeliveryEmail(opts: { orderId: string; productName: string;
   const cta = opts.hasFile
     ? `<a href="${downloadUrl(opts.orderId)}" style="display:inline-block;background:#D4AF37;color:#0F1117;font-family:'Courier New',monospace;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;padding:16px 32px;text-decoration:none;margin-bottom:32px;">Download Now →</a>`
     : '';
-  // iPhones and iPads won't run a downloaded app, so these also open online.
+  // iPhones and iPads won't run a downloaded app, so these also open in the browser.
   const openHere = opts.hasFile && webApp(opts.slug)
-    ? `<p style="font-size:15px;line-height:1.7;margin:0 0 32px;"><strong style="color:#D4AF37;">On an iPad or iPhone?</strong> <a href="${openUrl(opts.orderId, opts.slug!)}" style="color:#D4AF37;">Open it in your browser</a> instead. It works on phones and computers too, and it doesn’t need the internet after the first time.</p>`
+    ? `<div style="border:1px solid #D4AF37;padding:20px 22px;margin:0 0 32px;"><p style="font-size:16px;line-height:1.7;margin:0 0 14px;"><strong style="color:#D4AF37;">On an iPhone or iPad?</strong> Use this button instead. It opens in your browser, and we’ll show you how to keep it on your Home Screen. After the first time it doesn’t need the internet.</p><a href="${openUrl(opts.orderId, opts.slug!)}" style="display:inline-block;border:1px solid #D4AF37;color:#D4AF37;font-family:'Courier New',monospace;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;padding:14px 24px;text-decoration:none;">Open on iPhone or iPad →</a></div>`
     : '';
   const body = opts.hasFile
     ? `Thank you for your purchase. Your copy of <strong style="color:#D4AF37;">${name}</strong> is ready to download.`

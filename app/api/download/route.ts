@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { verifyDownloadToken } from '@/lib/downloadToken';
+import { cleanToken, webApp } from '@/lib/webApps';
 
 const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
@@ -24,15 +25,29 @@ export async function GET(req: NextRequest) {
 
   const { data: order } = await sb.from('orders').select('id, product_id, status, download_count').eq('id', verified.orderId).single();
   if (!order || order.status !== 'complete') return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+  const { data: product } = order.product_id
+    ? await sb.from('products').select('slug, file_url').eq('id', order.product_id).single()
+    : { data: null };
+  const fileUrl: string | null = product?.file_url || null;
+
+  // iPhones and iPads can't open these files, so the same link, however old,
+  // takes them to the version that opens in the browser. ?file=1 skips this.
+  const app = req.nextUrl.searchParams.get('file') ? null : webApp(product?.slug);
+  if (app && fileUrl?.startsWith('storage:')) {
+    const open = `/open/${app.slug}?t=${cleanToken(token)}`;
+    const ua = req.headers.get('user-agent') || '';
+    if (/iPhone|iPad|iPod/.test(ua)) return NextResponse.redirect(new URL(open, req.url), { status: 302, headers: noStore });
+    // An iPad says it's a Mac. Only the browser itself can tell them apart.
+    if (/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) {
+      const file = `/api/download?t=${cleanToken(token)}&file=1`;
+      return new NextResponse(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${app.name}</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;padding:24px;background:${app.colours.back};color:${app.colours.text};font:18px/1.6 system-ui,sans-serif;text-align:center}a{color:${app.colours.accent}}</style></head><body><h1>${app.name}</h1><p id="s">Your download is starting.</p><p><a href="${file}">Download the file</a></p><p>On an iPad? <a href="${open}">Open it in your browser</a>.</p><script>location.replace(navigator.maxTouchPoints>1?${JSON.stringify(open)}:${JSON.stringify(file)})</script></body></html>`, { headers: { ...noStore, 'Content-Type': 'text/html; charset=utf-8' } });
+    }
+  }
+
   if ((order.download_count || 0) >= MAX_DOWNLOADS) {
     return NextResponse.json({ error: 'Download limit reached for this order. Message us at kiteestudio.com/contact and we will help.' }, { status: 429 });
   }
 
-  let fileUrl: string | null = null;
-  if (order.product_id) {
-    const { data: product } = await sb.from('products').select('file_url').eq('id', order.product_id).single();
-    fileUrl = product?.file_url || null;
-  }
   if (!fileUrl) return NextResponse.json({ error: 'Your file is still being prepared. We will email you as soon as it is ready.' }, { status: 404 });
 
   // Only counts if nobody else counted in the meantime, so firing many

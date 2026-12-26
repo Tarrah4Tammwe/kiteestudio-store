@@ -821,6 +821,41 @@ summary.side-title::after { content: '+'; font-size: 20px; line-height: 1; }
 .why-story p { color: var(--cream-dim); font-size: 16px; line-height: 1.8; max-width: 560px; }
 .why-sign { display: flex; align-items: center; gap: 12px; margin-top: 20px; font-size: 14px; color: var(--cream-dim); }
 .why-sign strong { color: var(--cream); }
+/* Product page: "Before you buy" */
+.pfaq { padding: 0 0 80px; background: var(--black); }
+.pfaq h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 3.4vw, 42px); color: var(--cream); margin: 0 0 24px; }
+.pfaq ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px 22px; }
+.pfaq li { padding: 22px 24px 26px; border-radius: 20px; border: 1px solid var(--border-mid); background: var(--card-bg); box-shadow: var(--card-shadow); }
+.pfaq h3 { font-family: var(--font-display); font-weight: 700; font-size: 23px; line-height: 1.2; color: var(--cream); margin: 0 0 8px; }
+.pfaq p { margin: 0; font-size: 16px; line-height: 1.65; color: var(--cream-dim); }
+.pfaq a { display: inline-block; margin-top: 10px; font-size: 16px; font-weight: 600; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 1100px) { .pfaq ul.of-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pfaq ul.of-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Straight after a free tool: the paid product it leads to */
+.nexts { display: flex; margin-top: 28px; overflow: hidden; border-radius: 20px; color: #3C0A28; border: 2px solid #FFF0BE; background: linear-gradient(170deg, #FFF3CC, #F6D67F 60%, #E9BC52);
+  box-shadow: inset 0 2px 0 #fff, 0 6px 0 #8E6A1C, 0 22px 28px -16px rgba(40,5,30,.55); transition: transform .18s; }
+.nexts:hover, .nexts:focus-visible { transform: translateY(-3px); }
+.nexts-art { position: relative; flex: 0 0 300px; min-height: 300px; background: #4A1238; }
+.nexts-art img { object-fit: cover; }
+.nexts-text { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; padding: 26px 32px 30px; }
+.nexts-tag { font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #FFF6E6; background: #6A1C50; padding: 5px 14px; border-radius: 999px; }
+.nexts-text strong { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 3vw, 38px); line-height: 1.08; }
+.nexts-line { font-size: 17px; line-height: 1.55; max-width: 60ch; }
+.nexts-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 4px; }
+.nexts .btn-gold { background: #6A1C50; color: #FFF6E6; border-color: #6A1C50; box-shadow: 0 4px 0 #3C0A28; }
+.nexts-price { color: #3C0A28; font-family: var(--font-display); font-weight: 700; font-size: 28px; }
+.nexts-price .local-price { color: #5A3040; font-size: 16px; }
+@media (max-width: 700px) { .nexts { flex-direction: column; } .nexts-art { flex: none; min-height: 0; aspect-ratio: 1; } .nexts-text { padding: 20px 22px 26px; } }
+
+/* Thank-you page: one big download button for each thing bought */
+.dl-list { display: grid; gap: 16px; margin-bottom: 28px; text-align: left; }
+.dl-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; padding: 20px 22px; border-radius: 18px; border: 1.5px solid var(--border-mid); background: var(--card-bg); box-shadow: var(--card-shadow); }
+.dl-item strong { font-family: var(--font-display); font-weight: 700; font-size: 23px; line-height: 1.15; color: var(--cream); flex: 1 1 200px; }
+.dl-item p { flex-basis: 100%; margin: 0; font-size: 15px; line-height: 1.6; color: var(--cream-dim); }
+.dl-go { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* The T is drawn here, not typed in the page, so nothing reads it as "TTarrah" */
+.why-avatar::before { content: "T"; }
 .why-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 18px; color: var(--gold-pure); background: var(--plum); border: 1px solid var(--border-mid); flex-shrink: 0; }
 .why-socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .why-socials a { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--border-mid); border-radius: 999px; padding: 7px 14px; }

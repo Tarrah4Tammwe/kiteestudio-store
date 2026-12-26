@@ -2,7 +2,7 @@
 // Clients accept it on their quote page; the version they accepted is saved on
 // their project. Change TERMS_VERSION whenever the wording changes, so every
 // earlier acceptance still points at what that client actually agreed to.
-export const TERMS_VERSION = '1.0';
+export const TERMS_VERSION = '1.1';
 export const TERMS_DATE = '25 December 2026';
 
 // Empty values are left off the page. The legal name matches the store's Terms of Sale.

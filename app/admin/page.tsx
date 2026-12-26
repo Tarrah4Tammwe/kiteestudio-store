@@ -2132,6 +2132,7 @@ function CustomOrdersView({ go, run }: { go: Go; run: Run }) {
         </div>
       </div>
       {editing && <CustomSettingsCard run={run} />}
+      <AddFinishedProject go={go} run={run} />
       {!orders ? <div className="bo-empty">Loading…</div> : orders.length === 0 ? (
         <section className="bo-card bo-empty">✦ No enquiries yet. They’ll appear here, and you’ll get an email for each one.</section>
       ) : (
@@ -2158,6 +2159,126 @@ function CustomOrdersView({ go, run }: { go: Go; run: Run }) {
       )}
       {closedCount > 0 && <div><button className="bo-btn" onClick={() => setShowClosed(s => !s)}>{showClosed ? 'Hide closed' : `Show closed (${closedCount})`}</button></div>}
     </div>
+  );
+}
+
+// Reviews and portfolio. The client chooses on their private page; these
+// switches can only go as far as they allowed, and their words can't be edited.
+type SDetails = { title: string; summary: string; url: string; anonTitle: string; anonSummary: string };
+type SPic = { url: string; anonSafe: boolean };
+type SData = SDetails & {
+  images: SPic[]; askedAt?: string; onPortfolio: boolean; onReview: boolean;
+  answer?: { project: 'named' | 'anon' | 'no'; review: 'name' | 'role' | 'no'; words: string; name: string; business: string; role: string; at: string; seen: SDetails & { images: SPic[] } };
+};
+const sDetails = (s: SDetails) => ({ title: s.title, summary: s.summary, url: s.url, anonTitle: s.anonTitle, anonSummary: s.anonSummary });
+
+function AddFinishedProject({ go, run }: { go: Go; run: Run }) {
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ name: '', email: '', kind: 'Website' });
+  const [busy, setBusy] = useState(false);
+  if (!open) return <div><button className="bo-btn" onClick={() => setOpen(true)}>Add a finished project</button></div>;
+  return (
+    <form className="bo-card bo-stack" onSubmit={async e => {
+      e.preventDefault(); setBusy(true);
+      const r = await run(() => api<{ id: string }>('/api/admin/showcase', { method: 'POST', json: { action: 'add-project', ...f } }));
+      setBusy(false);
+      if (r) go({ name: 'project', id: r.id });
+    }}>
+      <h2 style={{ margin: 0 }}>Add a finished project</h2>
+      <div className="bo-muted">For work that didn’t come through your order form. You can then ask them for a review.</div>
+      <div className="bo-grid2">
+        <Field label="Their name"><input required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
+        <Field label="Their email"><input type="email" required value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></Field>
+        <Field label="What you built"><select value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}>{['Website', 'Online shop', 'Business app', 'Personal app', 'Something else'].map(k => <option key={k}>{k}</option>)}</select></Field>
+      </div>
+      <div className="bo-row"><button className="bo-btn primary" disabled={busy}>{busy ? 'Adding…' : 'Add project'}</button><button type="button" className="bo-btn" onClick={() => setOpen(false)}>Cancel</button></div>
+    </form>
+  );
+}
+
+function ShowcaseCard({ id, first, run, say }: { id: string; first: string; run: Run; say: (m: string, ok?: boolean) => void }) {
+  const [s, setS] = useState<SData | null>(null);
+  const [saved, setSaved] = useState('');
+  const [link, setLink] = useState('');
+  const [busy, setBusy] = useState('');
+  const snap = (x: SData) => JSON.stringify([sDetails(x), x.images]);
+  useEffect(() => {
+    run(() => api<{ showcase: SData; link: string }>(`/api/admin/showcase?id=${id}`)).then(r => { if (r) { setS(r.showcase); setSaved(snap(r.showcase)); setLink(r.link); } });
+  }, [id, run]);
+  if (!s) return <section className="bo-card bo-empty">Loading…</section>;
+  const dirty = snap(s) !== saved;
+  const a = s.answer;
+  const changedSince = a && JSON.stringify([sDetails(a.seen), a.seen.images]) !== saved;
+  const ready = !!(s.title && s.summary && s.anonTitle);
+
+  async function post(json: Record<string, unknown>, ok: string) {
+    setBusy(String(json.action));
+    const r = await run(() => api<{ showcase: SData; warning?: string }>('/api/admin/showcase', { method: 'POST', json: { id, ...json } }));
+    setBusy('');
+    if (!r) return;
+    // Switching something on keeps any wording still being typed.
+    setS(prev => (json.action === 'publish' && prev ? { ...r.showcase, ...sDetails(prev), images: prev.images } : r.showcase));
+    if (json.action !== 'publish') setSaved(snap(r.showcase));
+    say(r.warning || ok, !r.warning);
+  }
+  async function addPictures(files: File[]) {
+    setBusy('upload');
+    for (const file of files) {
+      const url = await run(async () => {
+        const u = await api<{ uploadUrl: string; publicUrl: string }>('/api/admin/showcase', { method: 'POST', json: { id, action: 'upload', filename: file.name } });
+        await uploadWithProgress(u.uploadUrl, file, () => {});
+        return u.publicUrl;
+      });
+      if (url) setS(prev => (prev ? { ...prev, images: [...prev.images, { url, anonSafe: false }] } : prev));
+    }
+    setBusy('');
+  }
+  const field = (k: keyof SDetails) => ({ value: s[k], onChange: (e: { target: { value: string } }) => setS({ ...s, [k]: e.target.value }) });
+
+  return (
+    <section className="bo-card bo-stack">
+      <h2 style={{ margin: 0 }}>Review and portfolio</h2>
+      <div className="bo-muted">{first} chooses what’s shown on a private page. Nothing appears on your site until {first} says yes and you switch it on.</div>
+
+      {a && (
+        <div className="bo-need info" style={{ display: 'block' }}>
+          <strong>{first} answered {when(a.at)}.</strong>{' '}
+          Project: {a.project === 'named' ? 'show with their name' : a.project === 'anon' ? 'show without their name' : 'keep private'}. Review: {a.review === 'name' ? 'show with their name' : a.review === 'role' ? 'show without their name' : 'just for you'}.
+          {a.words && <div style={{ whiteSpace: 'pre-wrap', marginTop: 8 }}>“{a.words}”</div>}
+          <label className="bo-radio" style={{ marginTop: 10 }}>
+            <input type="checkbox" checked={s.onPortfolio} disabled={!!busy || a.project === 'no'} onChange={e => post({ action: 'publish', portfolio: e.target.checked, review: s.onReview }, e.target.checked ? 'In your portfolio now.' : 'Taken off your portfolio.')} />
+            In my portfolio{a.project === 'no' ? ' (locked: they said no)' : a.project === 'anon' ? ' (without their name)' : ''}
+          </label>
+          <label className="bo-radio">
+            <input type="checkbox" checked={s.onReview} disabled={!!busy || a.review === 'no' || !a.words} onChange={e => post({ action: 'publish', portfolio: s.onPortfolio, review: e.target.checked }, e.target.checked ? 'Review is showing now.' : 'Review taken down.')} />
+            Show the review{a.review === 'no' || !a.words ? ' (locked: private)' : ''}
+          </label>
+          {changedSince && <div style={{ marginTop: 8 }}>You’ve changed the details since {first} looked. The site still shows what they agreed to. Send the link again if you want them to approve the changes.</div>}
+        </div>
+      )}
+
+      <Field label="Project name"><input {...field('title')} placeholder="e.g. the business name" /></Field>
+      <Field label="What you built" hint="Shown under the name. Plain words."><textarea rows={3} {...field('summary')} /></Field>
+      <Field label="Live website (optional)"><input {...field('url')} /></Field>
+      <Field label="Title if they don’t want to be named" hint="e.g. A booking system for a small practice"><input {...field('anonTitle')} /></Field>
+      <Field label="Description if unnamed (optional)" hint="Nothing that gives away who they are."><textarea rows={2} {...field('anonSummary')} /></Field>
+      {s.images.length > 0 && <div className="bo-row" style={{ alignItems: 'flex-start' }}>
+        {s.images.map((p, i) => (
+          <div key={p.url} style={{ width: 170 }}>
+            <img src={p.url} alt={`Picture ${i + 1}`} style={{ width: '100%', borderRadius: 8, border: '1px solid #EADFD3' }} />
+            <label className="bo-small" style={{ display: 'flex', gap: 6 }}><input type="checkbox" checked={p.anonSafe} onChange={e => setS({ ...s, images: s.images.map((x, j) => (j === i ? { ...x, anonSafe: e.target.checked } : x)) })} />OK if unnamed</label>
+            <button type="button" className="bo-btn" style={{ minHeight: 0, padding: '2px 8px' }} onClick={() => setS({ ...s, images: s.images.filter((_, j) => j !== i) })}>Remove</button>
+          </div>
+        ))}
+      </div>}
+      <DropZone label={busy === 'upload' ? 'Uploading…' : 'Add screenshots (made-up data only)'} accept="image/*" multiple onFiles={addPictures} />
+      <div className="bo-row">
+        <button className="bo-btn" disabled={!!busy || !dirty} onClick={() => post({ action: 'save', details: sDetails(s), images: s.images }, 'Saved.')}>{dirty ? 'Save' : 'Saved'}</button>
+        <button className="bo-btn primary" disabled={!!busy || dirty || !ready} onClick={() => post({ action: 'send' }, `Review request sent to ${first}.`)}>{busy === 'send' ? 'Sending…' : s.askedAt ? 'Email the link again' : `Ask ${first} for a review`}</button>
+        <button className="bo-btn" disabled={dirty || !ready} onClick={() => { navigator.clipboard?.writeText(link); say('Link copied.'); }}>Copy their link</button>
+      </div>
+      {(dirty || !ready) && <div className="bo-small">Fill in the project name, what you built and the unnamed title, then save, before sending.</div>}
+    </section>
   );
 }
 
@@ -2283,6 +2404,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
               </div>
             </>}
           </section>
+          <ShowcaseCard id={id} first={first} run={run} say={say} />
         </div>
 
         <div className="narrow bo-stack">

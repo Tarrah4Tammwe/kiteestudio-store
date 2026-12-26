@@ -6,6 +6,8 @@ import { getSettings } from '@/lib/customOrders';
 import LocalPrice from '@/components/LocalPrice';
 import FounderStamp from '@/components/FounderStamp';
 import { Dome, Medal, type MedalIcon } from '@/components/Medal';
+import ClientWork from '@/components/ClientWork';
+import { getPublicShowcase } from '@/lib/showcase';
 import ReferralBanner from '@/components/ReferralBanner';
 import { launchOn } from '@/lib/estimate';
 import { CLEAN_START } from '@/lib/kickstart';
@@ -30,7 +32,7 @@ const TIER_ICON: Record<string, MedalIcon> = { mini: 'phone', site: 'site', 'sit
 const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 
 export default async function CustomWorkPage() {
-  const s = await getSettings();
+  const [s, shown] = await Promise.all([getSettings(), getPublicShowcase()]);
   const launch = s.open && launchOn();
   const siteFrom = s.tiers.find(t => t.id === 'site')?.from;
   const steps = [
@@ -96,6 +98,8 @@ export default async function CustomWorkPage() {
           </div>
         </div>
       </section>
+
+      <ClientWork work={shown.work} reviews={shown.reviews} />
 
       {/* For visitors who already have a site and want one thing done to it. */}
       <section className="cw-have" aria-labelledby="have-title">

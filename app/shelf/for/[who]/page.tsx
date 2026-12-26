@@ -118,7 +118,7 @@ export default async function MadeForPage({ params }: Props) {
           <div>
             <h2>{p.shop}</h2>
             <p className="sh-lead">Made by KiTee Studio. You pay once and it’s yours.</p>
-            {shop.length < 3 && <p><Link className="btn-outline" href="/help-me-choose">Help me choose something else</Link></p>}
+            {(p.more || shop.length < 3) && <p><Link className="btn-outline" href={p.more?.href ?? '/help-me-choose'}>{p.more?.label ?? 'Help me choose something else'}</Link></p>}
           </div>
           <div className="product-grid" style={{ marginTop: 24 }}>{shop.map(s => <ProductCard key={s.product.slug} product={s.product} note={{ tag: sectionLabel(s.product), why: s.why }} />)}</div>
         </section>

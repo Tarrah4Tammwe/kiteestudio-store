@@ -18,6 +18,8 @@ export type Person = {
   free: string[]; guides: string[];
   /** Their situations in lib/productFinder.ts, which pick the products. */
   needs: string[]; shop: string;
+  /** A page that takes it further, if there is one. */
+  more?: { href: string; label: string };
   faq: { q: string; a: string }[];
   /** Real services, for when a tool isn't enough. */
   help?: { title: string; line: string; links: { place: string; name: string; url: string }[] };
@@ -42,10 +44,10 @@ export const PEOPLE: Person[] = [
     id: 'burnt-out', name: 'Burnt out', says: 'I’ve got nothing left.',
     h1: 'You’ve got nothing left. Do the least you can here.',
     lead: 'No reading required. Two minutes of tapping tells you which stage of burnout sounds like yours, and what to stop doing first.',
-    seoTitle: 'Autistic and ADHD Burnout: Free Tools for When You’ve Got Nothing Left', seoDescription: 'Free help for autistic, ADHD and AuDHD burnout: a two-minute stage check, a low spoon day kit to print, ready-written messages for work and friends, and guides.',
+    seoTitle: 'Burnt Out With Nothing Left? A 2-Minute Check and Easy First Steps', seoDescription: 'Free help for autistic, ADHD and AuDHD burnout: a two-minute stage check, a low spoon day kit to print, ready-written messages for work and friends, and guides.',
     tool: 'Burnout Stage Check', toolLine: 'See which stage you’re in, in 2 minutes.',
-    free: ['low-spoon-day-kit', 'say-it-for-me', 'proof-jar', 'no-streak-habit-tracker'], guides: ['autistic-adhd-burnout-recovery', 'what-is-a-low-spoon-day', 'sensory-overload-at-work-adjustments', 'what-is-body-doubling-adhd'],
-    needs: ['burnout', 'overwhelm', 'restless'], shop: 'For getting through today, then getting better',
+    free: ['low-spoon-day-kit', 'say-it-for-me', 'proof-jar', 'no-streak-habit-tracker'], guides: ['autistic-adhd-burnout-recovery', 'adhd-burnout', 'what-is-a-low-spoon-day', 'sensory-overload-at-work-adjustments', 'what-is-body-doubling-adhd'],
+    needs: ['burnout', 'overwhelm', 'restless'], shop: 'For getting through today, then getting better', more: { href: '/adhd-burnout-tools', label: 'Pick by how today feels' },
     faq: [
       { q: 'Is this the same as being tired?', a: 'Tiredness usually lifts after rest. Burnout tends to hang on, and things you could normally do, like cooking, talking or answering a message, get much harder.' },
       { q: 'Is the check a diagnosis?', a: 'No. It’s a way to put words to how you are, so you can choose what to do next. If you’re worried about your health, please talk to a doctor.' },

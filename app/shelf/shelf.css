@@ -202,7 +202,7 @@ a.mf-wish { background: linear-gradient(140deg, #7A2256, #4D1035 60%, #2A0F2E); 
 .ff-go img { width: 200px; height: 200px; } .ff-go .sh-lead { margin-bottom: 20px; }
 .ff-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px clamp(28px, 5vw, 80px); }
 .ff-faq details { border-top: 1px solid var(--border-mid); padding: 16px 0; } .ff-faq summary { cursor: pointer; font-weight: 600; font-size: 18px; } .ff-faq p { color: var(--cream-dim); margin-top: 10px; font-size: 17px; max-width: 70ch; }
-.ff-few { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px clamp(28px, 5vw, 80px); align-items: center; } .ff-few .product-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 860px; } .ff-few .product-grid:has(> :only-child) { max-width: 600px; } .ff-few .btn-outline { display: inline-block; margin-top: 22px; }
+.ff-few { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px clamp(28px, 5vw, 80px); align-items: center; } .ff-few .product-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 860px; } .ff-few .product-grid:has(> :only-child) { max-width: 600px; } .ff-gap .btn-outline { display: inline-block; margin-top: 22px; }
 .ff-join { font-size: 18px; color: var(--cream-dim); padding-bottom: 80px; } .ff-join a { color: var(--gold); text-decoration: underline; }
 .pt { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(26px, 4vw, 64px); align-items: start; }
 .pt .sh-form textarea { resize: vertical; line-height: 1.6; }

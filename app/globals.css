@@ -778,9 +778,11 @@ summary.side-title::after { content: '+'; font-size: 20px; line-height: 1; }
 .showcase-tag { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-mid); background: var(--card-bg); color: var(--cream); font-size: 14px; font-weight: 500; box-shadow: var(--card-shadow); }
 .showcase-tag .spark { color: var(--gold-pure); }
 .showcase-tag:hover { border-color: var(--gold); }
-.showcase-dots { display: flex; gap: 6px; }
-.showcase-dots button { width: 8px; height: 8px; border-radius: 50%; border: 0; background: var(--border-mid); cursor: pointer; padding: 0; transition: transform .2s, background .2s; }
-.showcase-dots button.active { background: var(--gold-pure); transform: scale(1.35); }
+/* Small dots, finger-sized tap areas. */
+.showcase-dots { display: flex; flex-wrap: wrap; }
+.showcase-dots button { display: grid; place-items: center; width: 18px; height: 32px; border: 0; background: none; cursor: pointer; padding: 0; }
+.showcase-dots button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--border-mid); transition: transform .2s, background .2s; }
+.showcase-dots button.active::before { background: var(--gold-pure); transform: scale(1.35); }
 [data-theme="light"] .showcase-window { background: #fff; border-color: rgba(166,124,26,.6); box-shadow: 0 30px 60px rgba(77,16,53,.18), 0 0 0 6px rgba(166,124,26,.10); }
 [data-theme="light"] .showcase-glow { background: radial-gradient(closest-side, rgba(200,110,170,.25), transparent); }
 @media (prefers-reduced-motion: reduce) { .showcase-stage img { transition: opacity .2s; transform: none !important; } }

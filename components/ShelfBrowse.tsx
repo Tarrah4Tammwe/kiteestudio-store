@@ -1,13 +1,16 @@
 'use client';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { COMMITTEE } from '@/lib/committee';
+import type { Room } from '@/lib/room';
 import BookShelf from './BookShelf';
 import type { OnShelf } from './ShelfArt';
 import { keep, unkeep } from './keep';
 
-export type ShelfRow = { id: string; name: string; line: string; items: OnShelf[]; end?: ReactNode; /** Their own page, on a shelf put together for one kind of person. */ page?: string; official?: { place: string; name: string; url: string }[] };
+export type ShelfRow = { id: string; name: string; line: string; items: OnShelf[]; /** Their own page, on a shelf put together for one kind of person. */ page?: string; official?: { place: string; name: string; url: string }[] };
 
+const Bookend = dynamic(() => import('./room/Bookend'), { ssr: false });
 const KEY = 'kt-shelf';
 const onDevice = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } };
 const saveOnDevice = (ids: string[]) => { try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch { /* private mode */ } };
@@ -16,14 +19,19 @@ const saveOnDevice = (ids: string[]) => { try { localStorage.setItem(KEY, JSON.s
 // people without JavaScript see it all); the filters, opening a book and keeping
 // one are extras on top. What a member keeps goes in their drawer; anybody
 // else's stays on this device, and moves into the drawer once they join.
+// Animals are for members only: to a visitor, a pet here has no context. A member
+// sees their own, once, at the end of the top shelf.
 export default function ShelfBrowse({ rows, people }: { rows: ShelfRow[]; people: ShelfRow[] }) {
   const [show, setShow] = useState('all');
   const [saved, setSaved] = useState<string[]>([]);
   const [member, setMember] = useState(false);
+  const [pet, setPet] = useState<Pick<Room, 'pet' | 'coats' | 'quilt'>>();
   const [msg, setMsg] = useState('');
+  const end = useMemo(() => pet && <Bookend {...pet} />, [pet]);
   useEffect(() => {
     const here = onDevice(); setSaved(here);
-    fetch('/api/shelf/me?kept=1').then(r => r.json()).then(async (r: { subscriber: boolean; kept?: string[] }) => {
+    fetch('/api/shelf/me?kept=1').then(r => r.json()).then(async (r: { subscriber: boolean; kept?: string[]; pet?: Pick<Room, 'pet' | 'coats' | 'quilt'> }) => {
+      if (r.subscriber) setPet(r.pet);
       if (!r.subscriber || !r.kept) return;
       setMember(true); setSaved([...new Set([...here, ...r.kept])]);
       if (here.length && (await keep(here))) saveOnDevice([]);
@@ -60,11 +68,11 @@ export default function ShelfBrowse({ rows, people }: { rows: ShelfRow[]; people
         <p className="sh-small" role="status">{msg}</p>
         {show === 'saved' && !visible.length && <p className="sh-empty">{member ? 'Nothing picked yet. Take a book out, tap Keep it, and it goes in your drawer.' : 'Nothing saved yet. Take a book out and tap Save, and you’ll find it here.'}</p>}
         {show === 'saved' && !member && <p className="sh-small sh-saved">Saved on this device only. <a href="#join">Join the {COMMITTEE}</a> and they move into your own drawer, on every device.</p>}
-        {visible.map(r => (
+        {visible.map((r, n) => (
           <section key={r.id} className="sh-shelf" id={r.id}>
             <h2>{r.name}</h2>
             <p>{r.page ? <>“{r.line}” Everything free that fits. <Link href={r.page}>There’s a whole page for you, too</Link>.</> : r.line}</p>
-            <BookShelf name={r.name} items={r.items} action={button} end={r.end} />
+            <BookShelf name={r.name} items={r.items} action={button} end={n ? undefined : end} />
             {r.official && (
               <>
                 <h3 className="sh-h3">Official start-up pages</h3>

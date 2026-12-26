@@ -20,6 +20,7 @@ export type Tool = Blanks | Messages | Ticks | Spread | Minutes;
 export type Tab = { id: string; label: string; tool: Tool };
 
 const NAME: Field = { id: 'name', label: 'Who is it to? (optional)', ph: 'Their name', opt: true };
+const business = (ph: string): Field => ({ id: 'me', label: 'Your name or business (optional)', ph, opt: true });
 const ME: Field = { id: 'me', label: 'Your name (optional)', ph: 'How you sign off', opt: true };
 
 export const PEOPLE_TOOLS: Record<string, Tab[]> = {
@@ -144,6 +145,223 @@ export const PEOPLE_TOOLS: Record<string, Tab[]> = {
     } },
   ],
 
+  // ─── Service businesses ─────────────────────────────────────────────────────
+  // “Any service” comes first, so nobody lands on somebody else’s trade.
+  'service-businesses': [
+    { id: 'any', label: 'Any service', tool: {
+      kind: 'ticks', numbered: true, most: 'Four or five is plenty. You can ask the rest once they’ve said yes.',
+      fields: [NAME, business('Your business name')],
+      start: ['What do you need?', 'Where?', 'When by?', 'What’s the budget?'],
+      open: ['{hi}\n\nThank you for getting in touch. A few quick questions so I can give you a fair price first time:', '{hi}\n\nI’d love to help. Could you please tell me a little more, so I don’t have to guess:', '{hi}\n\nThank you for thinking of me. Short answers are completely fine:'],
+      close: ['Once I have these I’ll send you a price and the dates I’ve got.[[\n\n{me}]]', 'If typing is a pain, please send me a voice note instead. I’ll reply with a price and when I’m free.[[\n\n{me}]]'],
+      groups: [
+        { name: 'The job', ticks: [
+          ['What do you need?', 'What do you need doing, in a sentence or two?'],
+          ['What does done look like?', 'How will you know it’s gone well?'],
+          ['Tried before?', 'Has anyone worked on this before? If so, what did you like, and what would you change?'],
+          ['Photos or examples', 'Do you have any photos or examples you could send me?'],
+        ] },
+        { name: 'Where and when', ticks: [
+          ['Where?', 'Where are you, or would online work for you?'],
+          ['When by?', 'Is there a date it has to be done by?'],
+          ['One-off or regular?', 'Is this a one-off, or something you’d like regularly?'],
+          ['Best days and times', 'Which days and times usually suit you?'],
+        ] },
+        { name: 'Making it easy', ticks: [
+          ['What’s the budget?', 'Do you have a rough budget in mind? It helps me suggest the right thing.'],
+          ['Who decides?', 'Is there anyone else who needs to agree before we book it in?'],
+          ['How to reach you', 'What’s the best way to reach you: text, email or a call?'],
+          ['Anything I should know', 'Is there anything that would make this easier for you?'],
+        ] },
+      ],
+    } },
+    { id: 'therapy', label: 'Therapy and wellbeing', tool: {
+      kind: 'ticks', numbered: true, most: 'Keep it light. The rest can wait until you meet.',
+      fields: [NAME, business('Your practice name')],
+      start: ['What brings you here?', 'Online or in person?', 'Days and times', 'Making it comfortable'],
+      open: ['{hi}\n\nThank you for getting in touch. I know the first message can be the hardest one. Before we book anything, could you please tell me:', '{hi}\n\nI’m glad you wrote. There are no wrong answers here, and one line for each is plenty:', '{hi}\n\nThank you for your message. A few small questions so that our first session is easy to get to and easy to be in:'],
+      close: ['Please don’t feel you need to explain everything here. We’ll have time for that when we meet. I’ll reply with some times and what a session costs.[[\n\n{me}]]', 'Answer as many as you like and leave the rest. I’ll come back to you with a couple of times, the price, and what to expect on the day.[[\n\n{me}]]'],
+      groups: [
+        { name: 'Finding a fit', ticks: [
+          ['What brings you here?', 'In a line or two, what would you like some help with? Only share what you’re happy to put in a message.'],
+          ['Seen someone before?', 'Have you seen anyone for this before? If so, is there anything you’d like more of, or less of?'],
+          ['Who is it for?', 'Is this for you, or are you getting in touch for someone else?'],
+          ['What are you hoping for?', 'What would you like to feel different in a few months?'],
+        ] },
+        { name: 'Getting here', ticks: [
+          ['Online or in person?', 'Would you rather meet online, in person, or by phone?'],
+          ['Days and times', 'Which days and times are easiest for you?'],
+          ['How often?', 'Do you have a feel for how often you’d like to meet? It’s fine not to know yet.'],
+          ['How you’re paying', 'Will you be paying yourself, or through insurance or an employer?'],
+        ] },
+        { name: 'Being comfortable', ticks: [
+          ['Making it comfortable', 'Is there anything that would make the room easier for you, like lower lights, something to fiddle with, or a break halfway?'],
+          ['Getting in and out', 'Do you need step-free access, or anything else to get in and out easily?'],
+          ['How to contact you', 'Is it all right to text or email you, and is there anywhere you’d rather I didn’t leave a message?'],
+          ['If it’s urgent', 'I can’t answer urgent messages. If you don’t feel safe, please call your local emergency number or a crisis line now, rather than waiting for me.'],
+        ] },
+      ],
+    } },
+    { id: 'beauty', label: 'Hair and beauty', tool: {
+      kind: 'ticks', numbered: true, most: 'Ask what changes the time or the price. Save the chat for the chair.',
+      fields: [NAME, business('Studio Nine')],
+      start: ['What would you like?', 'A photo of now', 'Allergies', 'When?'],
+      open: ['{hi}\n\nThank you for getting in touch! So I can book you the right amount of time, could you please tell me:', '{hi}\n\nI’d love to have you in. A few quick ones first:', '{hi}\n\nThank you for your message. Answer these and I’ll tell you how long it takes and what it costs:'],
+      close: ['As soon as I have these I’ll send you a price, how long to allow, and the times I’ve got free.[[\n\n{me}]]', 'Photos are really helpful, and no, it doesn’t need to look nice in them. That’s my job.[[\n\n{me}]]'],
+      groups: [
+        { name: 'The look', ticks: [
+          ['What would you like?', 'What are you hoping to have done?'],
+          ['A picture you love', 'Do you have a picture of something you love? One you don’t like helps too.'],
+          ['A photo of now', 'Could you send me a photo of how it is now, in daylight if you can?'],
+          ['Special occasion', 'Is it for something special? If so, what’s the date?'],
+        ] },
+        { name: 'Before I start', ticks: [
+          ['Last time', 'When did you last have it done, and what was used?'],
+          ['Allergies', 'Do you have any allergies, sensitive skin, or a reaction you’ve had before?'],
+          ['Patch test', 'Could you come in for a quick patch test a couple of days before?'],
+        ] },
+        { name: 'Being comfortable', ticks: [
+          ['When?', 'Which days and times suit you?'],
+          ['Come to you?', 'Would you like to come to me, or shall I come to you?'],
+          ['Chatty or not', 'Would you like a chatty appointment or a silent one? Both are lovely.'],
+          ['Smells and noise', 'Are there any smells, sounds or lights that bother you? I can plan around them.'],
+        ] },
+      ],
+    } },
+    { id: 'cleaning', label: 'Cleaning', tool: {
+      kind: 'ticks', numbered: true, most: 'Pick what you need to price it. You can ask the rest on the day.',
+      fields: [NAME, business('Bright & Early Cleaning')],
+      start: ['How big is it?', 'When was it last cleaned properly?', 'Who lives there?', 'How often?'],
+      open: ['{hi}\n\nThank you for getting in touch. A few quick questions so I can give you a fair price first time:', '{hi}\n\nI’d love to help. So the price I give you is the price you pay, could you please tell me:', '{hi}\n\nThank you for asking me. Short answers are fine:'],
+      close: ['As soon as I have these I’ll send you a price. A few photos would help too, if you don’t mind. Please don’t tidy up first![[\n\n{me}]]', 'I’ll come back to you with a price the same day. If it’s easier, send me a quick video walk-round instead.[[\n\n{me}]]'],
+      groups: [
+        { name: 'The place', ticks: [
+          ['How big is it?', 'How many bedrooms and bathrooms are there?'],
+          ['When was it last cleaned properly?', 'Roughly when did it last have a deep clean? No judgement, it only tells me how long to allow.'],
+          ['Who lives there?', 'Who lives there, pets included?'],
+          ['Floors and surfaces', 'Are there any floors or surfaces that need special care, like wood, marble or natural stone?'],
+        ] },
+        { name: 'The job', ticks: [
+          ['How often?', 'Would you like a one-off clean, or weekly, fortnightly or monthly?'],
+          ['What matters most?', 'If I only had time for one room, which would you want done?'],
+          ['Extras', 'Would you like any extras, such as the inside of the oven, the fridge or the windows?'],
+          ['Moving out', 'Is it for a move? If so, what date do the keys go back?'],
+        ] },
+        { name: 'On the day', ticks: [
+          ['Keys and access', 'Will you be in, or should we arrange keys?'],
+          ['Parking', 'Is there somewhere to park close by?'],
+          ['Products', 'Are you happy for me to bring my own products, or are there allergies or favourites I should know about?'],
+          ['Things to leave alone', 'Is there anything you’d like me to leave exactly where it is?'],
+        ] },
+      ],
+    } },
+    { id: 'repairs', label: 'Repairs and gardens', tool: {
+      kind: 'ticks', numbered: true, most: 'Photos answer half of these on their own, so ask for those first.',
+      fields: [NAME, business('Your business name')],
+      start: ['What needs doing?', 'Photos', 'Is it urgent?', 'Getting to it'],
+      open: ['{hi}\n\nThank you for getting in touch. So I turn up with the right tools, could you please tell me:', '{hi}\n\nI can probably help with that. A few questions before I give you a price:', '{hi}\n\nThank you for the message. Quick answers are fine, I only need the gist:'],
+      close: ['Once I’ve had a look at these I’ll tell you a price, or say if I need to see it first.[[\n\n{me}]]', 'I’ll let you know what it’s likely to cost and when I can come. If it’s a job for someone else, I’ll say so.[[\n\n{me}]]'],
+      groups: [
+        { name: 'The job', ticks: [
+          ['What needs doing?', 'What needs doing, and when did it start?'],
+          ['Photos', 'Could you send two photos please, one close up and one from further back?'],
+          ['How big?', 'Roughly how big is it? Counting your steps is close enough.'],
+          ['Has anyone had a go?', 'Has anyone had a go at fixing it already? I won’t tell.'],
+        ] },
+        { name: 'When', ticks: [
+          ['Is it urgent?', 'Is it urgent, or can it wait for a dry day and a free morning?'],
+          ['One-off or regular visits?', 'Is it a one-off, or would you like me to come back through the year?'],
+          ['When are you in?', 'When is somebody in to let me through the door or gate?'],
+        ] },
+        { name: 'On the day', ticks: [
+          ['Getting to it', 'Is there anything in the way: stairs, a narrow gate, parked cars?'],
+          ['Pets and children', 'Are there any pets or little ones I should watch out for?'],
+          ['Materials', 'Have you bought any materials, or would you like me to?'],
+          ['Taking it away', 'Would you like me to take the rubbish away with me?'],
+          ['Whose place?', 'Do you own the place, or do we need to check with the landlord first?'],
+        ] },
+      ],
+    } },
+    { id: 'lessons', label: 'Lessons', tool: {
+      kind: 'ticks', numbered: true, most: 'Start with what they want and when. You’ll learn the rest in the first lesson.',
+      fields: [NAME, business('Your name or school')],
+      start: ['Who is it for?', 'What do they want?', 'Where are they now?', 'Which times?'],
+      open: ['{hi}\n\nThank you for getting in touch. So the first lesson is a good one, could you please tell me:', '{hi}\n\nI’d love to teach you, or whoever this is for. A few things first:', '{hi}\n\nThank you for asking. These help me plan something that isn’t a waste of anyone’s Tuesday:'],
+      close: ['I’ll reply with my price, some times, and what we’d do first.[[\n\n{me}]]', 'If you’re not sure about any of them, leave it blank. That’s what the first lesson is for.[[\n\n{me}]]'],
+      groups: [
+        { name: 'The learner', ticks: [
+          ['Who is it for?', 'Who are the lessons for, and how old are they?'],
+          ['What do they want?', 'What would you like to be able to do by the end?'],
+          ['Where are they now?', 'Where are things now? “Total beginner” is a great answer.'],
+          ['How they learn', 'What helps things stick: seeing it, hearing it, doing it, or moving about? Anything that really doesn’t work?'],
+        ] },
+        { name: 'The plan', ticks: [
+          ['Which times?', 'Which days and times could work every week?'],
+          ['Online or together?', 'Would you like lessons online or face to face?'],
+          ['Is there an exam?', 'Is there an exam, a show or a date we’re working towards?'],
+          ['How long?', 'How long is a comfortable lesson? Half an hour is fine.'],
+        ] },
+        { name: 'Good to know', ticks: [
+          ['What they’ve got', 'What do you have already, like books, software or an instrument?'],
+          ['What went wrong last time', 'If you’ve had lessons before, what put you off?'],
+          ['Something they love', 'What are they really into? I’ll sneak it in.'],
+        ] },
+      ],
+    } },
+    { id: 'pets', label: 'Pets', tool: {
+      kind: 'ticks', numbered: true, most: 'Safety first, then the funny habits.',
+      fields: [NAME, business('Your business name')],
+      start: ['Who am I looking after?', 'What do you need?', 'Other dogs and people', 'Health and medicine'],
+      open: ['{hi}\n\nThank you for getting in touch. I can’t wait to meet them. Could you please tell me:', '{hi}\n\nI’d love to help. A few questions about the boss of the house:', '{hi}\n\nThank you for your message. So they’re safe and happy with me:'],
+      close: ['Please send a photo too. It isn’t strictly necessary, I just want one. I’ll reply with a price and when I’m free.[[\n\n{me}]]', 'I’ll come back to you with a price and a time to say hello first, so nobody is a stranger on day one.[[\n\n{me}]]'],
+      groups: [
+        { name: 'Them', ticks: [
+          ['Who am I looking after?', 'What’s their name, what kind of animal are they, and how old?'],
+          ['Other dogs and people', 'How are they with other animals, children and strangers?'],
+          ['Scared of', 'Is there anything that frightens them? Bins, bikes and men in hats are all common.'],
+          ['Tricks up their sleeve', 'Do they have any habits I should know about, like slipping a collar or eating socks?'],
+        ] },
+        { name: 'What you need', ticks: [
+          ['What do you need?', 'Do you need walks, visits, overnight stays or a groom?'],
+          ['Which days?', 'Which days and times, and from when?'],
+          ['More than one?', 'Is it only them, or is there a whole gang?'],
+        ] },
+        { name: 'Keeping them safe', ticks: [
+          ['Health and medicine', 'Do they have any health problems, allergies or medicine to take?'],
+          ['Vet and emergency contact', 'Who is their vet, and who should I ring if I can’t reach you?'],
+          ['Off the lead', 'Are you happy for them to be off the lead, or should they stay on?'],
+          ['Getting in', 'How do I get in, and is there an alarm?'],
+        ] },
+      ],
+    } },
+    { id: 'events', label: 'Events', tool: {
+      kind: 'ticks', numbered: true, most: 'The date comes first. If you’re not free, nothing else matters.',
+      fields: [NAME, business('Your business name')],
+      start: ['The date', 'Where is it?', 'How many people?', 'What’s the budget?'],
+      open: ['{hi}\n\nThank you for getting in touch, and congratulations if that’s in order! Could you please tell me:', '{hi}\n\nWhat a lovely thing to be asked. A few details so I can check I’m free and give you a proper price:', '{hi}\n\nThank you for thinking of me for this. It’s fine if some of it isn’t decided yet:'],
+      close: ['I’ll check the date first and come straight back to you, then we can work out the rest together.[[\n\n{me}]]', 'Once I have these I’ll send you a price and what’s included. I’ll hold the date for you while you think.[[\n\n{me}]]'],
+      groups: [
+        { name: 'The day', ticks: [
+          ['The date', 'What’s the date, and is there any wiggle room?'],
+          ['Where is it?', 'Where is it, and is it indoors or out?'],
+          ['How many people?', 'Roughly how many people are you expecting?'],
+          ['What time?', 'What time does it start, and when would you need me to be ready?'],
+        ] },
+        { name: 'What you’d like', ticks: [
+          ['What’s the occasion?', 'What are you celebrating?'],
+          ['What do you want from me?', 'What would you like me to do, make or bring?'],
+          ['The feel of it', 'Give me three words for how you’d like it to feel.'],
+          ['Definitely not', 'Is there anything you definitely don’t want?'],
+        ] },
+        { name: 'The practical bits', ticks: [
+          ['What’s the budget?', 'Do you have a rough budget? I’d rather suggest something that fits.'],
+          ['Diets and access', 'Does anyone have allergies, a special diet or access needs?'],
+          ['Who’s in charge?', 'Who should I speak to on the day, so I’m not asking you?'],
+        ] },
+      ],
+    } },
+  ],
+
   // ─── Coaches and personal trainers ─────────────────────────────────────────
   coaches: [{ id: 'checkin', label: 'Client check-in', tool: {
     kind: 'ticks', most: 'Three questions get answered. Ten get saved for later and forgotten.',
@@ -234,35 +452,6 @@ export const PEOPLE_TOOLS: Record<string, Tab[]> = {
       { t: 'Thursday: the story behind it', x: ['[[I learnt this the hard way: {story}. ]]I used to {wrong}, like everyone else. Now I think {idea}.', '[[It started with {story}. ]]That’s when it clicked for me: {idea}.'] },
       { t: 'Friday: one line on its own', x: ['{idea^}.', 'A reminder for {who}: {idea}.'] },
       { t: 'The weekend: an email', x: ['Subject: before you {wrong}\n\nHi,\n\nI’ve been thinking about {who}, because I’ve been one of them. Here’s what I’d tell myself: {idea}.\n\nIf you do one thing this weekend, {try}. Then hit reply and tell me how it went, please. I read them all.', 'Subject: {idea}\n\nHi,\n\nA small thing to try this weekend: {try}.\n\nThat’s the whole email. It beats having to {wrong}, and it takes about a minute.'] },
-    ],
-  } }],
-
-  // ─── Cleaning businesses ───────────────────────────────────────────────────
-  cleaners: [{ id: 'questions', label: 'Ask before you quote', tool: {
-    kind: 'ticks', numbered: true, most: 'Pick what you need to price it. You can ask the rest on the day.',
-    fields: [NAME, { id: 'me', label: 'Your name or business (optional)', ph: 'Bright & Early Cleaning', opt: true }],
-    start: ['How big is it?', 'When was it last cleaned properly?', 'Who lives there?', 'How often?'],
-    open: ['{hi}\n\nThank you for getting in touch. A few quick questions so I can give you a fair price first time:', '{hi}\n\nI’d love to help. So the price I give you is the price you pay, could you please tell me:', '{hi}\n\nThank you for asking me. Short answers are fine:'],
-    close: ['As soon as I have these I’ll send you a price. A few photos would help too, if you don’t mind. Please don’t tidy up first![[\n\n{me}]]', 'I’ll come back to you with a price the same day. If it’s easier, send me a quick video walk-round instead.[[\n\n{me}]]'],
-    groups: [
-      { name: 'The place', ticks: [
-        ['How big is it?', 'How many bedrooms and bathrooms are there?'],
-        ['When was it last cleaned properly?', 'Roughly when did it last have a deep clean? No judgement, it only tells me how long to allow.'],
-        ['Who lives there?', 'Who lives there, pets included?'],
-        ['Floors and surfaces', 'Are there any floors or surfaces that need special care, like wood, marble or natural stone?'],
-      ] },
-      { name: 'The job', ticks: [
-        ['How often?', 'Would you like a one-off clean, or weekly, fortnightly or monthly?'],
-        ['What matters most?', 'If I only had time for one room, which would you want done?'],
-        ['Extras', 'Would you like any extras, such as the inside of the oven, the fridge or the windows?'],
-        ['Moving out', 'Is it for a move? If so, what date do the keys go back?'],
-      ] },
-      { name: 'On the day', ticks: [
-        ['Keys and access', 'Will you be in, or should we arrange keys?'],
-        ['Parking', 'Is there somewhere to park close by?'],
-        ['Products', 'Are you happy for me to bring my own products, or are there allergies or favourites I should know about?'],
-        ['Things to leave alone', 'Is there anything you’d like me to leave exactly where it is?'],
-      ] },
     ],
   } }],
 

@@ -25,7 +25,7 @@ const STATES: { id: string; jump: string; h: string; p: string; free: { href: st
   {
     id: 'is-it-burnout', jump: 'Is this burnout?', h: 'If you’re not sure it’s burnout',
     p: 'Start here. It takes about two minutes and nothing you answer leaves your device.',
-    free: [{ href: '/free/burnout-stage-check', name: 'Burnout Stage Check', line: 'Ten questions about the last two weeks. See your stage and get a free one-page plan for it.', art: 'burnout-check', go: 'Take the free check' }],
+    free: [{ href: '/free/burnout-stage-check', name: 'Burnout Stage Check', line: 'A dozen questions about the last two weeks. See your stage, what to do first, and get a free Burnout Blueprint for it.', art: 'burnout-check', go: 'Take the free check' }],
     products: [],
   },
   {

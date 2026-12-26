@@ -47,3 +47,7 @@
 .bc-faq summary{cursor:pointer;color:var(--cream);font-size:18px}
 .bc-faq p{color:var(--cream-dim);font-size:17px;line-height:1.7;margin:10px 0 0}
 @media(max-width:600px){.bc-card{padding:22px 18px 24px}.bc-options{grid-template-columns:1fr 1fr}}
+.bc-h4{font-family:var(--font-body);font-size:18px;font-weight:700;line-height:1.35;margin:20px 0 8px}
+.bc-advice ol{margin:0 0 18px;padding-left:1.3em;display:grid;gap:10px;font-size:17px;line-height:1.55}
+.bc-advice blockquote{margin:0 0 16px;padding:16px 18px;border-left:4px solid var(--gold);border-radius:0 12px 12px 0;background:var(--tint-bg);font-size:17px;line-height:1.55}
+.bc-advice blockquote span{display:block;font-size:14px;font-weight:700;margin-bottom:6px}

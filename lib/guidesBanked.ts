@@ -298,7 +298,7 @@ export const BANKED_GUIDES: Guide[] = [
       { t: 'nudge', text: 'Deciding is the hard part on days like this. See the end for a page that decides less for you.' },
       { t: 'h2', text: 'Afterwards, look for the pattern' },
       { t: 'p', text: 'When you have a little more energy, note what came before: poor sleep, a busy social day, noise, illness, your cycle or too much masking. Over a few weeks you may spot your early signs and plan a buffer day.' },
-      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Low days becoming most days?', text: 'Answer 10 quick questions to see which burnout stage you may be in, with a free one-page plan. Your answers never leave your device.' },
+      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Low days becoming most days?', text: 'Answer a dozen quick questions to see which burnout stage you may be in, with what to do first and a free Burnout Blueprint to keep. Your answers never leave your device.' },
       { t: 'note', text: 'This is general information, not medical advice. If exhaustion is new, lasts for weeks or comes with other symptoms, speak to a doctor. If you feel unsafe, contact your local emergency number or a crisis line now.' },
       { t: 'bridge', slug: 'dopamine-daily-low-spoon-day-planner', lead: 'A planner built for a good day can feel like a telling-off on a bad one. Dopamine Daily: Low Spoon Day is made for the low ones.', points: [
         'An undated planner, so missed days don’t show',

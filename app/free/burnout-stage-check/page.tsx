@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import BurnoutCheck, { type CheckProduct } from '@/components/BurnoutCheck';
 import { getLiveProducts } from '@/lib/db';
-import { STAGES, STAGE_ORDER } from '@/lib/burnoutCheck';
+import { CHECK_SLUGS, STAGES, STAGE_ORDER } from '@/lib/burnoutCheck';
 import { share } from '@/lib/seo';
 import './check.css';
 
 export const revalidate = 3600;
 
 const TITLE = 'Burnout Stage Check: Free Autistic & ADHD Burnout Quiz';
-const DESC = 'Am I burnt out? Take the free 2-minute burnout check made for autistic, ADHD and AuDHD adults. See your stage instantly and get a free one-page recovery plan.';
+const DESC = 'Am I burnt out? Take the free 2-minute burnout check made for autistic, ADHD and AuDHD adults. See your stage instantly and get a free Burnout Blueprint to keep.';
 const URL = 'https://kiteestudio.com/free/burnout-stage-check';
 
 export const metadata: Metadata = {
@@ -23,12 +23,12 @@ const FAQ = [
   { q: 'What is autistic or ADHD burnout?', a: 'It’s a state of deep exhaustion that builds when the demands on you, plus the effort of masking, add up to more than you have for too long. Skills you usually manage start to slip, your senses get louder, and rest doesn’t seem to touch it.' },
   { q: 'How do I know if I’m burnt out?', a: 'Common signs are waking up tired, everyday jobs feeling like climbing a hill, sensory overload coming faster, brain fog, hiding away from people, and basic care slipping. This check asks about each of these and tells you which stage you seem to be in.' },
   { q: 'Is this a diagnosis?', a: 'No. It’s a self-reflection tool, made from lived experience, to help you notice where you are and what might help. If burnout is affecting your health, work or safety, please talk to your doctor.' },
-  { q: 'Are my answers saved?', a: 'No. Your answers stay in your browser and are never sent to us. If you ask for your free plan, we only save your email and which stage’s plan you asked for.' },
+  { q: 'Are my answers saved?', a: 'No. Your answers stay in your browser and are never sent to us. If you ask for your free Burnout Blueprint, we only save your email and which stage’s Blueprint you asked for.' },
 ];
 
 export default async function BurnoutStageCheckPage() {
   const live = await getLiveProducts();
-  const wanted = new Set(STAGE_ORDER.flatMap(id => STAGES[id].products));
+  const wanted = new Set(CHECK_SLUGS);
   const products: CheckProduct[] = live
     .filter(p => wanted.has(p.slug) && p.status === 'live')
     .map(p => ({ slug: p.slug, name: p.name, image: p.image, price: p.price, tagline: p.tagline }));

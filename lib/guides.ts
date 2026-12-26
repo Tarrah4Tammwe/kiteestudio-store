@@ -187,7 +187,7 @@ export const GUIDES: Guide[] = [
         { text: 'You have more shutdowns or meltdowns.' },
         { text: 'You feel flat, foggy or far away from yourself.' },
       ] },
-      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Which stage of burnout are you in?', text: 'Answer 10 quick questions and see your stage straight away, with a free one-page plan for it. Private: your answers never leave your device.' },
+      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Which stage of burnout are you in?', text: 'Answer a dozen quick questions and see your stage straight away, with what to do first and a free Burnout Blueprint to keep. Private: your answers never leave your device.' },
       { t: 'h2', text: 'Recovery happens in stages' },
       { t: 'ol', items: [
         { b: 'Stop the drain.', text: 'Cut every demand you can for now: plans, extra tasks, masking where it’s safe not to.' },
@@ -232,7 +232,7 @@ export const GUIDES: Guide[] = [
         { text: 'You’re avoiding people, inboxes and anything that asks something of you.' },
         { text: 'You get ill, ache or feel foggy more often.' },
       ] },
-      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Which stage of burnout are you in?', text: 'Answer 10 quick questions and see your stage straight away. Private: your answers never leave your device.' },
+      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Which stage of burnout are you in?', text: 'Answer a dozen quick questions and see your stage straight away. Private: your answers never leave your device.' },
       { t: 'h2', text: 'The push and crash cycle' },
       { t: 'ol', items: [
         { b: 'Spark.', text: 'Something new or urgent arrives and you have energy for all of it.' },

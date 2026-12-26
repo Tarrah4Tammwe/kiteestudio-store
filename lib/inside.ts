@@ -569,7 +569,7 @@ export const INSIDE: Record<string, InsidePart[]> = {
     whole('burnout-plan', 'A short plan for the burnout stage you’re in'),
     section('energy-check-in', 'A daily energy score, with what drained or helped'),
     section('notes', 'Notes you can say, draw or type'),
-    section('ready-messages', 'Five messages already written, each in three ways'),
+    section('ready-messages', 'Sixteen messages already written, each in three ways'),
     section('support-lines', 'Helplines by country, and places to find support'),
     small('breathing', 'A dark screen with a slow light to breathe with'),
     small('journal-prompts', 'A question to write about, if you’re stuck'),

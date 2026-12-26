@@ -1,0 +1,23 @@
+.abt{padding-top:calc(var(--nav-h) + 48px);padding-bottom:96px}
+.abt-head{max-width:760px;margin-bottom:48px}
+.abt h1{font-family:var(--font-display);font-weight:700;font-size:clamp(42px,6vw,76px);line-height:1.02;color:var(--cream);margin:10px 0 14px}
+.abt-head p,.abt-intro{color:var(--cream-dim);font-size:18px;line-height:1.7;margin:0 0 20px}
+.abt-jump{display:flex;flex-wrap:wrap;gap:12px}
+.abt-jump a{padding:14px 22px;border-radius:999px;border:1px solid var(--border-mid);background:var(--card-bg);box-shadow:var(--card-shadow);color:var(--cream);font-size:16px;font-weight:600}
+.abt-jump a:hover,.abt-jump a:focus-visible{border-color:var(--gold);color:var(--gold)}
+.abt-state{scroll-margin-top:calc(var(--nav-h) + 16px);margin-bottom:72px}
+.abt h2{font-family:var(--font-display);font-weight:600;font-size:clamp(28px,3.4vw,40px);line-height:1.15;color:var(--cream);margin:0 0 8px}
+.abt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
+.abt-card{display:flex;flex-direction:column;justify-content:center;min-height:240px;gap:8px;padding:26px;border:1px solid var(--border-mid);border-radius:20px;background:var(--card-bg);box-shadow:var(--card-shadow)}
+.abt-card:hover,.abt-card:focus-visible{border-color:var(--gold)}
+.abt-card .tag{font-family:var(--font-mono);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.abt-card .nm{font-family:var(--font-display);font-weight:700;font-size:30px;line-height:1.15;color:var(--cream)}
+.abt-card .ln{color:var(--cream-dim);font-size:17px;line-height:1.6}
+.abt-card .go{margin-top:12px;color:var(--gold);font-weight:600;font-size:16px}
+.abt-read{max-width:760px}
+.abt-read ul{margin:0 0 40px;padding-left:20px;display:grid;gap:10px;font-size:18px}
+.abt-read a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.abt-read details{border-top:1px solid var(--border);padding:14px 0}
+.abt-read summary{cursor:pointer;color:var(--cream);font-size:18px;font-weight:600}
+.abt-read details p{color:var(--cream-dim);font-size:17px;line-height:1.7;margin:10px 0 0}
+@media (min-width:1000px){.abt-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,620px);gap:48px;align-items:end;margin-bottom:64px}.abt-top .abt-head,.abt-top .abt-state{margin:0}}

@@ -3,10 +3,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
 import type { Product } from '@/lib/products';
-import { bestOffer, orderTotal, SERIES_LINE, type Series } from '@/lib/bundles';
+import { bestOffer, orderTotal, SERIES_LINE, SERIES_TIERS, type Series } from '@/lib/bundles';
 import { money } from '@/lib/sale';
 import { useCart } from '@/lib/cartContext';
-import LocalPrice from '@/components/LocalPrice';
+import PriceBreakdown from '@/components/PriceBreakdown';
 
 // "Build your set": every product in a series, whole and visible. Tap the ones
 // you want; the price updates as you go and one button adds them all. The
@@ -19,12 +19,20 @@ export default function SeriesOfferCard({ series, products, current }: { series:
   const priced = chosen.map(p => ({ slug: p.slug, name: p.name, fullPrice: p.fullPrice ?? p.price, salePrice: p.salePrice ?? null }));
   const { best } = bestOffer(priced);
   const total = orderTotal(priced, best);
+  const sum = (f: (p: (typeof priced)[number]) => number) => priced.reduce((t, p) => t + Math.round(f(p) * 100), 0) / 100;
+  const usual = sum(p => p.fullPrice);
+  const sale = sum(p => p.salePrice ?? p.fullPrice);
+  // While a sale is on, only promise the set savings that actually beat it.
+  const salePct = Math.max(0, ...products.map(p => Math.round((1 - p.price / (p.fullPrice ?? p.price)) * 100)));
+  const better = [...SERIES_TIERS].reverse().filter(t => t.percent > salePct);
+  const line = !salePct ? SERIES_LINE
+    : [`Sale: ${salePct}% off each`, ...better.map(t => `any ${t.min} or more get ${t.percent}% instead`)].join(' · ');
   const allIn = chosen.length > 0 && chosen.every(p => hasItem(p.slug));
   const toggle = (slug: string) => setPicked(x => (x.includes(slug) ? x.filter(s => s !== slug) : [...x, slug]));
 
   return (
     <section className="series-card" aria-labelledby={`series-${series.id}`}>
-      <div className="series-eyebrow">{SERIES_LINE}</div>
+      <div className="series-eyebrow">{line}</div>
       <h2 id={`series-${series.id}`} className="series-title">Build your set: {series.name}</h2>
       <p className="series-why">Tap every {series.one} you want. The saving applies by itself.</p>
       <ul className="series-grid" style={{ ['--cols' as string]: products.length <= 6 ? products.length : 5 }}>
@@ -35,7 +43,7 @@ export default function SeriesOfferCard({ series, products, current }: { series:
               <button type="button" aria-pressed={on} onClick={() => toggle(p.slug)}>
                 <span className="series-img"><Image src={p.image} alt={p.name} fill sizes="(max-width: 600px) 45vw, 300px" style={{ objectFit: 'contain' }} /></span>
                 <span className="series-name">{p.name}</span>
-                <span className="series-pick">{on ? '✓ In your set' : '+ Add to set'} · £{money(p.fullPrice ?? p.price)}</span>
+                <span className="series-pick">{on ? '✓ In your set' : '+ Add to set'} · £{money(p.price)}{p.price < (p.fullPrice ?? p.price) && <> <s>£{money(p.fullPrice!)}</s></>}</span>
               </button>
               {p.slug === current
                 ? <span className="series-look">You’re looking at this one</span>
@@ -46,10 +54,8 @@ export default function SeriesOfferCard({ series, products, current }: { series:
       </ul>
       <div className="series-buy">
         <div aria-live="polite">
-          <div className="series-total">{chosen.length} picked: £{money(total)} <LocalPrice gbp={total} /></div>
-          <div className="series-save">
-            {best.kind === 'none' ? (chosen.length < 2 ? `Pick ${2 - chosen.length} more to save 15%` : ' ') : `You save £${money(best.saving)} · ${best.label} · one offer per order`}
-          </div>
+          <PriceBreakdown usual={usual} sale={sale} pay={total} label={`${chosen.length} picked`} />
+          {chosen.length < 2 && better.length > 0 && <div className="series-save">Pick {better[0].min - chosen.length} more to get {better[0].percent}% off</div>}
         </div>
         {allIn
           ? <Link href="/cart" className="btn-gold">In your cart · View cart →</Link>
@@ -69,7 +75,6 @@ export default function SeriesOfferCard({ series, products, current }: { series:
         .series-pick { font-family: var(--font-mono); font-weight: 500; font-size: 12px; color: var(--gold); margin-top: auto; }
         .series-look { font-size: 12px; color: var(--cream-muted); margin-top: 8px; }
         .series-buy { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 18px; }
-        .series-total { font-family: var(--font-display); font-weight: 600; font-size: 28px; color: var(--gold); }
         .series-save { font-family: var(--font-mono); font-weight: 500; font-size: 12px; color: var(--cream-muted); margin-top: 2px; }
         @media (max-width: 1100px) { .series-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         @media (max-width: 600px) { .series-card { padding: 18px; } .series-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .series-item { padding: 8px; } .series-buy .btn-gold { width: 100%; text-align: center; } }

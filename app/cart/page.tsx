@@ -1,4 +1,5 @@
 'use client';
+import { saleIsOn } from '@/lib/sale';
 import { COMMITTEE_NAME } from '@/lib/committee';
 import Link from 'next/link';
 import LocalPrice from '@/components/LocalPrice';
@@ -6,7 +7,7 @@ import Image from 'next/image';
 import { useCart } from '@/lib/cartContext';
 import { useEffect, useState } from 'react';
 import { readOffer, clearOffer } from '@/lib/readerOfferClient';
-import { bestOffer, bundlesFor, seriesFor, seriesPercent, type PricedItem } from '@/lib/bundles';
+import { bestOffer, orderTotal, bundlesFor, seriesFor, seriesPercent, type PricedItem } from '@/lib/bundles';
 import { sectionLabel } from '@/lib/catalog';
 import { PRODUCTS } from '@/lib/products';
 import CartSuggestions from '@/components/CartSuggestions';
@@ -68,7 +69,7 @@ export default function CartPage() {
     const missing = b.slugs.filter(s => !hasItem(s));
     if (missing.length !== 1) return [];
     const partner = PRODUCTS.find(p => p.slug === missing[0]);
-    return partner && quote[partner.slug]?.buyable ? [{ partner, eyebrow: `Goes with your order · ${b.percent}% off both`, why: b.why, button: `Add and save ${b.percent}%` }] : [];
+    return partner && quote[partner.slug]?.buyable ? [{ partner, eyebrow: saleIsOn() ? `Goes with your order · ${b.percent}% off the usual price` : `Goes with your order · ${b.percent}% off both`, why: b.why, button: `Add and save ${b.percent}%` }] : [];
   }));
   const seriesNudges = items.flatMap(i => {
     const series = seriesFor(i.product.slug);
@@ -77,13 +78,25 @@ export default function CartPage() {
     const next = seriesPercent(have + 1);
     const partner = series.slugs.filter(s => !hasItem(s) && quote[s]?.buyable).map(s => PRODUCTS.find(p => p.slug === s)).find(Boolean);
     if (!partner || next <= seriesPercent(have)) return [];
-    return [{ partner, eyebrow: `${series.name} · ${have + 1} ${series.one}s save ${next}%`, why: `Add one more ${series.one} and ${have === 1 ? 'both' : `all ${have + 1}`} are ${next}% off.`, button: `Add and save ${next}%` }];
+    return [{ partner, eyebrow: `${series.name} · ${have + 1} ${series.one}s save ${next}%${saleIsOn() ? ' off the usual price' : ''}`, why: `Add one more ${series.one} and ${have === 1 ? 'both' : `all ${have + 1}`} are ${next}% off.`, button: `Add and save ${next}%` }];
   });
+  const saleOnly = (list: PricedItem[]) => list.reduce((s, i) => s + Math.round((i.salePrice ?? i.fullPrice) * 100), 0) / 100;
+  // What a bundle saves beyond the sale prices, when both could apply.
+  const beatsSaleBy = best.kind === 'bundle' && others.some(o => o.kind === 'sale') ? Math.round((saleOnly(priced) - orderTotal(priced, best)) * 100) / 100 : 0;
   // Only suggest something that really lowers the price of what they'd pay
   // (a shop-wide sale can already beat it).
   const nudges = [...seriesNudges, ...pairNudges]
     .filter((n, i, all) => all.findIndex(m => m.partner.slug === n.partner.slug) === i)
-    .filter(n => bestOffer([...priced, quote[n.partner.slug]]).best.kind === 'bundle')
+    .flatMap(n => {
+      const next = [...priced, quote[n.partner.slug]];
+      const offer = bestOffer(next).best;
+      if (offer.kind !== 'bundle') return [];
+      // During a sale, "25% off" alone would overstate it: say the extra
+      // saving in pounds, on top of what the sale already gives.
+      if (saleOnly(next) >= next.reduce((s, i) => s + i.fullPrice, 0)) return [n];
+      const extra = fmt(Math.round((saleOnly(next) - orderTotal(next, offer)) * 100) / 100);
+      return [{ ...n, button: `Add and save £${extra} more`, why: `${n.why} Together with what’s in your cart it comes to £${fmt(orderTotal(next, offer))}, which is £${extra} less than the sale prices.` }];
+    })
     .slice(0, 2);
 
   // A guide reader's saved code applies itself, so there's nothing to copy or remember.
@@ -235,7 +248,9 @@ export default function CartPage() {
                   <p className="one-offer-note">
                     {codeNotUsed && discount.type !== 'early'
                       ? <>Your code would save £{fmt(others.find(o => o.kind === 'code')?.saving ?? 0)}. {best.label.split(':')[0]} saves you more, so we’ve used that instead and kept your code for next time.</>
-                      : <>We’ve applied the offer that saves you the most.</>}
+                      : beatsSaleBy > 0
+                        ? <>This is £{fmt(beatsSaleBy)} cheaper than the sale prices, so we’ve used it instead of the sale.</>
+                        : <>We’ve applied the offer that saves you the most.</>}
                     {' '}One offer per order.
                   </p>
                 )}

@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import ShelfBrowse, { type ShelfRow } from '@/components/ShelfBrowse';
-import Bookend from '@/components/room/Bookend';
 import ShelfWish from '@/components/ShelfWish';
 import CommitteeJoin from '@/components/CommitteeJoin';
 import { getFreebie } from '@/lib/freebies';
@@ -31,8 +30,7 @@ export default async function ShelfPage() {
   const picks = await livePicks();
   const guides = publishedGuides().slice().sort((a, b) => b.published.localeCompare(a.published));
 
-  const ends = ['cat', 'rabbit', 'chicken', 'dog', 'pig'] as const;
-  const rows: ShelfRow[] = SHELVES.map((s, n) => ({
+  const rows: ShelfRow[] = SHELVES.map(s => ({
     id: s.id, name: s.name, line: s.line,
     items: [
       // Tarrah’s picks go near the front: real covers and well-known colours catch the eye first.
@@ -42,14 +40,12 @@ export default async function ShelfPage() {
       ...s.freebies.map(getFreebie).filter(f => !!f).map(freebieOnShelf),
       ...guides.filter(g => s.guideGroups.includes(g.group)).map(guideOnShelf),
     ],
-    end: <Bookend pet={ends[n % ends.length]} coats={{}} quilt={null} />,
     official: s.id === 'business' ? OFFICIAL_STARTS : undefined,
   }));
 
   // The same books, put together for one kind of person.
-  const people: ShelfRow[] = PEOPLE.map((p, n) => ({
+  const people: ShelfRow[] = PEOPLE.map(p => ({
     id: p.id, name: p.name, line: p.says, items: shelfFor(p, picks, guides), page: personPath(p.id),
-    end: <Bookend pet={ends[n % ends.length]} coats={{}} quilt={null} />,
   }));
 
   const own = rows.flatMap(r => r.items.filter(i => i.href && !i.external));

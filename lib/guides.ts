@@ -200,7 +200,7 @@ export const GUIDES: Guide[] = [
       { t: 'h2', text: 'How long it takes' },
       { t: 'p', text: 'It varies from weeks to months. The most common mistake is going back to full speed the moment you feel a little better.' },
       { t: 'quote', label: 'What helped me most', text: 'Going with my rhythms instead of against them. We can’t all do nine to five. Sometimes you need to batch your work, and sometimes you need to forgive yourself for not fitting a “normie” schedule. Stop being hard on yourself and listen to your body. Get things out of your head in whatever way works: writing, singing, making something. If ordinary journaling bores you, try something more fun or gamified. Get a body double, real or an app, and make it cute or make it a robot. Whatever itches your brain is the right thing.' },
-      { t: 'tool', href: '/adhd-burnout-tools', label: 'Free and buy-once', title: 'ADHD burnout tools, sorted by how today feels', text: 'A free check, free printables and offline apps, for the days it’s too much and the slow weeks after.', go: 'See the tools' },
+      { t: 'tool', href: '/adhd-burnout-tools', label: 'Free and buy-once', title: 'AuDHD and ADHD burnout tools, sorted by how today feels', text: 'A free check, free printables and offline apps, for the days it’s too much and the slow weeks after.', go: 'See the tools' },
       { t: 'h2', text: 'When to get more help' },
       { t: 'note', text: 'This guide shares lived experience, not medical advice. If burnout is affecting your health, work or safety, talk to your GP. If you’re in crisis, call 999 or Samaritans free on 116 123, any time.' },
       { t: 'bridge', slug: 'burnout-recovery-blueprint', lead: 'When you’re in burnout, a list of stages is easy to read and hard to use. Brain fog doesn’t do plans. I built the Burnout Recovery Blueprint so you don’t have to hold any of this in your head: it shows you where your energy is going and what to add back, one small step at a time.', points: [
@@ -251,7 +251,7 @@ export const GUIDES: Guide[] = [
         { b: 'Borrow some company.', text: 'A body double, real or an app, can get you through the one thing that has to happen.' },
         { b: 'Come back slowly.', text: 'Add one thing at a time and leave buffer days, even when you feel better.' },
       ] },
-      { t: 'tool', href: '/adhd-burnout-tools', label: 'Free and buy-once', title: 'ADHD burnout tools, sorted by how today feels', text: 'A free check, free printables, ready-made messages and offline apps.', go: 'See the tools' },
+      { t: 'tool', href: '/adhd-burnout-tools', label: 'Free and buy-once', title: 'AuDHD and ADHD burnout tools, sorted by how today feels', text: 'A free check, free printables, ready-made messages and offline apps.', go: 'See the tools' },
       { t: 'note', text: 'This guide shares lived experience, not medical advice. If burnout is affecting your health, work or safety, talk to your GP. If you’re in crisis, call your local emergency number (999 in the UK, or Samaritans free on 116 123; 988 in the US and Canada; 13 11 14 in Australia).' },
       { t: 'bridge', slug: 'burnout-recovery-blueprint', lead: 'When you’re in burnout, a list is easy to read and hard to use. I built the Burnout Recovery Blueprint so you don’t have to hold any of this in your head.', points: [
         'Spot which burnout stage you’re in with the stage identifier',

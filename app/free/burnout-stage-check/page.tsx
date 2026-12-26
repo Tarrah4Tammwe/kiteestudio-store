@@ -86,7 +86,7 @@ export default async function BurnoutStageCheckPage() {
           <div className="bc-faq">
             {FAQ.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
           </div>
-          <p className="bc-more">More help: <Link href="/adhd-burnout-tools">ADHD burnout tools</Link> and our guide to <Link href="/guides/adhd-burnout">ADHD burnout</Link>.</p>
+          <p className="bc-more">More help: <Link href="/adhd-burnout-tools">AuDHD &amp; ADHD burnout tools</Link> and our guide to <Link href="/guides/adhd-burnout">ADHD burnout</Link>.</p>
         </div>
       </div>
     </section>

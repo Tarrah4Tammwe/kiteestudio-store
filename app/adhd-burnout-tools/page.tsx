@@ -7,8 +7,8 @@ import './tools.css';
 
 export const revalidate = 3600;
 
-const TITLE = 'ADHD Burnout Tools: Free Check, Printables and Apps';
-const DESC = 'Tools for ADHD and AuDHD burnout, sorted by how bad today is: a free burnout check, free printables and ready-made messages, plus offline apps you buy once.';
+const TITLE = 'AuDHD & ADHD Burnout Tools: Free Check and Printables';
+const DESC = 'Tools for AuDHD and ADHD burnout, sorted by how bad today is: a free burnout check, free printables and ready-made messages, plus offline apps you buy once.';
 const PATH = '/adhd-burnout-tools';
 const URL = `https://kiteestudio.com${PATH}`;
 
@@ -75,7 +75,7 @@ export default async function AdhdBurnoutToolsPage() {
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'KiTee Studio', item: 'https://kiteestudio.com' },
-      { '@type': 'ListItem', position: 2, name: 'ADHD burnout tools', item: URL },
+      { '@type': 'ListItem', position: 2, name: 'AuDHD and ADHD burnout tools', item: URL },
     ] },
   ];
 
@@ -104,7 +104,7 @@ export default async function AdhdBurnoutToolsPage() {
         <div className="abt-top">
         <header className="abt-head">
           <div className="eyebrow">For AuDHD and ADHD brains</div>
-          <h1>ADHD burnout tools</h1>
+          <h1>AuDHD &amp; ADHD burnout tools</h1>
           <p>Pick the line that sounds like today. You only need to read that part.</p>
           <nav className="abt-jump" aria-label="How is today?">
             {states.map(s => <a key={s.id} href={`#${s.id}`}>{s.jump}</a>)}

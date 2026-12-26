@@ -43,12 +43,12 @@ export const PRICE_LIST: Record<string, number> = {
   'honeymoon-thank-you-wrap-up': 19,
   // Money, home and daily life
   'the-whole-picture': 29,
-  'budget-compass': 39, // new 25 Dec, waiting for Tarrah's OK
-  'feast-and-famine-income-tracker': 49, // new 25 Dec, waiting for Tarrah's OK
-  'penny-post-budget-planner': 39, // new 26 Dec, waiting for Tarrah's OK
-  'coin-op-budget-game': 39, // new 26 Dec, waiting for Tarrah's OK
-  'over-the-hump-income-tracker': 49, // new 26 Dec, waiting for Tarrah's OK
-  'cleared-for-landing-job-tracker': 49, // new 26 Dec, waiting for Tarrah's OK
+  'budget-compass': 29, // new 25 Dec, price agreed 26 Dec
+  'feast-and-famine-income-tracker': 39, // new 25 Dec, price agreed 26 Dec
+  'penny-post-budget-planner': 29, // new 26 Dec, price agreed 26 Dec
+  'coin-op-budget-game': 29, // new 26 Dec, price agreed 26 Dec
+  'over-the-hump-income-tracker': 39, // new 26 Dec, price agreed 26 Dec
+  'cleared-for-landing-job-tracker': 39, // new 26 Dec, price agreed 26 Dec
   'mindful-money-manager': 25,
   'debt-payoff-guide-tracker': 25,
   'home-maintenance-tracker': 25,

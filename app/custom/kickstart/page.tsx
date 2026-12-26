@@ -77,7 +77,7 @@ export default async function KickstartPage() {
           <div>
             <nav className="ks-crumbs" aria-label="Breadcrumb"><Link href="/custom">Custom work</Link> <span aria-hidden="true">›</span> Business Kickstart</nav>
             <h1>You bring the idea. <em>I’ll build the business around it.</em></h1>
-            <p>You can see the t-shirts, the cleaning round, the little shop. It’s the hundred jobs in between that stop you. I do those: the name, the look, the words, the website or shop, the Google setup and the launch plan. Then I hand you the keys.</p>
+            <p>You can see the t-shirts, the treatment room, the dog walks, the little shop. It’s the hundred jobs in between that stop you. I do those: the name, the look, the words, the website or shop, the Google setup and the launch plan. Then I hand you the keys.</p>
             <div className="ks-ctas">
               <a href="#enquire" className="btn-gold">Tell me your idea</a>
               <a href="#packages" className="btn-outline">See what you get</a>
@@ -120,7 +120,7 @@ export default async function KickstartPage() {
             ))}
           </div>
           <p className="ks-small">Timings start once your first decisions are made, and your quote gives you a date. Your domain, hosting, card fees and printing are paid directly to those companies, and I list them in your quote.</p>
-          <p className="ks-small">Starting a cleaning round? See <Link href={CLEAN_START_URL}>what I set up for a new cleaning business</Link>.</p>
+          <p className="ks-small">Offering a service of any kind? Here’s one worked example: <Link href={CLEAN_START_URL}>everything I set up for a new cleaning business</Link>.</p>
         </div>
       </section>
 

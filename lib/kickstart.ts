@@ -11,7 +11,7 @@ export const KICKSTART_PACKS: KickstartPack[] = [
     points: ['We talk it through, on a call or in writing', 'A short written plan: what to sell, to whom, for how much', 'What to build first, and what to leave out', 'The £195 comes off your build if you go ahead'],
   },
   {
-    id: 'essentials', name: 'Essentials', for: 'A simple service, like cleaning, tutoring or dog walking.', price: 895, from: true, time: 'Around 2 to 3 weeks',
+    id: 'essentials', name: 'Essentials', for: 'A service people book, like therapy, tutoring, cleaning or dog walking.', price: 895, from: true, time: 'Around 2 to 3 weeks',
     points: ['Name check, wordmark, colours and fonts', 'One-page website with an enquiry form', 'All the words written for you', 'Domain and business email set up', 'Set up on Google', 'A 30-day list for finding your first customers'],
   },
   {
@@ -39,7 +39,7 @@ export const KICKSTART_EXTRAS: { name: string; price: string }[] = [
 
 export const kickstartPack = (id: string | null | undefined) => KICKSTART_PACKS.find(p => p.id === id);
 
-// January offer on Kickstart, for service businesses, led by cleaning. It's the
+// January offer on Kickstart, for any service business (cleaning is the worked example). It's the
 // Essentials package at its normal price with extras included, never a price
 // cut. It shows while launchOn() (lib/estimate.ts) is true and bookings are open.
 export const CLEAN_START = {

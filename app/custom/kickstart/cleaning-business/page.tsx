@@ -35,7 +35,7 @@ const GET: [MedalIcon, string, string][] = [
 
 const YOURS = ['Register the business where you live', 'Get insurance before your first job (public liability is the usual one)', 'Buy your kit and products', 'Set your prices, with my help if you want it', 'Do the cleaning, and ask happy customers for a review'];
 
-const ALSO = ['Dog walking and pet sitting', 'Gardening', 'Mobile beauty and nails', 'Fitness and Pilates', 'Tutoring', 'Handyman jobs', 'Mobile car valeting', 'Celebration cakes'];
+const ALSO = ['Therapy and counselling', 'Dog walking and pet sitting', 'Gardening', 'Mobile beauty and nails', 'Fitness and Pilates', 'Tutoring', 'Handyman jobs', 'Mobile car valeting', 'Celebration cakes'];
 
 export default async function CleaningBusinessPage() {
   const s = await getSettings();
@@ -75,6 +75,7 @@ export default async function CleaningBusinessPage() {
             <nav className="ks-crumbs" aria-label="Breadcrumb"><Link href="/custom">Custom work</Link> <span aria-hidden="true">›</span> <Link href="/custom/kickstart">Business Kickstart</Link> <span aria-hidden="true">›</span> Cleaning</nav>
             <h1>Start your cleaning business. <em>I’ll set it all up.</em></h1>
             <p>You know how to make a place shine. The name, the website, the words and the Google bits are what keep it stuck as an idea. I do those, then hand you a business that’s ready for its first customer, and it’s all yours.</p>
+            <p className="ks-small">Different kind of business? <a href="#any-service">It works for any service</a>.</p>
             {!offer && <p className="cb-price"><strong>From {price}</strong> <LocalPrice gbp={pack.price} /> · {pack.time.toLowerCase()}</p>}
             <div className="ks-ctas">
               <a href="#enquire" className="btn-gold">Tell me your idea</a>
@@ -100,7 +101,7 @@ export default async function CleaningBusinessPage() {
       <section className="ks-sec cb-top0">
         <div className="container ks-split">
           <div className="ks-list ks-list-me"><h2>The jobs only you can do</h2><ul>{YOURS.map(x => <li key={x}>{x}</li>)}</ul></div>
-          <div className="ks-list"><h2>Not cleaning?</h2><p className="cb-also">The same set-up works for any service people book you for{offer ? ', and so does the January offer' : ''}.</p><ul>{ALSO.map(x => <li key={x}>{x}</li>)}</ul></div>
+          <div className="ks-list" id="any-service"><h2>Not cleaning?</h2><p className="cb-also">The same set-up works for any service people book you for{offer ? ', and so does the January offer' : ''}.</p><ul>{ALSO.map(x => <li key={x}>{x}</li>)}</ul></div>
         </div>
       </section>
 

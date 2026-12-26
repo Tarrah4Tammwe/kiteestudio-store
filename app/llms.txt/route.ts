@@ -46,7 +46,8 @@ const INTRO = `# KiTee Studio
   Google setup, launch plan) and hands it over, owned by the client. No shop
   platform subscription. Plan £${packPrice(true)}, builds from £${packPrice(false)}. Worldwide:
   https://kiteestudio.com/custom/kickstart
-  Starting a cleaning business (name, website with a quote form, Google setup):
+  For any service business people book (therapy, tutoring, beauty, cleaning, dog
+  walking and more). A worked example, starting a cleaning business:
   https://kiteestudio.com/custom/kickstart/cleaning-business
 - Add-on services for any existing website, whoever built it, booked one at a
   time: SEO for Google, Bing and AI search (check £${service('seo-check')!.price}, full SEO from £${service('seo-full')!.price}:

@@ -72,6 +72,7 @@ const nextConfig = {
       { source: '/shop/apps/life-planning', destination: '/shop/planners/life-planners', permanent: true },
       // The Shelf replaced the free downloads list. The pages under /free stay.
       { source: '/free', destination: '/shelf', permanent: true },
+      { source: '/shelf/for/cleaners', destination: '/shelf/for/service-businesses', permanent: true },
     ];
   },
   async headers() {

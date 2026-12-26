@@ -82,6 +82,23 @@ export const PEOPLE: Person[] = [
     ],
   },
   {
+    // Anyone people book. Keep it broad: one trade is an example in here, never a shelf of its own.
+    id: 'service-businesses', name: 'Service businesses', says: 'They want a price. That’s all they’ve told me.',
+    h1: 'What to ask a new client before you say yes',
+    lead: 'Therapist, cleaner, tutor, dog walker, photographer, the one who can fix anything. If people book you, this is for you. Pick your kind of work, tick what you need to know, and get a message that’s quick to answer.',
+    seoTitle: 'Questions to Ask a New Client Before You Quote or Book (Free)', seoDescription: 'Pick your kind of work, from therapy and beauty to cleaning, tutoring, pets and events, and get a friendly message to send new clients before you quote or book.',
+    tool: 'First Things First', toolLine: 'What to ask a new client before you give them a price or a date.',
+    free: ['say-what-you-do', 'website-launch-checklist', 'website-cost', 'proof-jar'], guides: ['how-to-start-a-small-business-from-an-idea', 'five-pages-every-small-business-website-needs', 'how-much-does-a-website-cost'],
+    needs: ['clients', 'money', 'systems'], shop: 'For running it like a business', more: { href: '/custom/kickstart', label: 'Or have it all set up for you' },
+    faq: [
+      { q: 'What should I ask a new client before I give a price?', a: 'What they need, where it is, when they need it by and roughly what they’d like to spend. Those four answers prevent most of the surprises, for them as well as you.' },
+      { q: 'Should I charge by the hour or by the job?', a: 'People like a fixed number, so by the job is easier to say yes to. By the hour is safer when you can’t tell what you’ll find, like a repair in an old house. You can also charge for a first visit and price the rest after it.' },
+      { q: 'What should a therapist ask before a first session?', a: 'Enough to know you’re a good fit and to make the first session comfortable: what they’d like help with in a line or two, how they’d like to meet, and when. Leave the detail for the session or a secure form, because ordinary email and texts aren’t the place for it.' },
+      { q: 'What should I ask before quoting for a cleaning job?', a: 'How many rooms, when it last had a deep clean, who lives there (pets included) and how often they’d like you. For a big or first clean, see it before you price it, or ask for a two-minute video walk-round.' },
+      { q: 'Should I put my prices on my website?', a: 'At least a “from” price. It saves you the messages that were never going to turn into a booking, and plenty of us would rather close the page than have to ask.' },
+    ],
+  },
+  {
     id: 'coaches', name: 'Coaches and personal trainers', says: 'My clients only reply when it’s going well.',
     h1: 'Client check-in questions people really answer',
     lead: 'Tick two or three questions and get a friendly message to send. Nobody has to fill in a form, and nobody gets told off for a bad week.',
@@ -133,19 +150,6 @@ export const PEOPLE: Person[] = [
     faq: [
       { q: 'Won’t people notice I’m repeating myself?', a: 'Hardly anyone sees every post, and the ones who do usually need to hear it more than once. Saying it a new way each time is what keeps it interesting.' },
       { q: 'How often should I post?', a: 'As often as you can keep up on a tired week. Three good posts you can manage beat seven you resent.' },
-    ],
-  },
-  {
-    id: 'cleaners', name: 'Cleaning businesses', says: 'They want a price. That’s all they’ve told me.',
-    h1: 'What to ask before you quote for a cleaning job',
-    lead: 'Quoting blind is how a two-hour job turns into five. Tick what you need to know and get a message that’s quick to answer.',
-    seoTitle: 'Questions to Ask Before You Quote a Cleaning Job (Free Message Maker)', seoDescription: 'Tick what you need to know and get a friendly message to send new cleaning clients before you quote: size, pets, access, extras and more. Free to copy.',
-    tool: 'Ask Before You Quote', toolLine: 'The questions to send a new cleaning client before you name a price.',
-    free: ['say-what-you-do', 'website-launch-checklist', 'website-cost', 'proof-jar'], guides: ['how-to-start-a-small-business-from-an-idea', 'five-pages-every-small-business-website-needs', 'how-much-does-a-website-cost'],
-    needs: ['launch', 'systems', 'money'], shop: 'For running it like a business',
-    faq: [
-      { q: 'Should I quote by the hour or by the job?', a: 'By the job suits most homes once you know how long they take, because clients like a fixed number. By the hour is safer for a first deep clean, when you can’t tell what you’ll find.' },
-      { q: 'Should I go and see it first?', a: 'For a big or first clean, yes if you can. If you can’t, ask for a video walk-round. It takes them two minutes and saves you a nasty surprise.' },
     ],
   },
   {

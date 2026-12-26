@@ -2172,14 +2172,23 @@ type SData = SDetails & {
 };
 const sDetails = (s: SDetails) => ({ title: s.title, summary: s.summary, url: s.url, anonTitle: s.anonTitle, anonSummary: s.anonSummary });
 
-// Any wording is allowed; the list is only a head start.
-const KIND_IDEAS = ['Website and back office platform', 'Website', 'Online shop', 'Booking system', 'Business app', 'Personal app'];
+// A plain list, so every choice is always visible, plus room to type your own.
+// (A type-ahead box hid every option that didn't match what was already in it.)
+const KIND_IDEAS = ['Website', 'Website and back office platform', 'Online shop', 'Booking system', 'Business app', 'Personal app', 'AI features', 'Business Kickstart'];
+const OWN_KIND = '__own';
 function KindField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [own, setOwn] = useState(() => !!value && !KIND_IDEAS.includes(value));
   return (
-    <Field label="Type of project" hint="Pick one, or type your own.">
-      <input required maxLength={60} list="kind-ideas" value={value} onChange={e => onChange(e.target.value)} onFocus={e => e.target.select()} />
-      <datalist id="kind-ideas">{KIND_IDEAS.map(k => <option key={k} value={k} />)}</datalist>
-    </Field>
+    <>
+      <Field label="Type of project">
+        <select required={!own} value={own ? OWN_KIND : value} onChange={e => { const v = e.target.value; setOwn(v === OWN_KIND); onChange(v === OWN_KIND ? '' : v); }}>
+          <option value="" disabled>Choose one…</option>
+          {KIND_IDEAS.map(k => <option key={k} value={k}>{k}</option>)}
+          <option value={OWN_KIND}>Something else: type my own</option>
+        </select>
+      </Field>
+      {own && <Field label="Your own wording"><input required autoFocus maxLength={60} value={value} onChange={e => onChange(e.target.value)} /></Field>}
+    </>
   );
 }
 
@@ -2203,7 +2212,7 @@ function ProjectKind({ id, kind, run, onSaved }: { id: string; kind: string; run
 
 function AddFinishedProject({ go, run }: { go: Go; run: Run }) {
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ name: '', email: '', kind: 'Website and back office platform' });
+  const [f, setF] = useState({ name: '', email: '', kind: '' });
   const [busy, setBusy] = useState(false);
   if (!open) return <div><button className="bo-btn" onClick={() => setOpen(true)}>Add a finished project</button></div>;
   return (

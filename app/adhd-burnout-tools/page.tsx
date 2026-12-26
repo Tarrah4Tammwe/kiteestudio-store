@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
 import { getLiveProducts } from '@/lib/db';
+import Image from 'next/image';
 import { share } from '@/lib/seo';
 import './tools.css';
 
@@ -20,19 +21,19 @@ export const metadata: Metadata = {
 };
 
 // Grouped by the state someone arrives in, so they only need to read one part.
-const STATES: { id: string; jump: string; h: string; p: string; free: { href: string; name: string; line: string }[]; products: [string, string][] }[] = [
+const STATES: { id: string; jump: string; h: string; p: string; free: { href: string; name: string; line: string; art: string; go: string }[]; products: [string, string][] }[] = [
   {
     id: 'is-it-burnout', jump: 'Is this burnout?', h: 'If you’re not sure it’s burnout',
     p: 'Start here. It takes about two minutes and nothing you answer leaves your device.',
-    free: [{ href: '/free/burnout-stage-check', name: 'Burnout Stage Check', line: 'Ten questions about the last two weeks. See your stage and get a free one-page plan for it.' }],
+    free: [{ href: '/free/burnout-stage-check', name: 'Burnout Stage Check', line: 'Ten questions about the last two weeks. See your stage and get a free one-page plan for it.', art: 'burnout-check', go: 'Take the free check' }],
     products: [],
   },
   {
     id: 'too-much', jump: 'Today is too much', h: 'If today is too much',
     p: 'No planning, no tracking. These are for taking things off you.',
     free: [
-      { href: '/free/low-spoon-day-kit', name: 'Low Spoon Day Kit', line: 'A free printable: a spoon check, a grounding card and a bare minimum day plan.' },
-      { href: '/shelf/say-it-for-me', name: 'Say It For Me', line: 'Words for the message you keep putting off. Pick a tone, copy it, send it.' },
+      { href: '/free/low-spoon-day-kit', name: 'Low Spoon Day Kit', line: 'A free printable: a spoon check, a grounding card and a bare minimum day plan.', art: 'low-spoon-kit', go: 'Get the free printable' },
+      { href: '/shelf/say-it-for-me', name: 'Say It For Me', line: 'Words for the message you keep putting off. Pick a tone, copy it, send it.', art: 'say-it-for-me', go: 'Use it free' },
     ],
     products: [
       ['life-on-pause', 'Sorts what can wait and writes the messages for you.'],
@@ -43,7 +44,7 @@ const STATES: { id: string; jump: string; h: string; p: string; free: { href: st
   {
     id: 'recovering', jump: 'I’m trying to recover', h: 'If you’re trying to recover',
     p: 'Recovery is slow, and resting can be hard when your brain won’t sit still.',
-    free: [{ href: '/shelf/proof-jar', name: 'Proof Jar', line: 'Save small wins, and get one back on a day when you feel you’ve done nothing.' }],
+    free: [{ href: '/shelf/proof-jar', name: 'Proof Jar', line: 'Save small wins, and get one back on a day when you feel you’ve done nothing.', art: 'proof-jar', go: 'Use it free' }],
     products: [
       ['burnout-recovery-blueprint', 'Shows where your energy goes and what to add back, one step at a time.'],
       ['do-not-disturb', 'For resting when you can’t sit still long enough to rest.'],
@@ -53,7 +54,7 @@ const STATES: { id: string; jump: string; h: string; p: string; free: { href: st
   {
     id: 'next-time', jump: 'Catch it earlier', h: 'If you want to catch it earlier next time',
     p: 'Burnout often builds while you’re busy not noticing. These help you see it coming.',
-    free: [{ href: '/free/no-streak-habit-tracker', name: 'No-Streak Habit Tracker', line: 'A free printable with no dates, so a missed week doesn’t count against you.' }],
+    free: [{ href: '/free/no-streak-habit-tracker', name: 'No-Streak Habit Tracker', line: 'A free printable with no dates, so a missed week doesn’t count against you.', art: 'habit-tracker', go: 'Get the free printable' }],
     products: [['social-battery-calculator', 'Check your charge before you say yes to another thing.']],
   },
 ];
@@ -79,41 +80,56 @@ export default async function AdhdBurnoutToolsPage() {
     ] },
   ];
 
-  const stateBlock = (s: (typeof states)[number]) => (
-          <section key={s.id} id={s.id} className="abt-state" aria-labelledby={`${s.id}-h`}>
-            <h2 id={`${s.id}-h`}>{s.h}</h2>
-            <p className="abt-intro">{s.p}</p>
-            <div className="abt-grid">
-              {s.free.map(f => (
-                <Link key={f.href} href={f.href} className="abt-card">
-                  <span className="tag">Free</span>
-                  <span className="nm">{f.name}</span>
-                  <span className="ln">{f.line}</span>
-                  <span className="go">Open →</span>
-                </Link>
-              ))}
-              {s.items.map(({ p, why }) => <ProductCard key={p.slug} product={p} note={{ tag: 'Buy once', why }} />)}
-            </div>
-          </section>
+  const freeCard = (f: (typeof STATES)[number]['free'][number]) => (
+    <div key={f.href} className="abt-fw">
+      <Link href={f.href} className="abt-card">
+        <span className="art"><Image src={`/free-tools/${f.art}.jpg`} alt={`${f.name}: what it looks like`} fill sizes="(max-width:700px) 92vw, 420px" /></span>
+        <span className="txt">
+          <span className="tag">Free</span>
+          <span className="nm">{f.name}</span>
+          <span className="ln">{f.line}</span>
+          <span className="go">{f.go} →</span>
+        </span>
+      </Link>
+    </div>
   );
+  const panel = (s: (typeof states)[number]) => (
+    <section key={s.id} id={s.id} className={`abt-panel p-${s.id}`} aria-labelledby={`${s.id}-h`}>
+      <h2 id={`${s.id}-h`}>{s.h}</h2>
+      <p className="abt-intro">{s.p}</p>
+      <div className="abt-grid">
+        {s.free.map(freeCard)}
+        {s.items.map(({ p, why }) => <ProductCard key={p.slug} product={p} note={{ tag: 'Buy once', why }} />)}
+      </div>
+    </section>
+  );
+  const [check, tooMuch, recovering, nextTime] = states;
 
   return (
     <section className="abt">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <div className="container">
-        <div className="abt-top">
-        <header className="abt-head">
-          <div className="eyebrow">For AuDHD and ADHD brains</div>
-          <h1>AuDHD &amp; ADHD burnout tools</h1>
-          <p>Pick the line that sounds like today. You only need to read that part.</p>
-          <nav className="abt-jump" aria-label="How is today?">
-            {states.map(s => <a key={s.id} href={`#${s.id}`}>{s.jump}</a>)}
-          </nav>
-        </header>
-          {stateBlock(states[0])}
+        <div className="abt-hero">
+          <header>
+            <div className="eyebrow">For AuDHD and ADHD brains</div>
+            <h1>AuDHD &amp; ADHD burnout tools</h1>
+            <p>Pick the line that sounds like today. You only need to read that part.</p>
+            <nav className="abt-jump" aria-label="How is today?">
+              {states.map(s => <a key={s.id} href={`#${s.id}`} className={`p-${s.id}`}>{s.jump}</a>)}
+            </nav>
+          </header>
+          <div id={check.id} className="abt-start">
+            <h2>{check.h}</h2>
+            <p>{check.p}</p>
+            {check.free.map(freeCard)}
+          </div>
         </div>
 
-        {states.slice(1).map(stateBlock)}
+        {panel(tooMuch)}
+        <div className="abt-pair">
+          {panel(recovering)}
+          {panel(nextTime)}
+        </div>
 
         <div className="abt-read">
           <h2>Read first, if that’s easier</h2>

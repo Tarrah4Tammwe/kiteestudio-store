@@ -32,7 +32,7 @@ export const PEOPLE: Person[] = [
     lead: 'Autistic, ADHD, both, or fairly sure and still on a waiting list. Telling people what you need is often the first hard bit, so tick what’s true and let this write it.',
     seoTitle: 'Late Diagnosed With Autism or ADHD? Free Needs Card and Guides', seoDescription: 'Just found out you’re autistic, ADHD or both? Tick what’s true for you and get a needs card to share, written for you. Free, with guides for the first few months.',
     tool: 'Terms and Conditions (of Me)', toolLine: 'Tick what’s true and get a card that tells people how you work.',
-    free: ['say-it-for-me', 'burnout-stage-check', 'low-spoon-day-kit', 'proof-jar'], guides: ['audhd-diagnosis-as-an-adult-first-90-days', 'unmasking-how-to-start-safely', 'rejection-sensitivity-what-helps-in-the-moment', 'sensory-overload-at-work-adjustments', 'autistic-adhd-burnout-recovery'],
+    free: ['feelings-wheel', 'say-it-for-me', 'burnout-stage-check', 'low-spoon-day-kit'], guides: ['audhd-diagnosis-as-an-adult-first-90-days', 'unmasking-how-to-start-safely', 'rejection-sensitivity-what-helps-in-the-moment', 'sensory-overload-at-work-adjustments', 'autistic-adhd-burnout-recovery'],
     needs: ['diagnosis', 'overwhelm', 'social'], shop: 'For the months after you find out',
     faq: [
       { q: 'Do I need an official diagnosis to use this?', a: 'No. If it sounds like you, it’s for you. Plenty of people are on a waiting list, can’t afford an assessment or have decided not to have one.' },
@@ -46,7 +46,7 @@ export const PEOPLE: Person[] = [
     lead: 'No reading required. Two minutes of tapping tells you which stage of burnout sounds like yours, and what to stop doing first.',
     seoTitle: 'Burnt Out With Nothing Left? A 2-Minute Check and Easy First Steps', seoDescription: 'Free help for autistic, ADHD and AuDHD burnout: a two-minute stage check, a low spoon day kit to print, ready-written messages for work and friends, and guides.',
     tool: 'Burnout Stage Check', toolLine: 'See which stage you’re in, in 2 minutes.',
-    free: ['low-spoon-day-kit', 'say-it-for-me', 'proof-jar', 'no-streak-habit-tracker'], guides: ['autistic-adhd-burnout-recovery', 'adhd-burnout', 'what-is-a-low-spoon-day', 'sensory-overload-at-work-adjustments', 'what-is-body-doubling-adhd'],
+    free: ['low-spoon-day-kit', 'say-it-for-me', 'feelings-wheel', 'proof-jar'], guides: ['autistic-adhd-burnout-recovery', 'adhd-burnout', 'what-is-a-low-spoon-day', 'sensory-overload-at-work-adjustments', 'what-is-body-doubling-adhd'],
     needs: ['burnout', 'overwhelm', 'restless'], shop: 'For getting through today, then getting better', more: { href: '/adhd-burnout-tools', label: 'Pick by how today feels' },
     faq: [
       { q: 'Is this the same as being tired?', a: 'Tiredness usually lifts after rest. Burnout tends to hang on, and things you could normally do, like cooking, talking or answering a message, get much harder.' },

@@ -1,23 +1,66 @@
-.abt{padding-top:calc(var(--nav-h) + 48px);padding-bottom:96px}
-.abt-head{max-width:760px;margin-bottom:48px}
-.abt h1{font-family:var(--font-display);font-weight:700;font-size:clamp(42px,6vw,76px);line-height:1.02;color:var(--cream);margin:10px 0 14px}
-.abt-head p,.abt-intro{color:var(--cream-dim);font-size:18px;line-height:1.7;margin:0 0 20px}
-.abt-jump{display:flex;flex-wrap:wrap;gap:12px}
-.abt-jump a{padding:14px 22px;border-radius:999px;border:1px solid var(--border-mid);background:var(--card-bg);box-shadow:var(--card-shadow);color:var(--cream);font-size:16px;font-weight:600}
-.abt-jump a:hover,.abt-jump a:focus-visible{border-color:var(--gold);color:var(--gold)}
-.abt-state{scroll-margin-top:calc(var(--nav-h) + 16px);margin-bottom:72px}
-.abt h2{font-family:var(--font-display);font-weight:600;font-size:clamp(28px,3.4vw,40px);line-height:1.15;color:var(--cream);margin:0 0 8px}
-.abt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
-.abt-card{display:flex;flex-direction:column;justify-content:center;min-height:240px;gap:8px;padding:26px;border:1px solid var(--border-mid);border-radius:20px;background:var(--card-bg);box-shadow:var(--card-shadow)}
-.abt-card:hover,.abt-card:focus-visible{border-color:var(--gold)}
-.abt-card .tag{font-family:var(--font-mono);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.abt-card .nm{font-family:var(--font-display);font-weight:700;font-size:30px;line-height:1.15;color:var(--cream)}
-.abt-card .ln{color:var(--cream-dim);font-size:17px;line-height:1.6}
-.abt-card .go{margin-top:12px;color:var(--gold);font-weight:600;font-size:16px}
-.abt-read{max-width:760px}
+.abt{padding-top:calc(var(--nav-h) + 24px);padding-bottom:88px}
+.abt h1,.abt h2{font-family:var(--font-display);text-wrap:balance}
+/* Tones: one per state, shared by its jump button and its panel */
+.abt .p-is-it-burnout{--t:#7B6BD6;--deep:#3E2A84;--tint:#E9E4FF}
+.abt .p-too-much{--t:#D65A96;--deep:#82194F;--tint:#FFDCEC}
+.abt .p-recovering{--t:#2F9C90;--deep:#0C504A;--tint:#D3F1EC}
+.abt .p-next-time{--t:#4C88D2;--deep:#1E447E;--tint:#DCEBFF}
+
+/* Hero: a deep plum stage with the check already on it */
+.abt-hero{display:grid;gap:32px;align-items:center;padding:clamp(24px,3.4vw,56px);border-radius:32px;margin-bottom:40px;color:#FFF6E6;
+  background:radial-gradient(60% 90% at 8% 0%,rgba(214,90,150,.45),transparent 65%),radial-gradient(55% 100% at 100% 100%,rgba(123,107,214,.55),transparent 70%),linear-gradient(160deg,#6A1C50,#3A0D33 55%,#24092B);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 7px 0 #B8923C,0 30px 40px -20px rgba(60,10,50,.7)}
+.abt-hero .eyebrow{color:#F2CF86}
+.abt-hero h1{font-weight:700;font-size:clamp(40px,5.4vw,84px);line-height:1;color:#FFF6E6;margin:10px 0 16px}
+.abt-hero p{color:rgba(255,246,230,.9);font-size:18px;line-height:1.65;margin:0 0 22px}
+.abt-hero h2{font-weight:700;font-size:clamp(28px,2.6vw,38px);line-height:1.15;color:#F2CF86;margin:0 0 6px}
+.abt-start{scroll-margin-top:calc(var(--nav-h) + 24px)}
+.abt-jump{display:flex;flex-wrap:wrap;gap:14px}
+.abt-jump a{padding:15px 24px;border-radius:999px;font-size:17px;font-weight:700;color:#2A0A28;background:linear-gradient(180deg,#fff,var(--tint));box-shadow:inset 0 2px 0 #fff,0 5px 0 var(--t),0 12px 18px -8px rgba(0,0,0,.6);transition:transform .15s}
+.abt-jump a:hover,.abt-jump a:focus-visible{transform:translateY(-3px)}
+
+/* A jewel-toned tray for each state */
+.abt-panel{scroll-margin-top:calc(var(--nav-h) + 16px);padding:clamp(20px,2.4vw,40px);border-radius:30px;margin-bottom:40px;border:2px solid var(--t);
+  background:radial-gradient(80% 60% at 0% 0%,rgba(255,255,255,.75),transparent 60%),linear-gradient(165deg,var(--tint),color-mix(in srgb,var(--t) 42%,#fff));
+  box-shadow:inset 0 2px 0 #fff,0 7px 0 var(--deep),0 28px 36px -20px var(--deep)}
+.abt-panel h2{font-weight:700;font-size:clamp(30px,3.2vw,46px);line-height:1.1;color:#2A0A28;margin:0 0 8px}
+.abt-intro{color:#3C2438;font-size:18px;line-height:1.6;margin:0 0 24px;font-weight:500}
+html:not([data-theme="light"]) .abt-panel{background:radial-gradient(70% 60% at 0% 0%,color-mix(in srgb,var(--t) 55%,transparent),transparent 70%),linear-gradient(165deg,color-mix(in srgb,var(--deep) 92%,#000),color-mix(in srgb,var(--deep) 45%,#08030C));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 7px 0 color-mix(in srgb,var(--t) 60%,#000),0 28px 36px -20px #000}
+html:not([data-theme="light"]) .abt-panel h2{color:#FFF6E6}
+html:not([data-theme="light"]) .abt-intro{color:rgba(255,246,230,.9)}
+
+/* Free tools: solid gold, so they can't be missed */
+.abt-fw{container-type:inline-size;display:flex}
+.abt-card{flex:1;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:linear-gradient(170deg,#FFF3CC,#F6D67F 60%,#E9BC52);color:#3C0A28;border:2px solid #FFF0BE;
+  box-shadow:inset 0 2px 0 #fff,0 7px 0 #8E6A1C,0 24px 30px -16px rgba(40,5,30,.6);transition:transform .18s}
+.abt-card:hover,.abt-card:focus-visible{transform:translateY(-5px)}
+.abt-card .art{position:relative;display:block;aspect-ratio:1/1;flex:none}
+.abt-card .art img{object-fit:cover}
+.abt-card .txt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:22px 24px 26px;flex:1}
+.abt-card .tag{font-family:var(--font-body);font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#FFF6E6;background:#6A1C50;padding:7px 18px;border-radius:999px}
+.abt-card .nm{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,2.4vw,36px);line-height:1.08}
+.abt-card .ln{font-size:17px;line-height:1.55}
+.abt-card .go{font-weight:700;font-size:17px;color:#FFF6E6;background:linear-gradient(180deg,#7A2256,#4C0F35);padding:13px 22px;border-radius:999px;box-shadow:0 4px 0 #25061A;margin-top:4px}
+/* The check in the hero sits picture-beside-words when there's room. The picture is never cut. */
+.abt-start .abt-card .art{background:linear-gradient(#7B6BD6,#3E2A84)}
+.abt-start .abt-card .art img{object-fit:contain}
+@container (min-width:500px){.abt-start .abt-card{flex-direction:row}.abt-start .abt-card .art{width:50%;aspect-ratio:auto;min-height:280px}}
+
+/* Cards share each row evenly; a short last row sits in the middle, not beside a hole */
+.abt-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 24px}
+.abt-grid>*{flex:1 1 250px;max-width:440px}
+.abt-pair{display:grid;column-gap:32px}
+
+.abt-read{max-width:760px;margin-top:16px}
+.abt-read h2{font-weight:600;font-size:clamp(28px,3vw,40px);color:var(--cream);margin:0 0 10px}
 .abt-read ul{margin:0 0 40px;padding-left:20px;display:grid;gap:10px;font-size:18px}
 .abt-read a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 .abt-read details{border-top:1px solid var(--border);padding:14px 0}
 .abt-read summary{cursor:pointer;color:var(--cream);font-size:18px;font-weight:600}
 .abt-read details p{color:var(--cream-dim);font-size:17px;line-height:1.7;margin:10px 0 0}
-@media (min-width:1000px){.abt-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,620px);gap:48px;align-items:end;margin-bottom:64px}.abt-top .abt-head,.abt-top .abt-state{margin:0}}
+
+@media (min-width:900px){
+  .abt-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .abt-pair{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .abt-pair .abt-panel{display:flex;flex-direction:column}
+}

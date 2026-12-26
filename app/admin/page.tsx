@@ -2253,12 +2253,20 @@ function ShowcaseCard({ id, first, run, say }: { id: string; first: string; run:
     setBusy(String(json.action));
     const r = await run(() => api<{ showcase: SData; warning?: string }>('/api/admin/showcase', { method: 'POST', json: { id, ...json } }));
     setBusy('');
-    if (!r) return;
+    if (!r) return false;
     // Switching something on keeps any wording still being typed.
     setS(prev => (json.action === 'publish' && prev ? { ...r.showcase, ...sDetails(prev), images: prev.images } : r.showcase));
     if (json.action !== 'publish') setSaved(snap(r.showcase));
     say(r.warning || ok, !r.warning);
+    return true;
   }
+  // One press: save anything still unsaved, then email the link.
+  async function ask() {
+    if (!s) return;
+    if (dirty && !(await post({ action: 'save', details: sDetails(s), images: s.images }, 'Saved.'))) return;
+    await post({ action: 'send' }, `Review request sent to ${first}.`);
+  }
+  const missing = [!s.title && 'Project name', !s.summary && 'What you built', !s.anonTitle && 'Title if they don’t want to be named'].filter(Boolean);
   async function addPictures(files: File[]) {
     setBusy('upload');
     for (const file of files) {
@@ -2277,6 +2285,7 @@ function ShowcaseCard({ id, first, run, say }: { id: string; first: string; run:
     <section className="bo-card bo-stack">
       <h2 style={{ margin: 0 }}>Review and portfolio</h2>
       <div className="bo-muted">{first} chooses what’s shown on a private page. Nothing appears on your site until {first} says yes and you switch it on.</div>
+      {!a && <div className="bo-need info">{s.askedAt ? <><strong>Request sent {when(s.askedAt)}.</strong>&nbsp;Waiting for {first} to answer.</> : <><strong>Nothing has been sent yet.</strong>&nbsp;Fill in the boxes, then press the email button at the bottom.</>}</div>}
 
       {a && (
         <div className="bo-need info" style={{ display: 'block' }}>
@@ -2311,11 +2320,11 @@ function ShowcaseCard({ id, first, run, say }: { id: string; first: string; run:
       </div>}
       <DropZone label={busy === 'upload' ? 'Uploading…' : 'Add screenshots (made-up data only)'} accept="image/*" multiple onFiles={addPictures} />
       <div className="bo-row">
-        <button className="bo-btn" disabled={!!busy || !dirty} onClick={() => post({ action: 'save', details: sDetails(s), images: s.images }, 'Saved.')}>{dirty ? 'Save' : 'Saved'}</button>
-        <button className="bo-btn primary" disabled={!!busy || dirty || !ready} onClick={() => post({ action: 'send' }, `Review request sent to ${first}.`)}>{busy === 'send' ? 'Sending…' : s.askedAt ? 'Email the link again' : `Ask ${first} for a review`}</button>
+        <button className="bo-btn primary" disabled={!!busy || !ready} onClick={ask}>{busy === 'send' ? 'Sending…' : s.askedAt ? 'Email the link again' : `Email ${first} the review request`}</button>
+        <button className="bo-btn" disabled={!!busy || !dirty} onClick={() => post({ action: 'save', details: sDetails(s), images: s.images }, 'Saved.')}>{dirty ? 'Save without sending' : 'Saved'}</button>
         <button className="bo-btn" disabled={dirty || !ready} onClick={() => { navigator.clipboard?.writeText(link); say('Link copied.'); }}>Copy their link</button>
       </div>
-      {(dirty || !ready) && <div className="bo-small">Fill in the project name, what you built and the unnamed title, then save, before sending.</div>}
+      {!ready && <div className="bo-small">To send, first fill in: {missing.join(', ')}. Screenshots and website are optional.</div>}
     </section>
   );
 }
@@ -2396,6 +2405,24 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
   const dep = Math.round(pays * (Number(q.depositPct) || 0)) / 100;
   const stageLabel = CSTAGES.find(s => s.id === o.stage)?.label || o.stage;
   const first = o.name.split(' ')[0];
+  // Added by hand as already done: nothing to quote, invoice or reply to, so
+  // the page is just the review request (and their referral link).
+  if (o.budget === 'Added by you' && !o.quote && o.messages.length === 0) return (
+    <div className="bo-stack" style={{ gap: 20, maxWidth: 760 }}>
+      <div>
+        <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px', border: 0, background: 'none' }} onClick={() => go({ name: 'custom' })}>← All custom orders</button>
+        <h1>{o.name} · {o.kind}</h1>
+        <div className="bo-muted">{o.email} · Finished project, added {ago(o.createdAt)}</div>
+        <ProjectKind id={id} kind={o.kind} run={run} onSaved={kind => setO(prev => (prev ? { ...prev, kind } : prev))} />
+      </div>
+      <ShowcaseCard id={id} first={first} run={run} say={say} />
+      <ProjectReferralCard o={o} setO={setO} run={run} say={say} finished />
+      <section className="bo-card bo-stack">
+        <Field label="Private notes" hint="Only you see these."><textarea rows={3} value={note} onChange={e => setNote(e.target.value)} /></Field>
+        <div><button className="bo-btn" disabled={!!busy || note === (o.note || '')} onClick={() => act('note', { text: note }, 'Notes saved.')}>Save notes</button></div>
+      </section>
+    </div>
+  );
 
   return (
     <div className="bo-stack" style={{ gap: 20 }}>
@@ -2524,7 +2551,7 @@ type RPartner = {
 const pence = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 const dayMonth = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
-function ProjectReferralCard({ o, setO, run, say }: { o: CustomOrder; setO: (fn: (p: CustomOrder | null) => CustomOrder | null) => void; run: Run; say: (m: string, ok?: boolean) => void }) {
+function ProjectReferralCard({ o, setO, run, say, finished }: { finished?: boolean; o: CustomOrder; setO: (fn: (p: CustomOrder | null) => CustomOrder | null) => void; run: Run; say: (m: string, ok?: boolean) => void }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState('');
   const first = o.name.split(' ')[0];
@@ -2539,7 +2566,7 @@ function ProjectReferralCard({ o, setO, run, say }: { o: CustomOrder; setO: (fn:
   return (
     <section className="bo-card bo-stack">
       <h2 style={{ margin: 0 }}>Referral</h2>
-      {o.referral ? <>
+      {finished && !o.referral ? null : o.referral ? <>
         <div>Referred by <strong>{o.referral.by}</strong> (code {o.referral.code}). {o.referral.pct ? `${first} gets ${o.referral.pct}% off.` : `${first} took the January offer instead of the 5%, so nothing comes off the price.`}</div>
         <div className="bo-small">{o.referral.reward ? `Reward recorded: ${pence(o.referral.reward.amount)} ${o.referral.reward.how} on ${dayMonth(o.referral.reward.paidAt)}.` : 'Their reward shows in Referrals once this is paid in full.'}</div>
         {!o.quote && !o.referral.reward && <div><button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'detach', orderId: o.id }, 'Referral removed.')}>Remove referral</button></div>}
@@ -2549,7 +2576,7 @@ function ProjectReferralCard({ o, setO, run, say }: { o: CustomOrder; setO: (fn:
           <button className="bo-btn" disabled={!!busy || code.length < 4} onClick={() => post({ action: 'attach', orderId: o.id, code }, 'Referral added.')}>Add</button></div>
       </>}
       {(o.deposit?.paidAt || o.stage === 'delivered') && (
-        <div className="bo-stack" style={{ gap: 6, borderTop: '1px solid #EADFD3', paddingTop: 12 }}>
+        <div className="bo-stack" style={{ gap: 6, ...(finished && !o.referral ? {} : { borderTop: '1px solid #EADFD3', paddingTop: 12 }) }}>
           <div className="bo-small">Happy clients are your best referrers. Give {first} their own link: friends get {o.referral?.pct || 5}% off and {first} earns 10%.</div>
           <div><button className="bo-btn primary" disabled={!!busy} onClick={() => post({ action: 'create', orderId: o.id }, `${first}’s referral link is on its way to them.`)}>{busy === 'create' ? 'Sending…' : `Give ${first} a referral link`}</button></div>
         </div>

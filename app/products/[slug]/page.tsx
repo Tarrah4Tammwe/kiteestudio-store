@@ -8,10 +8,9 @@ import SmartRow from '@/components/SmartRow';
 import { profileOf, suggestFor } from '@/lib/suggest';
 import { categoryHref, departmentOf, sectionLabel } from '@/lib/catalog';
 import ProductGallery from '@/components/ProductGallery';
+import { webApp } from '@/lib/webApps';
 import AddToCartSection from '@/components/AddToCartSection';
-import FreeToolCard from '@/components/FreeToolCard';
 import ProductFaq from '@/components/ProductFaq';
-import { tryFreeFor } from '@/lib/tryFree';
 import { productFaq } from '@/lib/productFaq';
 import OfferNote from '@/components/OfferNote';
 import Star from '@/components/Star';
@@ -77,8 +76,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   // Two spares, for anything already in the cart; anything in the cards above is left out.
   const related = suggestFor(p, allProducts, { n: 7, leaveOut: [...bundles.flatMap(b => b.items.map(i => i.slug)), ...(seriesItems.length > 1 ? seriesItems.map(i => i.slug) : [])] })
     .map(({ product, tag, why }) => ({ product: { ...product, description: '', features: [], gallery: undefined, seoDescription: undefined }, tag, why, needs: [...profileOf(product).needs.keys()] }));
-
-  const free = tryFreeFor(p);
 
   const url = `https://kiteestudio.com/products/${p.slug}`;
   const images = [p.image, p.imageWide, ...(p.gallery || []).filter(g => g !== p.image)].filter((i): i is string => !!i).map(i => `https://kiteestudio.com${i}`);
@@ -258,8 +255,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   ? <>Digital product — instant download after purchase. <Link href="/refunds" style={{ textDecoration: 'underline' }}>Refund policy</Link></>
                   : 'Not available to buy yet — check back soon.'}
               </p>
-
-              {free && <FreeToolCard {...free} />}
+              {webApp(p.slug) && <p style={{ marginTop: '8px', fontSize: '15px', fontWeight: 600, color: 'var(--cream)' }}>Opens on iPhone, iPad, Android, Windows and Mac.</p>}
             </div>
           </div>
         </div>

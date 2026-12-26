@@ -94,9 +94,8 @@ function SuccessContent() {
               <div key={i} className="dl-item">
                 <strong>{d.name}</strong>
                 {d.url
-                  ? <a href={d.url} className="btn-gold" aria-label={`Download ${d.name}`}>Download</a>
+                  ? <span className="dl-go"><a href={d.url} className="btn-gold" aria-label={`Download ${d.name}`}>Download</a>{d.openUrl && <a href={d.openUrl} className="btn-outline" aria-label={`Open ${d.name} on iPhone or iPad`}>Open on iPhone or iPad</a>}</span>
                   : <p>Your file is being prepared. It will reach you by email within 24 hours.</p>}
-                {d.openUrl && <p>On an iPhone or iPad? <a href={d.openUrl}>Open it in your browser</a> instead.</p>}
               </div>
             ))}
           </div>

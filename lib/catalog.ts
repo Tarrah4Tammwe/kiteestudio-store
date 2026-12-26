@@ -50,7 +50,7 @@ export const DEPARTMENTS: Department[] = [
     id: 'planners',
     label: 'Planners & Printables',
     short: 'Planners',
-    description: 'Full life planners, wedding and baby planners, journals, iPad and e-ink planners, spreadsheets and party invitations. Download once, use forever.',
+    description: 'Full life planners, wedding and baby planners, journals, tablet and e-ink planners (iPad, Android and reMarkable), spreadsheets and party invitations. Download once, use forever.',
     image: '/images/products/vision-board-journal/vision-board-journal-main.jpg',
     categories: [...PLANNER_SECTIONS],
     has: p => homeOf(p).dept === 'planners',

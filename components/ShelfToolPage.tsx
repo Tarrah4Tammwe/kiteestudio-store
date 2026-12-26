@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import NextStepCard from '@/components/NextStepCard';
 import { getLiveProducts } from '@/lib/db';
 import { share, SITE } from '@/lib/seo';
 import '@/app/shelf/shelf.css';
@@ -19,8 +19,8 @@ export const toolMeta = (t: ToolPage): Metadata => ({
   ...share({ title: t.seoTitle, description: t.seoDescription, path: `/shelf/${t.id}` }),
 });
 
-// The frame around each free tool: what it is, the tool, how to use it,
-// questions, then the one product it leads to (only if that's on sale).
+// The frame around each free tool: what it is, the tool, the one product it
+// leads to (only if that's on sale), how to use it, then questions.
 export default async function ShelfToolPage({ tool: t, children, extra }: { tool: ToolPage; children: ReactNode; extra?: ReactNode }) {
   const p = (await getLiveProducts()).find(x => x.slug === t.next.slug && x.status === 'live');
   const url = `${SITE}/shelf/${t.id}`;
@@ -47,17 +47,12 @@ export default async function ShelfToolPage({ tool: t, children, extra }: { tool
         <h1>{t.h1}</h1>
         <p className="sh-lead">{t.lead}</p>
         {children}
+        {p && <NextStepCard title={t.next.title} line={t.next.line} product={p} />}
         <h2>How to use it</h2>
         <ol className="sh-steps">{t.steps.map(s => <li key={s}>{s}</li>)}</ol>
         {extra}
         <h2>Questions people ask</h2>
         {t.faq.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
-        {p && (
-          <div className="sh-panel sh-next" style={{ marginTop: 56 }}>
-            <Link href={`/products/${p.slug}`} aria-hidden tabIndex={-1}><Image src={p.image} alt="" width={300} height={300} /></Link>
-            <div><h2>{t.next.title}</h2><p>{t.next.line}</p><Link className="btn-gold" href={`/products/${p.slug}`}>See {p.name}</Link></div>
-          </div>
-        )}
         <p style={{ marginTop: 32 }}><Link href="/shelf" style={{ textDecoration: 'underline' }}>Back to The Shelf for more free tools</Link></p>
       </div></div>
     </div>

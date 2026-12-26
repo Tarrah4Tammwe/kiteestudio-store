@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import BookShelf from '@/components/BookShelf';
+import NextStepCard from '@/components/NextStepCard';
 import PeopleTool from '@/components/PeopleTool';
 import ProductCard from '@/components/ProductCard';
+import { AFTER_TOOL, afterTool } from '@/lib/afterTool';
 import { sectionLabel } from '@/lib/catalog';
 import { COMMITTEE_NAME } from '@/lib/committee';
 import { getLiveProducts } from '@/lib/db';
@@ -33,8 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-// One page for one kind of person: their tool first, then the free things that suit
-// them, then what the shop sells for them.
+// One page for one kind of person: their tool first, the product it leads to, the free
+// things that suit them, then what else the shop sells for them.
 export default async function MadeForPage({ params }: Props) {
   const { who } = await params;
   const p = PEOPLE.find(x => x.id === who);
@@ -42,7 +44,8 @@ export default async function MadeForPage({ params }: Props) {
   const [all, picks] = await Promise.all([getLiveProducts(), livePicks()]);
   const free = shelfFor(p, picks, publishedGuides()).filter(i => i.href !== personPath(p.id));
   const live = all.filter(x => x.status === 'live');
-  const shop = recommend({ needs: p.needs }, live, 4).map(k => ({ why: k.why, product: live.find(x => x.slug === k.slug)! }));
+  const after = afterTool(AFTER_TOOL[p.id], live);
+  const shop = recommend({ needs: p.needs }, live, 5).filter(k => k.slug !== after?.product.slug).slice(0, 4).map(k => ({ why: k.why, product: live.find(x => x.slug === k.slug)! }));
 
   const tabs = PEOPLE_TOOLS[p.id], url = `${SITE}${personPath(p.id)}`;
   const jsonLd = [
@@ -72,7 +75,7 @@ export default async function MadeForPage({ params }: Props) {
 
       <section className="container" aria-label={p.tool}>
         {tabs
-          ? <><h2>{p.tool}</h2><PeopleTool tabs={tabs} /></>
+          ? <><h2>{p.tool}</h2><PeopleTool tabs={tabs} />{after && <NextStepCard {...after} />}</>
           : <div className="sh-panel sh-next ff-go">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/freebies/burnout-stage-check-cover.jpg" alt="" width={300} height={300} loading="lazy" />

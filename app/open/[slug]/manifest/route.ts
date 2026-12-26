@@ -12,6 +12,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     id: home, scope: home, start_url: t ? `${home}?t=${t}` : home,
     name: app.name, short_name: app.name, display: 'standalone',
     background_color: app.colours.back, theme_color: app.colours.back,
-    icons: [192, 512].map(s => ({ src: `/open-app/${app.slug}/${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any' })),
+    icons: [{ src: app.icons.small, sizes: '180x180', type: 'image/png', purpose: 'any' }, { src: app.icons.big, sizes: '512x512', type: 'image/png', purpose: 'any' }],
   }, { headers: { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'private, no-store' } });
 }

@@ -30,7 +30,7 @@ async function downloadsFor(session: Stripe.Checkout.Session): Promise<{ downloa
     downloads: good.map(o => {
       const p = products?.find(x => x.id === o.product_id);
       const ready = !!p?.file_url;
-      return { name: o.product_name || 'Your product', url: ready ? downloadUrl(o.id) : null, openUrl: ready && webApp(p.slug) ? openUrl(o.id, p.slug) : null };
+      return { name: o.product_name || 'Your product', url: ready ? downloadUrl(o.id) : null, openUrl: p?.file_url?.startsWith('storage:') && webApp(p.slug) ? openUrl(o.id, p.slug) : null };
     }),
     // The payment webhook may still be saving the rest of the order.
     pending: (orders || []).length < (session.line_items?.data.length || 0),

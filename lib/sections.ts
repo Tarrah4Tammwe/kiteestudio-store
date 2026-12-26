@@ -84,6 +84,10 @@ export const SECTIONS_OF: Record<string, [SectionPath, ...SectionPath[]]> = {
   'the-whole-picture': [MONEY],
   'budget-compass': [MONEY, AUDHD],
   'feast-and-famine-income-tracker': [MONEY, BUSINESS],
+  'penny-post-budget-planner': [MONEY, AUDHD],
+  'coin-op-budget-game': [MONEY, AUDHD],
+  'over-the-hump-income-tracker': [MONEY, BUSINESS],
+  'cleared-for-landing-job-tracker': [BUSINESS, MONEY],
   'mindful-money-manager': [MONEY],
   'debt-payoff-guide-tracker': [MONEY],
 

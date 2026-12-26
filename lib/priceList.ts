@@ -45,6 +45,10 @@ export const PRICE_LIST: Record<string, number> = {
   'the-whole-picture': 29,
   'budget-compass': 39, // new 25 Dec, waiting for Tarrah's OK
   'feast-and-famine-income-tracker': 49, // new 25 Dec, waiting for Tarrah's OK
+  'penny-post-budget-planner': 39, // new 26 Dec, waiting for Tarrah's OK
+  'coin-op-budget-game': 39, // new 26 Dec, waiting for Tarrah's OK
+  'over-the-hump-income-tracker': 49, // new 26 Dec, waiting for Tarrah's OK
+  'cleared-for-landing-job-tracker': 49, // new 26 Dec, waiting for Tarrah's OK
   'mindful-money-manager': 25,
   'debt-payoff-guide-tracker': 25,
   'home-maintenance-tracker': 25,

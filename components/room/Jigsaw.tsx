@@ -111,7 +111,7 @@ export default function Jigsaw({ files, view, sky, sound }: { files: string; vie
   };
   const up = () => { const g = game.current, p = g.held; g.held = null; if (!p) return; if (Math.hypot(p.x - p.cx, p.y - p.cy) < Math.min(W / SIZES[size].c, H / SIZES[size].r) * 0.3) settle(p); else draw(); };
   const help = () => { const p = game.current.pieces.find(q => !q.home); if (p) settle(p); };
-  const another = () => { const all = VIEWS.flatMap(([v]) => SKIES.map(s => ({ view: v, sky: s }))).filter(p => p.view !== pick.view || p.sky !== pick.sky); setPick(all[Math.floor(Math.random() * all.length)]); };
+  const another = () => { const all = VIEWS.filter(([v]) => v !== 'north').flatMap(([v]) => SKIES.map(s => ({ view: v, sky: s }))).filter(p => p.view !== pick.view || p.sky !== pick.sky); setPick(all[Math.floor(Math.random() * all.length)]); };
 
   return (
     <div>

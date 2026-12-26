@@ -1,5 +1,5 @@
 'use client';
-import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
+import { COMMITTEE_NAME, PERKS } from '@/lib/committee';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import SignupForm from './SignupForm';
@@ -56,11 +56,12 @@ export default function SignupPopup() {
         {/* The close button sits outside the scrolling area, so it never scrolls away. */}
         <button className="kt-pop-close" onClick={() => setOpen(false)} aria-label="Close" autoFocus>×</button>
         <div className="kt-pop-body">
-          <div className="eyebrow">A little welcome ✦</div>
-          <h2 id="kt-pop-title" className="kt-pop-title">{WELCOME_PERCENT}% off your first order</h2>
-          <p className="kt-pop-lead">Plus a few things only the {COMMITTEE_NAME} gets:</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="kt-pop-pic" src="/room/join/cat-wide.webp" width={880} height={330} alt="" />
+          <h2 id="kt-pop-title" className="kt-pop-title">{WELCOME_PERCENT}% off, and a room of your own</h2>
+          <p className="kt-pop-lead">Join the {COMMITTEE_NAME}, free. You get:</p>
           <ul className="kt-pop-perks">
-            {[`A ${COMMITTEE}-only code every month`, 'A free guide every month, picked for you', 'New products a week early, and a vote on what’s next'].map(p =>
+            {['Your own room, with a pet and soothing games', 'Free tools and guides that fit you', PERKS.early].map(p =>
               <li key={p}><span aria-hidden="true">✦</span>{p}</li>)}
           </ul>
           <SignupForm source="popup" button={`Send me my ${WELCOME_PERCENT}% code`} compact ask wide />
@@ -76,7 +77,7 @@ export default function SignupPopup() {
           position: relative; width: 100%; max-width: 440px;
           max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
           display: flex; flex-direction: column;
-          background: var(--black-3, #160A1E); border: 1px solid var(--gold);
+          background: var(--black-3, #160A1E); border: 1px solid var(--gold); border-radius: 22px; overflow: hidden;
           box-shadow: 0 20px 60px rgba(0,0,0,0.45);
         }
         .kt-pop-body { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 34px 30px 28px; }
@@ -87,14 +88,16 @@ export default function SignupPopup() {
           font-size: 26px; line-height: 1; cursor: pointer;
         }
         .kt-pop-close:hover { color: var(--cream); }
-        .kt-pop-title { font-family: var(--font-display); font-weight: 600; font-size: 36px; color: var(--cream); line-height: 1.1; margin: 10px 44px 10px 0; }
+        .kt-pop-title { font-family: var(--font-display); font-weight: 600; font-size: 36px; color: var(--cream); line-height: 1.1; margin: 0 0 10px; }
+        .kt-pop-pic { display: block; width: calc(100% + 60px); max-width: none; height: auto; margin: -34px -30px 20px; }
         .kt-pop-lead { color: var(--cream-dim); font-size: 15px; line-height: 1.6; margin: 0 0 8px; }
         .kt-pop-perks { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 6px; color: var(--cream); font-size: 15px; }
         .kt-pop-perks li { display: flex; gap: 10px; }
         .kt-pop-perks span { color: var(--gold); }
         @media (max-width: 560px) {
           .kt-pop-body { padding: 26px 20px 20px; }
-          .kt-pop-title { font-size: 28px; margin: 8px 36px 6px 0; }
+          .kt-pop-pic { width: calc(100% + 40px); height: 104px; object-fit: cover; margin: -26px -20px 12px; }
+          .kt-pop-title { font-size: 28px; margin: 0 0 6px; }
           .kt-pop-lead, .kt-pop-perks { font-size: 14px; }
           .kt-pop-perks { gap: 4px; margin-bottom: 14px; }
           .kt-pop .interest-chips { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px !important; }

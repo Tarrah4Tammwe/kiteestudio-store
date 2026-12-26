@@ -18,7 +18,7 @@ export const APP_SECTIONS = [
   { id: 'money', label: 'Money & Budgeting', description: 'See what comes in, what goes out and what’s left, and clear what you owe.' },
   { id: 'productivity-daily-life', label: 'Home & Daily Life', description: 'Cleaning, repairs, decisions and the day-to-day jobs that keep a home going.' },
   { id: 'fitness-wellness', label: 'Fitness, Food & Health', description: 'Track your training, your meals, your symptoms and your recovery.' },
-  { id: 'business-starter-kits', label: 'Business Starter Kits', description: 'Everything to get going in one file: cleaning, freelancing, author launches and new ideas.' },
+  { id: 'business-starter-kits', label: 'Business Starter Kits', description: 'Everything to get going in one file, whether you’re freelancing, offering a service, launching a book or testing an idea.' },
   { id: 'business-tools', label: 'Business Tools', description: 'Clients, quotes, pricing and bookkeeping for a business that’s already running.' },
   { id: 'streaming-creators', label: 'Streaming & Content Creators', description: 'Stream overlays for OBS and Streamlabs, plus content calendars and post planners.' },
 ] as const satisfies readonly CategoryDef[];
@@ -84,6 +84,10 @@ export const SECTIONS_OF: Record<string, [SectionPath, ...SectionPath[]]> = {
   'the-whole-picture': [MONEY],
   'budget-compass': [MONEY, AUDHD],
   'feast-and-famine-income-tracker': [MONEY, BUSINESS],
+  'penny-post-budget-planner': [MONEY, AUDHD],
+  'coin-op-budget-game': [MONEY, AUDHD],
+  'over-the-hump-income-tracker': [MONEY, BUSINESS],
+  'cleared-for-landing-job-tracker': [BUSINESS, MONEY],
   'mindful-money-manager': [MONEY],
   'debt-payoff-guide-tracker': [MONEY],
 

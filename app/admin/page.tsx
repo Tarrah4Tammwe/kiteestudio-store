@@ -1,8 +1,10 @@
 'use client';
 import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
+import { INTEREST_OPTIONS, type ReasonId } from '@/lib/interestOptions';
 import { unzipSync, zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { OWNER_KEY } from '@/components/VisitBeacon';
+import { PEOPLE } from '@/lib/people';
 import { SHELVES, WISH_CHOICES, type DrawerItem, type Pick, type Vote } from '@/lib/shelf';
 
 // ─── KiTee Studio back office ────────────────────────────────────────────────
@@ -1059,7 +1061,7 @@ const relOf = (path: string) => {
 // is opened up here; any other ZIP is one product's own delivery file, matched
 // by its file name ("Fidget-Tin-Delivery (1).zip" is Fidget Tin).
 const PACKED = /(^|\/)customer downloads?\/[^/]/i;
-const zipLabel = (name: string) => name.replace(/\.zip$/i, '').replace(/\s*\(\d+\)$/, '').replace(/[-_ ]*delivery$/i, '').replace(/[-_]+/g, ' ').trim() || name;
+const zipLabel = (name: string) => name.replace(/\.zip$/i, '').replace(/\s*\(\d+\)$/, '').replace(/[-_ ]*delivery([-_ ]*v\d+)?$/i, '').replace(/[-_]+/g, ' ').trim() || name;
 type Picked = { folder: string; rel: string; file: File };
 async function openZips(list: File[]): Promise<Picked[]> {
   const out: Picked[] = [];
@@ -1777,12 +1779,9 @@ function CodesView({ run }: { run: Run }) {
 // people (they clicked the link in their email) get the monthly email.
 type Sub = {
   id: string; email: string; firstName?: string; source: string; status: 'pending' | 'confirmed' | 'unsubscribed';
-  createdAt: string; confirmedAt?: string; code?: string; codeUsed?: boolean; freebies: string[]; interests?: string[]; extras?: boolean;
+  createdAt: string; confirmedAt?: string; code?: string; codeUsed?: boolean; freebies: string[]; interests?: string[]; reasons: string[]; extras?: boolean;
 };
-const SUB_GROUPS = [
-  { id: 'nd', label: 'Neurodivergent life' }, { id: 'everyday', label: 'Everyday planning' },
-  { id: 'moments', label: 'Big life moments' }, { id: 'business', label: 'Business and creative work' },
-];
+const SUB_GROUPS: { id: ReasonId; label: string }[] = INTEREST_OPTIONS.map(o => ({ id: o.id, label: o.id === 'business' ? 'Business and creative work' : o.label }));
 
 function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean) => void }) {
   const [subs, setSubs] = useState<Sub[] | null>(null);
@@ -1795,6 +1794,9 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
   const [group, setGroup] = useState('all');
   const [addCode, setAddCode] = useState(true);
   const [extra, setExtra] = useState(false);
+  const [addGuide, setAddGuide] = useState(true);
+  const [parts, setParts] = useState<Record<string, string>>({});
+  const [as, setAs] = useState('');
 
   const load = useCallback(() => {
     run(() => api<{ subscribers: Sub[]; lastSend: typeof last }>('/api/admin/subscribers')).then(r => { if (r) { setSubs(r.subscribers); setLast(r.lastSend); } });
@@ -1804,21 +1806,21 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
   const confirmed = (subs || []).filter(s => s.status === 'confirmed');
   const bought = confirmed.filter(s => s.codeUsed).length;
   const shown = (subs || []).filter(s => show === 'all' || s.status === 'confirmed');
-  const inGroup = (s: Sub, g: string) => g === 'all' ? true : g === 'none' ? !s.interests?.length : !!s.interests?.includes(g);
+  const inGroup = (s: Sub, g: string) => g === 'all' ? true : g === 'none' ? !s.reasons.length : s.reasons.includes(g);
   const audience = confirmed.filter(s => inGroup(s, group) && (!extra || s.extras));
   const groupLabel = group === 'all' ? 'everyone' : group === 'none' ? 'people who didn’t pick' : SUB_GROUPS.find(g => g.id === group)?.label;
 
   async function test() {
     setBusy(true);
-    const r = await run(() => api<{ sentTo: string }>('/api/admin/subscribers', { method: 'POST', json: { action: 'test', subject, body, addCode } }));
+    const r = await run(() => api<{ sentTo: string }>('/api/admin/subscribers', { method: 'POST', json: { action: 'test', subject, body, addCode, addGuide, parts, as } }));
     setBusy(false);
     if (r) say(`Test sent to ${r.sentTo}. Check how it looks.`);
   }
   async function sendAll() {
     setBusy(true);
-    const r = await run(() => api<{ sent: number; failed: number }>('/api/admin/subscribers', { method: 'POST', json: { action: 'send', subject, body, group, addCode, extra } }));
+    const r = await run(() => api<{ sent: number; failed: number }>('/api/admin/subscribers', { method: 'POST', json: { action: 'send', subject, body, group, addCode, extra, addGuide, parts } }));
     setBusy(false); setAsking(null);
-    if (r) { say(r.failed ? `Sent to ${r.sent}. ${r.failed} didn’t go through.` : `Sent to ${r.sent} ${r.sent === 1 ? 'person' : 'people'}.`, !r.failed); setSubject(''); setBody(''); load(); }
+    if (r) { say(r.failed ? `Sent to ${r.sent}. ${r.failed} didn’t go through.` : `Sent to ${r.sent} ${r.sent === 1 ? 'person' : 'people'}.`, !r.failed); setSubject(''); setBody(''); setParts({}); load(); }
   }
   async function remove(sub: Sub) {
     setBusy(true);
@@ -1842,7 +1844,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
       <section className="bo-card bo-stack">
         <h2 style={{ margin: 0 }}>Write an email</h2>
         <div className="bo-muted">Goes to confirmed subscribers in the group you pick. Leave a blank line between paragraphs. Links starting https:// become clickable. Every email ends with your name and a one-click unsubscribe link.{last && <> Last sent: “{last.subject}” on {new Date(last.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} to {last.sent} people.</>}</div>
-        <Field label="What kind" hint={extra ? 'Only goes to people who agreed to extras. Best kept for real news.' : undefined}><select value={extra ? 'extra' : 'monthly'} onChange={e => { const x = e.target.value === 'extra'; setExtra(x); setAddCode(!x); }}>
+        <Field label="What kind" hint={extra ? 'Only goes to people who agreed to extras. Best kept for real news.' : undefined}><select value={extra ? 'extra' : 'monthly'} onChange={e => { const x = e.target.value === 'extra'; setExtra(x); setAddCode(!x); setAddGuide(!x); }}>
           <option value="monthly">This month’s email</option><option value="extra">A short extra (something new is out)</option>
         </select></Field>
         <Field label="Send to"><select value={group} onChange={e => setGroup(e.target.value)}>
@@ -1852,11 +1854,26 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
         </select></Field>
         <Field label="Subject"><input value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g. A gentle December, and a new guide" /></Field>
         <Field label="Message"><textarea rows={10} value={body} onChange={e => setBody(e.target.value)} placeholder={'Hi! Here’s what’s new this month…\n\nNew guide: https://kiteestudio.com/guides/…'} /></Field>
+        <details>
+          <summary style={{ cursor: 'pointer', fontWeight: 600, minHeight: 44, display: 'flex', alignItems: 'center' }}>Add a part for each reason people joined (optional)</summary>
+          <div className="bo-stack" style={{ gap: 12 }}>
+            <div className="bo-muted">Everyone gets the message above. Under it, each person also gets the parts that match why they joined, all in the same email.</div>
+            {SUB_GROUPS.map(g => <Field key={g.id} label={`${g.label} (${audience.filter(s => inGroup(s, g.id)).length})`}><textarea rows={3} value={parts[g.id] || ''} onChange={e => setParts({ ...parts, [g.id]: e.target.value })} /></Field>)}
+          </div>
+        </details>
+        <label className="bo-row" style={{ gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
+          <input type="checkbox" checked={addGuide} onChange={e => setAddGuide(e.target.checked)} style={{ marginTop: 4 }} />
+          <span>Add a guide picked for each person<br /><span className="bo-small">The newest guide on what brought them here that you haven’t already sent them.</span></span>
+        </label>
         <label className="bo-row" style={{ gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
           <input type="checkbox" checked={addCode} onChange={e => setAddCode(e.target.checked)} style={{ marginTop: 4 }} />
           <span>Add this month’s {COMMITTEE} code<br /><span className="bo-small">15% off, lasts 7 days. Each person gets their own code that works once, so it can’t be passed around. Made for you when you send.</span></span>
         </label>
         <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <select aria-label="Send the test as someone who came for" value={as} onChange={e => setAs(e.target.value)} style={{ width: 'auto' }}>
+            <option value="">As someone who didn’t say why they joined</option>
+            {SUB_GROUPS.map(g => <option key={g.id} value={g.id}>As someone here for: {g.label}</option>)}
+          </select>
           <button className="bo-btn" onClick={test} disabled={busy || !subject || body.length < 10}>Send me a test</button>
           <button className="bo-btn primary" onClick={() => setAsking('send')} disabled={busy || !subject || body.length < 10 || !audience.length}>Send to {audience.length} {audience.length === 1 ? 'person' : 'people'}</button>
         </div>
@@ -1934,6 +1951,9 @@ function ShelfView({ run }: { run: Run }) {
       <Field label="Title"><input value={edit.title} onChange={e => set({ title: e.target.value })} /></Field>
       <Field label={edit.kind === 'book' ? 'Author' : 'What it is, e.g. YouTube channel'}><input value={edit.by} onChange={e => set({ by: e.target.value })} /></Field>
       <Field label={edit.kind === 'book' ? 'Web address (optional)' : 'Web address'}><input value={edit.url} onChange={e => set({ url: e.target.value })} placeholder="https://" /></Field>
+      <label className="bo-row" style={{ gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={!!edit.ad} onChange={e => set({ ad: e.target.checked })} style={{ marginTop: 4 }} /><span>This link earns us money (an affiliate link)<br /><span className="bo-small">It gets a clear “Ad” label, which the law asks for.</span></span></label>
+      <Field label={edit.kind === 'link' ? 'Logo (leave it empty and we’ll find the site’s own logo and colours)' : 'Cover (leave it empty and we’ll find the real one)'}><input value={edit.picture || ''} onChange={e => set({ picture: e.target.value })} placeholder="https://" /></Field>
+      <div><div style={{ fontWeight: 600, marginBottom: 8 }}>Also show it to</div><div className="bo-row" style={{ gap: 8, flexWrap: 'wrap' }}>{PEOPLE.map(p => { const on = !!edit.people?.includes(p.id); return <button key={p.id} type="button" className={`bo-btn${on ? ' primary' : ''}`} aria-pressed={on} onClick={() => set({ people: on ? edit.people!.filter(x => x !== p.id) : [...(edit.people || []), p.id] })}>{p.name}</button>; })}</div></div>
       <Field label="In your words: why it’s here, and who should skip it"><textarea rows={3} value={edit.note} onChange={e => set({ note: e.target.value })} /></Field>
       <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
         <button className="bo-btn primary" disabled={busy || !edit.title.trim() || !edit.note.trim()} onClick={() => save(edit, true)}>Put it on the shelf</button>
@@ -2112,6 +2132,7 @@ function CustomOrdersView({ go, run }: { go: Go; run: Run }) {
         </div>
       </div>
       {editing && <CustomSettingsCard run={run} />}
+      <AddFinishedProject go={go} run={run} />
       {!orders ? <div className="bo-empty">Loading…</div> : orders.length === 0 ? (
         <section className="bo-card bo-empty">✦ No enquiries yet. They’ll appear here, and you’ll get an email for each one.</section>
       ) : (
@@ -2138,6 +2159,173 @@ function CustomOrdersView({ go, run }: { go: Go; run: Run }) {
       )}
       {closedCount > 0 && <div><button className="bo-btn" onClick={() => setShowClosed(s => !s)}>{showClosed ? 'Hide closed' : `Show closed (${closedCount})`}</button></div>}
     </div>
+  );
+}
+
+// Reviews and portfolio. The client chooses on their private page; these
+// switches can only go as far as they allowed, and their words can't be edited.
+type SDetails = { title: string; summary: string; url: string; anonTitle: string; anonSummary: string };
+type SPic = { url: string; anonSafe: boolean };
+type SData = SDetails & {
+  images: SPic[]; askedAt?: string; onPortfolio: boolean; onReview: boolean;
+  answer?: { project: 'named' | 'anon' | 'no'; review: 'name' | 'role' | 'no'; words: string; name: string; business: string; role: string; at: string; seen: SDetails & { images: SPic[] } };
+};
+const sDetails = (s: SDetails) => ({ title: s.title, summary: s.summary, url: s.url, anonTitle: s.anonTitle, anonSummary: s.anonSummary });
+
+// A plain list, so every choice is always visible, plus room to type your own.
+// (A type-ahead box hid every option that didn't match what was already in it.)
+const KIND_IDEAS = ['Website', 'Website and back office platform', 'Online shop', 'Booking system', 'Business app', 'Personal app', 'AI features', 'Business Kickstart'];
+const OWN_KIND = '__own';
+function KindField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [own, setOwn] = useState(() => !!value && !KIND_IDEAS.includes(value));
+  return (
+    <>
+      <Field label="Type of project">
+        <select required={!own} value={own ? OWN_KIND : value} onChange={e => { const v = e.target.value; setOwn(v === OWN_KIND); onChange(v === OWN_KIND ? '' : v); }}>
+          <option value="" disabled>Choose one…</option>
+          {KIND_IDEAS.map(k => <option key={k} value={k}>{k}</option>)}
+          <option value={OWN_KIND}>Something else: type my own</option>
+        </select>
+      </Field>
+      {own && <Field label="Your own wording"><input required autoFocus maxLength={60} value={value} onChange={e => onChange(e.target.value)} /></Field>}
+    </>
+  );
+}
+
+function ProjectKind({ id, kind, run, onSaved }: { id: string; kind: string; run: Run; onSaved: (kind: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (draft === null) return <div><button type="button" className="bo-btn" style={{ minHeight: 0, padding: '4px 10px' }} onClick={() => setDraft(kind)}>Change type of project</button></div>;
+  return (
+    <form className="bo-row" style={{ alignItems: 'flex-end', marginTop: 8 }} onSubmit={async e => {
+      e.preventDefault(); setBusy(true);
+      const r = await run(() => api<{ kind: string }>('/api/admin/showcase', { method: 'POST', json: { id, action: 'kind', kind: draft } }), 'Type of project saved.');
+      setBusy(false);
+      if (r) { onSaved(r.kind); setDraft(null); }
+    }}>
+      <KindField value={draft} onChange={setDraft} />
+      <button className="bo-btn primary" disabled={busy}>{busy ? 'Saving…' : 'Save type'}</button>
+      <button type="button" className="bo-btn" onClick={() => setDraft(null)}>Cancel</button>
+    </form>
+  );
+}
+
+function AddFinishedProject({ go, run }: { go: Go; run: Run }) {
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ name: '', email: '', kind: '' });
+  const [busy, setBusy] = useState(false);
+  if (!open) return <div><button className="bo-btn" onClick={() => setOpen(true)}>Add a finished project</button></div>;
+  return (
+    <form className="bo-card bo-stack" onSubmit={async e => {
+      e.preventDefault(); setBusy(true);
+      const r = await run(() => api<{ id: string }>('/api/admin/showcase', { method: 'POST', json: { action: 'add-project', ...f } }));
+      setBusy(false);
+      if (r) go({ name: 'project', id: r.id });
+    }}>
+      <h2 style={{ margin: 0 }}>Add a finished project</h2>
+      <div className="bo-muted">For work that didn’t come through your order form. You can then ask them for a review.</div>
+      <div className="bo-grid2">
+        <Field label="Their name"><input required value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
+        <Field label="Their email"><input type="email" required value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></Field>
+        <KindField value={f.kind} onChange={kind => setF({ ...f, kind })} />
+      </div>
+      <div className="bo-row"><button className="bo-btn primary" disabled={busy}>{busy ? 'Adding…' : 'Add project'}</button><button type="button" className="bo-btn" onClick={() => setOpen(false)}>Cancel</button></div>
+    </form>
+  );
+}
+
+function ShowcaseCard({ id, first, run, say }: { id: string; first: string; run: Run; say: (m: string, ok?: boolean) => void }) {
+  const [s, setS] = useState<SData | null>(null);
+  const [saved, setSaved] = useState('');
+  const [link, setLink] = useState('');
+  const [busy, setBusy] = useState('');
+  const snap = (x: SData) => JSON.stringify([sDetails(x), x.images]);
+  useEffect(() => {
+    run(() => api<{ showcase: SData; link: string }>(`/api/admin/showcase?id=${id}`)).then(r => { if (r) { setS(r.showcase); setSaved(snap(r.showcase)); setLink(r.link); } });
+  }, [id, run]);
+  if (!s) return <section className="bo-card bo-empty">Loading…</section>;
+  const dirty = snap(s) !== saved;
+  const a = s.answer;
+  const changedSince = a && JSON.stringify([sDetails(a.seen), a.seen.images]) !== saved;
+  const ready = !!(s.title && s.summary && s.anonTitle);
+
+  async function post(json: Record<string, unknown>, ok: string) {
+    setBusy(String(json.action));
+    const r = await run(() => api<{ showcase: SData; warning?: string }>('/api/admin/showcase', { method: 'POST', json: { id, ...json } }));
+    setBusy('');
+    if (!r) return false;
+    // Switching something on keeps any wording still being typed.
+    setS(prev => (json.action === 'publish' && prev ? { ...r.showcase, ...sDetails(prev), images: prev.images } : r.showcase));
+    if (json.action !== 'publish') setSaved(snap(r.showcase));
+    say(r.warning || ok, !r.warning);
+    return true;
+  }
+  // One press: save anything still unsaved, then email the link.
+  async function ask() {
+    if (!s) return;
+    if (dirty && !(await post({ action: 'save', details: sDetails(s), images: s.images }, 'Saved.'))) return;
+    await post({ action: 'send' }, `Review request sent to ${first}.`);
+  }
+  const missing = [!s.title && 'Project name', !s.summary && 'What you built', !s.anonTitle && 'Title if they don’t want to be named'].filter(Boolean);
+  async function addPictures(files: File[]) {
+    setBusy('upload');
+    for (const file of files) {
+      const url = await run(async () => {
+        const u = await api<{ uploadUrl: string; publicUrl: string }>('/api/admin/showcase', { method: 'POST', json: { id, action: 'upload', filename: file.name } });
+        await uploadWithProgress(u.uploadUrl, file, () => {});
+        return u.publicUrl;
+      });
+      if (url) setS(prev => (prev ? { ...prev, images: [...prev.images, { url, anonSafe: false }] } : prev));
+    }
+    setBusy('');
+  }
+  const field = (k: keyof SDetails) => ({ value: s[k], onChange: (e: { target: { value: string } }) => setS({ ...s, [k]: e.target.value }) });
+
+  return (
+    <section className="bo-card bo-stack">
+      <h2 style={{ margin: 0 }}>Review and portfolio</h2>
+      <div className="bo-muted">{first} chooses what’s shown on a private page. Nothing appears on your site until {first} says yes and you switch it on.</div>
+      {!a && <div className="bo-need info">{s.askedAt ? <><strong>Request sent {when(s.askedAt)}.</strong>&nbsp;Waiting for {first} to answer.</> : <><strong>Nothing has been sent yet.</strong>&nbsp;Fill in the boxes, then press the email button at the bottom.</>}</div>}
+
+      {a && (
+        <div className="bo-need info" style={{ display: 'block' }}>
+          <strong>{first} answered {when(a.at)}.</strong>{' '}
+          Project: {a.project === 'named' ? 'show with their name' : a.project === 'anon' ? 'show without their name' : 'keep private'}. Review: {a.review === 'name' ? 'show with their name' : a.review === 'role' ? 'show without their name' : 'just for you'}.
+          {a.words && <div style={{ whiteSpace: 'pre-wrap', marginTop: 8 }}>“{a.words}”</div>}
+          <label className="bo-radio" style={{ marginTop: 10 }}>
+            <input type="checkbox" checked={s.onPortfolio} disabled={!!busy || a.project === 'no'} onChange={e => post({ action: 'publish', portfolio: e.target.checked, review: s.onReview }, e.target.checked ? 'In your portfolio now.' : 'Taken off your portfolio.')} />
+            In my portfolio{a.project === 'no' ? ' (locked: they said no)' : a.project === 'anon' ? ' (without their name)' : ''}
+          </label>
+          <label className="bo-radio">
+            <input type="checkbox" checked={s.onReview} disabled={!!busy || a.review === 'no' || !a.words} onChange={e => post({ action: 'publish', portfolio: s.onPortfolio, review: e.target.checked }, e.target.checked ? 'Review is showing now.' : 'Review taken down.')} />
+            Show the review{a.review === 'no' || !a.words ? ' (locked: private)' : ''}
+          </label>
+          {changedSince && <div style={{ marginTop: 8 }}>You’ve changed the details since {first} looked. The site still shows what they agreed to. Send the link again if you want them to approve the changes.</div>}
+        </div>
+      )}
+
+      <Field label="Project name"><input {...field('title')} placeholder="e.g. the business name" /></Field>
+      <Field label="What you built" hint="Shown under the name. Plain words."><textarea rows={3} {...field('summary')} /></Field>
+      <Field label="Live website (optional)"><input {...field('url')} /></Field>
+      <Field label="Title if they don’t want to be named" hint="e.g. A booking system for a small practice"><input {...field('anonTitle')} /></Field>
+      <Field label="Description if unnamed (optional)" hint="Nothing that gives away who they are."><textarea rows={2} {...field('anonSummary')} /></Field>
+      {s.images.length > 0 && <div className="bo-row" style={{ alignItems: 'flex-start' }}>
+        {s.images.map((p, i) => (
+          <div key={p.url} style={{ width: 170 }}>
+            <img src={p.url} alt={`Picture ${i + 1}`} style={{ width: '100%', borderRadius: 8, border: '1px solid #EADFD3' }} />
+            <label className="bo-small" style={{ display: 'flex', gap: 6 }}><input type="checkbox" checked={p.anonSafe} onChange={e => setS({ ...s, images: s.images.map((x, j) => (j === i ? { ...x, anonSafe: e.target.checked } : x)) })} />OK if unnamed</label>
+            <button type="button" className="bo-btn" style={{ minHeight: 0, padding: '2px 8px' }} onClick={() => setS({ ...s, images: s.images.filter((_, j) => j !== i) })}>Remove</button>
+          </div>
+        ))}
+      </div>}
+      <DropZone label={busy === 'upload' ? 'Uploading…' : 'Add screenshots (made-up data only)'} accept="image/*" multiple onFiles={addPictures} />
+      <div className="bo-row">
+        <button className="bo-btn primary" disabled={!!busy || !ready} onClick={ask}>{busy === 'send' ? 'Sending…' : s.askedAt ? 'Email the link again' : `Email ${first} the review request`}</button>
+        <button className="bo-btn" disabled={!!busy || !dirty} onClick={() => post({ action: 'save', details: sDetails(s), images: s.images }, 'Saved.')}>{dirty ? 'Save without sending' : 'Saved'}</button>
+        <button className="bo-btn" disabled={dirty || !ready} onClick={() => { navigator.clipboard?.writeText(link); say('Link copied.'); }}>Copy their link</button>
+      </div>
+      {!ready && <div className="bo-small">To send, first fill in: {missing.join(', ')}. Screenshots and website are optional.</div>}
+    </section>
   );
 }
 
@@ -2217,6 +2405,24 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
   const dep = Math.round(pays * (Number(q.depositPct) || 0)) / 100;
   const stageLabel = CSTAGES.find(s => s.id === o.stage)?.label || o.stage;
   const first = o.name.split(' ')[0];
+  // Added by hand as already done: nothing to quote, invoice or reply to, so
+  // the page is just the review request (and their referral link).
+  if (o.budget === 'Added by you' && !o.quote && o.messages.length === 0) return (
+    <div className="bo-stack" style={{ gap: 20, maxWidth: 760 }}>
+      <div>
+        <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px', border: 0, background: 'none' }} onClick={() => go({ name: 'custom' })}>← All custom orders</button>
+        <h1>{o.name} · {o.kind}</h1>
+        <div className="bo-muted">{o.email} · Finished project, added {ago(o.createdAt)}</div>
+        <ProjectKind id={id} kind={o.kind} run={run} onSaved={kind => setO(prev => (prev ? { ...prev, kind } : prev))} />
+      </div>
+      <ShowcaseCard id={id} first={first} run={run} say={say} />
+      <ProjectReferralCard o={o} setO={setO} run={run} say={say} finished />
+      <section className="bo-card bo-stack">
+        <Field label="Private notes" hint="Only you see these."><textarea rows={3} value={note} onChange={e => setNote(e.target.value)} /></Field>
+        <div><button className="bo-btn" disabled={!!busy || note === (o.note || '')} onClick={() => act('note', { text: note }, 'Notes saved.')}>Save notes</button></div>
+      </section>
+    </div>
+  );
 
   return (
     <div className="bo-stack" style={{ gap: 20 }}>
@@ -2225,6 +2431,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
           <button className="bo-btn" style={{ minHeight: 0, padding: '4px 10px', border: 0, background: 'none' }} onClick={() => go({ name: 'custom' })}>← All custom orders</button>
           <h1>{o.name} · {o.kind}</h1>
           <div className="bo-muted">{o.email} · {o.budget} · {o.timeline} · sent {ago(o.createdAt)}</div>
+          <ProjectKind id={id} kind={o.kind} run={run} onSaved={kind => setO(prev => (prev ? { ...prev, kind } : prev))} />
           {o.referral && <div style={{ marginTop: 6 }}><span className="bo-tag soon">Referred by {o.referral.by} · {o.referral.pct ? `${o.referral.pct}% off` : 'January offer instead of 5%'}</span></div>}
         </div>
         <div className="bo-row">
@@ -2263,6 +2470,7 @@ function CustomOrderView({ id, go, run, say }: { id: string; go: Go; run: Run; s
               </div>
             </>}
           </section>
+          <ShowcaseCard id={id} first={first} run={run} say={say} />
         </div>
 
         <div className="narrow bo-stack">
@@ -2343,7 +2551,7 @@ type RPartner = {
 const pence = (p: number) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 const dayMonth = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
-function ProjectReferralCard({ o, setO, run, say }: { o: CustomOrder; setO: (fn: (p: CustomOrder | null) => CustomOrder | null) => void; run: Run; say: (m: string, ok?: boolean) => void }) {
+function ProjectReferralCard({ o, setO, run, say, finished }: { finished?: boolean; o: CustomOrder; setO: (fn: (p: CustomOrder | null) => CustomOrder | null) => void; run: Run; say: (m: string, ok?: boolean) => void }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState('');
   const first = o.name.split(' ')[0];
@@ -2358,7 +2566,7 @@ function ProjectReferralCard({ o, setO, run, say }: { o: CustomOrder; setO: (fn:
   return (
     <section className="bo-card bo-stack">
       <h2 style={{ margin: 0 }}>Referral</h2>
-      {o.referral ? <>
+      {finished && !o.referral ? null : o.referral ? <>
         <div>Referred by <strong>{o.referral.by}</strong> (code {o.referral.code}). {o.referral.pct ? `${first} gets ${o.referral.pct}% off.` : `${first} took the January offer instead of the 5%, so nothing comes off the price.`}</div>
         <div className="bo-small">{o.referral.reward ? `Reward recorded: ${pence(o.referral.reward.amount)} ${o.referral.reward.how} on ${dayMonth(o.referral.reward.paidAt)}.` : 'Their reward shows in Referrals once this is paid in full.'}</div>
         {!o.quote && !o.referral.reward && <div><button className="bo-btn" disabled={!!busy} onClick={() => post({ action: 'detach', orderId: o.id }, 'Referral removed.')}>Remove referral</button></div>}
@@ -2368,7 +2576,7 @@ function ProjectReferralCard({ o, setO, run, say }: { o: CustomOrder; setO: (fn:
           <button className="bo-btn" disabled={!!busy || code.length < 4} onClick={() => post({ action: 'attach', orderId: o.id, code }, 'Referral added.')}>Add</button></div>
       </>}
       {(o.deposit?.paidAt || o.stage === 'delivered') && (
-        <div className="bo-stack" style={{ gap: 6, borderTop: '1px solid #EADFD3', paddingTop: 12 }}>
+        <div className="bo-stack" style={{ gap: 6, ...(finished && !o.referral ? {} : { borderTop: '1px solid #EADFD3', paddingTop: 12 }) }}>
           <div className="bo-small">Happy clients are your best referrers. Give {first} their own link: friends get {o.referral?.pct || 5}% off and {first} earns 10%.</div>
           <div><button className="bo-btn primary" disabled={!!busy} onClick={() => post({ action: 'create', orderId: o.id }, `${first}’s referral link is on its way to them.`)}>{busy === 'create' ? 'Sending…' : `Give ${first} a referral link`}</button></div>
         </div>
@@ -2625,12 +2833,15 @@ function DrawerCard({ run }: { run: Run }) {
           <h2 style={{ margin: 0 }}>The {COMMITTEE} drawer</h2>
           <button className="bo-btn" onClick={() => setEdit({ ...NEW_DRAWER_ITEM, month: new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) })}>Add a freebie</button>
         </div>
-        <div className="bo-muted">Free things only the {COMMITTEE} can open. To give the {COMMITTEE} a product first, open it in Products and pick “{COMMITTEE} first”.</div>
+        <div className="bo-muted">Free things only the {COMMITTEE} can open. Every free tool, printable and guide in the shop is in their drawer already, so only add what’s new and just for them. To give the {COMMITTEE} a product first, open it in Products and pick “{COMMITTEE} first”.</div>
         {edit && (
           <div className="bo-stack">
             <Field label="Title"><input value={edit.title} onChange={e => set({ title: e.target.value })} /></Field>
             <Field label="One line about it"><input value={edit.line} onChange={e => set({ line: e.target.value })} /></Field>
             <Field label="Month"><input value={edit.month} onChange={e => set({ month: e.target.value })} /></Field>
+            <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend className="bo-small" style={{ marginBottom: 6 }}>Who is it for? They see it first. Pick none if it’s for everyone.</legend>
+              <div className="bo-row" style={{ gap: 8, flexWrap: 'wrap' }}>{SUB_GROUPS.map(g => { const on = !!edit.for?.includes(g.id); return <button key={g.id} type="button" className={`bo-btn${on ? ' primary' : ''}`} aria-pressed={on} onClick={() => set({ for: on ? edit.for!.filter(x => x !== g.id) : [...(edit.for || []), g.id] })}>{g.label}</button>; })}</div>
+            </fieldset>
             {edit.file ? <div className="bo-between"><span>File: {edit.file.split('/').pop()}</span><button className="bo-btn" onClick={() => set({ file: undefined })}>Use a different one</button></div> : <>
               {upload === null ? <DropZone label="Add the file" onFiles={addFile} /> : <div className="bo-empty">Uploading {upload}%</div>}
               <Field label="Or a web address"><input value={edit.url || ''} onChange={e => set({ url: e.target.value })} placeholder="https://" /></Field>

@@ -15,10 +15,14 @@ export const PETS: { id: PetId; label: string; home: string; stroke: string; coa
 ];
 export const petOf = (id: PetId) => PETS.find(p => p.id === id)!;
 
-export const VIEWS = [['hills', 'Hills'], ['sea', 'The sea'], ['woods', 'Woods'], ['city', 'City'], ['snow', 'Snow'], ['lake', 'A lake']] as const;
+export const VIEWS = [['hills', 'Hills'], ['sea', 'The sea'], ['woods', 'Woods'], ['city', 'City'], ['snow', 'Snow'], ['lake', 'A lake'], ['north', 'The far north']] as const;
 export type View = (typeof VIEWS)[number][0];
 export type Sky = 'day' | 'dusk' | 'night';
-export const SOUNDS = [['rain', 'Rain on the glass'], ['thunder', 'Far-off thunder'], ['fire', 'A fire'], ['waves', 'Waves'], ['wind', 'Wind'], ['birds', 'Birdsong'], ['crickets', 'Crickets'], ['stream', 'A stream'], ['train', 'A night train'], ['city', 'The city below']] as const;
+export const SOUNDS = [['rain', 'Rain on the glass'], ['thunder', 'Far-off thunder'], ['fire', 'A fire'], ['waves', 'Waves'], ['wind', 'Wind'], ['birds', 'Birdsong'], ['crickets', 'Crickets'], ['stream', 'A stream'], ['train', 'A night train'], ['city', 'The city below'], ['record', 'The record player']] as const;
+/** Things that only turn up in a parcel (lib/parcels.ts), and which one. */
+export const FROM_PARCEL: Record<string, string> = { lights: '2026-12', north: '2027-01', record: '2027-02' };
+/** Colours for the fairy lights. The first is off. */
+export const LIGHTS = [[], ['#FFD98A'], ['#FFD777', '#FF8FA9', '#8FD3FF', '#B9F2B0', '#D7A6FF'], ['#FF9CC2', '#FFD9E6'], ['#9FD8FF', '#E6F4FF']] as const;
 export type SoundId = (typeof SOUNDS)[number][0];
 /** How loud each sound is, 0 to 10. A sound that isn't there is off. */
 export type Mix = Partial<Record<SoundId, number>>;
@@ -71,6 +75,10 @@ export function tint(hex: string): [number, string] {
   return hue > 28 && hue < 75 ? [22, `${Math.round(sat * 72)}%`] : [Math.round(hue), `${Math.round(sat * 100)}%`];
 }
 
+/** A made-up constellation: its stars as [right ascension, declination] on a 0 to 65535 scale, and which are joined. */
+export type OwnSky = { name: string; stars: [number, number][]; joins: [number, number][] };
+export const OWN = { skies: 12, stars: 40, joins: 60, name: 30 };
+
 export type Room = {
   pet: PetId;
   /** Each pet keeps its own name and coat, so swapping never loses one. */
@@ -84,8 +92,15 @@ export type Room = {
   view: View;
   mix: Mix;
   style: Style;
+  /** Constellations they've joined up, which stay lit. */
+  lit: string[];
+  /** Constellations they've made up themselves. */
+  own: OwnSky[];
+  /** The monthly parcels they've opened, and the colour of the fairy lights (LIGHTS). */
+  opened: string[];
+  lights: number;
 };
-export const EMPTY_ROOM: Room = { pet: 'cat', names: {}, coats: {}, things: [], found: '', quilt: null, view: 'hills', mix: {}, style: THEMES[0].style };
+export const EMPTY_ROOM: Room = { pet: 'cat', names: {}, coats: {}, things: [], found: '', quilt: null, view: 'hills', mix: {}, style: THEMES[0].style, lit: [], own: [], opened: [], lights: 1 };
 
 const g = (a: string, b: string, id: string) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 const shine = (d: string, o = 0.55) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${o}" stroke-width="4" stroke-linecap="round"/>`;
@@ -168,6 +183,8 @@ const int = (v: unknown, max: number): v is number => Number.isInteger(v) && (v 
 export const isPatch = (p: unknown): p is Patch => Array.isArray(p) && p.length === 4 && int(p[0], SHAPES.length) && int(p[1], 4) && int(p[2], WOOLS.length) && int(p[3], WOOLS.length);
 const dict = (v: unknown) => ({ ...(v && typeof v === 'object' ? v : {}) }) as Record<string, unknown>;
 
+const tidy = (v: unknown, most: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, most) : '');
+
 /** Only ever keep a well-formed room, whatever a browser sends. */
 export function cleanRoom(x: unknown): Room {
   const r = dict(x), names = dict(r.names), coats = dict(r.coats), mix = dict(r.mix);
@@ -176,8 +193,7 @@ export function cleanRoom(x: unknown): Room {
   names.cat ??= r.cat; coats.cat ??= r.coat;
   if (PETS.some(p => p.id === r.pet)) out.pet = r.pet as PetId;
   for (const p of PETS) {
-    const n = names[p.id];
-    if (typeof n === 'string') { const t = n.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24); if (t) out.names[p.id] = t; }
+    const t = tidy(names[p.id], 24); if (t) out.names[p.id] = t;
     if (p.coats.some(c => c[0] === coats[p.id])) out.coats[p.id] = coats[p.id] as string;
   }
   if (Array.isArray(r.things)) out.things = [...new Set(r.things.filter((t): t is string => IDS.has(t as string)))];
@@ -185,6 +201,13 @@ export function cleanRoom(x: unknown): Room {
   if (Array.isArray(r.quilt) && r.quilt.length === QUILT * QUILT && r.quilt.every(isPatch)) out.quilt = r.quilt;
   if (VIEWS.some(v => v[0] === r.view)) out.view = r.view as View;
   for (const [id] of SOUNDS) { const v = mix[id]; if (int(v, 11) && v > 0) out.mix[id] = v; }
+  if (Array.isArray(r.lit)) out.lit = [...new Set(r.lit.filter((l): l is string => typeof l === 'string' && /^[a-z]{2,16}$/.test(l)))].slice(0, 60);
+  if (Array.isArray(r.own)) out.own = r.own.slice(0, OWN.skies).flatMap(o => {
+    const { name, stars, joins } = dict(o), pairs = (v: unknown, most: number, max: number): v is [number, number][] => Array.isArray(v) && v.length > 0 && v.length <= most && v.every(p => Array.isArray(p) && p.length === 2 && int(p[0], max) && int(p[1], max));
+    return pairs(stars, OWN.stars, 65536) && pairs(joins, OWN.joins, stars.length) ? [{ name: tidy(name, OWN.name) || 'Mine', stars, joins }] : [];
+  });
+  if (Array.isArray(r.opened)) out.opened = [...new Set(r.opened.filter((o): o is string => typeof o === 'string' && /^\d{4}-\d{2}$/.test(o)))].slice(-240);
+  if (int(r.lights, LIGHTS.length)) out.lights = r.lights;
   const st = dict(r.style), pick = <T extends string>(list: readonly (readonly [T, ...unknown[]])[], id: unknown, or: T): T => list.find(x => x[0] === id)?.[0] ?? or, kt = THEMES[0].style;
   out.style = { wall: pick(WALLS, st.wall, kt.wall), paper: pick(PAPERS, st.paper, kt.paper), floor: pick(FLOORS, st.floor, kt.floor), curtain: pick(CLOTHS, st.curtain, kt.curtain), fabric: pick(CLOTHS, st.fabric, kt.fabric) };
   return out;
@@ -220,6 +243,18 @@ export const MINUTES = [
   'Resolved: half done is a kind of done.',
   'You have the floor. The Chair has the chair.',
   'Attendance is optional. It always was.',
+];
+
+/** Lines for a member who has told us what to call them. */
+export const NAME_LINES: ((name: string) => string)[] = [
+  n => `The Chair recognises ${n}.`,
+  n => `Let the record show that ${n} sat down.`,
+  n => `Motion to leave ${n} in peace. Carried.`,
+  n => `${n} has been excused from everything else today.`,
+  n => `Item one: ${n}. Item two: snacks.`,
+  n => `The Chair has saved ${n} the good end of the rug.`,
+  n => `${n} seconds the nap.`,
+  n => `Present: ${n}. Correct.`,
 ];
 
 /** And what it says when it's a particular sort of Chair. */

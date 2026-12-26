@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SUB_COOKIE, castVote, drawerState, subscriberFrom } from '@/lib/drawer';
-import { setExtras } from '@/lib/subscribers';
+import { cleanInterests, cleanName, setExtras, setFirstName, setInterests } from '@/lib/subscribers';
 
 export const dynamic = 'force-dynamic';
 
-// What a subscriber can do inside their drawer: vote, choose the extra emails,
-// or forget this device.
+// What a subscriber can do inside their drawer: vote, say what brings
+// them here and what to call them, choose the extra emails, or forget this device.
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   if (body.leave === true) {
@@ -17,6 +17,8 @@ export async function POST(req: NextRequest) {
   if (!s) return NextResponse.json({ error: 'Please open your drawer from the link in your email.' }, { status: 401 });
   try {
     if (typeof body.extras === 'boolean') await setExtras(s.id, body.extras);
+    else if (typeof body.name === 'string') await setFirstName(s.id, cleanName(body.name));
+    else if (Array.isArray(body.reasons)) await setInterests(s.id, cleanInterests(body.reasons));
     else {
       const { vote } = await drawerState();
       if (!vote?.open || body.vote !== vote.id) return NextResponse.json({ error: 'That vote has closed.' }, { status: 400 });

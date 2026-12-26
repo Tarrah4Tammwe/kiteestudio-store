@@ -6,6 +6,8 @@ import { getSettings } from '@/lib/customOrders';
 import LocalPrice from '@/components/LocalPrice';
 import FounderStamp from '@/components/FounderStamp';
 import { Dome, Medal, type MedalIcon } from '@/components/Medal';
+import ClientWork from '@/components/ClientWork';
+import { getPublicShowcase } from '@/lib/showcase';
 import ReferralBanner from '@/components/ReferralBanner';
 import { launchOn } from '@/lib/estimate';
 import { CLEAN_START } from '@/lib/kickstart';
@@ -30,7 +32,7 @@ const TIER_ICON: Record<string, MedalIcon> = { mini: 'phone', site: 'site', 'sit
 const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 
 export default async function CustomWorkPage() {
-  const s = await getSettings();
+  const [s, shown] = await Promise.all([getSettings(), getPublicShowcase()]);
   const launch = s.open && launchOn();
   const siteFrom = s.tiers.find(t => t.id === 'site')?.from;
   const steps = [
@@ -97,6 +99,8 @@ export default async function CustomWorkPage() {
         </div>
       </section>
 
+      <ClientWork work={shown.work} reviews={shown.reviews} />
+
       {/* For visitors who already have a site and want one thing done to it. */}
       <section className="cw-have" aria-labelledby="have-title">
         <div className="container">
@@ -117,7 +121,7 @@ export default async function CustomWorkPage() {
               <div className="eyebrow">Business Kickstart</div>
               <h2 id="kick-title">Only have an idea? <em>That’s enough.</em></h2>
               <p>No name, no logo, no photos, no clue where to start? You bring the idea and I’ll build the business around it, then hand you the keys. Think Shopify, but you own it outright.</p>
-              {launch && <p className="cw-kick-jan"><strong>January offer:</strong> starting a cleaning or other service business? <Link href="/custom/kickstart/cleaning-business">See {CLEAN_START.name}</Link>, with extras included until 31 January.</p>}
+              {launch && <p className="cw-kick-jan"><strong>January offer:</strong> starting something people book you for, like therapy, tutoring, cleaning or dog walking? <Link href={`/custom/kickstart#${CLEAN_START.id}`}>See {CLEAN_START.name}</Link>, with extras included until 31 January.</p>}
             </div>
             <Link href="/custom/kickstart" className="btn-gold">See Business Kickstart</Link>
           </div>

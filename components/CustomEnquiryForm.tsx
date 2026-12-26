@@ -5,7 +5,7 @@ import { launchOn } from '@/lib/estimate';
 import { CLEAN_START, kickstartPack } from '@/lib/kickstart';
 import { SERVICE_KIND, SERVICES, priceText, service } from '@/lib/services';
 
-const KINDS = ['Business Kickstart', 'Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Something else'];
+const KINDS = ['Business Kickstart', 'Website', 'Website and back office platform', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Something else'];
 const BUDGETS = ['Under £500', '£500–£1,000', '£1,000–£2,500', '£2,500–£5,000', '£5,000+', 'Not sure yet'];
 const TIMELINES = ['No rush', 'Within a month', 'Within 2–3 months', 'I have a fixed date'];
 const MAX_FILES = 3;

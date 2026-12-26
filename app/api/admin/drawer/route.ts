@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 import { FILES_BUCKET, ensureBuckets, safeFileName, sbAdmin } from '@/lib/adminData';
 import { DRAWER_FOLDER, countVotes, drawerState, newId, saveDrawer } from '@/lib/drawer';
 import type { DrawerItem } from '@/lib/shelf';
+import { cleanInterests } from '@/lib/subscribers';
 import { clean } from '@/lib/support';
 
 export const dynamic = 'force-dynamic';
@@ -36,7 +37,7 @@ export async function POST(req: NextRequest) {
     if (body.action === 'item') {
       const file = clean(body.file, 300), url = clean(body.url, 500);
       const item: DrawerItem = {
-        id: clean(body.id, 40) || newId(), title: clean(body.title, 120), line: clean(body.line, 300), month: clean(body.month, 40),
+        id: clean(body.id, 40) || newId(), title: clean(body.title, 120), line: clean(body.line, 300), month: clean(body.month, 40), for: cleanInterests(body.for),
         ...(file ? { file } : url ? { url } : {}), live: body.live === true,
       };
       if (!item.title) return bad('Add a title first.');

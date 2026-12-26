@@ -16,7 +16,7 @@ const MAKES = [
   { b: 'Tools for neurodivergent life:', text: 'burnout recovery, unmasking, post-diagnosis rebuilding and low spoon days.', href: '/shop/apps' },
   { b: 'Everyday planners and trackers:', text: 'money, food, fitness and the whole of life in one place.', href: '/shop/planners' },
   { b: 'Kits for big life moments:', text: 'a new baby, a wedding, a new year.', href: '/shop/planners' },
-  { b: 'Website templates and custom work', text: 'for coaches, authors, freelancers and creatives.', href: '/shop/templates' },
+  { b: 'Website templates and custom work', text: 'for authors, coaches, freelancers, service businesses and anyone starting something.', href: '/shop/templates' },
 ];
 
 const PROMISES = [

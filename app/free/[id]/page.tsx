@@ -1,10 +1,9 @@
-import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
+import { COMMITTEE_NAME, PERKS } from '@/lib/committee';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import SignupForm from '@/components/SignupForm';
-import { FREEBIE_WELCOME_PERCENT } from '@/lib/offers';
 import { LISTED_FREEBIES, getFreebie } from '@/lib/freebies';
 
 export function generateStaticParams() {
@@ -46,9 +45,9 @@ export default async function FreebiePage({ params }: { params: Promise<{ id: st
               {f.includes.map(x => <li key={x} style={{ color: 'var(--cream)', display: 'flex', gap: 10 }}><span style={{ color: 'var(--gold)' }}>✦</span>{x}</li>)}
             </ul>
             <SignupForm freebie={f.id} source={f.id} button={`Send me the ${f.title}`} />
-            <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '24px', color: 'var(--gold)', margin: '28px 0 12px' }}>What the {COMMITTEE_NAME} gets</h2>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '24px', color: 'var(--gold)', margin: '28px 0 12px' }}>You’ll be on the {COMMITTEE_NAME} too</h2>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
-              {[`Your free ${f.title}, straight away`, `${FREEBIE_WELCOME_PERCENT}% off your first order`, `A ${COMMITTEE}-only code every month`, 'A free guide every month, picked for you', 'First look at new tools'].map(x =>
+              {[PERKS.offFreebie, PERKS.room, PERKS.free, PERKS.early, PERKS.vote].map(x =>
                 <li key={x} style={{ color: 'var(--cream-dim)', display: 'flex', gap: 10, fontSize: 15 }}><span style={{ color: 'var(--gold)' }}>✦</span>{x}</li>)}
             </ul>
           </div>

@@ -9,6 +9,7 @@ import { RUG, cleanRoom, isPatch, type Patch, type Room, type Rug } from './room
 //   drawer:state              the freebies in the drawer, and the current vote
 //   vote:<vote id>:<sub id>   what one subscriber picked
 //   room:<sub id>             their members' room (pets, shelf, blanket, sounds)
+//   kept:<sub id>             what they've kept from The Shelf, newest first
 //   rug:now                   the number of the rug everyone is making
 //   rug:<number>:<cell>       one square of it, with no note of whose it is
 //   rugday:<sub id>           the last day a member added one, and which are theirs
@@ -64,6 +65,19 @@ export async function loadRoom(subId: string): Promise<Room> {
   if (error) throw new Error(error.message);
   return cleanRoom(data?.value ? JSON.parse(data.value) : null);
 }
+/** The name each member gave the pet in their room, for the monthly email. */
+export async function petNames(): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sbAdmin.from('site_settings').select('key,value').like('key', 'room:%').order('key').range(from, from + 999);
+    if (error) throw new Error(error.message);
+    for (const r of (data || []) as { key: string; value: string }[]) {
+      const room = cleanRoom(JSON.parse(r.value)), name = room.names[room.pet];
+      if (name) out.set(r.key.slice(5), name);
+    }
+    if (!data || data.length < 1000) return out;
+  }
+}
 export async function saveRoom(subId: string, room: Room) {
   const { error } = await sbAdmin.from('site_settings')
     .upsert({ key: `room:${subId}`, value: JSON.stringify(room), updated_at: new Date().toISOString() }, { onConflict: 'key' });
@@ -83,6 +97,16 @@ async function setting<T>(key: string): Promise<T | null> {
 async function keepSetting(key: string, value: unknown) {
   const { error } = await sbAdmin.from('site_settings').upsert({ key, value: JSON.stringify(value), updated_at: new Date().toISOString() }, { onConflict: 'key' });
   if (error) throw new Error(error.message);
+}
+
+const KEPT = 400;
+/** What a member has kept from The Shelf, newest first. */
+export const loadKept = async (subId: string) => (await setting<string[]>(`kept:${subId}`)) ?? [];
+export async function changeKept(subId: string, add: unknown[], remove?: unknown): Promise<string[]> {
+  const ok = add.filter((id): id is string => typeof id === 'string' && /^[a-z0-9-]{1,120}$/i.test(id));
+  const next = [...new Set([...ok, ...(await loadKept(subId))])].filter(id => id !== remove).slice(0, KEPT);
+  await keepSetting(`kept:${subId}`, next);
+  return next;
 }
 
 /** The rug the whole list is making, as one member sees it. */

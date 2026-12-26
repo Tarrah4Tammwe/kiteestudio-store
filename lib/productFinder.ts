@@ -48,6 +48,7 @@ const STYLE_OF: Record<string, Exclude<StyleId, 'any'>> = {
   'dog-eared-reading-log': 'cosy', 'ex-libris-reading-tracker': 'cosy', 'vision-board-journal': 'cosy', 'vision-board-builder': 'cosy',
   'audhd-life-os': 'calm', 'type-a-ultimate-dream-planner': 'calm', 'the-whole-picture': 'calm', 'simple-bookkeeping': 'calm',
   'budget-compass': 'cosy', 'feast-and-famine-income-tracker': 'cosy',
+  'penny-post-budget-planner': 'cosy', 'coin-op-budget-game': 'playful', 'over-the-hump-income-tracker': 'cosy', 'cleared-for-landing-job-tracker': 'playful',
   'neurodivergent-budget-tracker': 'calm', 'mindful-money-manager': 'calm', 'audhd-daily-weekly-planner': 'calm',
   'dopamine-daily-regulated-planner': 'calm', 'timetrue': 'calm', 'grounding-board': 'calm', 'audhd-all-in-one-spreadsheet': 'calm',
 };
@@ -72,6 +73,8 @@ export const AREAS: Area[] = [
       ] },
       { id: 'overview', label: 'I don’t know where my money goes', picks: [
         { slug: 'budget-compass', why: 'One number for what you can spend today, and a map of where the rest went.' },
+        { slug: 'penny-post-budget-planner', why: 'Your money sorted into labelled places that match your bank, to the penny.' },
+        { slug: 'coin-op-budget-game', why: 'For anyone who gets bored of budgets: today’s money as coins, bills as monsters.' },
         { slug: 'the-whole-picture', why: 'Your spending, bills and budget finally sit in one view, so nothing sneaks up on you.' },
         { slug: 'mindful-money-manager', why: 'It gently shows your spending patterns, with no guilt and no lectures.' },
         { slug: 'neurodivergent-budget-tracker', why: 'It turns all the numbers into one safe-to-spend figure you can actually remember.' },
@@ -79,12 +82,16 @@ export const AREAS: Area[] = [
       ] },
       { id: 'calm', label: 'Money makes me anxious and I avoid it', picks: [
         { slug: 'budget-compass', why: 'Made for people who stop looking. Come back after weeks, type your balance, carry on.' },
+        { slug: 'penny-post-budget-planner', why: 'If not knowing is the worst part: every date until payday, and what’s left after it.' },
+        { slug: 'over-the-hump-income-tracker', why: 'For freelancers: the date your money lasts until, and a real answer to each worry.' },
         { slug: 'neurodivergent-budget-tracker', why: 'Made for the days money feels loud: one number to check, nothing else.' },
         { slug: 'mindful-money-manager', why: 'Kind, simple check-ins that help you face money a little at a time.' },
         { slug: 'the-whole-picture', why: 'Seeing everything in one calm view takes away the fear of the unknown.' },
       ] },
       { id: 'uneven', label: 'My income goes up and down', picks: [
         { slug: 'feast-and-famine-income-tracker', why: 'Turns every job into weeks you’re covered for, with the tax taken off first.' },
+        { slug: 'over-the-hump-income-tracker', why: 'If the gaps scare you: a real date, a plan for a dry patch, and proof that they end.' },
+        { slug: 'cleared-for-landing-job-tracker', why: 'If you lose track of jobs: each one stays in sight until it’s paid.' },
         { slug: 'budget-compass', why: 'For the day to day: what you can spend until the next money comes in.' },
         { slug: 'multi-income-profit-tracker', why: 'If it comes from a few places, see what each one really earns you.' },
         { slug: 'pricing-calculator', why: 'Prices that cover the thin months too.' },
@@ -96,6 +103,8 @@ export const AREAS: Area[] = [
       ] },
       { id: 'side', label: 'Money from my business or side hustles', picks: [
         { slug: 'feast-and-famine-income-tracker', why: 'For income that comes in lumps: see how many weeks each job buys you.' },
+        { slug: 'cleared-for-landing-job-tracker', why: 'For lots of jobs at once: what to do now, what to invoice and who’s late.' },
+        { slug: 'over-the-hump-income-tracker', why: 'If work worries keep you up: how long you’re all right for, as a date.' },
         { slug: 'multi-income-profit-tracker', why: 'See what you actually kept from each income stream, not just what came in.' },
         { slug: 'simple-bookkeeping', why: 'Income, expenses and where you stand, without learning accounting software.' },
         { slug: 'pricing-calculator', why: 'Check your prices really cover your time and costs.' },

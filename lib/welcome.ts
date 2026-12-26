@@ -111,6 +111,26 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
     steps: [app('Feast & Famine'), 'Type in what you have now and what a normal week costs you.', 'Add anyone who owes you money. When they pay, the app splits it for you.'],
     tip: bookmark,
   },
+  'penny-post-budget-planner': {
+    greeting: 'Welcome. Everything has a place in here, and nothing moves without you.',
+    steps: [app('Penny Post'), 'Tap “Set it up, 3 questions”. You’ll need your next payday, your balance and your bills.', 'Look at What happens next. If something needs you, it says so.'],
+    tip: bookmark,
+  },
+  'coin-op-budget-game': {
+    greeting: 'Welcome, player one. There’s nothing to catch up on.',
+    steps: [app('Coin-Op'), 'Tap “Set it up, 3 questions”: when you’re paid, what you’ve got, and a bill or two.', 'Tap the coins you spend, then Need, Want or Oops. That’s the whole game.'],
+    tip: bookmark,
+  },
+  'over-the-hump-income-tracker': {
+    greeting: 'Welcome. Let’s find out how long you’re all right for.',
+    steps: [app('Over the Hump'), 'Tap “Fill the hump, 4 questions”. Rough numbers are fine.', 'Read the date at the top. Then do the one thing, or rest.'],
+    tip: bookmark,
+  },
+  'cleared-for-landing-job-tracker': {
+    greeting: 'Welcome. Let’s get those jobs out of your head.',
+    steps: [app('Cleared for Landing'), 'Tap “Open my airport, 4 questions”. Rough numbers are fine.', 'Tap “New job” for everything you’re working on, then do what the yellow card says.'],
+    tip: bookmark,
+  },
   'life-coach-website-template': {
     greeting: 'Your coaching site is ready to make yours.',
     steps: ['Read the Setup Guide first. It takes about 10 minutes.', site('the EDITABLE file'), 'Add your name, services and booking link, then download your finished site.'],

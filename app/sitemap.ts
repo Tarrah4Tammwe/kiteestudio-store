@@ -1,16 +1,22 @@
+import { PEOPLE, personPath } from '@/lib/people';
 import type { MetadataRoute } from 'next';
 import { getLiveProducts } from '@/lib/db';
 import { COLLECTIONS, DEPARTMENTS, sectionsIn } from '@/lib/catalog';
 import { LISTED_FREEBIES } from '@/lib/freebies';
 import { publishedGuides } from '@/lib/guides';
+import { getPublicShowcase } from '@/lib/showcase';
 
 // Next.js writes video titles and descriptions into the XML as they are, so
 // escape them here. One "&" in a product name breaks the whole sitemap.
 const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
+// Rebuilt hourly (and when a project is switched on), not only at deploy.
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = 'https://kiteestudio.com';
   const products = await getLiveProducts();
+  const { work } = await getPublicShowcase();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: base, lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },
@@ -22,9 +28,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...['services', 'services/seo', 'services/copywriting'].map(path => ({ url: `${base}/${path}`, changeFrequency: 'monthly' as const, priority: 0.8 })),
     { url: `${base}/custom/estimate`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/custom/referrals`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
+    ...work.map(w => ({ url: `${base}/custom/work/${w.slug}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${base}/shelf`, changeFrequency: 'weekly', priority: 0.8 },
+    ...PEOPLE.map(p => ({ url: `${base}${personPath(p.id)}`, changeFrequency: 'weekly' as const, priority: 0.7 })),
     ...['say-it-for-me', 'say-what-you-do', 'proof-jar'].map(t => ({ url: `${base}/shelf/${t}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${base}/free/burnout-stage-check`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${base}/adhd-burnout-tools`, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${base}/spoons`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/guides`, changeFrequency: 'weekly', priority: 0.8 },

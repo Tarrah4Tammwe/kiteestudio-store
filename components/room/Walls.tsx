@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { styleOf, type Sky, type Style, type View } from '@/lib/room';
-import { loadPhoto, painter, photo, texture } from './gl';
+import { dots, loadPhoto, painter, photo, texture } from './gl';
 
 // The room itself: flocked wallpaper, a polished floor, the window frame and the
 // curtains, lit by the lamp and by whatever's outside. Drawn once per change.
@@ -133,13 +133,13 @@ function wallpaper(kind: Style['paper']): HTMLCanvasElement {
 }
 const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
 
-export default function Walls({ files, plan, style, view, sky, lamp }: { files: string; plan: Plan; style: Style; view: View; sky: Sky; lamp: boolean }) {
+export default function Walls({ files, plan, style, view, sky, lamp, px }: { files: string; plan: Plan; style: Style; view: View; sky: Sky; lamp: boolean; px?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const want = useRef({ plan, style, view, sky, lamp });
   const redraw = useRef<() => void>(() => {});
   useEffect(() => { want.current = { plan, style, view, sky, lamp }; redraw.current(); }, [plan, style, view, sky, lamp]);
   useEffect(() => {
-    const el = canvas.current!, p = painter(el, FRAGMENT);
+    const el = canvas.current!, p = painter(el, FRAGMENT, !!px);
     if (!p) { el.parentElement?.classList.add('is-plain'); return; }
     const { gl, at } = p;
     let gone = false, tex: WebGLTexture | null = null, have = '', raf = 0, papered = '', paper: WebGLTexture | null = null;
@@ -147,7 +147,7 @@ export default function Walls({ files, plan, style, view, sky, lamp }: { files: 
     const paint = () => {
       raf = 0;
       if (gone || !tex) return;
-      const { plan: q, style, sky, lamp } = want.current, r = el.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * d), H = Math.round(r.height * d);
+      const { plan: q, style, sky, lamp } = want.current, [W, H] = dots(el, 2, px);
       if (!W || !H) return;
       el.width = W; el.height = H; gl.viewport(0, 0, W, H);
       if (papered !== style.paper) { if (paper) gl.deleteTexture(paper); paper = texture(gl, 0, wallpaper(papered = style.paper), gl.REPEAT); }
@@ -174,6 +174,6 @@ export default function Walls({ files, plan, style, view, sky, lamp }: { files: 
     redraw.current = go; go();
     const fit = new ResizeObserver(go); fit.observe(el); el.addEventListener('webglcontextlost', lost);
     return () => { gone = true; cancelAnimationFrame(raf); fit.disconnect(); redraw.current = () => {}; el.removeEventListener('webglcontextlost', lost); };
-  }, [files]);
+  }, [files, px]);
   return <canvas ref={canvas} className="rm-walls" aria-hidden="true" />;
 }

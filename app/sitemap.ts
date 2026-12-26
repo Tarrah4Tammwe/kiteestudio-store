@@ -1,3 +1,4 @@
+import { PEOPLE, personPath } from '@/lib/people';
 import type { MetadataRoute } from 'next';
 import { getLiveProducts } from '@/lib/db';
 import { COLLECTIONS, DEPARTMENTS, sectionsIn } from '@/lib/catalog';
@@ -29,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/custom/referrals`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     ...work.map(w => ({ url: `${base}/custom/work/${w.slug}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${base}/shelf`, changeFrequency: 'weekly', priority: 0.8 },
+    ...PEOPLE.map(p => ({ url: `${base}${personPath(p.id)}`, changeFrequency: 'weekly' as const, priority: 0.7 })),
     ...['say-it-for-me', 'say-what-you-do', 'proof-jar'].map(t => ({ url: `${base}/shelf/${t}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${base}/free/burnout-stage-check`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/adhd-burnout-tools`, changeFrequency: 'weekly', priority: 0.9 },

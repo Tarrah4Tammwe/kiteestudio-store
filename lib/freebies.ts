@@ -3,11 +3,13 @@
 // collection. Freebies are made separately: never a cut-down copy of a paid
 // app, so the paid product stays the full tool.
 
+import type { ReasonId } from './interestOptions';
 import { STAGES, STAGE_ORDER, planId } from './burnoutCheck';
 
 export type Freebie = {
   id: string;
   title: string;
+  for: ReasonId[];          // whose drawer it goes to the front of
   short: string;            // one line for cards and emails
   description: string[];    // paragraphs on the landing page
   includes: string[];
@@ -23,6 +25,7 @@ export const FREEBIES: Freebie[] = [
   {
     id: 'low-spoon-day-kit',
     title: 'Low Spoon Day Kit',
+    for: ['nd'],
     short: 'A free printable for the days when everything feels like a lot.',
     description: [
       'Some days you wake up with fewer spoons than the day needs. This kit is for those days.',
@@ -42,6 +45,7 @@ export const FREEBIES: Freebie[] = [
   {
     id: 'website-launch-checklist',
     title: 'Website Launch Checklist',
+    for: ['business'],
     short: 'Every page, word and setting to check before your website goes live.',
     description: [
       'Launching a website for your coaching, writing or creative business? This is the list of everything to check first, so nothing embarrassing slips through.',
@@ -61,6 +65,7 @@ export const FREEBIES: Freebie[] = [
   {
     id: 'no-streak-habit-tracker',
     title: 'No-Streak Habit Tracker',
+    for: ['nd', 'everyday'],
     short: 'A free printable habit tracker with no dates, so there’s nothing to miss.',
     description: [
       'Most habit trackers work until the first missed day. Then there’s a gap in the row, and it’s easier to stop than to look at it. This one has no dates and no streak to break.',
@@ -90,6 +95,7 @@ for (const id of STAGE_ORDER) {
   FREEBIES.push({
     id: planId(id),
     title: `Burnout Plan: ${st.name}`,
+    for: ['nd'],
     short: `A one-page plan for the “${st.name}” stage of burnout.`,
     description: [], includes: [],
     file: `/freebies/${planId(id)}.pdf`,

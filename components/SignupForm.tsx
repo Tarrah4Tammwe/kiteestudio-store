@@ -39,8 +39,8 @@ export default function SignupForm({ freebie, source, button = 'Send it to me', 
   return (
     <form onSubmit={submit} className={row ? 'signup-row' : undefined} style={{ display: 'grid', gap: compact ? 8 : 12, maxWidth: wide || row ? 'none' : compact ? 320 : 460 }}>
       {!compact && (
-        <label style={{ display: 'grid', gap: 6, color: 'var(--cream-dim)', fontSize: 14 }}>First name (optional)
-          <input value={firstName} onChange={e => setFirstName(e.target.value)} autoComplete="given-name" style={input} />
+        <label style={{ display: 'grid', gap: 6, color: 'var(--cream-dim)', fontSize: 14 }}>What should we call you? (optional)
+          <input value={firstName} onChange={e => setFirstName(e.target.value)} autoComplete="nickname" maxLength={30} style={input} />
         </label>
       )}
       <label style={{ display: 'grid', gap: 6, color: 'var(--cream-dim)', fontSize: compact ? 12 : 14 }}>Email

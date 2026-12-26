@@ -1,5 +1,7 @@
 'use client';
 import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { INTEREST_OPTIONS } from '@/lib/interestOptions';
 import type { Vote } from '@/lib/shelf';
 
 // The interactive parts of the subscriber drawer (/shelf/drawer).
@@ -30,6 +32,61 @@ export function DrawerVote({ vote, picked }: { vote: Vote; picked: string | null
   );
 }
 
+/** "What brings you here?", always there to change. The drawer rearranges itself as they tap. */
+export function DrawerReasons({ picked }: { picked: string[] }) {
+  const router = useRouter();
+  const [v, setV] = useState(picked);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [isNew] = useState(!picked.length);
+  async function tap(id: string) {
+    const was = v, next = v.includes(id) ? v.filter(x => x !== id) : [...v, id];
+    setV(next); setBusy(true);
+    const err = await post('/api/shelf/drawer', { reasons: next });
+    setBusy(false);
+    if (err) { setV(was); setMsg(err); return; }
+    setMsg(next.length ? 'Done. Your drawer and your emails now follow this.' : 'Done. You’ll see a bit of everything.');
+    router.refresh();
+  }
+  return (
+    <div className={`dw-why${isNew ? ' is-new' : ''}`}>
+      <p id="dw-why">{isNew ? 'What brings you here? Pick any, and everything below will follow.' : 'Arranged for'}</p>
+      <div className="dw-chips" role="group" aria-labelledby="dw-why">
+        {INTEREST_OPTIONS.map(o => <button key={o.id} type="button" disabled={busy} aria-pressed={v.includes(o.id)} onClick={() => tap(o.id)}>{o.label}</button>)}
+      </div>
+      <small role="status">{msg}</small>
+    </div>
+  );
+}
+
+/** What to call them: in the heading's row, so it's easy to find and change. */
+export function DrawerName({ name }: { name: string }) {
+  const router = useRouter();
+  const [v, setV] = useState(name);
+  const [open, setOpen] = useState(!name);
+  const [msg, setMsg] = useState('');
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const err = await post('/api/shelf/drawer', { name: v });
+    if (err) { setMsg(err); return; }
+    setOpen(false); router.refresh();
+  }
+  if (!open) return <button type="button" className="sh-text" onClick={() => setOpen(true)}>Change your name</button>;
+  return (
+    <form onSubmit={submit} className="dw-name">
+      <label>What should we call you?<input value={v} onChange={e => { setV(e.target.value); setMsg(''); }} maxLength={30} autoComplete="nickname" autoFocus={!!name} /></label>
+      <button type="submit" className="sh-save" disabled={v.trim() === name}>Save</button>
+      {name && <button type="button" className="sh-text" onClick={() => { setV(name); setOpen(false); }}>Cancel</button>}
+      <span role="status">{msg}</span>
+    </form>
+  );
+}
+
+export function DrawerCode({ code }: { code: string }) {
+  const [done, setDone] = useState(false);
+  return <button type="button" onClick={() => navigator.clipboard?.writeText(code).then(() => setDone(true), () => {})}><span role="status">{done ? 'Copied' : 'Copy it'}</span></button>;
+}
+
 export function DrawerExtras({ on }: { on: boolean }) {
   const [v, setV] = useState(on);
   const [msg, setMsg] = useState('');
@@ -47,7 +104,7 @@ export function DrawerExtras({ on }: { on: boolean }) {
 }
 
 export function DrawerLeave() {
-  return <p style={{ marginTop: 40 }}><button type="button" className="sh-text" onClick={async () => { if (!(await post('/api/shelf/drawer', { leave: true }))) window.location.href = '/shelf'; }}>Shared device? Close the drawer here</button></p>;
+  return <p><button type="button" className="sh-text" onClick={async () => { if (!(await post('/api/shelf/drawer', { leave: true }))) window.location.href = '/shelf'; }}>Shared device? Close the drawer here</button></p>;
 }
 
 export function DrawerLinkForm() {

@@ -1,28 +1,34 @@
 import type { Sky, View } from '@/lib/room';
 
-// Shared by the window and the walls: a tiny WebGL2 set-up and the photographs.
+// Shared by the window, the walls and the telescope: a tiny WebGL2 set-up and the photographs.
 const VERTEX = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 
 export type Paint = { gl: WebGL2RenderingContext; at: (name: string) => WebGLUniformLocation | null };
 
-/** Null when the browser can't do it. Whoever asks shows something plainer instead. */
-export function painter(canvas: HTMLCanvasElement, fragment: string): Paint | null {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
-  if (!gl) return null;
+/** A pair of shaders ready to use, or null when the browser can't build them. */
+export function shaders(gl: WebGL2RenderingContext, vertex: string, fragment: string, inputs: string[]): (Paint & { program: WebGLProgram }) | null {
   const program = gl.createProgram()!;
-  for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float;\n${fragment}`]] as const) {
+  for (const [kind, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float;\n${fragment}`]] as const) {
     const shader = gl.createShader(kind)!;
     gl.shaderSource(shader, text); gl.compileShader(shader); gl.attachShader(program, shader);
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) { console.warn(gl.getShaderInfoLog(shader)); return null; }
   }
-  gl.bindAttribLocation(program, 0, 'a'); gl.linkProgram(program);
+  inputs.forEach((name, i) => gl.bindAttribLocation(program, i, name)); gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
+  const seen = new Map<string, WebGLUniformLocation | null>();
+  return { gl, program, at: name => { if (!seen.has(name)) seen.set(name, gl.getUniformLocation(program, name)); return seen.get(name)!; } };
+}
+
+/** One shader over the whole canvas. Null when the browser can't do it: whoever asks shows something plainer instead. `keep` lets the picture be copied afterwards. */
+export function painter(canvas: HTMLCanvasElement, fragment: string, keep = false): (Paint & { program: WebGLProgram }) | null {
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: keep });
+  const p = gl && shaders(gl, VERTEX, fragment, ['a']);
+  if (!p) return null;
+  gl.useProgram(p.program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const seen = new Map<string, WebGLUniformLocation | null>();
-  return { gl, at: name => { if (!seen.has(name)) seen.set(name, gl.getUniformLocation(program, name)); return seen.get(name)!; } };
+  return p;
 }
 
 export function texture(gl: WebGL2RenderingContext, unit: number, source: TexImageSource, wrap: number = gl.MIRRORED_REPEAT) {
@@ -44,4 +50,10 @@ export function loadPhoto(src: string): Promise<ImageBitmap> {
 }
 
 /** Where the water starts in each photograph, from the top. Views without water aren't listed. */
-export const WATER: Partial<Record<`${View}-${Sky}`, number>> = { 'sea-day': 0.45, 'sea-dusk': 0.61, 'sea-night': 0.64, 'lake-day': 0.54, 'lake-dusk': 0.52, 'lake-night': 0.61, 'city-dusk': 0.86 };
+export const WATER: Partial<Record<`${View}-${Sky}`, number>> = { 'sea-day': 0.45, 'sea-dusk': 0.61, 'sea-night': 0.64, 'lake-day': 0.54, 'lake-dusk': 0.52, 'lake-night': 0.61, 'city-dusk': 0.86, 'north-night': 0.86 };
+
+/** How many dots to draw a canvas with. `px` asks for an exact number to each CSS pixel, for saving a picture. */
+export function dots(el: HTMLElement, most: number, px?: number): [number, number] {
+  const r = el.getBoundingClientRect(), d = px ?? Math.min(most, devicePixelRatio || 1), [w, h] = px ? [el.offsetWidth, el.offsetHeight] : [r.width, r.height];
+  return [Math.round(w * d), Math.round(h * d)];
+}

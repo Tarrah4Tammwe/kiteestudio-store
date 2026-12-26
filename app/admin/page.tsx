@@ -1,8 +1,10 @@
 'use client';
 import { COMMITTEE, COMMITTEE_NAME } from '@/lib/committee';
+import { INTEREST_OPTIONS, type ReasonId } from '@/lib/interestOptions';
 import { unzipSync, zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { OWNER_KEY } from '@/components/VisitBeacon';
+import { PEOPLE } from '@/lib/people';
 import { SHELVES, WISH_CHOICES, type DrawerItem, type Pick, type Vote } from '@/lib/shelf';
 
 // ─── KiTee Studio back office ────────────────────────────────────────────────
@@ -1777,12 +1779,9 @@ function CodesView({ run }: { run: Run }) {
 // people (they clicked the link in their email) get the monthly email.
 type Sub = {
   id: string; email: string; firstName?: string; source: string; status: 'pending' | 'confirmed' | 'unsubscribed';
-  createdAt: string; confirmedAt?: string; code?: string; codeUsed?: boolean; freebies: string[]; interests?: string[]; extras?: boolean;
+  createdAt: string; confirmedAt?: string; code?: string; codeUsed?: boolean; freebies: string[]; interests?: string[]; reasons: string[]; extras?: boolean;
 };
-const SUB_GROUPS = [
-  { id: 'nd', label: 'Neurodivergent life' }, { id: 'everyday', label: 'Everyday planning' },
-  { id: 'moments', label: 'Big life moments' }, { id: 'business', label: 'Business and creative work' },
-];
+const SUB_GROUPS: { id: ReasonId; label: string }[] = INTEREST_OPTIONS.map(o => ({ id: o.id, label: o.id === 'business' ? 'Business and creative work' : o.label }));
 
 function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean) => void }) {
   const [subs, setSubs] = useState<Sub[] | null>(null);
@@ -1795,6 +1794,9 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
   const [group, setGroup] = useState('all');
   const [addCode, setAddCode] = useState(true);
   const [extra, setExtra] = useState(false);
+  const [addGuide, setAddGuide] = useState(true);
+  const [parts, setParts] = useState<Record<string, string>>({});
+  const [as, setAs] = useState('');
 
   const load = useCallback(() => {
     run(() => api<{ subscribers: Sub[]; lastSend: typeof last }>('/api/admin/subscribers')).then(r => { if (r) { setSubs(r.subscribers); setLast(r.lastSend); } });
@@ -1804,21 +1806,21 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
   const confirmed = (subs || []).filter(s => s.status === 'confirmed');
   const bought = confirmed.filter(s => s.codeUsed).length;
   const shown = (subs || []).filter(s => show === 'all' || s.status === 'confirmed');
-  const inGroup = (s: Sub, g: string) => g === 'all' ? true : g === 'none' ? !s.interests?.length : !!s.interests?.includes(g);
+  const inGroup = (s: Sub, g: string) => g === 'all' ? true : g === 'none' ? !s.reasons.length : s.reasons.includes(g);
   const audience = confirmed.filter(s => inGroup(s, group) && (!extra || s.extras));
   const groupLabel = group === 'all' ? 'everyone' : group === 'none' ? 'people who didn’t pick' : SUB_GROUPS.find(g => g.id === group)?.label;
 
   async function test() {
     setBusy(true);
-    const r = await run(() => api<{ sentTo: string }>('/api/admin/subscribers', { method: 'POST', json: { action: 'test', subject, body, addCode } }));
+    const r = await run(() => api<{ sentTo: string }>('/api/admin/subscribers', { method: 'POST', json: { action: 'test', subject, body, addCode, addGuide, parts, as } }));
     setBusy(false);
     if (r) say(`Test sent to ${r.sentTo}. Check how it looks.`);
   }
   async function sendAll() {
     setBusy(true);
-    const r = await run(() => api<{ sent: number; failed: number }>('/api/admin/subscribers', { method: 'POST', json: { action: 'send', subject, body, group, addCode, extra } }));
+    const r = await run(() => api<{ sent: number; failed: number }>('/api/admin/subscribers', { method: 'POST', json: { action: 'send', subject, body, group, addCode, extra, addGuide, parts } }));
     setBusy(false); setAsking(null);
-    if (r) { say(r.failed ? `Sent to ${r.sent}. ${r.failed} didn’t go through.` : `Sent to ${r.sent} ${r.sent === 1 ? 'person' : 'people'}.`, !r.failed); setSubject(''); setBody(''); load(); }
+    if (r) { say(r.failed ? `Sent to ${r.sent}. ${r.failed} didn’t go through.` : `Sent to ${r.sent} ${r.sent === 1 ? 'person' : 'people'}.`, !r.failed); setSubject(''); setBody(''); setParts({}); load(); }
   }
   async function remove(sub: Sub) {
     setBusy(true);
@@ -1842,7 +1844,7 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
       <section className="bo-card bo-stack">
         <h2 style={{ margin: 0 }}>Write an email</h2>
         <div className="bo-muted">Goes to confirmed subscribers in the group you pick. Leave a blank line between paragraphs. Links starting https:// become clickable. Every email ends with your name and a one-click unsubscribe link.{last && <> Last sent: “{last.subject}” on {new Date(last.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} to {last.sent} people.</>}</div>
-        <Field label="What kind" hint={extra ? 'Only goes to people who agreed to extras. Best kept for real news.' : undefined}><select value={extra ? 'extra' : 'monthly'} onChange={e => { const x = e.target.value === 'extra'; setExtra(x); setAddCode(!x); }}>
+        <Field label="What kind" hint={extra ? 'Only goes to people who agreed to extras. Best kept for real news.' : undefined}><select value={extra ? 'extra' : 'monthly'} onChange={e => { const x = e.target.value === 'extra'; setExtra(x); setAddCode(!x); setAddGuide(!x); }}>
           <option value="monthly">This month’s email</option><option value="extra">A short extra (something new is out)</option>
         </select></Field>
         <Field label="Send to"><select value={group} onChange={e => setGroup(e.target.value)}>
@@ -1852,11 +1854,26 @@ function SubscribersView({ run, say }: { run: Run; say: (m: string, ok?: boolean
         </select></Field>
         <Field label="Subject"><input value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g. A gentle December, and a new guide" /></Field>
         <Field label="Message"><textarea rows={10} value={body} onChange={e => setBody(e.target.value)} placeholder={'Hi! Here’s what’s new this month…\n\nNew guide: https://kiteestudio.com/guides/…'} /></Field>
+        <details>
+          <summary style={{ cursor: 'pointer', fontWeight: 600, minHeight: 44, display: 'flex', alignItems: 'center' }}>Add a part for each reason people joined (optional)</summary>
+          <div className="bo-stack" style={{ gap: 12 }}>
+            <div className="bo-muted">Everyone gets the message above. Under it, each person also gets the parts that match why they joined, all in the same email.</div>
+            {SUB_GROUPS.map(g => <Field key={g.id} label={`${g.label} (${audience.filter(s => inGroup(s, g.id)).length})`}><textarea rows={3} value={parts[g.id] || ''} onChange={e => setParts({ ...parts, [g.id]: e.target.value })} /></Field>)}
+          </div>
+        </details>
+        <label className="bo-row" style={{ gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
+          <input type="checkbox" checked={addGuide} onChange={e => setAddGuide(e.target.checked)} style={{ marginTop: 4 }} />
+          <span>Add a guide picked for each person<br /><span className="bo-small">The newest guide on what brought them here that you haven’t already sent them.</span></span>
+        </label>
         <label className="bo-row" style={{ gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
           <input type="checkbox" checked={addCode} onChange={e => setAddCode(e.target.checked)} style={{ marginTop: 4 }} />
           <span>Add this month’s {COMMITTEE} code<br /><span className="bo-small">15% off, lasts 7 days. Each person gets their own code that works once, so it can’t be passed around. Made for you when you send.</span></span>
         </label>
         <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <select aria-label="Send the test as someone who came for" value={as} onChange={e => setAs(e.target.value)} style={{ width: 'auto' }}>
+            <option value="">As someone who didn’t say why they joined</option>
+            {SUB_GROUPS.map(g => <option key={g.id} value={g.id}>As someone here for: {g.label}</option>)}
+          </select>
           <button className="bo-btn" onClick={test} disabled={busy || !subject || body.length < 10}>Send me a test</button>
           <button className="bo-btn primary" onClick={() => setAsking('send')} disabled={busy || !subject || body.length < 10 || !audience.length}>Send to {audience.length} {audience.length === 1 ? 'person' : 'people'}</button>
         </div>
@@ -1934,6 +1951,9 @@ function ShelfView({ run }: { run: Run }) {
       <Field label="Title"><input value={edit.title} onChange={e => set({ title: e.target.value })} /></Field>
       <Field label={edit.kind === 'book' ? 'Author' : 'What it is, e.g. YouTube channel'}><input value={edit.by} onChange={e => set({ by: e.target.value })} /></Field>
       <Field label={edit.kind === 'book' ? 'Web address (optional)' : 'Web address'}><input value={edit.url} onChange={e => set({ url: e.target.value })} placeholder="https://" /></Field>
+      <label className="bo-row" style={{ gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={!!edit.ad} onChange={e => set({ ad: e.target.checked })} style={{ marginTop: 4 }} /><span>This link earns us money (an affiliate link)<br /><span className="bo-small">It gets a clear “Ad” label, which the law asks for.</span></span></label>
+      <Field label={edit.kind === 'link' ? 'Logo (leave it empty and we’ll find the site’s own logo and colours)' : 'Cover (leave it empty and we’ll find the real one)'}><input value={edit.picture || ''} onChange={e => set({ picture: e.target.value })} placeholder="https://" /></Field>
+      <div><div style={{ fontWeight: 600, marginBottom: 8 }}>Also show it to</div><div className="bo-row" style={{ gap: 8, flexWrap: 'wrap' }}>{PEOPLE.map(p => { const on = !!edit.people?.includes(p.id); return <button key={p.id} type="button" className={`bo-btn${on ? ' primary' : ''}`} aria-pressed={on} onClick={() => set({ people: on ? edit.people!.filter(x => x !== p.id) : [...(edit.people || []), p.id] })}>{p.name}</button>; })}</div></div>
       <Field label="In your words: why it’s here, and who should skip it"><textarea rows={3} value={edit.note} onChange={e => set({ note: e.target.value })} /></Field>
       <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
         <button className="bo-btn primary" disabled={busy || !edit.title.trim() || !edit.note.trim()} onClick={() => save(edit, true)}>Put it on the shelf</button>
@@ -2747,12 +2767,15 @@ function DrawerCard({ run }: { run: Run }) {
           <h2 style={{ margin: 0 }}>The {COMMITTEE} drawer</h2>
           <button className="bo-btn" onClick={() => setEdit({ ...NEW_DRAWER_ITEM, month: new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) })}>Add a freebie</button>
         </div>
-        <div className="bo-muted">Free things only the {COMMITTEE} can open. To give the {COMMITTEE} a product first, open it in Products and pick “{COMMITTEE} first”.</div>
+        <div className="bo-muted">Free things only the {COMMITTEE} can open. Every free tool, printable and guide in the shop is in their drawer already, so only add what’s new and just for them. To give the {COMMITTEE} a product first, open it in Products and pick “{COMMITTEE} first”.</div>
         {edit && (
           <div className="bo-stack">
             <Field label="Title"><input value={edit.title} onChange={e => set({ title: e.target.value })} /></Field>
             <Field label="One line about it"><input value={edit.line} onChange={e => set({ line: e.target.value })} /></Field>
             <Field label="Month"><input value={edit.month} onChange={e => set({ month: e.target.value })} /></Field>
+            <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend className="bo-small" style={{ marginBottom: 6 }}>Who is it for? They see it first. Pick none if it’s for everyone.</legend>
+              <div className="bo-row" style={{ gap: 8, flexWrap: 'wrap' }}>{SUB_GROUPS.map(g => { const on = !!edit.for?.includes(g.id); return <button key={g.id} type="button" className={`bo-btn${on ? ' primary' : ''}`} aria-pressed={on} onClick={() => set({ for: on ? edit.for!.filter(x => x !== g.id) : [...(edit.for || []), g.id] })}>{g.label}</button>; })}</div>
+            </fieldset>
             {edit.file ? <div className="bo-between"><span>File: {edit.file.split('/').pop()}</span><button className="bo-btn" onClick={() => set({ file: undefined })}>Use a different one</button></div> : <>
               {upload === null ? <DropZone label="Add the file" onFiles={addFile} /> : <div className="bo-empty">Uploading {upload}%</div>}
               <Field label="Or a web address"><input value={edit.url || ''} onChange={e => set({ url: e.target.value })} placeholder="https://" /></Field>

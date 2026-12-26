@@ -1,11 +1,15 @@
 import type { Mix, PetId, SoundId } from '@/lib/room';
 
 // The room's sounds: recordings by Joseph Sardin (BigSoundBank.com, CC0), apart
-// from the plucks and the snake, which are made. Nothing plays until asked, and
-// each recording is only fetched the first time it's wanted.
-const PET_CLIP: Record<PetId, string> = { cat: 'purr', dog: 'dog', rabbit: 'rabbit', gecko: 'crickets', axolotl: 'bubble', parrot: 'parrot', pig: 'pig', chicken: 'chicken', snake: 'snake' };
+// from the plucks and the gecko, which are made, and the rabbit and the snake,
+// which are made from his recordings. Nothing plays until asked, and each
+// recording is only fetched the first time it's wanted.
+// A pet's clip plays while it's being stroked, so it's what that animal sounds
+// like when it's happy: rabbits purr by softly tapping their teeth, and a snake
+// that hisses wants you to go away.
+const PET_CLIP: Record<PetId, string> = { cat: 'purr', dog: 'dog-pant', rabbit: 'rabbit-purr', gecko: 'gecko', axolotl: 'bubble', parrot: 'parrot', pig: 'pig', chicken: 'chicken', snake: 'snake-slide' };
 /** Evens the recordings out, so the same slider position sounds about as loud. */
-const TRIM: Record<SoundId, number> = { rain: 0.8, thunder: 1, fire: 1, waves: 0.9, wind: 0.8, birds: 0.8, crickets: 0.7, stream: 0.7, train: 0.9, city: 0.8 };
+const TRIM: Record<SoundId, number> = { rain: 0.8, thunder: 1, fire: 1, waves: 0.9, wind: 0.8, birds: 0.8, crickets: 0.7, stream: 0.7, train: 0.9, city: 0.8, record: 0.75 };
 
 let ctx: AudioContext | null = null, out: AudioNode;
 const ready = () => {
@@ -30,18 +34,41 @@ function seamless(ac: AudioContext, b: AudioBuffer): AudioBuffer {
   return loop;
 }
 
-class Loop {
+/** One side of a record: slow, warm chords with a little crackle. Made here, so there's nothing to download. */
+export async function record(): Promise<AudioBuffer> {
+  const bar = 4.6, bars = [[146.83, 220, 261.63, 329.63, 349.23], [98, 196, 246.94, 329.63, 440], [130.81, 196, 246.94, 293.66, 329.63], [110, 196, 261.63, 329.63, 493.88], [174.61, 220, 261.63, 329.63, 392], [98, 174.61, 246.94, 329.63, 440], [130.81, 196, 246.94, 329.63, 493.88], [110, 164.81, 220, 277.18, 392]];
+  const rate = 32000, off = new OfflineAudioContext(1, Math.floor(rate * bar * bars.length), rate), warm = off.createBiquadFilter(), wobble = off.createOscillator(), drift = off.createGain();
+  warm.type = 'lowpass'; warm.frequency.value = 1500; warm.connect(off.destination); wobble.frequency.value = 0.55; drift.gain.value = 3.5; wobble.connect(drift); wobble.start();
+  const note = (f: number, t: number, v: number, long: number) => [[1, 1], [2, 0.22], [4, 0.05]].forEach(([m, a]) => {
+    const o = off.createOscillator(), g = off.createGain(); o.frequency.value = f * m; drift.connect(o.detune);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0002, t + long / Math.sqrt(m)); o.connect(g).connect(warm); o.start(t); o.stop(t + long);
+  });
+  const tune = [[1, 659.25], [2.9, 587.33], [], [0.6, 493.88], [2.3, 523.25], [], [1.2, 440], [3.1, 493.88], [], [0.9, 392], [2.6, 440]];
+  bars.forEach((notes, b) => {
+    notes.forEach((f, i) => note(f, b * bar + 0.02 + i * 0.05, i ? 0.075 : 0.17, bar * 0.98));
+    notes.slice(2).forEach((f, i) => note(f, b * bar + bar * 0.62 + i * 0.03, 0.035, bar * 0.36));
+    const [at, f] = tune[(b * 3) % tune.length]; if (f) note(f, b * bar + at, 0.05, 2.4);
+  });
+  const dust = off.createBuffer(1, off.length, rate), d = dust.getChannelData(0), n = off.createBufferSource(), soft = off.createBiquadFilter();
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() - 0.5) * 0.012;
+  for (let i = 0; i < bars.length * 26; i++) { const at = Math.floor(Math.random() * (d.length - 60)), v = 0.03 + Math.random() ** 4 * 0.17; for (let j = 0; j < 50; j++) d[at + j] += v * (Math.random() * 2 - 1) * Math.exp(-j / 9); }
+  soft.type = 'lowpass'; soft.frequency.value = 6500; n.buffer = dust; n.connect(soft).connect(off.destination); n.start();
+  return off.startRendering();
+}
+
+export class Loop {
   private gain?: GainNode;
   private loading?: Promise<void>;
   private want = 0;
-  constructor(private src: string) {}
+  /** A recording to fetch, or something that makes one. */
+  constructor(private src: string | (() => Promise<AudioBuffer>)) {}
   /** Fade to a volume between 0 and 1. */
   to(volume: number, seconds = 0.6) {
     this.want = volume;
     if (!volume && !this.gain) return;
     const ac = ready();
     this.loading ??= (async () => {
-      const buffer = seamless(ac, await ac.decodeAudioData(await (await fetch(this.src)).arrayBuffer()));
+      const buffer = seamless(ac, typeof this.src === 'string' ? await ac.decodeAudioData(await (await fetch(this.src)).arrayBuffer()) : await this.src());
       const node = ac.createBufferSource();
       this.gain = ac.createGain();
       this.gain.gain.value = 0;
@@ -59,7 +86,7 @@ export class Speakers {
   constructor(private folder: string) {}
   private loop(clip: string) {
     let l = this.loops.get(clip);
-    if (!l) this.loops.set(clip, l = new Loop(`${this.folder}/${clip}.mp3`));
+    if (!l) this.loops.set(clip, l = new Loop(clip === 'record' ? record : `${this.folder}/${clip}.mp3`));
     return l;
   }
   mix(levels: Mix) {
@@ -68,7 +95,7 @@ export class Speakers {
       if (v || this.loops.has(id)) this.loop(id).to((v / 10) ** 1.4 * TRIM[id], 1.4);
     }
   }
-  // A pet's own voice is kept apart from the mixer, as the gecko and the garden share the crickets.
+  // A pet's own voice is kept apart from the mixer.
   pet(id: PetId, on: boolean) {
     const key = `pet:${id}`;
     let l = this.loops.get(key);

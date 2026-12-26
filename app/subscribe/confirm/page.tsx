@@ -1,4 +1,4 @@
-import { COMMITTEE } from '@/lib/committee';
+import { COMMITTEE_NAME } from '@/lib/committee';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { confirm, getSubscriber, idFromSubToken, welcomePercent } from '@/lib/subscribers';
@@ -18,7 +18,8 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   let code: string | undefined;
   let percent: number = WELCOME_PERCENT;
   let ok = false;
-  let askInterests = false;
+  let name: string | undefined;
+  let askWhy = false;
   if (id) {
     const before = await getSubscriber(id);
     if (before) {
@@ -26,7 +27,8 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
       ok = !!s;
       code = s?.code;
       if (s) percent = welcomePercent(s);
-      askInterests = !!s && !s.interests?.length;
+      name = s?.firstName;
+      askWhy = !!s && !s.interests?.length;
       // Send the freebie and code once, the first time they confirm.
       if (s && before.status !== 'confirmed') await sendWelcomeEmail(s, freebie?.id).catch(() => {});
     }
@@ -37,9 +39,11 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
       <div className="container narrow" style={{ maxWidth: 620, textAlign: 'center' }}>
         {ok ? (
           <>
+            {/* They've just joined, so the footer doesn't ask them to. */}
+            <style>{'.ft-join { display: none !important; } .ft-top { grid-template-columns: 1fr !important; }'}</style>
             <div className="eyebrow" style={{ justifyContent: 'center' }}>You’re in ✦</div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(34px,5vw,54px)', color: 'var(--cream)', margin: '12px 0 16px' }}>Thank you for confirming</h1>
-            <p style={{ color: 'var(--cream-dim)', marginBottom: 28 }}>We’ve emailed you a copy of everything below, so you can find it later.</p>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 'clamp(34px,5vw,54px)', color: 'var(--cream)', margin: '12px 0 16px' }}>Your seat’s ready{name ? `, ${name}` : ''}</h1>
+            <p style={{ color: 'var(--cream-dim)', marginBottom: 28 }}>Welcome to the {COMMITTEE_NAME}. We’ve emailed you a copy of everything below, so you can find it later.</p>
             {freebie && (
               <p style={{ marginBottom: 32 }}>
                 <a className="btn-gold" href={freebie.file} download>Download the {freebie.title}</a>
@@ -52,8 +56,8 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
                 <div style={{ color: 'var(--cream-muted)', fontSize: 13, marginTop: 8 }}>Add it in your cart at checkout. One use.</div>
               </div>
             )}
-            {askInterests && t && <ConfirmInterests token={t} />}
-            {t && <p style={{ marginBottom: 20 }}><a className={freebie ? 'btn-outline' : 'btn-gold'} href={`/shelf/open?t=${encodeURIComponent(t)}`}>Open your {COMMITTEE} drawer</a></p>}
+            {t && (askWhy || !name) && <ConfirmInterests token={t} askName={!name} askWhy={askWhy} />}
+            {t && <p style={{ marginBottom: 20 }}><a className={freebie ? 'btn-outline' : 'btn-gold'} href={`/shelf/open?t=${encodeURIComponent(t)}`}>Open your drawer and pick your pet</a></p>}
             <Link className="btn-outline" href={freebie ? freebie.next.href : '/shop'}>{freebie ? freebie.next.label : 'Browse the shop'}</Link>
           </>
         ) : (

@@ -37,7 +37,7 @@ const HEAR: Record<string, RegExp> = {
   // energy
   burnout: / (burn(t|ed|ing)? ?out|burnouts?|cant cope|exhaust\w*|shattered|knackered|drained|running on empty|on empty|crash(ed|ing)?|shut ?downs?|no spoons|low spoons?|run ?down|worn out|completely done|fried|cant do (this|it|anything) (anymore|any more)|cant get out of bed|need (a )?rest|always tired|low energy|so tired|too tired|no energy) /,
   overwhelm: / (overwhelm\w*|overstimulat\w*|over stimulat\w*|sensory|overload\w*|meltdowns?|anxi\w*|panic\w*|calm (me )?down|too (much|loud|noisy)|ground(ing|ed)?|regulat\w*|dysregulat\w*|sooth\w*|stress(ed|ful)?) /,
-  restless: / (restless|bored|boredom|fidget\w*|stim(s|ming)?|cant (settle|sit still|relax|switch off)|understimulat\w*|under stimulat\w*|dopamine|doomscroll\w*|doom scroll\w*|on my phone too much|nothing to do|something to do) /,
+  restless: / (restless|(for|with) my hands|hands busy|bored|boredom|fidget\w*|stim(s|ming)?|cant (settle|sit still|relax|switch off)|understimulat\w*|under stimulat\w*|dopamine|doomscroll\w*|doom scroll\w*|on my phone too much|nothing to do|something to do) /,
   social: / (social(i[sz]ing| battery)?|people (drain|exhaust|tire)\w*|friendships?|parties|saying no|say no|introvert\w*|mask(s|ing)?|unmask\w*|relationships?|partner|communicat\w*) /,
   diagnosis: / (diagnos\w*|undiagnosed|(am i|might be|may be|think im|just found out im|found out i am) (autistic|adhd|audhd|neurodivergent)|late diagnosed|assessment) /,
   heat: / (heat|heat ?waves?|hot (days?|weather|nights?)|too hot|summer) /,
@@ -54,7 +54,7 @@ const HEAR: Record<string, RegExp> = {
   game: / (gamif\w*|(like|into|it|as) a game|quests?|rpgs?|gamers?|video games?|dungeons?|d d|dnd|pixel( art)?|level up|xp) /,
   daily: / (routines?|daily (planner|plan|pages?|life)|day to day|to ?do lists?|plan my (day|days|week|weeks)|habits?|structure|keep forgetting|forget (everything|things)|forgetful|remember (things|everything)|schedule|organi[sz]ed) /,
   class: / (teach(er|ers|ing)?|lesson plan\w*|lessons|marking|classroom|my (class|classes|pupils|students)) /,
-  home: / (clean(ing)?( my| the)? (house|home|flat|kitchen|room|apartment)|cleaning|house ?work|chores?|tid(y|ying)|messy (house|home|flat|room|kitchen)|(house|home|flat|kitchen|room|apartment)( \w+){0,2} (a )?(mess|tip|disaster|state|bomb|filthy|dirty|messy)|clutter\w*|declutter\w*|laundry|dishes|washing up|landlord|repairs?|home maintenance|housekeeping) /,
+  home: / (clean(ing)?( my| the)? (house|home|flat|kitchen|room|apartment)|cleaning(?! (business|company|jobs?|clients?))|house ?work|chores?|tid(y|ying)|messy (house|home|flat|room|kitchen)|(house|home|flat|kitchen|room|apartment)( \w+){0,2} (a )?(mess|tip|disaster|state|bomb|filthy|dirty|messy)|clutter\w*|declutter\w*|laundry|dishes|washing up|landlord|repairs?|home maintenance|housekeeping) /,
   reading: / (read(ing|er)?|books|tbr|goodreads|bookworm|book (log|tracker|lover|club)|library) /,
   journal: / (journal\w*|diary|doodl\w*|sketch\w*|draw(ing)?|notebooks?|take notes|note taking|handwritten notes) /,
   // business
@@ -68,10 +68,10 @@ const HEAR: Record<string, RegExp> = {
   // online
   coach: / ((life|business|health|career|wellness|mindset)? ?coach(es)?( website| site)?|coaching|therapist|counsell?or) /,
   author: / ((author|writer|book|novelist)s? (web ?site|site|page|web page)|(website|site)( \w+){0,4} (author|book|books|novels?|writer)) /,
-  booklaunch: / ((launch|publish|release|market|promot)\w* (my |a |our )?(\w+ )?(books?|novels?|series)|book (launch|release|marketing)|royalt\w*|booktok|self publish\w*|indie author|im an author|my (new )?(book|novel)|author) /,
+  booklaunch: / ((launch|publish|release|market|promot)\w* (my |a |our )?(\w+ )?(books?|novels?|series)|book (launch|release|marketing)|royalt\w*|booktok|self publish\w*|indie author|im an author|(?<!(write|writing|finish|finishing) )my (new )?(book|novel)|author) /,
   authorpress: / ((author|book) (press|media) ?kits?|(press|media) kits?( \w+){0,4} (author|book|novel|books)) /,
   speaker: / (speakers?|public speaking|keynotes?|speaking gigs?) /,
-  speakerpress: / (speaker (press|media) ?kits?|one ?sheets?|speaker bio) /,
+  speakerpress: / (speaker( \w+){0,5} (press|media) ?kits?|(press|media) ?kits?( \w+){0,4} (speaker|talks?|keynotes?)|one ?sheets?|speaker bio) /,
   fitness: / (personal trainers?|fitness (coach|business|website|instructor)|im a pt|pt (website|site|business)|gym owner) /,
   podcast: / (podcast\w*) /,
   stream: / (stream(er|ers|ing|s)?|twitch|vtuber|obs|overlays?) /,
@@ -103,7 +103,7 @@ const COVERS: [string, string[]][] = [
   ['class', ['study']], ['stream', ['content']], ['fitness', ['gym']], ['built-app', ['clients']],
   ['built-site', ['coach', 'author', 'speaker', 'fitness', 'podcast', 'freelancer', 'va', 'shop', 'launch', 'booklaunch', 'stream']],
   ['game', ['daily']], ['whole', ['daily']], ['reset', ['start']], ['clients', ['daily']], ['heat', ['restless']],
-  ['launch', ['start']], ['idea', ['launch', 'start']],
+  ['launch', ['start', 'clients']], ['idea', ['launch', 'start']],
 ];
 
 const VOCAB = 'burnout burnt overwhelmed exhausted anxiety anxious budget budgeting money finances spreadsheet spreadsheets procrastinate procrastinating procrastination motivation focus concentrate distracted planner journal website business freelance client clients wedding christmas pregnant pregnancy author speaker podcast teacher coach revision studying cleaning cleaned messy routine routines goals diagnosed diagnosis autistic spending christmas halloween invitation fidget restless bored reading symptoms calories protein workout training pricing bookkeeping instagram therapist decision decide paralysis meltdown shutdown sensory debts kitchen laundry housework dopamine relationships masking'.split(' ');

@@ -4,6 +4,7 @@ import ProductFinder from '@/components/ProductFinder';
 import { getLiveProducts } from '@/lib/db';
 import { liveAreas } from '@/lib/productFinder';
 import { getSettings } from '@/lib/customOrders';
+import { kickstartPack } from '@/lib/kickstart';
 import { BUNDLES } from '@/lib/bundles';
 import { share } from '@/lib/seo';
 import '../free/burnout-stage-check/check.css';
@@ -12,7 +13,7 @@ import './finder.css';
 export const revalidate = 3600;
 
 const TITLE = 'Help Me Choose: Find the Right Planner, App or Website Template';
-const DESC = 'Not sure what you need? Tell us what’s going on in your own words and see the KiTee tools that fit, with why. Budget and business apps, planners, focus tools, burnout help and website templates.';
+const DESC = 'Not sure what you need? Answer a few questions about what’s going on and see the KiTee tools that fit, and why. Budget and business apps, planners, focus tools, burnout help and website templates.';
 const URL = 'https://kiteestudio.com/help-me-choose';
 
 export const metadata: Metadata = {
@@ -23,11 +24,13 @@ export const metadata: Metadata = {
 };
 
 const FAQ = [
-  { q: 'How does it choose?', a: 'It looks for what you want help with, then takes your energy, budget, the way you like to use your tools and the look you like into account. If one more answer would change what fits, it asks. It only shows products you can buy and download today.' },
+  { q: 'How does it choose?', a: 'You say what’s going on, and it asks about that: what makes the debt hard to shift, say, or what happens when you try to start. Then it takes your energy, budget and the way you like to work into account, and only asks if the answer would change what fits. It only shows products you can buy and download today.' },
+  { q: 'What if I’m only looking?', a: 'Tap “Just having a look?”. You’ll see lines like “I own a chair that’s really a wardrobe”. Tap the ones that are a bit true and see what we’d pick for you. You’ll also get something to try today that doesn’t cost anything.' },
+  { q: 'How many questions are there?', a: 'Usually two to four. If you’ve got a few things going on, it asks about each one. You can skip to your matches at any point.' },
   { q: 'What should I type?', a: 'Whatever is on your mind. “I’m shattered and my kitchen is a mess” works as well as “budget planner under £20, no spreadsheets”. You can also say what you don’t want. If typing feels like too much, tap the situations that sound like you instead.' },
   { q: 'Is it only for neurodivergent people?', a: 'No. KiTee tools are built so they work for brains that find most tools hard, which makes them easier for everyone. The finder covers money, business, websites, health, planning and big events, as well as energy and focus.' },
   { q: 'Why only three?', a: 'Because too many choices is often the problem. Three is enough to compare, each one says when you’d pick it over the first, and you can swap any that aren’t for you.' },
-  { q: 'Are my answers saved?', a: 'What you type is read on your own device. It’s never sent to us or saved. If nothing fits, you can choose to tell us what you were hoping to find, and we only get what you put in that box. The page address remembers the situations you picked (not your words), so you can bookmark your result or send it to a friend.' },
+  { q: 'Are my answers saved?', a: 'What you type is read on your own device. It’s never sent to us or saved. If nothing fits, you can choose to tell us what you were hoping to find, and we only get what you put in that box. The page address remembers what you tapped (not your words), so you can bookmark your result or send it to a friend.' },
   { q: 'What if none of them feel right?', a: 'Tap “Not this one” to see another, take off anything you said that isn’t helping, browse the shop by how you feel today, or email hello@kiteestudio.com and Tarrah will point you to the right tool.' },
 ];
 
@@ -68,9 +71,9 @@ export default async function HelpMeChoosePage() {
           <nav className="bc-crumbs" aria-label="Breadcrumb"><Link href="/shop">Shop</Link> <span aria-hidden="true">›</span> Help me choose</nav>
           <div className="eyebrow">Help me choose</div>
           <h1 className="bc-h1">Not sure what you need? Let&rsquo;s find it together.</h1>
-          <p className="bc-lead">Tell us what&rsquo;s going on, or tap what sounds like you, and see what fits and why. Nothing to sign up for, and what you type stays on your device.</p>
+          <p className="bc-lead">Tell us what&rsquo;s going on, answer a few questions about it, and see what fits and why. Nothing to sign up for, and what you type stays on your device.</p>
 
-          <ProductFinder siteFrom={tier('site')} appFrom={tier('mini')} areas={areas} products={slim} bundles={bundles} />
+          <ProductFinder siteFrom={tier('site')} appFrom={tier('mini')} kickstart={{ plan: kickstartPack('plan')!.price, from: kickstartPack('essentials')!.price }} areas={areas} products={slim} bundles={bundles} />
 
           <h2 className="bc-h2">Questions people ask</h2>
           <div className="bc-faq">

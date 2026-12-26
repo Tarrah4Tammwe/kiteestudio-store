@@ -10,15 +10,20 @@ import type { Product } from '@/lib/products';
 import type { Bundle } from '@/lib/bundles';
 import { CRISIS_LINES } from '@/lib/burnoutCheck';
 import { FORMAT_QUESTION, STYLE_QUESTION, FORMATS, STYLES, type Area, type AreaId } from '@/lib/productFinder';
-import { hear, saysWebsite, type RealFormat, type RealStyle } from '@/lib/hear';
+import { answerById, deal, heardAnswers, isLine, nextSpecific, without, TIPS, type Answer, type Line, type Question } from '@/lib/finderQuestions';
+import { hear, plain, saysWebsite, type RealFormat, type RealStyle } from '@/lib/hear';
 import { recommend, nextQuestion, justOutside, needById, type Ask, type FollowUp, type Pick } from '@/lib/suggest';
 import { rememberNeeds } from './SmartRow';
 import FinderWish from './FinderWish';
 
-type Step = 'ask' | 'more' | 'result' | 'care';
+type Step = 'ask' | 'more' | 'lines' | 'result' | 'care';
+type Asking = Question | FollowUp;   // about their situation, or about how they like to work
 const EMPTY: Ask = { needs: [] };
 const MAX_NEEDS = 3;
-const MAX_QUESTIONS = 2;
+const MAX_OWN = 4;       // questions about their situation
+const MAX_GENERAL = 2;   // setup, format, feel, price
+const ROUNDS = 2;        // of lines to tap, for people who are just looking
+const GENERAL: string[] = ['energy', 'format', 'style', 'budget'];
 
 const EXAMPLES = [
   'I’m burnt out and the house is a mess',
@@ -57,17 +62,22 @@ const AREA_ICONS: Record<AreaId, JSX.Element> = {
 };
 
 // Someone can say it in their own words, tap what sounds like them, or both.
-// After that it only asks something if the answer would change what we show.
+// Then it asks about that situation (lib/finderQuestions.ts), and only asks how
+// they like to work if the answer would change what we show. People who are just
+// looking get lines to tap instead of questions.
 // Everything happens in this browser: the words they type are never sent
 // anywhere, saved, or put in the page address.
-export default function ProductFinder({ areas, products, bundles, siteFrom, appFrom }: { areas: Area[]; products: Product[]; bundles: Bundle[]; siteFrom?: number; appFrom?: number }) {
+export default function ProductFinder({ areas, products, bundles, siteFrom, appFrom, kickstart }: { areas: Area[]; products: Product[]; bundles: Bundle[]; siteFrom?: number; appFrom?: number; kickstart: { plan: number; from: number } }) {
   const bySlug = useMemo(() => new Map(products.map(p => [p.slug, p])), [products]);
+  const live = useMemo(() => new Set(products.map(p => p.slug)), [products]);
   const allNeeds = useMemo(() => new Map(areas.flatMap(a => a.needs.map(n => [n.id, n] as const))), [areas]);
   const [step, setStep] = useState<Step>('ask');
   const [text, setText] = useState('');
   const [ask, setAsk] = useState<Ask>(EMPTY);
-  const [asked, setAsked] = useState<FollowUp[]>([]);
-  const [question, setQuestion] = useState<FollowUp>();
+  const [asked, setAsked] = useState<string[]>([]);
+  const [question, setQuestion] = useState<Asking>();
+  const [past, setPast] = useState<{ ask: Ask; asked: string[]; question?: Asking }[]>([]);   // for going back a question
+  const [lines, setLines] = useState<Line[][]>([]);
   const [openArea, setOpenArea] = useState<AreaId>();
   const [missed, setMissed] = useState('');   // what they typed, when we had nothing for it
   const [wishing, setWishing] = useState(false);
@@ -81,10 +91,11 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const needs = (q.get('n') ?? '').split(',').filter(n => allNeeds.has(n)).slice(0, MAX_NEEDS + 1);
-    if (!needs.length) return;
+    const answers = (q.get('a') ?? '').split(',').filter(answerById).slice(0, 20);
+    if (!needs.length && !answers.length) return;
     const f = q.get('f'), s = q.get('s'), e = Number(q.get('e')), b = Number(q.get('b'));
     setAsk({
-      needs,
+      needs, answers,
       format: f === 'app' || f === 'pen' || f === 'sheet' ? f : undefined,
       style: s === 'calm' || s === 'playful' || s === 'cosy' ? s : undefined,
       energy: e === 1 || e === 2 || e === 3 ? e : undefined,
@@ -97,34 +108,41 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
     if (first.current) { first.current = false; return; }
     headRef.current?.focus({ preventScroll: true });
     headRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    if (step === 'result' && ask.needs.length) {
-      (window as any).dataLayer?.push({ event: 'finder_result', finder_area: needById(ask.needs[0])?.area, finder_need: ask.needs.join(',') });
+    if (step === 'result' && (ask.needs.length || ask.answers?.length)) {
+      (window as any).dataLayer?.push({ event: 'finder_result', finder_area: needById(ask.needs[0])?.area, finder_need: ask.needs.join(','), finder_answers: (ask.answers ?? []).join(',') });
     }
-  }, [step, question]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [step, question, lines.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep the address in step with the answers, so a result can be saved or sent.
   useEffect(() => {
     if (step !== 'result') return;
     const q = new URLSearchParams();
     if (ask.needs.length) q.set('n', ask.needs.join(','));
+    if (ask.answers?.length) q.set('a', ask.answers.join(','));
     if (ask.format) q.set('f', ask.format);
     if (ask.style) q.set('s', ask.style);
     if (ask.energy) q.set('e', String(ask.energy));
     if (ask.budget) q.set('b', String(ask.budget));
     const s = q.toString().replace(/%2C/g, ',');
-    window.history.replaceState(null, '', ask.needs.length ? `?${s}` : window.location.pathname);
+    window.history.replaceState(null, '', s ? `?${s}` : window.location.pathname);
     rememberNeeds(ask.needs);
   }, [step, ask]);
 
   const picks = useMemo(() => (step === 'result' ? recommend(ask, products) : []), [step, ask, products]);
   const outside = useMemo(() => (step === 'result' ? justOutside(ask, products, picks) : undefined), [step, ask, products, picks]);
 
-  /** Ask one more thing if it would help, otherwise show what fits. */
-  function moveOn(next: Ask, done: FollowUp[]) {
+  /** Ask the next thing worth asking, otherwise show what fits. */
+  function moveOn(next: Ask, done: string[]) {
+    const general = done.filter(x => GENERAL.includes(x)) as FollowUp[];
+    const own = done.length - general.length;
+    const given = (next.answers ?? []).map(answerById);
+    // Work we'd do for them, or something we don't make: more questions won't help.
+    const settled = next.needs.some(n => allNeeds.get(n)?.custom) || given.some(a => a?.custom || a?.none);
+    const q = settled ? undefined
+      : (own < MAX_OWN ? nextSpecific(next, done, live) : undefined)
+      ?? (general.length < (own > 1 ? 1 : MAX_GENERAL) ? nextQuestion(next, products, general) : undefined);
     setAsk(next);
     setAsked(done);
-    const custom = next.needs.some(n => allNeeds.get(n)?.custom);
-    const q = done.length < MAX_QUESTIONS && !custom ? nextQuestion(next, products, done) : undefined;
     setQuestion(q);
     setStep(q ? 'more' : 'result');
   }
@@ -142,6 +160,11 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
       ...ask, needs, format: h.format ?? ask.format, style: h.style ?? ask.style, budget: h.budget ?? ask.budget,
       energy: h.energy ?? ask.energy ?? (today === 1 || today === 2 ? today : undefined), avoid: h.avoid, words: h.words, not: [],
     };
+    // Don't ask what they've just told us, and keep what they've answered already.
+    const kept = (ask.answers ?? []).filter(id => !isLine(id));
+    const heard = heardAnswers(plain(words), needs, live).filter(id => !kept.some(k => answerById(k)?.question === answerById(id)?.question));
+    next.answers = [...kept, ...heard];
+    setPast([]);
     setPrompt('');
     if (!needs.length && saysWebsite(words)) {
       setAsk(next); setOpenArea('online');
@@ -152,7 +175,7 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
       if (next.words?.length) setMissed(words.trim());
       return askMore(next.budget || next.format || next.style || next.energy ? 'Got that. What would you like it to help with?' : words.trim() ? 'We don’t have that one yet. Is it close to any of these?' : 'Tell us in your own words, or tap what sounds like you.');
     }
-    moveOn(next, []);
+    moveOn(next, next.answers.map(id => answerById(id)!.question!));
   }
   function askMore(line: string) {
     setPrompt(line);
@@ -161,9 +184,36 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
   }
 
   const toggleNeed = (id: string) => setAsk(a => ({ ...a, needs: a.needs.includes(id) ? a.needs.filter(n => n !== id) : [...a.needs, id].slice(-MAX_NEEDS) }));
-  const answer = (patch: Partial<Ask>) => moveOn({ ...ask, ...patch }, [...asked, question!]);
+  const answer = (patch: Partial<Ask>) => {
+    setPast(p => [...p, { ask, asked, question }]);
+    moveOn({ ...ask, ...patch }, [...asked, typeof question === 'object' ? question.id : question!]);
+  };
+  const pick = (a: Answer) => answer({ ...a.set, answers: [...(ask.answers ?? []), a.id] });
+  function back() {
+    const last = past[past.length - 1];
+    if (!last) return setStep('ask');
+    setPast(past.slice(0, -1)); setAsk(last.ask); setAsked(last.asked); setQuestion(last.question);
+  }
+
+  // Just looking: lines to tap, then what we'd pick because of them.
+  function browse() {
+    setAsk(EMPTY); setText(''); setMissed(''); setPrompt(''); setPast([]); setAsked([]);
+    setLines([deal(live, [], [])]);
+    setStep('lines');
+  }
+  const tapped = ask.answers ?? [];
+  const toggleLine = (id: string) => setAsk(a => ({ ...a, answers: a.answers?.includes(id) ? a.answers.filter(x => x !== id) : [...(a.answers ?? []), id] }));
+  function moreLines() {
+    if (lines.length < ROUNDS) {
+      const next = deal(live, lines.flat().map(l => l.id), tapped);
+      if (next.length) return setLines([...lines, next]);
+    }
+    const chosen = lines.flat().filter(l => tapped.includes(l.id));
+    setAsk(chosen.length ? { needs: [...new Set(chosen.flatMap(l => l.needs))], answers: chosen.map(l => l.id) } : { needs: [], answers: ['l-none'] });
+    setStep('result');
+  }
   const restart = () => {
-    setAsk(EMPTY); setText(''); setAsked([]); setQuestion(undefined); setOpenArea(undefined); setPrompt(''); setMissed(''); setWishing(false); setStep('ask');
+    setAsk(EMPTY); setText(''); setAsked([]); setPast([]); setLines([]); setQuestion(undefined); setOpenArea(undefined); setPrompt(''); setMissed(''); setWishing(false); setStep('ask');
     window.history.replaceState(null, '', window.location.pathname);
   };
 
@@ -181,29 +231,64 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
     );
   }
 
-  // ── One more question, only when it changes the answer ──
+  // ── Just looking ──
+  if (step === 'lines') {
+    const now = lines[lines.length - 1];
+    const lastRound = lines.length >= ROUNDS;
+    return (
+      <div className="bc-card pf-card pf-more" key={lines.length}>
+        <div className="bc-count">{lastRound ? 'Last few' : 'Just looking'}</div>
+        <h2 className="bc-q" tabIndex={-1} ref={headRef}>{lastRound ? 'And any of these?' : 'Which of these are a bit true?'}</h2>
+        <p className="pf-sub">Tap as many as you like. No one&rsquo;s keeping score.</p>
+        <div className="pf-lines" role="group" aria-label="Lines that might be true of you">
+          {now.map(l => {
+            const on = tapped.includes(l.id);
+            return (
+              <button key={l.id} type="button" className={`pf-line pf-line-${l.theme}${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleLine(l.id)}>
+                <span>{l.label}</span><span className="pf-tick" aria-hidden="true">{on ? '✓' : ''}</span>
+              </button>
+            );
+          })}
+        </div>
+        <button type="button" className="btn-gold pf-go" onClick={moreLines}>
+          {lastRound ? 'See what we’d pick for you' : now.some(l => tapped.includes(l.id)) ? 'A few more' : 'None of them, show me more'}
+        </button>
+        <div className="pf-foot pf-foot-plain">
+          <button type="button" className="pf-link" onClick={() => (lines.length > 1 ? setLines(lines.slice(0, -1)) : restart())}>← Back</button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── The next question ──
   if (step === 'more' && question) {
-    const any = { key: 'any', label: 'I don’t mind', hint: 'Show me the best fit', go: () => answer({}) };
-    const q = {
+    type Opt = { key: string; label: string; hint?: string; go: () => void };
+    const any: Opt = { key: 'any', label: 'I don’t mind', hint: 'Show me the best fit', go: () => answer({}) };
+    const general = (f: FollowUp): { title: string; opts: Opt[] } => ({
       energy: { title: 'How much setting up can you face?', opts: [...ENERGY.map(o => ({ key: String(o.v), label: o.label, hint: o.hint, go: () => answer({ energy: o.v }) })), any] },
       format: { title: FORMAT_QUESTION, opts: FORMATS.map(o => (o.id === 'any' ? any : { key: o.id, label: o.label, hint: o.hint, go: () => answer({ format: o.id as RealFormat }) })) },
       style: { title: STYLE_QUESTION, opts: STYLES.map(o => (o.id === 'any' ? any : { key: o.id, label: o.label, hint: o.hint, go: () => answer({ style: o.id as RealStyle }) })) },
-      budget: { title: 'Is there a price you’d like to stay under?', opts: [...BUDGETS.map(b => ({ key: String(b), label: `£${b}`, hint: undefined as string | undefined, go: () => answer({ budget: b }) })), { ...any, label: 'No, show me the best fit', hint: undefined }] },
-    }[question];
+      budget: { title: 'Is there a price you’d like to stay under?', opts: [...BUDGETS.map(b => ({ key: String(b), label: `£${b}`, go: () => answer({ budget: b }) })), { ...any, label: 'No, show me the best fit', hint: undefined }] },
+    }[f]);
+    const q = typeof question === 'string' ? general(question)
+      : { title: question.title, opts: [...question.answers.map(a => ({ key: a.id, label: a.label, hint: a.hint, go: () => pick(a) })), { key: 'none', label: 'None of these', go: () => answer({}) } as Opt] };
+    // With more than one thing on their list, say which one this is about.
+    const about = typeof question === 'object' && ask.needs.length > 1 ? allNeeds.get(question.id)?.label : undefined;
     return (
-      <div className="bc-card pf-card pf-more">
-        <div className="bc-count">{asked.length ? 'Last one' : 'One quick thing'}</div>
+      <div className="bc-card pf-card pf-more" key={q.title}>
+        <div className="bc-count">Question {past.length + 1}</div>
+        {about && <p className="pf-sub pf-about">{about}</p>}
         <h2 className="bc-q" tabIndex={-1} ref={headRef}>{q.title}</h2>
         <div className="pf-options" role="group" aria-label="Your answer">
           {q.opts.map(o => (
-            <button key={o.key} type="button" className="pf-opt" onClick={o.go}>
+            <button key={o.key} type="button" className={`pf-opt${o.key === 'none' || o.key === 'any' ? ' pf-opt-plain' : ''}`} onClick={o.go}>
               <span className="pf-l">{o.label}{question === 'budget' && o.key !== 'any' && <> <LocalPrice gbp={Number(o.key)} /></>}</span>
               {o.hint && <span className="pf-h">{o.hint}</span>}
             </button>
           ))}
         </div>
         <div className="pf-foot pf-foot-plain">
-          <button type="button" className="pf-link" onClick={() => setStep('ask')}>← Back</button>
+          <button type="button" className="pf-link" onClick={back}>← Back</button>
           <button type="button" className="pf-link" onClick={() => setStep('result')}>Skip to my matches</button>
         </div>
       </div>
@@ -215,6 +300,11 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
     const area = areas.find(a => a.id === openArea);
     return (
       <div className="pf-start">
+        <button type="button" className="pf-nosy" onClick={browse}>
+          <span className="pf-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24s7-13 20-13 20 13 20 13-7 13-20 13S4 24 4 24z" /><circle cx="24" cy="24" r="6" /></svg></span>
+          <span className="pf-nosy-copy"><span className="pf-l">Just having a look?</span><span className="pf-h">Tap the lines that are a bit true and see what we&rsquo;d pick for you.</span></span>
+          <span className="pf-nosy-go" aria-hidden="true">→</span>
+        </button>
         <form className="bc-card pf-tell" onSubmit={e => { e.preventDefault(); submit(); }}>
           <h2 className="bc-q" id="pf-tell-h" tabIndex={-1} ref={headRef}>What&rsquo;s going on?</h2>
           <textarea
@@ -267,7 +357,9 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
   }
 
   // ── What fits ──
-  const custom = ask.needs.map(n => allNeeds.get(n)?.custom).find(Boolean);
+  const given = tapped.map(answerById).filter(a => !!a);
+  const looking = tapped.some(isLine);
+  const custom = given.map(a => a!.custom).find(Boolean) ?? ask.needs.map(n => allNeeds.get(n)?.custom).find(Boolean);
   const shown = custom ? picks.slice(0, 2) : picks;
   const best = custom ? undefined : shown[0];
   const rest = custom ? shown : shown.slice(1);
@@ -279,7 +371,8 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
 
   const drop = (patch: Partial<Ask>) => setAsk(a => ({ ...a, ...patch }));
   const said: { key: string; label: string; off: () => void }[] = [
-    ...ask.needs.map(n => ({ key: n, label: allNeeds.get(n)?.label ?? n, off: () => drop({ needs: ask.needs.filter(x => x !== n) }) })),
+    ...ask.needs.map(n => ({ key: n, label: allNeeds.get(n)?.label ?? n, off: () => drop({ needs: ask.needs.filter(x => x !== n), answers: tapped.filter(id => answerById(id)?.question === n).reduce(without, tapped) }) })),
+    ...given.map(a => ({ key: a!.id, label: a!.label, off: () => drop({ answers: without(tapped, a!.id) }) })),
     ...(ask.energy ? [{ key: 'e', label: ENERGY_CHIP[ask.energy], off: () => drop({ energy: undefined }) }] : []),
     ...(ask.format ? [{ key: 'f', label: FORMATS.find(f => f.id === ask.format)!.label, off: () => drop({ format: undefined }) }] : []),
     ...(ask.avoid ?? []).map(f => ({ key: `no-${f}`, label: { sheet: 'No spreadsheets', app: 'No apps', pen: 'Nothing to handwrite' }[f], off: () => drop({ avoid: ask.avoid!.filter(x => x !== f) }) })),
@@ -308,7 +401,9 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
     const href = `/products/${p.slug}?from=help-me-choose`;
     const wide = lead || (!custom && shown.length === 2);
     // Which part of it this one helps with, when they don't all help with the same part.
-    const covers = (sameCovers ? [] : r.covers).map(n => allNeeds.get(n)?.label).filter(Boolean);
+    const covers = (sameCovers || looking ? [] : r.covers).map(n => allNeeds.get(n)?.label).filter(Boolean);
+    // The answers that led here, in their words.
+    const because = given.filter(a => a!.id !== 'l-none' && a!.lean.some(([s]) => s === r.slug)).slice(0, 2);
     return (
       <article className={`pf-match${lead ? ' pf-best' : ''}`}>
         <Link href={href} className="pf-pic" tabIndex={-1} aria-hidden="true">
@@ -321,6 +416,7 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
         <div className="pf-body">
           {lead && <span className="pf-place"><span aria-hidden="true">✦ </span>{shown.length > 1 ? 'Start with this one' : 'The closest fit'}</span>}
           <h3 className="pf-name"><Link href={href}>{p.name}</Link></h3>
+          {because.length > 0 && <p className="pf-because">You said {because.map((a, i) => <span key={a!.id}>{i > 0 && ' and '}<q>{a!.label}</q></span>)}</p>}
           <p className="pf-why">{r.why}</p>
           {(covers.length > 0 || r.fits.length > 0) && (
             <ul className="pf-fits">
@@ -328,7 +424,7 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
               {r.fits.map(f => <li key={f}>{f}</li>)}
             </ul>
           )}
-          {r.insteadIf && <p className="pf-instead">{r.insteadIf}</p>}
+          {r.insteadIf && !looking && <p className="pf-instead">{r.insteadIf}</p>}
           <p className="pf-price">£{money(p.price)} <LocalPrice gbp={p.price} /></p>
           <div className="pf-btns">
             <Link href={href} className={lead ? 'btn-gold' : 'btn-outline'}>Take a look</Link>
@@ -342,12 +438,22 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
     );
   };
 
+  const work = custom && {
+    website: { href: '/custom?from=help-me-choose', go: 'See custom work', name: 'A website built for you', what: 'Small sites', from: siteFrom, why: 'A site made for your business, in your words and your style, set up and live without you having to do it.' },
+    app: { href: '/custom?from=help-me-choose', go: 'See custom work', name: 'An app built around how you work', what: 'Mini apps', from: appFrom, why: 'Instead of bending your business to fit someone else’s software, you get a tool that works the way you already do.' },
+    kickstart: { href: '/custom/kickstart?from=help-me-choose', go: 'See how it works', name: 'We build the business with you', what: 'Builds', from: kickstart.from, why: `You bring the idea. We work out the plan, the name and the look with you, build the website and hand it all over, yours to keep. If you only want the plan first, that’s £${money(kickstart.plan)}, and it comes off the build.` },
+  }[custom];
+  // Something they can do today without buying anything, about whatever led to the first pick.
+  const lead = given.find(a => a!.lean.some(([s]) => s === best?.slug));
+  const tip = TIPS[(looking && lead && (lead as Line).needs?.[0]) || ask.needs[0]];
   const near = outside && bySlug.get(outside.slug);
   return (
     <div className="pf-result">
       <div className="pf-head">
-        <h2 className="bc-name pf-title" tabIndex={-1} ref={headRef}>{best || custom ? 'Here’s what fits' : 'Nothing fits all of that'}</h2>
-        {said.length > 0 && (
+        <h2 className="bc-name pf-title" tabIndex={-1} ref={headRef}>{given.some(a => a!.none) ? 'We don’t make one for that yet' : looking ? (tapped[0] === 'l-none' ? 'You sound sorted. These are just for fun' : 'Here’s what we’d pick for you') : best || custom ? 'Here’s what fits' : 'Nothing fits all of that'}</h2>
+        {looking ? (
+          <button type="button" className="pf-link" onClick={browse}>Go through the lines again</button>
+        ) : said.length > 0 && (
           <div className="pf-said">
             <span>You said:</span>
             {said.map(s => <button key={s.key} type="button" className="pf-chip on" onClick={s.off} aria-label={`${s.label}. Tap to take this off`}>{s.label} <span aria-hidden="true">✕</span></button>)}
@@ -357,18 +463,16 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
       </div>
 
       <div className="pf-grid" aria-live="polite">
-        {custom && (
+        {work && (
           <article className="pf-match pf-best pf-custom">
             <div className="pf-body">
               <span className="pf-place"><span aria-hidden="true">✦ </span>Start with this one</span>
-              <h3 className="pf-name"><Link href="/custom?from=help-me-choose">{custom === 'website' ? 'A website built for you' : 'An app built around how you work'}</Link></h3>
-              <p className="pf-why">{custom === 'website'
-                ? 'A site made for your business, in your words and your style, set up and live without you having to do it.'
-                : 'Instead of bending your business to fit someone else’s software, you get a tool that works the way you already do.'}</p>
-              <p className="pf-price">{custom === 'website' ? (siteFrom ? <>Small sites from £{money(siteFrom)} <LocalPrice gbp={siteFrom} /></> : null) : (appFrom ? <>Mini apps from £{money(appFrom)} <LocalPrice gbp={appFrom} /></> : null)}</p>
+              <h3 className="pf-name"><Link href={work.href}>{work.name}</Link></h3>
+              <p className="pf-why">{work.why}</p>
+              {work.from && <p className="pf-price">{work.what} from £{money(work.from)} <LocalPrice gbp={work.from} /></p>}
               <div className="pf-btns">
-                <Link href="/custom?from=help-me-choose" className="btn-gold">See custom work</Link>
-                <Link href="/custom/estimate" className="pf-cart">Get a price range in 5 taps</Link>
+                <Link href={work.href} className="btn-gold">{work.go}</Link>
+                {custom !== 'kickstart' && <Link href="/custom/estimate" className="pf-cart">Get a price range in 5 taps</Link>}
               </div>
             </div>
           </article>
@@ -376,6 +480,13 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
         {best && <Card key={best.slug} r={best} lead />}
         {rest.length > 0 && <div className="pf-rest">{rest.map(r => <Card key={r.slug} r={r} />)}</div>}
       </div>
+
+      {tip && (
+        <aside className="pf-tip" aria-labelledby="pf-tip-h">
+          <h3 id="pf-tip-h">Try this today, it&rsquo;s free</h3>
+          <p>{tip}</p>
+        </aside>
+      )}
 
       {near && (
         <p className="pf-near">
@@ -405,7 +516,7 @@ export default function ProductFinder({ areas, products, bundles, siteFrom, appF
         <p className="bc-more">Rather have it built for you? See <Link href="/custom">custom websites and apps</Link>, made around how you work.</p>
       )}
 
-      {!best && !custom ? <FinderWish onCrisis={() => setStep('care')} />
+      {!best && !custom ? <FinderWish key="none" onCrisis={() => setStep('care')} />
         : wishing ? <FinderWish onCrisis={() => setStep('care')} />
         : <p className="bc-more">Hoping for something else? <button type="button" className="pf-link" onClick={() => setWishing(true)}>Tell us what you were after</button></p>}
 

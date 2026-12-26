@@ -15,6 +15,7 @@ import { needsIn, plain, type RealFormat, type RealStyle } from './hear';
 import { spoonsFor } from './spoons';
 import { seriesOf } from './series';
 import { insideOf, type PartId } from './inside';
+import { answerById, leaning } from './finderQuestions';
 
 // ─── What each product is ───────────────────────────────────────────────────
 
@@ -246,6 +247,7 @@ export type Ask = {
   avoid?: RealFormat[];
   words?: string[];
   not?: string[];                     // "not this one"
+  answers?: string[];                 // what they said to the questions about their situation (lib/finderQuestions.ts)
 };
 export type Pick = { slug: string; why: string; covers: string[]; fits: string[]; insteadIf?: string };
 
@@ -271,7 +273,11 @@ function wordScore(f: Profile, words: string[], { blurb = true, common = [] as s
 
 function score(ask: Ask, products: Product[], now: Date): Scored[] {
   // A word half the shop uses ("track", "simple") says nothing about what someone wants.
+  // They told us what it is and we don't make one. Better to say so than to stretch.
+  if (ask.answers?.some(a => answerById(a)?.none)) return [];
   const live = products.filter(buyable);
+  const exact = new Set(ask.answers?.map(answerById).filter(a => a?.exact).map(a => a!.question));
+  const lean = leaning(ask.answers, new Set(live.filter(p => !ask.not?.includes(p.slug)).map(p => p.slug)));
   const words = ask.words ?? [];
   const common = words.filter(w => live.filter(p => (profileOf(p).name + profileOf(p).text).includes(stemOf(w))).length > Math.max(3, live.length * 0.08));
   // "Period" only lives inside two planners: nothing made for that need mentions it, so those two go first.
@@ -283,19 +289,23 @@ function score(ask: Ask, products: Product[], now: Date): Scored[] {
     if (ask.budget && p.price > ask.budget) return [];
     const covers = ask.needs.filter(n => f.needs.has(n));
     // What it's for comes first. The second thing they said counts nearly as much as the first.
-    let s = covers.reduce((t, n) => t + f.needs.get(n)!.strength * (10 - ask.needs.indexOf(n)), 0);
+    let s = covers.reduce((t, n) => t + f.needs.get(n)!.strength * Math.max(2, 10 - ask.needs.indexOf(n)), 0);
     const hits = wordScore(f, words, { blurb: ask.needs.length > 0, common });
     // Two good answers beat two and a filler: it has to help with something they
     // asked for, or, when all we have is their words, be about one of them.
-    if (!covers.length && (ask.needs.length || hits < 1)) return [];
+    const led = lean.get(p.slug);
+    if (!led && !covers.length && (ask.needs.length || hits < 1)) return [];
+    if (!led && covers.length && covers.every(n => exact.has(n))) return [];
+    // What they said about their own situation beats what we'd say to anyone with that need.
+    if (led) s += led.points;
     s += Math.min(hits, 4) * (ask.needs.length ? 1.2 : 3);
     if (covers.length && onlyInside.some(w => tagHit(f, w))) s += 8;
     if (f.format !== 'web') {
-      if (ask.format) s += f.format === ask.format ? 4.5 : -4;
-      if (ask.energy) s += f.spoons <= ask.energy ? (ask.energy === 1 ? 2.5 : 0.5) : -2.5 * (f.spoons - ask.energy);
+      if (ask.format) s += f.format === ask.format ? 4.5 : led ? -14 : -4;   // how they like to work can overrule the answer
+      if (ask.energy) s += f.spoons <= ask.energy ? (ask.energy === 1 ? 2.5 : 0.5) : (led ? -10 : -2.5) * (f.spoons - ask.energy);
       if (ask.energy === 3 && f.spoons === 3) s += 1.5;
     }
-    if (ask.style && f.style) s += f.style === ask.style ? 3 : -1;
+    if (ask.style && f.style) s += f.style === ask.style ? 3 : led ? -10 : -1;
     if (outOfSeason(p.slug, now) && !words.some(w => /christmas|xmas|halloween|autumn/.test(w))) s -= 3;
     return [{ p, f, score: s, covers }];
   }).sort((a, b) => b.score - a.score || a.p.price - b.p.price);
@@ -324,7 +334,7 @@ export function recommend(ask: Ask, products: Product[], n = 3, now = new Date()
   const first = chosen[0];
   return chosen.map((c, i) => ({
     slug: c.p.slug,
-    why: whyFor(c, ask),
+    why: leaning(ask.answers).get(c.p.slug)?.why ?? whyFor(c, ask),
     covers: ask.needs.length > 1 ? c.covers : [],
     fits: fitsFor(c, ask),
     insteadIf: i ? insteadIf(c, first, ask) : undefined,

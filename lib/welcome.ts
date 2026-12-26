@@ -27,8 +27,8 @@ export const DEFAULT_WELCOME: Record<string, Welcome> = {
     tip: 'There’s no right order and no deadline. This is yours to go through at your own pace.',
   },
   'burnout-recovery-blueprint': {
-    greeting: 'Welcome. Recovery starts with noticing, not fixing, so let’s keep today small.',
-    steps: [app('the Blueprint'), 'Log how your energy feels today. One entry is enough for day one.', 'Check in again tomorrow. Patterns show up after a few days, not a few minutes.'],
+    greeting: 'Welcome. Let’s keep today very small.',
+    steps: [app('Dimmer Switch'), 'Answer the eight questions, or skip them and choose your own stage.', 'Turn the dial to how much you’ve got. Do the one thing it gives you, or don’t.'],
     tip: 'Read How-To-Use.pdf when you have a quiet moment. It explains every section in plain words.',
   },
   'gym-tracker': {

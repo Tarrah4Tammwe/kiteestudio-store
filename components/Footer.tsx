@@ -8,7 +8,7 @@ import { WELCOME_PERCENT } from '@/lib/offers';
 // links. Keep the columns to five links at most so they stay level.
 const COLUMNS: [string, [string, string][]][] = [
   ['Utility Apps', [
-    ['/products/burnout-recovery-blueprint', 'Burnout Recovery Blueprint'],
+    ['/shop/apps/burnout-recovery', 'Burnout & Low Energy'],
     ['/products/post-diagnosis-rebuild-kit', 'Post-Diagnosis Rebuild Kit'],
     ['/products/gym-tracker', 'Gym Tracker'],
     ['/shop/apps', 'All Apps →'],

@@ -119,7 +119,7 @@ export const AREAS: Area[] = [
         { slug: 'life-on-pause', why: 'For the days you can’t. It sorts what can wait and writes the messages for you.' },
         { slug: 'reduced-service', why: 'If people still need you: the easiest version of today, with the rest cancelled.' },
         { slug: 'do-not-disturb', why: 'If resting bores you: a hotel room with a view, a sound and room service.' },
-        { slug: 'burnout-recovery-blueprint', why: 'It tracks where your energy goes and builds a recovery plan sized for how you feel.' },
+        { slug: 'burnout-recovery-blueprint', why: 'Dark and simple: turn a dial to how you feel, and get one thing to do.' },
         { slug: 'post-diagnosis-rebuild-kit', why: 'Once you have a little energy back, it helps you rebuild days that fit your brain.' },
         { slug: 'aura-grounding-mixer', why: 'Calming sound you can put on when everything feels like too much.' },
         { slug: 'dopamine-daily-burnout-recovery-planner', why: 'A gentle undated planner for slow recovery days.' },
@@ -146,7 +146,7 @@ export const AREAS: Area[] = [
         { slug: 'post-diagnosis-rebuild-kit', why: 'Made for the months after a late diagnosis: process it, then rebuild around it.' },
         { slug: 'unmasking-roadmap', why: 'A gentle, step-by-step way to take the mask off at your own pace.' },
         { slug: 'audhd-relationships-playbook', why: 'Helps you explain your needs and adjust relationships after diagnosis.' },
-        { slug: 'burnout-recovery-blueprint', why: 'Many people are diagnosed in burnout; this helps you recover properly.' },
+        { slug: 'burnout-recovery-blueprint', why: 'Lots of people find out while they’re burnt out. This is a small, simple plan for getting through it.' },
       ] },
       { id: 'heat', label: 'Heat and hot days wipe me out', picks: [
         { slug: 'heat-wave-survival-trilogy', why: 'Three small apps for the three hardest heat moments: fog, overload and sleep.' },
@@ -394,7 +394,7 @@ export const AREAS: Area[] = [
       ] },
       { id: 'health', label: 'Symptoms and appointments', picks: [
         { slug: 'haven-journal', why: 'A private place for symptoms, treatment and the days between appointments.' },
-        { slug: 'burnout-recovery-blueprint', why: 'Track your energy across the week and pace yourself.' },
+        { slug: 'burnout-recovery-blueprint', why: 'Set your energy once a day, see your week, and print it for your doctor.' },
       ] },
     ],
   },

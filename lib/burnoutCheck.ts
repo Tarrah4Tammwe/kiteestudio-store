@@ -30,7 +30,8 @@ export type Stage = {
   name: string;
   range: string;
   says: string;              // on screen, as approved
-  products: string[];        // product slugs it points to (empty = the free kit)
+  products: string[];        // product slugs it points to, best fit first (empty = the free kit). Shown once live.
+  next?: { slug: string; name: string; line: string }; // the one tool named in the emailed plan: must be live
   plan: {
     looks: string[];         // what this stage usually looks like, 3 lines
     lower: string[];         // three things to stop or lower this week
@@ -54,7 +55,8 @@ export const STAGES: Record<StageId, Stage> = {
   'running-low': {
     id: 'running-low', name: 'Running low', range: '9 to 16',
     says: 'Your reserves are draining faster than they refill. This is the best time to act, before it turns into a crash.',
-    products: ['burnout-recovery-blueprint'],
+    products: ['social-battery-calculator', 'burnout-recovery-blueprint'],
+    next: { slug: 'social-battery-calculator', name: 'Social Battery Calculator', line: 'See what drains you and what refills you before you say yes to another thing.' },
     plan: {
       looks: ['Rest helps, but it doesn’t last as long as it used to.', 'Small jobs pile up, and your senses get louder by the evening.', 'You’re still coping, but it takes more effort to look fine.'],
       lower: ['One plan this week that you’re dreading', 'Replying to messages straight away (batch them once a day)', 'Extra effort on things nobody will notice'],
@@ -65,7 +67,8 @@ export const STAGES: Record<StageId, Stage> = {
   'pushing-through': {
     id: 'pushing-through', name: 'Pushing through', range: '17 to 23',
     says: 'You’re running on willpower, and your body and senses are telling you so. Small cuts to demand now will help more than pushing harder.',
-    products: ['burnout-recovery-blueprint'],
+    products: ['reduced-service', 'burnout-recovery-blueprint'],
+    next: { slug: 'reduced-service', name: 'Reduced Service', line: 'Can’t stop, but can’t carry on like this? Get the easiest version of everything that’s normally yours.' },
     plan: {
       looks: ['You get through the day on willpower, then crash.', 'Your senses, memory and patience are thinner than usual.', 'You’ve dropped the things that used to refill you.'],
       lower: ['Anything optional this week: cancel it without explaining', 'Social time where you have to mask', 'Your standards for home and food (easy meals are fine)'],
@@ -76,7 +79,8 @@ export const STAGES: Record<StageId, Stage> = {
   'burnt-out': {
     id: 'burnt-out', name: 'Burnt out', range: '24 to 30',
     says: 'Everything costs more than you have. This isn’t a failure, it’s a signal to rest, lower demands and get support.',
-    products: ['burnout-recovery-blueprint', 'post-diagnosis-rebuild-kit'],
+    products: ['life-on-pause', 'reduced-service'],
+    next: { slug: 'life-on-pause', name: 'Life on Pause', line: 'For the days with nothing left: it sorts what can wait and what can’t, and the messages are already written.' },
     plan: {
       looks: ['Even small things feel impossible, and rest doesn’t seem to help.', 'Skills you usually have, like talking, planning or cooking, have slipped.', 'You might feel numb, far away, or close to tears all the time.'],
       lower: ['Everything that can wait: work, plans and chores, as far as you safely can', 'Decisions: wear the same things, eat the same easy foods', 'Explaining yourself to people who drain you'],
@@ -87,7 +91,8 @@ export const STAGES: Record<StageId, Stage> = {
   recovering: {
     id: 'recovering', name: 'Recovering', range: '9 to 23, and feeling a bit better',
     says: 'You’re on the way back. Go slowly, because the most common mistake is taking on too much the moment you feel better.',
-    products: ['burnout-recovery-blueprint'],
+    products: ['burnout-recovery-blueprint', 'do-not-disturb'],
+    next: { slug: 'burnout-recovery-blueprint', name: 'Burnout Recovery Blueprint', line: 'A recovery plan for the phase you’re in, with a one-minute energy check-in and a journal.' },
     plan: {
       looks: ['Good days are coming back, but they can still tip quickly.', 'You want to catch up on everything you missed.', 'Energy returns before your reserves do.'],
       lower: ['Saying yes to everything on your first good day', 'Catching up on all you missed in one go', 'Judging yourself by how you were before burnout'],

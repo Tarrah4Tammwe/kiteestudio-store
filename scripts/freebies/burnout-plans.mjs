@@ -15,7 +15,6 @@ const bundle = path.join(tmp, 'bc.mjs');
 execSync(`npx esbuild lib/burnoutCheck.ts --bundle --platform=node --format=esm --outfile=${bundle}`, { stdio: 'inherit' });
 const { STAGES, STAGE_ORDER, SAFETY, CRISIS_LINES } = await import(pathToFileURL(bundle).href);
 
-const PRODUCT_NAMES = { 'burnout-recovery-blueprint': 'Burnout Recovery Blueprint', 'post-diagnosis-rebuild-kit': 'Post-Diagnosis Rebuild Kit' };
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const FONTS = '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=DM+Mono:wght@500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">';
 const CSS = `
@@ -50,8 +49,8 @@ td.d span{display:inline-block;width:4.6mm;height:4.6mm;border:1.4px solid #B889
 .foot{display:flex;justify-content:space-between;border-top:1px solid #D9B66F;margin-top:3mm;padding-top:2.5mm}
 `;
 
-const nextLine = st => st.products.length
-  ? `Want the whole recovery plan in one place? The <strong>${st.products.map(s => PRODUCT_NAMES[s]).join('</strong> and <strong>')}</strong> ${st.products.length > 1 ? 'were' : 'was'} made for this stage. Use the welcome code in your email for money off: kiteestudio.com/products/${st.products[0]}`
+const nextLine = st => st.next
+  ? `<strong>${esc(st.next.name)}.</strong> ${esc(st.next.line)} Use the welcome code in your email for money off: kiteestudio.com/products/${st.next.slug}`
   : 'Keep your energy steady with the free Low Spoon Day Kit: a quick spoon check for the harder days. kiteestudio.com/free/low-spoon-day-kit';
 
 const page = st => {

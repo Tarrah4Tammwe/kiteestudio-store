@@ -4,7 +4,6 @@ import BurnoutCheck, { type CheckProduct } from '@/components/BurnoutCheck';
 import { getLiveProducts } from '@/lib/db';
 import { STAGES, STAGE_ORDER } from '@/lib/burnoutCheck';
 import { share } from '@/lib/seo';
-import { getBundle } from '@/lib/bundles';
 import './check.css';
 
 export const revalidate = 3600;
@@ -33,11 +32,6 @@ export default async function BurnoutStageCheckPage() {
   const products: CheckProduct[] = live
     .filter(p => wanted.has(p.slug) && p.status === 'live')
     .map(p => ({ slug: p.slug, name: p.name, image: p.image, price: p.price, tagline: p.tagline }));
-
-  // Burnt out recommends two tools: offer them as the 25% bundle when both are live.
-  const bundle = getBundle('burnout-recovery-pair');
-  const pairProducts = bundle?.slugs.map(s => live.find(p => p.slug === s && p.status === 'live' && p.price > 0));
-  const pair = bundle && pairProducts && pairProducts.every(Boolean) ? { bundle, products: pairProducts as NonNullable<(typeof pairProducts)[number]>[] } : undefined;
 
   const jsonLd = [
     {
@@ -70,7 +64,7 @@ export default async function BurnoutStageCheckPage() {
           <h1 className="bc-h1">Am I burnt out? Take the Burnout Stage Check</h1>
           <p className="bc-lead">A free, private 2-minute check made for autistic, ADHD and AuDHD adults, by a founder who has been through burnout many times. Find out which stage you’re in right now, and what helps most at that stage.</p>
 
-          <BurnoutCheck products={products} pair={pair} />
+          <BurnoutCheck products={products} />
 
           <h2 className="bc-h2">The five stages</h2>
           <div className="bc-stages">

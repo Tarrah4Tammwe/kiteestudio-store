@@ -203,11 +203,11 @@ export const GUIDES: Guide[] = [
       { t: 'tool', href: '/adhd-burnout-tools', label: 'Free and buy-once', title: 'AuDHD and ADHD burnout tools, sorted by how today feels', text: 'A free check, free printables and offline apps, for the days it’s too much and the slow weeks after.', go: 'See the tools' },
       { t: 'h2', text: 'When to get more help' },
       { t: 'note', text: 'This guide shares lived experience, not medical advice. If burnout is affecting your health, work or safety, talk to your doctor. If you’re in crisis, call your local emergency number (999 in the UK, or Samaritans free on 116 123; 988 in the US and Canada; 13 11 14 in Australia).' },
-      { t: 'bridge', slug: 'burnout-recovery-blueprint', lead: 'When you’re in burnout, a list of stages is easy to read and hard to use. Brain fog doesn’t do plans. I built the Burnout Recovery Blueprint so you don’t have to hold any of this in your head: it shows you where your energy is going and what to add back, one small step at a time.', points: [
-        'Eight short questions find which burnout phase you’re in',
-        'A daily energy score, with what drained you and what helped',
-        'What to do and what to leave alone, for the phase you’re in',
-        'A journal with prompts, and a check-in that takes a minute',
+      { t: 'bridge', slug: 'burnout-recovery-blueprint', lead: 'When you’re in burnout, a list of stages is easy to read and hard to use. Brain fog doesn’t do plans. I built Dimmer Switch so you don’t have to hold any of this in your head. You turn a dial to how much you’ve got, and it gives you one thing to do.', points: [
+        'Eight short questions find your burnout stage',
+        'One thing to do each day, and it shrinks when you’re low',
+        'A short plan to tick, with what to leave alone for now',
+        'Dark, simple, and it turns the lights out when it’s all too much',
       ] },
     ],
   },

@@ -92,7 +92,7 @@ export const STAGES: Record<StageId, Stage> = {
     id: 'recovering', name: 'Recovering', range: '9 to 23, and feeling a bit better',
     says: 'You’re on the way back. Go slowly, because the most common mistake is taking on too much the moment you feel better.',
     products: ['burnout-recovery-blueprint', 'do-not-disturb'],
-    next: { slug: 'burnout-recovery-blueprint', name: 'Burnout Recovery Blueprint', line: 'A recovery plan for the phase you’re in, with a one-minute energy check-in and a journal.' },
+    next: { slug: 'burnout-recovery-blueprint', name: 'Dimmer Switch', line: 'Turn a dial to how much energy you’ve got, and get one thing to do. On good days it reminds you to stop while it’s still nice.' },
     plan: {
       looks: ['Good days are coming back, but they can still tip quickly.', 'You want to catch up on everything you missed.', 'Energy returns before your reserves do.'],
       lower: ['Saying yes to everything on your first good day', 'Catching up on all you missed in one go', 'Judging yourself by how you were before burnout'],

@@ -566,10 +566,13 @@ export const INSIDE: Record<string, InsidePart[]> = {
 
   // ── Calm, burnout and AuDHD support ─────────────────────────────────
   'burnout-recovery-blueprint': [
-    whole('burnout-plan', 'A recovery plan that matches your burnout phase'),
+    whole('burnout-plan', 'A short plan for the burnout stage you’re in'),
     section('energy-check-in', 'A daily energy score, with what drained or helped'),
-    section('journal', 'A journal you can speak into'),
-    section('support-lines', 'Crisis lines and places to find support'),
+    section('notes', 'Notes you can say, draw or type'),
+    section('ready-messages', 'Five messages already written, each in three ways'),
+    section('support-lines', 'Helplines by country, and places to find support'),
+    small('breathing', 'A dark screen with a slow light to breathe with'),
+    small('journal-prompts', 'A question to write about, if you’re stuck'),
   ],
   'post-diagnosis-rebuild-kit': [
     whole('masking', 'A map of what you hid after years of masking'),

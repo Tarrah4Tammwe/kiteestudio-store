@@ -19,6 +19,9 @@ export function outside(v: string): URL | null {
   } catch { return null; }
 }
 
+/** Open Library drops the odd connection, so anything that fails gets a second go. */
+const twice = <T>(ask: () => Promise<T>): Promise<T | undefined> => ask().catch(ask).catch(() => undefined);
+
 const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, ' ').trim();
 
 async function bookCover(title: string, by: string): Promise<string | undefined> {
@@ -55,8 +58,8 @@ async function sharePicture(page: string): Promise<string | undefined> {
 
 export async function pictureFor(p: { title: string; by: string; url: string; picture?: string }): Promise<string | undefined> {
   if (p.picture) return p.picture;
-  const cover = await bookCover(p.title, p.by).catch(() => undefined);
-  return cover || (p.url ? await sharePicture(p.url).catch(() => undefined) : undefined);
+  const cover = await twice(() => bookCover(p.title, p.by));
+  return cover || (p.url ? await twice(() => sharePicture(p.url)) : undefined);
 }
 
 const hex = (c: number[]) => `#${c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
@@ -93,7 +96,7 @@ async function coloursOf(logo: Buffer): Promise<Omit<Site, 'logo'>> {
 /** A website's logo and colours, to bind its book in. */
 export async function siteLook(p: { url: string; picture?: string }): Promise<Site | undefined> {
   const page = outside(p.url);
-  const got = page && await get(p.picture || `https://www.google.com/s2/favicons?domain=${page.hostname}&sz=128`, 'image/*').catch(() => undefined);
+  const got = page && await twice(() => get(p.picture || `https://www.google.com/s2/favicons?domain=${page.hostname}&sz=128`, 'image/*'));
   if (!got) return;
   try {
     const small = await sharp(Buffer.from(await got.r.arrayBuffer()), { limitInputPixels: 20_000_000 }).resize(128, 128, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 88 }).toBuffer();

@@ -89,14 +89,14 @@ export const FREEBIES: Freebie[] = [
 // them from the check at /free/burnout-stage-check, not from a page of their own.
 for (const id of STAGE_ORDER) {
   const st = STAGES[id];
-  const next = st.products[0]
-    ? { label: 'See the Burnout Recovery Blueprint', href: `/products/${st.products[0]}`, line: 'Want the whole recovery plan in one place, with energy tracking and a daily check-in?' }
+  const next = st.next
+    ? { label: `See ${st.next.name}`, href: `/products/${st.next.slug}`, line: st.next.line }
     : { label: 'Get the Low Spoon Day Kit', href: '/free/low-spoon-day-kit', line: 'Keep your energy steady with a free spoon check for the harder days.' };
   FREEBIES.push({
     id: planId(id),
-    title: `Burnout Plan: ${st.name}`,
+    title: `Burnout Blueprint: ${st.name}`,
     for: ['nd'],
-    short: `A one-page plan for the “${st.name}” stage of burnout.`,
+    short: `A plan for the “${st.name}” stage of burnout, and what helps for whatever’s wearing you out.`,
     description: [], includes: [],
     file: `/freebies/${planId(id)}.pdf`,
     cover: '/freebies/burnout-stage-check-cover.jpg',

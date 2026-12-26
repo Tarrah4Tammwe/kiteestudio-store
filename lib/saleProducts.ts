@@ -1,6 +1,8 @@
 // What the January 2027 sale covers: the products already on sale in the shop
 // on 23 December 2026. Anything released after that has never sold at full
 // price, so it stays out (Tarrah, 23 Dec). Server only.
+// burnout-recovery-blueprint came out on 26 Dec: it became Dimmer Switch at £12,
+// and it has never sold at that price, so "was £12" wouldn't be true.
 export const SALE_SLUGS = new Set<string>([
   'audhd-all-in-one-spreadsheet', 'audhd-daily-weekly-planner', 'audhd-life-os', 'audhd-relationships-playbook',
   'audhd-week-reset-system', 'aura-grounding-mixer', 'author-launch-kit', 'author-premium-template',
@@ -8,7 +10,7 @@ export const SALE_SLUGS = new Set<string>([
   'author-press-kit-modern-minimal-template', 'author-press-kit-noir-blush-template', 'author-press-kit-velvetheat', 'author-press-kit-warm-paper-template',
   'author-press-kit-zine-collage-template', 'author-website-template', 'author-website-velvetheat-template', 'author-whimsy-website-template',
   'baby-prep-budget-planner', 'body-double-focus-guardian', 'boo-crew-party-invitation', 'bramble-and-ink-wildwood-almanac',
-  'bridal-party-coordinator', 'bump-to-birth-planner', 'burnout-recovery-blueprint', 'business-idea-validator',
+  'bridal-party-coordinator', 'bump-to-birth-planner', 'business-idea-validator',
   'business-launch-checklist', 'business-life-planner-2026-2027', 'cleaning-starter-kit', 'client-onboarding-kit',
   'clientflow-tandem', 'clientflow-tracker', 'coach-bold-editorial-website-template', 'content-calendar-generator',
   'content-creator-planner', 'cosy-pastel-stream-overlay-pack', 'cozy-cabin-party-invitation', 'cyberpunk-stream-overlay-pack',

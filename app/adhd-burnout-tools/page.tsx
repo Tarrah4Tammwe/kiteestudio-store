@@ -25,7 +25,7 @@ const STATES: { id: string; jump: string; h: string; p: string; free: { href: st
   {
     id: 'is-it-burnout', jump: 'Is this burnout?', h: 'If you’re not sure it’s burnout',
     p: 'Start here. It takes about two minutes and nothing you answer leaves your device.',
-    free: [{ href: '/free/burnout-stage-check', name: 'Burnout Stage Check', line: 'Ten questions about the last two weeks. See your stage and get a free one-page plan for it.', art: 'burnout-check', go: 'Take the free check' }],
+    free: [{ href: '/free/burnout-stage-check', name: 'Burnout Stage Check', line: 'A dozen questions about the last two weeks. See your stage, what to do first, and get a free Burnout Blueprint for it.', art: 'burnout-check', go: 'Take the free check' }],
     products: [],
   },
   {
@@ -46,7 +46,7 @@ const STATES: { id: string; jump: string; h: string; p: string; free: { href: st
     p: 'Recovery is slow, and resting can be hard when your brain won’t sit still.',
     free: [{ href: '/shelf/proof-jar', name: 'Proof Jar', line: 'Save small wins, and get one back on a day when you feel you’ve done nothing.', art: 'proof-jar', go: 'Use it free' }],
     products: [
-      ['burnout-recovery-blueprint', 'Shows where your energy goes and what to add back, one step at a time.'],
+      ['burnout-recovery-blueprint', 'A small, dark app: turn the dial to how you feel, and get one thing to do.'],
       ['do-not-disturb', 'For resting when you can’t sit still long enough to rest.'],
       ['dopamine-menu', 'Good things to do, for when you can’t think of any.'],
     ],

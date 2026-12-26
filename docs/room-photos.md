@@ -79,3 +79,25 @@ needs adding before 1 March**. If a month has none, nothing breaks: the drawer s
 `public/snowed-in/world.js` is one place out of Do Not Disturb version 3, built on its own so the
 paid ones never ship here. Don't rebuild it from the whole app. The sounds are Joseph Sardin's
 (BigSoundBank, CC0).
+
+# "Made for you" on The Shelf
+
+The photographs in `public/shelf/for/` are from Unsplash too, under the same licence, cropped to
+1200 x 800 with a 600 x 400 copy (`-s`). Nobody recognisable is shown beside anything about health
+or money: those are hands, objects or people facing away.
+
+| Page | Photo |
+| --- | --- |
+| late-diagnosed | `1728931709875-b1a9fd14f546` |
+| burnt-out | `1556750539-dc6305f4f248` |
+| authors | `1570626742839-59acd9822944` |
+| speakers | `1632454005865-1ea2afe2074f` |
+| coaches | `1571019614242-c5c5dee9f50b` |
+| freelancers | `1646323354823-644fd36651bf` |
+| makers | `1493106641515-6b5631de4bb9` |
+| creators | `1695408247109-3bf125ad0538` |
+| cleaners | `1528740561666-dc2479dc08ab` |
+| weddings | `1710587385270-08f30d66bf31` |
+| parents-to-be | `1586102728466-46b99b3bc411` |
+| students | `1765650114537-423a387b4520` |
+| money | `1776161560681-5f87875e04dd` |

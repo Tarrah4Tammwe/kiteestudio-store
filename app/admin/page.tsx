@@ -4,6 +4,7 @@ import { INTEREST_OPTIONS, type ReasonId } from '@/lib/interestOptions';
 import { unzipSync, zipSync } from 'fflate';
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { OWNER_KEY } from '@/components/VisitBeacon';
+import { PEOPLE } from '@/lib/people';
 import { SHELVES, WISH_CHOICES, type DrawerItem, type Pick, type Vote } from '@/lib/shelf';
 
 // ─── KiTee Studio back office ────────────────────────────────────────────────
@@ -1950,6 +1951,9 @@ function ShelfView({ run }: { run: Run }) {
       <Field label="Title"><input value={edit.title} onChange={e => set({ title: e.target.value })} /></Field>
       <Field label={edit.kind === 'book' ? 'Author' : 'What it is, e.g. YouTube channel'}><input value={edit.by} onChange={e => set({ by: e.target.value })} /></Field>
       <Field label={edit.kind === 'book' ? 'Web address (optional)' : 'Web address'}><input value={edit.url} onChange={e => set({ url: e.target.value })} placeholder="https://" /></Field>
+      <label className="bo-row" style={{ gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={!!edit.ad} onChange={e => set({ ad: e.target.checked })} style={{ marginTop: 4 }} /><span>This link earns us money (an affiliate link)<br /><span className="bo-small">It gets a clear “Ad” label, which the law asks for.</span></span></label>
+      <Field label="Picture (leave it empty and we’ll find the real cover, or the site’s own picture)"><input value={edit.picture || ''} onChange={e => set({ picture: e.target.value })} placeholder="https://" /></Field>
+      <div><div style={{ fontWeight: 600, marginBottom: 8 }}>Also show it to</div><div className="bo-row" style={{ gap: 8, flexWrap: 'wrap' }}>{PEOPLE.map(p => { const on = !!edit.people?.includes(p.id); return <button key={p.id} type="button" className={`bo-btn${on ? ' primary' : ''}`} aria-pressed={on} onClick={() => set({ people: on ? edit.people!.filter(x => x !== p.id) : [...(edit.people || []), p.id] })}>{p.name}</button>; })}</div></div>
       <Field label="In your words: why it’s here, and who should skip it"><textarea rows={3} value={edit.note} onChange={e => set({ note: e.target.value })} /></Field>
       <div className="bo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
         <button className="bo-btn primary" disabled={busy || !edit.title.trim() || !edit.note.trim()} onClick={() => save(edit, true)}>Put it on the shelf</button>

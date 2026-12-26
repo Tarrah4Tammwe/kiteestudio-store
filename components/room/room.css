@@ -35,6 +35,11 @@
 .rm-swim { animation: rm-swim 13s ease-in-out infinite; }
 .rm-atail { transform-origin: 44px 4px; animation: rm-wag 1.8s ease-in-out infinite; }
 .rm-frill { transform-origin: 44px -10px; animation: rm-tail 2.6s ease-in-out infinite; }
+.rm-head.is-real { animation: rm-tilt 11s ease-in-out infinite; }
+.rm-head.is-real.is-happy { animation: rm-nuzzle 1.5s ease-in-out infinite; }
+.rm-head.is-real.is-asleep { animation: none; transform: translateY(5px) rotate(-2.5deg); }
+.rm-head.is-low, .rm-head.is-low.is-happy { animation: rm-nod 5s ease-in-out infinite; } .rm-head.is-low.is-happy { animation-duration: 1.4s; } .rm-head.is-low.is-asleep { animation: none; transform: none; }
+.rm-lids { opacity: 0; } .rm-lids.is-shut { opacity: 1; } .rm-lids.is-blinking { animation: rm-lids 6.4s linear infinite; }
 .rm-weed { animation: rm-tail 5s ease-in-out infinite; }
 .rm-bub { animation: rm-bub 6s linear infinite; }
 .rm-flick2 { transform-box: fill-box; transform-origin: 50% 100%; animation: rm-candle 2.2s ease-in-out infinite; }
@@ -50,9 +55,13 @@
 @keyframes rm-bub { from { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } to { transform: translate(7px, -256px); opacity: 0; } }
 @keyframes rm-candle { 50% { transform: scale(.9, 1.1); } }
 @keyframes rm-hang { 0%, 100% { transform: rotate(-.5deg); } 50% { transform: rotate(.5deg); } }
+@keyframes rm-nod { 50% { transform: rotate(-1.4deg); } }
 @keyframes rm-breathe { 50% { transform: scale(1.012, 1.018); } }
 @keyframes rm-tail { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-4deg); } }
 @keyframes rm-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes rm-lids { 0%, 95.6%, 98.4%, 100% { opacity: 0; } 96.2%, 97.8% { opacity: 1; } }
+@keyframes rm-tilt { 0%, 30%, 100% { transform: rotate(0); } 38%, 56% { transform: rotate(-2.4deg) translateY(1px); } 66%, 86% { transform: rotate(2deg); } }
+@keyframes rm-nuzzle { 0%, 100% { transform: rotate(-1.6deg) translateY(1px); } 50% { transform: rotate(2.2deg) translateY(4px); } }
 @keyframes rm-bob { 50% { transform: translateY(-7px); } }
 
 .rm-btn { font: 600 15px/1.2 var(--font-body, system-ui, sans-serif); color: #FBF1DA; background: linear-gradient(var(--mid), var(--deep)); border: 1px solid rgba(246, 220, 140, .42); border-radius: 99px; min-height: 44px; padding: 0 17px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 3px 0 var(--dark); }

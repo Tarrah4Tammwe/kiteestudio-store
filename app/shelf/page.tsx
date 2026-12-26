@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ShelfBrowse, { type ShelfRow } from '@/components/ShelfBrowse';
 import Bookend from '@/components/room/Bookend';
+import MadeFor from '@/components/MadeFor';
 import ShelfWish from '@/components/ShelfWish';
 import CommitteeJoin from '@/components/CommitteeJoin';
 import { getFreebie } from '@/lib/freebies';
@@ -16,7 +17,7 @@ import './shelf.css';
 export const revalidate = 300;
 
 const TITLE = 'Free Tools and Resources for AuDHD Brains and New Businesses';
-const DESC = 'The Shelf: free tools, printables, guides, books and links for autistic, ADHD and AuDHD adults, and for anyone starting a business. Free to use, no account needed.';
+const DESC = 'Free tools, printables, guides and books for AuDHD adults, authors, coaches, freelancers, makers, students, wedding planners and more. No account needed.';
 
 export const metadata: Metadata = {
   title: { absolute: `${TITLE} — KiTee Studio` },
@@ -29,7 +30,7 @@ export default async function ShelfPage() {
   const picks = await livePicks();
   const guides = publishedGuides().slice().sort((a, b) => b.published.localeCompare(a.published));
 
-  const ends = ['cat', 'rabbit', 'parrot', 'dog', 'pig', 'chicken'] as const;
+  const ends = ['cat', 'rabbit', 'chicken', 'dog', 'pig'] as const;
   const rows: ShelfRow[] = SHELVES.map((s, n) => ({
     id: s.id, name: s.name, line: s.line,
     items: [
@@ -64,6 +65,8 @@ export default async function ShelfPage() {
         <h1>The Shelf</h1>
         <p>Free tools, guides, books and links for AuDHD brains and people starting something of their own. Take what you need. No account needed.</p>
       </header>
+      <MadeFor title="Which one’s you today?" line="Every door has something free behind it that was made for exactly that." />
+      <h2 className="container sh-all">Or browse the whole bookcase</h2>
       <ShelfBrowse rows={rows} />
       <section className="container sh-two" id="wish">
         <div>

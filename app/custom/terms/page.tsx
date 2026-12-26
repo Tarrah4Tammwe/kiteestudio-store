@@ -110,7 +110,7 @@ export default function ClientTermsPage() {
         <li><strong>Your materials stay yours:</strong> your logo, words, photos and data. You let us use them only to do the project.</li>
         <li><strong>Our own tools stay ours.</strong> We keep our reusable code, templates and know-how, and you get a permanent, worldwide, royalty-free licence to use them as part of your project.</li>
         <li>Open-source and third-party parts stay under their own licences. We only use ones that allow commercial use.</li>
-        <li>We may show the finished work, your name and logo in our portfolio, unless you ask us in writing not to. We never share your private data.</li>
+        <li><strong>You choose whether we show your project.</strong> We only show the finished work, your name or logo, or anything you say about us, once you have agreed on your private review page or in writing. You can be shown without your name or not at all, and you can change your choice at any time. We never share your private data.</li>
       </ul>
 
       <h2>10. Security</h2>

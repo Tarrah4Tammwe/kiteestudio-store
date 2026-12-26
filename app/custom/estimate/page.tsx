@@ -1,3 +1,5 @@
+import { Quote, workCss } from '@/components/ClientWork';
+import { getPublicShowcase } from '@/lib/showcase';
 import type { Metadata } from 'next';
 import { share } from '@/lib/seo';
 import Link from 'next/link';
@@ -17,7 +19,8 @@ export const metadata: Metadata = {
 };
 
 export default async function EstimatePage() {
-  const s = await getSettings();
+  const [s, shown] = await Promise.all([getSettings(), getPublicShowcase()]);
+  const review = shown.reviews[0];
   const t = Object.fromEntries(s.tiers.map(x => [x.id, x.from]));
   const faqs: [string, string][] = [
     ['How much does a small business website cost?', `With me, a small business website of up to 5 pages starts at ${pounds(t.site)}. A site with bookings, a blog or email sign-ups starts at ${pounds(t['site-plus'])}, and a full online shop at ${pounds(t.shop)}. Freelancers and small studios commonly charge from a few hundred to several thousand for a small business site, depending on size and what it needs to do.`],
@@ -57,6 +60,7 @@ export default async function EstimatePage() {
       <section className="ce-sec">
         <div className="container">
           <CostEstimator tiers={s.tiers} care={s.care} depositPct={s.depositPct} open={s.open} launch={launchOn()} />
+          {review && <div style={{ maxWidth: 760, margin: '36px auto 0' }}><Quote r={review} link={review.slug} /><style>{workCss}</style></div>}
         </div>
       </section>
 

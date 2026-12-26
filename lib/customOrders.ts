@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { sbAdmin } from './adminData';
 import { esc } from './support';
 import type { Referral } from './referrals';
+import type { Showcase } from './showcase';
 
 // Custom work (client websites and apps), kept in the site_settings key/value
 // table like the support inbox, so no database migration is needed:
@@ -43,6 +44,7 @@ export type CustomOrder = {
   note: string; // Tarrah's private notes
   offer?: string; // the January offer they claimed, if any
   referral?: Referral; // who sent them, and the partner's reward once paid
+  showcase?: Showcase; // their review and portfolio choices (lib/showcase.ts)
 };
 
 export const KINDS = ['Business Kickstart', 'Website', 'Online shop', 'Business app', 'Personal app', 'AI features', 'Add-on service', 'Something else'];
@@ -114,6 +116,15 @@ export function idFromProjectToken(token: string): string | null {
   const [id] = String(token || '').split('.');
   if (!id || !/^[a-z0-9-]{8,40}$/.test(id)) return null;
   const a = Buffer.from(String(token)), b = Buffer.from(projectToken(id));
+  return a.length === b.length && crypto.timingSafeEqual(a, b) ? id : null;
+}
+export function reviewToken(id: string) {
+  return `${id}.${crypto.createHmac('sha256', secret()).update(`review:${id}`).digest('base64url').slice(0, 32)}`;
+}
+export function idFromReviewToken(token: string): string | null {
+  const [id] = String(token || '').split('.');
+  if (!id || !/^[a-z0-9-]{8,40}$/.test(id)) return null;
+  const a = Buffer.from(String(token)), b = Buffer.from(reviewToken(id));
   return a.length === b.length && crypto.timingSafeEqual(a, b) ? id : null;
 }
 export const newId = () => `${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`;

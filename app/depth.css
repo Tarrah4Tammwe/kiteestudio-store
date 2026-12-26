@@ -9,17 +9,17 @@
 
 /* 1. Tones, handed out in turn */
 .cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list,
-.rp-steps li, .rp-who li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button, .tc-tone {
+.rp-steps li, .rp-who li, .pfaq li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button, .tc-tone {
   --t-deep: #4B3A9B; --t: #7B6BD6; --t-lite: #CFC6F7; --t-tint: #F1EDFF;
 }
-:is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button):nth-child(6n+2) { --t-deep: #9B2560; --t: #D65A96; --t-lite: #F8C4DC; --t-tint: #FFEDF5; }
-:is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button):nth-child(6n+3) { --t-deep: #7A5200; --t: #D9A22E; --t-lite: #F8DE9B; --t-tint: #FFF6DF; }
-:is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button):nth-child(6n+4) { --t-deep: #0F5F58; --t: #2F9C90; --t-lite: #B4E6DE; --t-tint: #E6F8F5; }
-:is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button):nth-child(6n+5) { --t-deep: #1F4C86; --t: #4C88D2; --t-lite: #C0DAF7; --t-tint: #EBF4FF; }
-:is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button):nth-child(6n+6) { --t-deep: #6B1A4A; --t: #A03A78; --t-lite: #ECC1DB; --t-tint: #FBEAF4; }
+:is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .pfaq li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button):nth-child(6n+2) { --t-deep: #9B2560; --t: #D65A96; --t-lite: #F8C4DC; --t-tint: #FFEDF5; }
+:is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .pfaq li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button):nth-child(6n+3) { --t-deep: #7A5200; --t: #D9A22E; --t-lite: #F8DE9B; --t-tint: #FFF6DF; }
+:is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .pfaq li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button):nth-child(6n+4) { --t-deep: #0F5F58; --t: #2F9C90; --t-lite: #B4E6DE; --t-tint: #E6F8F5; }
+:is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .pfaq li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button):nth-child(6n+5) { --t-deep: #1F4C86; --t: #4C88D2; --t-lite: #C0DAF7; --t-tint: #EBF4FF; }
+:is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .pfaq li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st, .est-cards button):nth-child(6n+6) { --t-deep: #6B1A4A; --t: #A03A78; --t-lite: #ECC1DB; --t-tint: #FBEAF4; }
 
 /* 2. Raised cards, light mode */
-html[data-theme="light"] :is(.cw-care .cw-tier, .cw-have-card, .cw-steps li, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st) {
+html[data-theme="light"] :is(.cw-care .cw-tier, .cw-have-card, .cw-steps li, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .pfaq li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .spoon-box, .cart-more-card, .dept-tile, .bc-st) {
   background:
     radial-gradient(130% 90% at 12% 0%, rgba(255,255,255,.95), rgba(255,255,255,0) 58%),
     linear-gradient(165deg, var(--t-tint) 0%, var(--t-tint) 35%, var(--t-lite) 125%);
@@ -32,7 +32,7 @@ html[data-theme="light"] :is(.cw-care .cw-tier, .cw-have-card, .cw-steps li, .ks
     0 24px 34px -18px color-mix(in srgb, var(--t-deep) 62%, transparent);
   transition: transform .18s, box-shadow .18s;
 }
-html[data-theme="light"] :is(.cw-care .cw-tier, .cw-have-card, .cw-steps li, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .cart-more-card, .dept-tile):hover {
+html[data-theme="light"] :is(.cw-care .cw-tier, .cw-have-card, .cw-steps li, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .pfaq li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .cart-more-card, .dept-tile):hover {
   transform: translateY(-5px); border-color: var(--t);
   box-shadow:
     inset 0 2px 0 #fff,
@@ -47,7 +47,7 @@ html[data-theme="light"] :is(.sv-card, .sv-list, .ks-pack) li::before { color: v
 html[data-theme="light"] :is(.cw-tier, .cw-have-card, .cw-steps, .ks-pack, .ks-three, .ks-steps, .sv-card, .sv-door, .sv-three, .sv-list, .rp-steps, .rp-who, .why-promise, .trust-strip, .energy-tile, .guide-card, .sh-links, .spoon-box) { --cream-dim: #4A3947; --cream-muted: #64545F; }
 
 /* Shapes these cards did not have before */
-html :is(.guide-card, .sh-links a, .trust-strip div, .rp-steps li, .rp-who li, .spoon-box) { border-radius: 20px; }
+html :is(.guide-card, .sh-links a, .trust-strip div, .rp-steps li, .rp-who li, .pfaq li, .spoon-box) { border-radius: 20px; }
 html[data-theme="light"] :is(.cw-steps li, .ks-steps li, .sv-three > div, .rp-who li) { padding: 24px 22px 26px; border-radius: 20px; }
 html[data-theme="light"] .cw-care .cw-tier { border-radius: 22px; padding: 24px 26px 28px; }
 html .cw-tiers.cw-care { gap: 24px; }
@@ -139,9 +139,9 @@ html section .cw-kick-card { background: radial-gradient(60% 80% at 12% 0%, rgba
 html[data-theme="light"] :is(.cwb h2 em, .cw-kick h2 em) { color: #F2CF86; }
 
 /* Low Spoon Mode: keep the depth, drop the movement */
-html[data-calm="on"] :is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .cart-more-card, .dept-tile, .bc-st, .est-cards button):hover { transform: none !important; }
+html[data-calm="on"] :is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .pfaq li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .cart-more-card, .dept-tile, .bc-st, .est-cards button):hover { transform: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  html :is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .cart-more-card, .dept-tile, .bc-st, .est-cards button):hover { transform: none !important; }
+  html :is(.cw-tier, .cw-have-card, .cw-steps li, .ks-pack, .ks-three > div, .ks-steps li, .sv-card, .sv-door, .sv-three > div, .sv-list, .rp-steps li, .rp-who li, .pfaq li, .why-promise, .trust-strip div, .energy-tile, .guide-card, .sh-links a, .cart-more-card, .dept-tile, .bc-st, .est-cards button):hover { transform: none !important; }
 }
 @media (max-width: 700px) {
   .tc-dome { aspect-ratio: 1 / .6; }

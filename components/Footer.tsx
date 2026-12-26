@@ -82,7 +82,7 @@ export default function Footer() {
         <div className="ft-end">
           <span>© {new Date().getFullYear()} KiTee Studio. All rights reserved. <Link href="/terms">Terms of Sale</Link> <Link href="/privacy">Privacy Policy</Link></span>
           <span className="ft-social">{SOCIALS.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}</span>
-          <span>Digital downloads, delivered by email. · <a href="mailto:hello@kiteestudio.com">hello@kiteestudio.com</a></span>
+          <span>Digital downloads, ready as soon as you pay. · <a href="mailto:hello@kiteestudio.com">hello@kiteestudio.com</a></span>
         </div>
       </div>
       <style>{`

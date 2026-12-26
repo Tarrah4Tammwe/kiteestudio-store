@@ -258,7 +258,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 'the-executer',
     slug: 'the-executer',
     name: 'The Executer',
-    tagline: 'Bypass task paralysis in seconds. No app download needed.',
+    tagline: 'Bypass task paralysis in seconds. One tiny step at a time.',
     description: 'You pick what kind of stuck you are: brain too loud, body like lead, world too grating, target blurry, thought loop, wall of dread, or everything is a pile. The Executer gives you one small physical reset, then one tiny step, instead of handing you a to-do list.',
     price: 25,
     priceId: '',

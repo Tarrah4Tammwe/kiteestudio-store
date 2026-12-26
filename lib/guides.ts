@@ -187,7 +187,7 @@ export const GUIDES: Guide[] = [
         { text: 'You have more shutdowns or meltdowns.' },
         { text: 'You feel flat, foggy or far away from yourself.' },
       ] },
-      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Which stage of burnout are you in?', text: 'Answer 10 quick questions and see your stage straight away, with a free one-page plan for it. Private: your answers never leave your device.' },
+      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Which stage of burnout are you in?', text: 'Answer a dozen quick questions and see your stage straight away, with what to do first and a free Burnout Blueprint to keep. Private: your answers never leave your device.' },
       { t: 'h2', text: 'Recovery happens in stages' },
       { t: 'ol', items: [
         { b: 'Stop the drain.', text: 'Cut every demand you can for now: plans, extra tasks, masking where it’s safe not to.' },
@@ -202,12 +202,12 @@ export const GUIDES: Guide[] = [
       { t: 'quote', label: 'What helped me most', text: 'Going with my rhythms instead of against them. We can’t all do nine to five. Sometimes you need to batch your work, and sometimes you need to forgive yourself for not fitting a “normie” schedule. Stop being hard on yourself and listen to your body. Get things out of your head in whatever way works: writing, singing, making something. If ordinary journaling bores you, try something more fun or gamified. Get a body double, real or an app, and make it cute or make it a robot. Whatever itches your brain is the right thing.' },
       { t: 'tool', href: '/adhd-burnout-tools', label: 'Free and buy-once', title: 'AuDHD and ADHD burnout tools, sorted by how today feels', text: 'A free check, free printables and offline apps, for the days it’s too much and the slow weeks after.', go: 'See the tools' },
       { t: 'h2', text: 'When to get more help' },
-      { t: 'note', text: 'This guide shares lived experience, not medical advice. If burnout is affecting your health, work or safety, talk to your GP. If you’re in crisis, call 999 or Samaritans free on 116 123, any time.' },
-      { t: 'bridge', slug: 'burnout-recovery-blueprint', lead: 'When you’re in burnout, a list of stages is easy to read and hard to use. Brain fog doesn’t do plans. I built the Burnout Recovery Blueprint so you don’t have to hold any of this in your head: it shows you where your energy is going and what to add back, one small step at a time.', points: [
-        'Spot which burnout stage you’re in with the stage identifier',
-        'Track your energy across every part of life, not just work',
-        'A personal recovery roadmap for adding things back slowly',
-        'A daily check-in that takes a minute, even on a foggy day',
+      { t: 'note', text: 'This guide shares lived experience, not medical advice. If burnout is affecting your health, work or safety, talk to your doctor. If you’re in crisis, call your local emergency number (999 in the UK, or Samaritans free on 116 123; 988 in the US and Canada; 13 11 14 in Australia).' },
+      { t: 'bridge', slug: 'burnout-recovery-blueprint', lead: 'When you’re in burnout, a list of stages is easy to read and hard to use. Brain fog doesn’t do plans. I built Dimmer Switch so you don’t have to hold any of this in your head. You turn a dial to how much you’ve got, and it gives you one thing to do.', points: [
+        'Eight short questions find your burnout stage',
+        'One thing to do each day, and it shrinks when you’re low',
+        'A short plan to tick, with what to leave alone for now',
+        'Dark, simple, and it turns the lights out when it’s all too much',
       ] },
     ],
   },
@@ -219,7 +219,7 @@ export const GUIDES: Guide[] = [
     published: '2026-12-25',
     group: 'nd',
     minutes: 5,
-    products: ['burnout-recovery-blueprint'],
+    products: ['life-on-pause', 'burnout-recovery-blueprint'],
     freebie: 'low-spoon-day-kit',
     blocks: [
       { t: 'p', text: 'ADHD burnout is the deep exhaustion that can follow long stretches of pushing: keeping up, covering the things you find hard, and running on deadlines and adrenaline until there’s nothing left. It isn’t a formal diagnosis, but a lot of adults with ADHD recognise it straight away. If you’re AuDHD (autistic and ADHD), the effort of masking and sensory load can pile on top.' },
@@ -232,7 +232,7 @@ export const GUIDES: Guide[] = [
         { text: 'You’re avoiding people, inboxes and anything that asks something of you.' },
         { text: 'You get ill, ache or feel foggy more often.' },
       ] },
-      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Which stage of burnout are you in?', text: 'Answer 10 quick questions and see your stage straight away. Private: your answers never leave your device.' },
+      { t: 'tool', href: '/free/burnout-stage-check', label: 'Free 2-minute check', title: 'Which stage of burnout are you in?', text: 'Answer a dozen quick questions and see your stage straight away. Private: your answers never leave your device.' },
       { t: 'h2', text: 'The push and crash cycle' },
       { t: 'ol', items: [
         { b: 'Spark.', text: 'Something new or urgent arrives and you have energy for all of it.' },
@@ -252,12 +252,12 @@ export const GUIDES: Guide[] = [
         { b: 'Come back slowly.', text: 'Add one thing at a time and leave buffer days, even when you feel better.' },
       ] },
       { t: 'tool', href: '/adhd-burnout-tools', label: 'Free and buy-once', title: 'AuDHD and ADHD burnout tools, sorted by how today feels', text: 'A free check, free printables, ready-made messages and offline apps.', go: 'See the tools' },
-      { t: 'note', text: 'This guide shares lived experience, not medical advice. If burnout is affecting your health, work or safety, talk to your GP. If you’re in crisis, call your local emergency number (999 in the UK, or Samaritans free on 116 123; 988 in the US and Canada; 13 11 14 in Australia).' },
-      { t: 'bridge', slug: 'burnout-recovery-blueprint', lead: 'When you’re in burnout, a list is easy to read and hard to use. I built the Burnout Recovery Blueprint so you don’t have to hold any of this in your head.', points: [
-        'Spot which burnout stage you’re in with the stage identifier',
-        'Track your energy across every part of life, not just work',
-        'A personal recovery roadmap for adding things back slowly',
-        'A daily check-in that takes a minute, even on a foggy day',
+      { t: 'note', text: 'This guide shares lived experience, not medical advice. If burnout is affecting your health, work or safety, talk to your doctor. If you’re in crisis, call your local emergency number (999 in the UK, or Samaritans free on 116 123; 988 in the US and Canada; 13 11 14 in Australia).' },
+      { t: 'bridge', slug: 'life-on-pause', lead: 'After a crash, another plan is the last thing you need. I built Life on Pause for the days when even a list is too much. You tap what’s on you, and it does the sorting.', points: [
+        'Sorts what can wait and what can’t',
+        'Messages to work, friends and family, already written',
+        'Almost no typing, and nothing to track',
+        'Nine sounds to rest to, with a fade-out timer',
       ] },
     ],
     faq: [

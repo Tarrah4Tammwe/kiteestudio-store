@@ -25,6 +25,7 @@ const DRAFT: Record<string, Spoons> = {
   'do-not-disturb': 1,
   'dopamine-menu': 1,
   'rabbit-hole': 1,
+  'burnout-recovery-blueprint': 1,
   'fidget-tin': 1,
   'grounding-board': 1,
   'aura-grounding-mixer': 1,
@@ -37,7 +38,6 @@ const DRAFT: Record<string, Spoons> = {
   'heat-wave-survival-trilogy': 1,
   'the-executer': 2,
   'audhd-week-reset-system': 2,
-  'burnout-recovery-blueprint': 2,
   'post-diagnosis-rebuild-kit': 2,
   'unmasking-roadmap': 2,
   'audhd-relationships-playbook': 2,
@@ -132,7 +132,7 @@ export const SPOON_METHOD: Record<string, string> = {
   'life-on-pause': 'Made for the days with no spoons at all',
   'reduced-service': 'Shrinks a whole day to its easiest version',
   'do-not-disturb': 'Rest that gives a restless brain something to do',
-  'burnout-recovery-blueprint': 'A daily energy check-in that paces your recovery',
+  'burnout-recovery-blueprint': 'Turn a dial to today’s energy, and the one thing it asks shrinks to fit',
   'haven-journal': 'Logs energy beside pain, mood and sleep, so patterns show',
 };
 

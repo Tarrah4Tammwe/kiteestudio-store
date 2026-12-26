@@ -30,16 +30,17 @@ const csp = [
 
 // Apps that open at /open/<slug> (lib/webApps.ts). They're our own files, but
 // they need things the shop doesn't: the microphone for spoken notes, sound and
-// pictures made on the device, and the music players people link.
+// pictures made on the device, web fonts, and the pictures, videos, booking
+// pages and music players people link.
 const openCsp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "font-src 'self' data:",
-  "img-src 'self' data: blob:",
-  "media-src 'self' data: blob:",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https:",
   `connect-src 'self' data: blob: ${supabaseOrigin}`,
-  "frame-src https://open.spotify.com https://embed.music.apple.com https://widget.deezer.com https://music.amazon.com https://w.soundcloud.com https://embed.tidal.com",
+  "frame-src 'self' data: blob: https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://calendly.com https://open.spotify.com https://embed.music.apple.com https://widget.deezer.com https://music.amazon.com https://w.soundcloud.com https://embed.tidal.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

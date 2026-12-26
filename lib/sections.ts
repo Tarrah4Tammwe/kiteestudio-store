@@ -30,7 +30,7 @@ export const PLANNER_SECTIONS = [
   { id: 'holiday-planners', label: 'Christmas & Holidays', description: 'Gifts, budgets and invitations for the festive season.' },
   { id: 'journals', label: 'Journals & Reading Logs', description: 'Notebooks, book trackers and vision boards for keeping what matters to you.' },
   { id: 'work-school', label: 'Work & School Planners', description: 'For teachers, students, founders and freelancers with a year to organise.' },
-  { id: 'ipad-planners', label: 'iPad & GoodNotes Planners', description: 'Hyperlinked PDF planners for GoodNotes, Notability and any PDF app.' },
+  { id: 'ipad-planners', label: 'iPad, Tablet & GoodNotes Planners', description: 'Hyperlinked PDF planners for iPad and Android tablets, in GoodNotes, Notability or any PDF app.' },
   { id: 'eink-planners', label: 'E-ink Planners', description: 'Undated, tappable planners made for reMarkable, Boox and Kindle Scribe.' },
   { id: 'spreadsheets', label: 'Spreadsheets', description: 'Excel and Google Sheets systems that do the maths for you.' },
   { id: 'invitations', label: 'Party Invitations', description: 'Invites you edit in your browser, then send or print. No Canva needed.' },

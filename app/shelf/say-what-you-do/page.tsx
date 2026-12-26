@@ -16,7 +16,7 @@ const TOOL: ToolPage = {
     { q: 'Where should I use my line?', a: 'At the top of your website, in your social media bios, in your email signature, and whenever someone asks what you do.' },
     { q: 'Is anything I type saved?', a: 'No. It stays in your browser and is never sent to us, so copy the lines you like.' },
   ],
-  next: { slug: 'business-idea-validator', title: 'Not sure the idea will work yet?', line: 'The Business Idea Validator walks you through testing it before you spend money on it.' },
+  next: { slug: 'business-idea-validator', title: 'Not sure the idea will work yet?', line: 'Walks you through testing it before you spend money on it.' },
 };
 export const metadata = toolMeta(TOOL);
 

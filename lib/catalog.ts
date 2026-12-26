@@ -50,7 +50,7 @@ export const DEPARTMENTS: Department[] = [
     id: 'planners',
     label: 'Planners & Printables',
     short: 'Planners',
-    description: 'Full life planners, wedding and baby planners, journals, iPad and e-ink planners, spreadsheets and party invitations. Download once, use forever.',
+    description: 'Full life planners, wedding and baby planners, journals, tablet and e-ink planners (iPad, Android and reMarkable), spreadsheets and party invitations. Download once, use forever.',
     image: '/images/products/vision-board-journal/vision-board-journal-main.jpg',
     categories: [...PLANNER_SECTIONS],
     has: p => homeOf(p).dept === 'planners',
@@ -234,4 +234,28 @@ export function splitByStatus(list: Product[], sort: SortKey = 'featured') {
     live: sortProducts(list.filter(p => p.status === 'live'), sort),
     soon: list.filter(p => p.status !== 'live').sort((a, b) => a.name.localeCompare(b.name)),
   };
+}
+
+// ─── "Ready to download now" on the home and shop pages ─────────────────────
+// Newer products first, then the rest of the shop. Every other card is a small
+// tool (£15 or less, app or planner), so a first visit never meets only the
+// big prices. Prices come from Admin, so a price change moves it by itself.
+const READY_FIRST = [
+  'the-whole-picture', 'fidget-tin', 'quest-log-planner', 'burnout-recovery-blueprint', 'life-on-pause',
+  'dopamine-menu', 'social-battery-calculator', 'rabbit-hole', 'decision-spinner',
+  'gentle-home-reset', 'author-launch-kit-cosy-paper',
+];
+const SMALL = 15;
+
+export function readyNow(live: Product[], n = 12): Product[] {
+  const rank = (p: Product) => (READY_FIRST.indexOf(p.slug) + 1) || Infinity;
+  const sorted = [...live].sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b)));
+  const isSmall = (p: Product) => p.productType !== 'template' && p.category !== 'invitations' && (p.fullPrice ?? p.price) <= SMALL;
+  const small = sorted.filter(isSmall), big = sorted.filter(p => !isSmall(p));
+  const out: Product[] = [];
+  while (out.length < n && (small.length || big.length)) {
+    const next = (out.length % 2 ? small.shift() ?? big.shift() : big.shift() ?? small.shift());
+    if (next) out.push(next);
+  }
+  return out;
 }
